@@ -1,6 +1,6 @@
 /* =========================================================================
-   APPOLLO · Inicio: selector Todos / lote y tarjetas del día (aves, mortalidad, alimento,
-   producción, estado sanitario, alertas, rendimiento) con minigráfica de 14 días.
+   APPOLLO · Inicio «Hoy»: selector Todos / lote, registro rápido (muertes, huevos o peso, alimento),
+   «Para hoy» con el estado y hasta 3 avisos, 3 cifras clave y, plegado, alimento, rendimiento y gráfica de 14 días.
    "Todos" suma los lotes activos. Lo que no se puede calcular se muestra "—", nunca NaN.
    ========================================================================= */
 var VISTAS = window.VISTAS || (window.VISTAS = {});
@@ -21,7 +21,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   const sumaDatos = (rs, campo) => suma(rs.map(r => Number(r.datos && r.datos[campo]) || 0));
   const masDias = (f, n) => { const d = fechaADate(f); d.setDate(d.getDate() + n); return hoyLocal(d); };
   const ddmm = f => f.slice(8, 10) + '/' + f.slice(5, 7);
-  const ESTADO = { verde: 'Verde', ambar: 'Amarillo', rojo: 'Rojo' }, PEOR = ['verde', 'ambar', 'rojo'];
+  const PEOR = ['verde', 'ambar', 'rojo'];
 
   /* Cifras de un lote para el día `hoy`. */
   function metricas(l, regs, vacs, hoy, alt) {
@@ -99,11 +99,31 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       prod = Tarjeta({ titulo: 'Peso promedio', ilustracion: 'reg-peso', cifra: m ? m.peso : null, unidad: m && m.peso !== null ? 'g' : '',
         pie: m ? `Estándar ${m.std && fin(m.std.pesoG) !== null ? formatoNumero(Math.round(m.std.pesoG)) + ' g' : '—'}` : 'Elige un lote para ver su peso' });
     }
-    const motivo = alertas.find(x => x.gravedad !== 'info');
     const s14 = a.postura || a.carneUnico ? serie14(ms, a, hoy, alt) : null;
     const graf = Grafico(s14 && s14.serieReal.some(v => v !== null) ? s14 : {});
+    /* Registro rápido: lo que se anota cada día, a un toque desde el Inicio (huevos en postura, peso en carne). */
+    const rapidos = [{ tipo: 'mortalidad', texto: 'Muertes' }, a.postura ? { tipo: 'huevos', texto: 'Huevos' } : { tipo: 'peso', texto: 'Peso' }, { tipo: 'alimento', texto: 'Alimento' }];
+    const registro = `<div class="ini-celda ini-ancha" data-t="registro"><h2 class="ini-sub">Anotar hoy</h2><div class="ini-rapidos">${rapidos.map(r =>
+      `<button type="button" class="btn btn-secundario ini-rapido ini-rapido-${r.tipo}" data-accion="ini-registrar" data-tipo="${r.tipo}">${Ilustracion(ilustracionDe('registro', r.tipo), { tamano: 'mini' })}<span class="btn-texto">${r.texto}</span></button>`).join('')}</div></div>`;
+    /* Para hoy: estado del lote y, como mucho, los 3 avisos más urgentes. El resto, en Alertas. */
+    const est = a.estado || (alertas.length ? (rojas ? 'rojo' : 'ambar') : 'verde');
+    const top = alertas.slice(0, 3);
+    /* Con un solo lote a la vista, el nombre del lote en cada aviso sobra: se quita para leer menos. */
+    const corto = t => {
+      const n = uno && uno.l.nombre;
+      if (!n) return t;
+      for (const pre of ['Labor · ' + n + ': ', n + ': ']) if (t.startsWith(pre)) { t = t.slice(pre.length); break; }
+      if (t.endsWith(' · ' + n)) t = t.slice(0, -(' · ' + n).length);
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    };
+    const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
+    const pendientes = `<div class="ini-celda ini-ancha" data-t="sanitario" data-estado="${a.estado || ''}"><article class="tarjeta tarjeta-${est} ini-hoy">
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2><span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
+    ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">Todo en orden. Solo anota lo de hoy.</p>`}
+    ${alertas.length > top.length ? `<a class="btn btn-secundario btn-ancho ini-ver-alertas" data-t="alertas" data-cifra="${alertas.length}" href="#/alertas"><span class="btn-texto">Ver los ${formatoNumero(alertas.length)} avisos</span></a>` : ''}
+  </article></div>`;
     return `<section class="pantalla inicio">
-  <header class="ini-cab cab-il">${Ilustracion(ilustracionDe('genetica', uno ? uno.l.genetica : null), { tamano: 'media' })}<div class="cab-il-texto"><h1>${esc(g.nombre || 'Inicio')}</h1><p class="pantalla-texto">${sub}</p></div></header>
+  <header class="ini-cab cab-il">${Ilustracion(ilustracionDe('genetica', uno ? uno.l.genetica : null), { tamano: 'mini' })}<div class="cab-il-texto"><h1>${esc(g.nombre || 'Inicio')}</h1><p class="pantalla-texto">${sub}</p></div></header>
   ${selector}
   <div class="ini-rejilla">
   ${sinPlan ? `<div class="ini-celda ini-ancha" data-t="plan-aviso"><article class="tarjeta ini-aviso-plan">
@@ -111,17 +131,17 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <p class="ini-aviso-texto">${esc(sinPlan.nombre || 'Lote')}: elige las vacunas y labores que quieres que Appollo te recuerde.</p>
     <div class="ini-aviso-botones">${Boton({ texto: 'Elegir tareas', icono: 'sig', variante: 'primario', accion: 'ini-elegir-plan', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}
     ${Boton({ texto: 'Ahora no', variante: 'secundario', accion: 'ini-plan-despues', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}</div></article></div>` : ''}
+  ${registro}
+  ${pendientes}
   ${celda('aves', Tarjeta({ titulo: 'Aves vivas', ilustracion: ilustracionDe('genetica', uno ? uno.l.genetica : null), cifra: a.vivas, pie: `de ${formatoNumero(a.inicio)} al llegar` }))}
   ${celda('mortalidad', Tarjeta({ titulo: 'Mortalidad', ilustracion: 'reg-mortalidad', cifra: r1(a.mortPct), unidad: a.mortPct === null ? '' : '%', pie: `Hoy: ${formatoNumero(a.muertesHoy)} ${a.muertesHoy === 1 ? 'ave' : 'aves'}` }))}
-  ${celda('alimento', Tarjeta({ titulo: 'Alimento de hoy', ilustracion: 'reg-alimento', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }), true)}
   ${celda('produccion', prod, true)}
-  <div class="ini-celda ini-ancha" data-t="sanitario" data-estado="${a.estado || ''}">${Tarjeta({ titulo: 'Estado sanitario', ilustracion: 'reg-sanidad', estado: a.estado || undefined,
-    cifra: a.estado ? ESTADO[a.estado] : null, pie: motivo ? motivo.texto : a.estado === 'ambar' ? 'Sin registros en los últimos 3 días' : 'Todo en orden' })}</div>
-  <a class="ini-celda ini-ancha ini-enlace" data-t="alertas" href="#/alertas">${Tarjeta({ titulo: 'Alertas pendientes', icono: 'campana', cifra: alertas.length,
-    estado: rojas ? 'rojo' : alertas.length ? 'ambar' : undefined, pie: alertas.length ? 'Toca para verlas' : 'Nada pendiente' })}</a>
+  <details class="ini-celda ini-ancha plegable ini-mas" data-t="mas-numeros"><summary>Ver más números</summary><div class="ini-rejilla">
+  ${celda('alimento', Tarjeta({ titulo: 'Alimento de hoy', ilustracion: 'reg-alimento', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }), true)}
   ${celda('rendimiento', Tarjeta({ titulo: 'Rendimiento vs estándar', ilustracion: 'man-registros', cifra: r1(a.rend), unidad: a.rend === null ? '' : '%',
     pie: a.postura ? 'Postura real ÷ estándar' : 'Peso real ÷ estándar' }), true)}
   ${celda('grafica', `<article class="tarjeta"><header class="tarjeta-cab"><h3 class="tarjeta-titulo">Últimos 14 días · ${a.postura ? '% postura' : 'peso (g)'}</h3></header>${graf}</article>`, true)}
+  </div></details>
   </div>
 </section>`;
   }
@@ -165,6 +185,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
   ACCIONES['ini-elegir-plan'] = el => { marcarAvisado(el.dataset.id); ultimo = ''; App.ir('#/lote/' + encodeURIComponent(el.dataset.id) + '/plan'); };
   ACCIONES['ini-plan-despues'] = el => { marcarAvisado(el.dataset.id); ultimo = ''; App.refrescar(); };
+
+  ACCIONES['ini-registrar'] = el => { if (typeof Registrar !== 'undefined') Registrar.abrir(el.dataset.tipo); };
 
   ACCIONES['ini-lote'] = el => {
     const id = el.dataset.id;

@@ -1,13 +1,13 @@
 /* =========================================================================
-   APPOLLO · Detalle de lote: pestañas Resumen (gráfica real vs proyectado, historial con Borrar + Deshacer,
-   calendario de vacunas con Marcar aplicada + Deshacer, Cerrar / Reabrir / Borrar lote) y Plan del ciclo (planCiclo.js).
+   APPOLLO · Detalle de lote: pestañas Resumen (gráfica real vs proyectado, próxima vacuna, historial con
+   Corregir → Borrar + Deshacer, resto del calendario de vacunas plegado con Marcar aplicada + Deshacer, Cerrar / Reabrir / Borrar lote) y Plan del ciclo (planCiclo.js).
    ========================================================================= */
 var VISTAS = window.VISTAS || (window.VISTAS = {});
 var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
 (function () {
   'use strict';
-  const PAGINA = 30, limites = {};
+  const PAGINA = 10, limites = {}, corrigiendo = {}; // corrigiendo[loteId]: muestra Borrar en el historial
   const fin = x => (Number.isFinite(x) ? x : null);
   const r1 = x => (x === null ? null : Math.round(x * 10) / 10);
   const masDias = (f, n) => { const d = fechaADate(f); d.setDate(d.getDate() + n); return hoyLocal(d); };
@@ -97,18 +97,18 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   </div>
   ${l.resumen ? `<p class="pantalla-texto">${esc(l.resumen)}</p>` : ''}
   <article class="tarjeta" data-t="grafica"><header class="tarjeta-cab"><h2 class="tarjeta-titulo">${carne ? 'Peso (g)' : '% de postura'}: real vs proyectado</h2></header>${grafica(l, regs, res, hasta, alt)}</article>
-  <h2 class="seccion-titulo">Historial</h2>
-  ${orden.length ? `<ul class="dl-lista">${orden.slice(0, lim).map(r => {
+  <h2 class="seccion-titulo">Próxima vacuna</h2>
+  ${vacs.length ? `${pend.length ? `<ul class="dl-lista">${pend.slice(0, 1).map(v => vacunaHtml(v, hoy, activo)).join('')}</ul>` : '<p class="pantalla-texto">No quedan vacunas pendientes.</p>'}
+  ${pend.length > 1 ? `<details class="dl-hechas plegable"><summary>Siguientes vacunas (${formatoNumero(pend.length - 1)})</summary><ul class="dl-lista">${pend.slice(1).map(v => vacunaHtml(v, hoy, activo)).join('')}</ul></details>` : ''}
+  ${hechas.length ? `<details class="dl-hechas plegable"><summary>Aplicadas (${formatoNumero(hechas.length)})</summary><ul class="dl-lista">${hechas.map(v => vacunaHtml(v, hoy, activo)).join('')}</ul></details>` : ''}`
+    : '<p class="pantalla-texto">Este lote no tiene vacunas previstas.</p>'}
+  <div class="dl-hist-cab"><h2 class="seccion-titulo">Historial</h2>${orden.length && activo ? `<button type="button" class="btn btn-secundario dl-corregir" data-accion="dl-corregir" data-id="${esc(l.id)}" aria-pressed="${!!corrigiendo[l.id]}"><span class="btn-texto">${corrigiendo[l.id] ? 'Listo' : 'Corregir'}</span></button>` : ''}</div>
+  ${orden.length ? `<ul class="dl-lista dl-historial${corrigiendo[l.id] || !activo ? ' dl-corrigiendo' : ''}">${orden.slice(0, lim).map(r => {
     const t = TIPO[r.tipo] || [r.tipo, 'hoja'];
     return `<li class="dl-reg">${Ilustracion(ilustracionDe('registro', r.tipo), { tamano: 'mini' })}<div class="dl-fila-texto"><b>${r.tipo === 'plan' ? esc(t[0] + ': ' + valorReg(r)) : esc(t[0] + ' · ' + valorReg(r))}</b><span>${esc(fechaTxt(r.fecha))}</span></div>
   ${r.tipo === 'plan' && !activo ? '' : Boton({ texto: 'Borrar', variante: 'secundario', accion: 'dl-borrar', datos: { id: r.id }, clase: 'dl-borrar' })}</li>`;
   }).join('')}</ul>${orden.length > lim ? Boton({ texto: `Ver más (${formatoNumero(orden.length - lim)})`, variante: 'secundario', accion: 'dl-mas', datos: { id: l.id }, clase: 'btn-ancho' }) : ''}`
     : '<p class="pantalla-texto">Aún no hay registros. Usa ＋ Registrar en la barra de abajo.</p>'}
-  <h2 class="seccion-titulo">Calendario de vacunas</h2>
-  ${vacs.length ? `${pend.length ? `<ul class="dl-lista">${pend.slice(0, 3).map(v => vacunaHtml(v, hoy, activo)).join('')}</ul>` : '<p class="pantalla-texto">No quedan vacunas pendientes.</p>'}
-  ${pend.length > 3 ? `<details class="dl-hechas"><summary>Siguientes vacunas (${formatoNumero(pend.length - 3)})</summary><ul class="dl-lista">${pend.slice(3).map(v => vacunaHtml(v, hoy, activo)).join('')}</ul></details>` : ''}
-  ${hechas.length ? `<details class="dl-hechas"><summary>Aplicadas (${formatoNumero(hechas.length)})</summary><ul class="dl-lista">${hechas.map(v => vacunaHtml(v, hoy, activo)).join('')}</ul></details>` : ''}`
-    : '<p class="pantalla-texto">Este lote no tiene vacunas previstas.</p>'}
   ${l.planV1 ? `<div class="dl-plan"><p class="pantalla-texto">Este lote viene de una proyección guardada en la versión 1 de Appollo.</p>
   ${Boton({ texto: 'Abrir en Planificador', icono: 'grafico', variante: 'secundario', accion: 'dl-abrir-plan', datos: { id: l.id }, clase: 'btn-ancho' })}</div>` : ''}
   <div class="dl-cierre">
@@ -199,6 +199,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     await hacer(async () => { deshacer = await Vacunas.aplicar(v); }, 'Vacuna aplicada', () => deshacer());
   };
 
+  /* Borrar un registro es poco frecuente: los botones salen solo tras «Corregir» (menos riesgo de toques por error). */
+  ACCIONES['dl-corregir'] = el => { corrigiendo[el.dataset.id] = !corrigiendo[el.dataset.id]; App.refrescar(); };
   ACCIONES['dl-mas'] = el => { limites[el.dataset.id] = (limites[el.dataset.id] || PAGINA) + PAGINA; App.refrescar(); };
   const confirmar = ver => {
     const c = document.querySelector('#view .dl-confirmar'), b = document.querySelector('#view .dl-cerrar');

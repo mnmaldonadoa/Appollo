@@ -124,8 +124,9 @@ const PlanCiclo = (function () {
     return `<li class="pc-item pc-${esc(it.estado)}${t.quimico ? ' pc-quimico' : ''}" data-item="${esc(id)}" tabindex="-1">
   <div class="pc-item-cab">${Ilustracion(ilustracionDe('categoriaPlan', t.categoria), { tamano: 'mini' })}
     <div class="dl-fila-texto"><b>${esc(t.titulo)}</b><span>${t.origen === 'propia' ? 'Propia · ' : ''}${esc(c.nombre)} · ${esc(cuandoTarea(it))}</span>${chip(it.estado)}</div></div>
+  ${t.detalle || t.quimico ? `<details class="plegable pc-info"><summary>${t.quimico ? 'Producto y retiro' : 'Cómo hacerlo'}</summary>
   ${t.detalle ? `<p class="pc-detalle">${esc(t.detalle)}</p>` : ''}
-  ${t.quimico ? quimicoHtml(t.quimico) : ''}
+  ${t.quimico ? quimicoHtml(t.quimico) : ''}</details>` : ''}
   ${ret.length ? `<p class="pc-retiro-tarea">${icono('aviso')}<span>${ret.map(esc).join(' · ')}</span></p>` : ''}
   ${etq.map(a => `<p class="pc-etiqueta-tarea">${icono('aviso')}<span>${esc(a.texto)}</span></p>`).join('')}
   ${hechasHtml(t)}
@@ -144,6 +145,8 @@ const PlanCiclo = (function () {
 </li>`;
   }
 
+  /* Las labores de cada día son siempre las mismas: van juntas y plegadas para que «Esta semana» muestre lo que cambia. */
+  const diaria = it => it.tipo === 'tarea' && Number(it.dato.cadaDias) === 1 && it.estado !== 'atrasada';
   const abiertos = new Set(); // <details> abiertos ('loteId|clave'): sobreviven al redibujo
   function html(lote, tareas, vacunas, hoy) {
     if (!fechaValida(hoy)) hoy = hoyLocal();
@@ -164,11 +167,12 @@ const PlanCiclo = (function () {
     return `<div class="pc-plan">
   ${ret.length ? `<div class="pc-retiro" role="note">${Ilustracion('san-retiro', { tamano: 'mini' })}<div>${ret.map(x => `<p><b>${esc(x)}</b></p>`).join('')}<p>Por productos aplicados en este lote, contado desde el último día de tratamiento registrado (el día indicado incluido).</p></div></div>` : ''}
   ${etq.length ? `<div class="pc-etiqueta" role="note">${Ilustracion('al-etiqueta', { tamano: 'mini' })}<div>${etq.map(a => `<p><b>${esc(a.texto)}</b></p>`).join('')}<p>Este producto no trae retiro en la lista. Si la etiqueta trae días de retiro, anótalos con «Hecho» en esa labor.</p></div></div>` : ''}
-  ${activo ? Boton({ texto: 'Agregar labor', icono: 'mas', variante: 'primario', accion: 'pc-agregar', datos: { id: lid }, clase: 'btn-ancho' })
+  ${activo ? Boton({ texto: 'Agregar labor', icono: 'mas', variante: 'secundario', accion: 'pc-agregar', datos: { id: lid }, clase: 'btn-ancho' })
     : '<p class="pc-solo-lectura">Lote cerrado: el plan es de solo lectura.</p>'}
   ${vacio ? `<p class="pantalla-texto">Aún no hay labores en el plan${activo ? '. Usa «Agregar labor» para elegir del catálogo o escribir una propia.' : '.'}</p>` : ''}
   ${seccion('atrasadas', 'Atrasadas', s.atrasadas)}
-  ${seccion('semana', 'Esta semana', s.semana)}
+  ${seccion('semana', 'Esta semana', s.semana.filter(it => !diaria(it)))}
+  ${s.semana.some(diaria) ? `<section class="pc-seccion pc-sec-rutina" data-sec="rutina">${det('rutina', `Rutina de cada día <span class="num">${formatoNumero(s.semana.filter(diaria).length)}</span>`, lista(s.semana.filter(diaria)), 'plegable')}</section>` : ''}
   ${seccion('proximas', 'Próximas', s.proximas, true)}
   ${seccion('hechas', 'Hechas', s.hechas, true)}
   ${s.quitadas.length ? `<section class="pc-seccion pc-sec-quitadas" data-sec="quitadas">${det('quitadas', `Quitadas <span class="num">${formatoNumero(s.quitadas.length)}</span>`, lista(s.quitadas), 'pc-quitadas')}</section>` : ''}

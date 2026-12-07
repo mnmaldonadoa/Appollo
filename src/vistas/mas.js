@@ -1,14 +1,15 @@
-/* Appollo · Vista "Más": acceso a Inventario, Reportes, Planificar y Ajustes. */
+/* Appollo · Vista "Más": botones grandes con ilustración (Inventario, Reportes, Planificar, Ajustes).
+   Una palabra y un color por destino: se reconocen sin leer. */
 var VISTAS = window.VISTAS || (window.VISTAS = {});
 VISTAS.mas = async function () {
   const destinos = [
-    ['Inventario', 'saco', '#/inventario'],
-    ['Reportes', 'grafico', '#/reportes'],
-    ['Planificar', 'huevo', '#/plan/genetica'],
-    ['Ajustes', 'ajustes', '#/ajustes'],
+    ['Inventario', 'reg-alimento', '#/inventario', 'menta'],
+    ['Reportes', 'man-registros', '#/reportes', 'cielo'],
+    ['Planificar', 'reg-huevos', '#/plan/genetica', 'durazno'],
+    ['Ajustes', null, '#/ajustes', 'lila'],
   ];
   return `<section class="pantalla"><h1>Más</h1>
-  <div class="mas-lista">${destinos.map(([t, i, r]) =>
-    Boton({ texto: t, icono: i, variante: 'secundario', accion: 'ir', datos: { ruta: r }, clase: 'btn-ancho btn-lista' })).join('')}</div>
+  <div class="mas-lista mas-rejilla">${destinos.map(([t, il, r, c]) =>
+    `<button type="button" class="btn btn-secundario mas-btn mas-${c}" data-accion="ir" data-ruta="${r}">${il ? Ilustracion(il, { tamano: 'mini' }) : `<span class="mas-ic">${icono('ajustes')}</span>`}<span class="btn-texto">${t}</span></button>`).join('')}</div>
 </section>`;
 };

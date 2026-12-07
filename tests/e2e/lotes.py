@@ -155,7 +155,7 @@ def main():
             check("Inicio muestra mortalidad 0 %", cifra(pg, "mortalidad", "0") and "%" in pg.inner_text("#view [data-t=mortalidad]"))
             check("estado sanitario verde", pg.get_attribute("#view [data-t=sanitario]", "data-estado") == "verde")
             check("sin registros: producción y alimento muestran '—'", pg.evaluate(CIFRA, "produccion") == "—" and pg.evaluate(CIFRA, "alimento") == "—")
-            check("gráfica vacía dice 'Aún no hay datos'", "Aún no hay datos" in pg.inner_text("#view [data-t=grafica]"))
+            check("gráfica vacía dice 'Aún no hay datos'", "Aún no hay datos" in (pg.text_content("#view [data-t=grafica]") or ''))
             check("Inicio sin NaN ni Infinity", pg.evaluate(SIN_NAN))
             check("nombre de la granja escapado", pg.locator("#view h1").inner_text().startswith("Granja <b>"))
             pg.click("#nav [data-accion=registrar]"); pg.click(".hoja [data-tipo=mortalidad]"); pg.wait_for_selector("#reg-valor")
@@ -203,7 +203,7 @@ def main():
             check("detalle con gráfica real vs proyectado", pg.locator("#view [data-t=grafica] .grafico").count() == 1)
             check("historial con el registro de mortalidad", pg.locator("#view .dl-reg").count() == 1)
             n_regs = lambda: len(pg.evaluate(f"DB.listar('registros', {{loteId: '{lid}'}})"))
-            pg.click("#view .dl-reg [data-accion=dl-borrar]")
+            pg.click("#view [data-accion=dl-corregir]"); pg.click("#view .dl-reg [data-accion=dl-borrar]")
             esperar(pg, f"DB.listar('registros', {{loteId: '{lid}'}}).then(r => r.length === 0)", 3000)
             pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
             check("Borrar quita el registro y ofrece Deshacer", pg.locator("#view .dl-reg").count() == 0)
@@ -287,13 +287,14 @@ def main():
             check("Lotes vacío ofrece Nuevo lote", pg.locator("#view [data-accion=nuevo-lote]").count() >= 1)
             medir(pg, "lotes vacío")
             ctx.close()
-            # ---------- 8. Paso «¿Qué vas a hacer en este ciclo?» ----------
+            # ---------- 8. Paso «Plan recomendado» ----------
             ctx, pg = nueva()
             pg.evaluate("DB.guardar('granja', {id: 'granja', nombre: 'Plan', tipo: 'postura', altitud: 2800, tema: 'auto'})")
             pg.goto(url + "#/nuevo-lote"); pg.reload(); pg.wait_for_selector("#view .nuevo-lote[data-paso='1']")
             MARCADAS = "[...document.querySelectorAll('#view [data-accion=nl-plan-tarea]:checked')].map(e => e.dataset.id).sort()"
             TODAS = "[...document.querySelectorAll('#view [data-accion=nl-plan-tarea]')].map(e => e.dataset.id).sort()"
             CONTADOR = "(document.querySelector('#view .nl-contador') || {textContent: ''}).textContent.trim()"
+            cuenta = lambda n: f"Appollo te recordará {n} {'tarea' if n == 1 else 'tareas'} para estas aves."
 
             def abrir_todas(pg):
                 for i in range(pg.locator("#view .nl-cat-cab").count()):
@@ -311,11 +312,11 @@ def main():
 
             ir_paso3(pg, "hyline-brown", 30)
             check("indicador del paso 3 de 4", "Paso 3 de 4" in pg.inner_text("#view .eyebrow") and pg.locator("#view .pasos .paso").count() == 4)
-            check("título del paso 3", pg.locator("#view h1").inner_text() == "¿Qué vas a hacer en este ciclo?")
+            check("título del paso 3", pg.locator("#view h1").inner_text() == "Plan recomendado")
+            check("«Usar este plan» está antes de las secciones (un toque)", pg.evaluate("(() => { const b = document.querySelector('#view [data-accion=nl-plan-siguiente]'), c = document.querySelector('#view .nl-cats'); return !!b && !!c && !!(b.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); })()"))
             ncat = pg.locator("#view .nl-cat").count()
             check("hay una sección por categoría con tareas (>= 3)", ncat >= 3, ncat)
-            check("solo la primera sección viene abierta", pg.locator("#view .nl-cat-cab[aria-expanded=true]").count() == 1
-                  and pg.locator("#view .nl-cat").first.locator(".nl-cat-cab").get_attribute("aria-expanded") == "true")
+            check("todas las secciones vienen plegadas", pg.locator("#view .nl-cat-cab[aria-expanded=true]").count() == 0)
             abrir_todas(pg)
             check("cada sección muestra k/n y Todo / Ninguno",
                   pg.locator("#view .nl-cat-cuenta").count() == ncat and pg.locator("#view [data-accion=nl-plan-todo]").count() == ncat
@@ -323,7 +324,7 @@ def main():
             pred = por_defecto("hyline-brown", 30)
             check("selección inicial = tareas sugeridas para postura a los 30 días", pg.evaluate(MARCADAS) == pred, (len(pg.evaluate(MARCADAS)), len(pred)))
             n0 = len(pred)
-            check("contador «N tareas elegidas»", pg.evaluate(CONTADOR) == f"{n0} tareas elegidas", pg.evaluate(CONTADOR))
+            check("contador «Appollo te recordará N tareas»", pg.evaluate(CONTADOR) == cuenta(n0), pg.evaluate(CONTADOR))
             nop = pg.evaluate("[...document.querySelectorAll('#view [data-accion=nl-plan-tarea]:disabled')].map(e => e.dataset.id)")
             check("llega con 30 días: la noPostura única del día 0 (cocci de pollitas) ya no se lista", nop == [] and "qui-cocci-pollitas" not in pg.evaluate(TODAS), nop)
             check("las tareas químicas muestran retiro y aviso",
@@ -345,7 +346,7 @@ def main():
             pg.click(f"#view [data-cat={cid}] [data-accion=nl-plan-ninguno]")
             check("«Ninguno» desmarca todas las tareas de la categoría",
                   pg.evaluate(f"document.querySelectorAll('#view [data-cat={cid}] [data-accion=nl-plan-tarea]:checked').length") == 0)
-            check("«Ninguno» baja el contador y la cuenta k/n", pg.evaluate(CONTADOR) == f"{n0 - en_cat} tareas elegidas"
+            check("«Ninguno» baja el contador y la cuenta k/n", pg.evaluate(CONTADOR) == cuenta(n0 - en_cat)
                   and cat0.locator(".nl-cat-cuenta").inner_text().startswith("0/"), pg.evaluate(CONTADOR))
             check("«Ninguno» no toca las otras categorías", len(pg.evaluate(MARCADAS)) == n0 - en_cat)
             pg.click(f"#view [data-cat={cid}] [data-accion=nl-plan-todo]")
@@ -374,9 +375,9 @@ def main():
             tid = pred[0]
             pg.click(f"#view [data-accion=nl-plan-tarea][data-id='{tid}']")
             check("tocar una tarea la desmarca y el contador baja en 1", tid not in pg.evaluate(MARCADAS)
-                  and pg.evaluate(CONTADOR) == f"{n0 - 1} tareas elegidas", pg.evaluate(CONTADOR))
+                  and pg.evaluate(CONTADOR) == cuenta(n0 - 1), pg.evaluate(CONTADOR))
             pg.click(f"#view [data-accion=nl-plan-tarea][data-id='{tid}']")
-            check("tocar de nuevo la tarea la vuelve a marcar", tid in pg.evaluate(MARCADAS) and pg.evaluate(CONTADOR) == f"{n0} tareas elegidas")
+            check("tocar de nuevo la tarea la vuelve a marcar", tid in pg.evaluate(MARCADAS) and pg.evaluate(CONTADOR) == cuenta(n0))
             pg.click(f"#view [data-accion=nl-plan-tarea][data-id='{tid}']")
             pg.click(f"#view [data-cat={cid}] [data-accion=nl-plan-ninguno]")
             elegida = pg.evaluate(MARCADAS)
@@ -384,7 +385,7 @@ def main():
             pg.click("#view [data-accion=nl-atras]"); pg.wait_for_selector("#view .nuevo-lote[data-paso='2']")
             check("Atrás desde el paso 3 vuelve al 2 con los datos", pg.input_value("#nl-aves") == "100" and pg.input_value("#nl-edad") == "30")
             pg.click("#view [data-accion=nl-siguiente]"); pg.wait_for_selector("#view .nuevo-lote[data-paso='3']")
-            check("Atrás y adelante conserva la selección", pg.evaluate(MARCADAS) == elegida and pg.evaluate(CONTADOR) == f"{len(elegida)} tareas elegidas",
+            check("Atrás y adelante conserva la selección", pg.evaluate(MARCADAS) == elegida and pg.evaluate(CONTADOR) == cuenta(len(elegida)),
                   (len(pg.evaluate(MARCADAS)), len(elegida)))
             # Cambiar la edad cambia lo sugerido y reinicia
             pg.click("#view [data-accion=nl-atras]"); pg.wait_for_selector("#view .nuevo-lote[data-paso='2']")
@@ -415,7 +416,7 @@ def main():
             ir_paso3(pg, "hyline-brown", 30); abrir_todas(pg)
             for i in range(pg.locator("#view [data-accion=nl-plan-ninguno]").count()):
                 pg.locator("#view [data-accion=nl-plan-ninguno]").nth(i).click()
-            check("todo desmarcado: contador en 0", pg.evaluate(CONTADOR) == "0 tareas elegidas" and pg.evaluate(MARCADAS) == [], pg.evaluate(CONTADOR))
+            check("todo desmarcado: contador en 0", pg.evaluate(CONTADOR) == cuenta(0) and pg.evaluate(MARCADAS) == [], pg.evaluate(CONTADOR))
             medir(pg, "paso 3 vacío")
             check("Continuar no se bloquea con 0 tareas", not pg.is_disabled("#view [data-accion=nl-plan-siguiente]"))
             pg.click("#view [data-accion=nl-plan-siguiente]"); pg.wait_for_selector("#view .nuevo-lote[data-paso='4']")

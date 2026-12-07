@@ -124,7 +124,7 @@ const NuevoLote = (function () {
     const ls = numero(lsGet(K_ALT)), gr = App.estado.granja && App.estado.granja.altitud;
     return Number.isFinite(ls) ? ls : Number.isFinite(gr) ? gr : '';
   };
-  const nuevo = () => ({ paso: 1, gid: null, aves: 100, modo: 'edad', edad: 1, unidad: 'dias', fecha: hoyLocal(), edadLlegada: 0, altitud: altGuardada(), galpon: '', nombre: '', plan: new Set(), planClave: null, abiertas: new Set(['alimento']) });
+  const nuevo = () => ({ paso: 1, gid: null, aves: 100, modo: 'edad', edad: 1, unidad: 'dias', fecha: hoyLocal(), edadLlegada: 0, altitud: altGuardada(), galpon: '', nombre: '', plan: new Set(), planClave: null, abiertas: new Set() });
   let st = null;
   const $v = s => document.querySelector('#view ' + s);
   const val = id => { const el = $v('#' + id); return el ? el.value : undefined; };
@@ -183,7 +183,7 @@ const NuevoLote = (function () {
   /* La selección se reinicia solo si cambia lo que se sugiere (genética o edad actual). */
   function prepararPlan() {
     const g = genDe(st.gid), edad = edadActual(), llegada = edadLlegada(), clave = st.gid + '|' + edad + '|' + llegada;
-    if (st.planClave !== clave) { st.planClave = clave; st.plan = new Set(planSugerido(g, edad, llegada)); st.abiertas = new Set(['alimento']); }
+    if (st.planClave !== clave) { st.planClave = clave; st.plan = new Set(planSugerido(g, edad, llegada)); st.abiertas = new Set(); }
   }
   function tareaHTML(t, g) {
     const bloq = noSirve(t, g), marcada = !bloq && st.plan.has(t.id), q = t.quimico;
@@ -209,11 +209,12 @@ const NuevoLote = (function () {
     ${abierta ? `<div class="nl-cat-cuerpo"><div class="nl-cat-botones">${Boton({ texto: 'Todo', variante: 'secundario', accion: 'nl-plan-todo', datos: { id: c.id } })}${Boton({ texto: 'Ninguno', variante: 'secundario', accion: 'nl-plan-ninguno', datos: { id: c.id } })}</div>
       <div class="plan-items">${ts.map(t => tareaHTML(t, g)).join('')}</div></div>` : ''}</section>`;
     }).join('');
-    return `<h1>¿Qué vas a hacer en este ciclo?</h1>
-  <p class="nl-contador" role="status" aria-live="polite"><b>${elegidas}</b> ${elegidas === 1 ? 'tarea elegida' : 'tareas elegidas'}</p>
-  <p class="reg-ayuda">Puedes cambiar esto después en el plan del lote.</p>
-  <div class="nl-cats">${cats}</div>
-  <div class="reg-acciones">${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'nl-atras' })}${Boton({ texto: 'Continuar', icono: 'sig', variante: 'primario', accion: 'nl-plan-siguiente' })}</div>`;
+    /* Un toque: el plan recomendado ya viene marcado. Revisar tarea por tarea es opcional (grupos plegados). */
+    return `<div class="cab-il">${Ilustracion(ilustracionDe('categoriaPlan', 'vacuna'), { tamano: 'mini' })}<h1>Plan recomendado</h1></div>
+  <p class="nl-contador" role="status" aria-live="polite">Appollo te recordará <b>${elegidas}</b> ${elegidas === 1 ? 'tarea' : 'tareas'} para estas aves.</p>
+  <div class="reg-acciones">${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'nl-atras' })}${Boton({ texto: 'Usar este plan', icono: 'sig', variante: 'primario', accion: 'nl-plan-siguiente' })}</div>
+  <p class="reg-ayuda">Si quieres, revisa o cambia las tareas por grupo. También puedes hacerlo después en el plan del lote.</p>
+  <div class="nl-cats">${cats}</div>`;
   }
 
   function paso4() {
