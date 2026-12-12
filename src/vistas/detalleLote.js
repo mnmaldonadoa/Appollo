@@ -15,7 +15,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   const n = x => (Number.isFinite(Number(x)) ? formatoNumero(Number(x)) : '—');
   const copia = o => JSON.parse(JSON.stringify(o));
   const TIPO = { mortalidad: ['Mortalidad', 'cruz'], alimento: ['Alimento', 'saco'], huevos: ['Huevos', 'huevo'],
-    peso: ['Peso', 'balanza'], vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Labor', 'hoja'] };
+    peso: ['Peso', 'balanza'], vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Labor', 'hoja'], venta: ['Venta', 'grafico'] };
 
   function valorReg(r) {
     const d = r.datos || {};
@@ -29,6 +29,10 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       case 'peso': return `${formatoPeso(d.gramos)} por ave${Number(d.muestra) > 1 ? ` (promedio de ${n(d.muestra)})` : ''}`;
       case 'vacuna': return d.nombre || 'Vacuna';
       case 'plan': return d.titulo || 'Labor del plan';
+      case 'venta': {
+        const u = { huevos: ['huevo', 'huevos'], cubetas: ['cubeta', 'cubetas'], aves: ['ave', 'aves'] }[d.unidad || d.que] || ['', ''];
+        return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? u[0] : u[1]} · $${formatoNumero(Number(d.total) || 0, 2)}`;
+      }
       case 'sanidad': return [d.enfermedad, d.tratamiento].filter(Boolean).join(' · ') + (Number(d.retiroDias) > 0 ? ` · retiro ${n(d.retiroDias)} días` : '');
     }
     return '';

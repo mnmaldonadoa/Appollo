@@ -34,8 +34,14 @@ function mortalidadTotal(lote, registros, fecha) {
   return _suma(_delLote(lote, registros, 'mortalidad').filter(r => r.fecha <= fecha), 'cantidad');
 }
 
+/* Aves vendidas hasta `fecha` (registros de venta de aves). */
+function avesVendidas(lote, registros, fecha) {
+  return _suma(_delLote(lote, registros, 'venta').filter(r => r.fecha <= fecha && r.datos && r.datos.que === 'aves'), 'cantidad');
+}
+
+/* Vivas en el galpón: las que llegaron menos las muertas y las vendidas. */
 function avesVivas(lote, registros, fecha) {
-  return lote.avesInicio - mortalidadTotal(lote, registros, fecha);
+  return lote.avesInicio - mortalidadTotal(lote, registros, fecha) - avesVendidas(lote, registros, fecha);
 }
 
 function mortalidadPct(lote, registros, fecha) {
@@ -166,6 +172,15 @@ function validarRegistro(tipo, datos, lote, registros, fecha) {
         if (d.ultimoDia > _masDias(fecha, 30)) return no('El último día de tratamiento puede estar como mucho a 30 días');
       }
       break;
+    case 'venta': { // huevos (sueltos o en cubetas de 30) o aves vendidas, con su precio por unidad
+      const unidades = { huevos: ['huevos', 'cubetas'], aves: ['aves'] }[d.que];
+      if (!unidades) return no('Elige qué vendiste: huevos o aves');
+      if (d.unidad !== undefined && d.unidad !== null && !unidades.includes(d.unidad)) return no('La unidad de la venta no es válida');
+      if (!entero(d.cantidad) || Number(d.cantidad) < 1) return no('La cantidad vendida debe ser un número entero de 1 o más');
+      if (d.que === 'aves' && Number(d.cantidad) > avesVivas(lote, regs, fecha)) return no('No puedes vender más aves de las que tienes vivas');
+      if (!(Number.isFinite(Number(d.precio)) && Number(d.precio) >= 0) || d.precio === '' || d.precio === null) return no('El precio debe ser un número de 0 o más');
+      break;
+    }
     case 'plan': // labor del plan del ciclo (la crea Plan.marcarHecha)
       if (!texto(d.titulo)) return no('Falta el título de la labor');
       break;
@@ -301,7 +316,9 @@ function resumenReporte(lote, registros, desde, hasta, precios) {
     }
   }
   const ing = _repFin(ingreso), cos = _repFin(costoAlimento);
-  return { desde, hasta, dias, carne, viabilidad: _repFin(viab), conversion: _repFin(conv), produccion: _repFin(produccion),
+  const vs = en('venta'), ventas = vs.length ? _repR6(_suma(vs, 'total')) : null;
+  return { ventas, avesVendidas: _suma(vs.filter(r => r.datos && r.datos.que === 'aves'), 'cantidad'),
+    ventasMenosAlimento: ventas !== null && cos !== null ? _repR6(ventas - cos) : null, desde, hasta, dias, carne, viabilidad: _repFin(viab), conversion: _repFin(conv), produccion: _repFin(produccion),
     cubetas: _repFin(cubetas), pctPostura: _repFin(pct), mortalidad, alimentoKg: _repFin(alimentoKg) || 0,
     costoAlimento: cos, ingreso: ing, margen: ing !== null && cos !== null ? _repR6(ing - cos) : null };
 }
@@ -346,7 +363,8 @@ function textoReporte(resumen, lote, periodo, granja) {
     `Alimento: ${formatoNumero(Math.round((resumen.alimentoKg || 0) * 10) / 10)} kg`,
     `Costo de alimento: ${dinero(resumen.costoAlimento)}`,
     `Ingreso: ${dinero(resumen.ingreso)}`,
-    `Margen: ${dinero(resumen.margen)}`
+    `Margen: ${dinero(resumen.margen)}`,
+    ...(resumen.ventas === null || resumen.ventas === undefined ? [] : [`Ventas: ${dinero(resumen.ventas)}`, `Ventas menos alimento: ${dinero(resumen.ventasMenosAlimento)}`])
   ].join('\n');
 }
 

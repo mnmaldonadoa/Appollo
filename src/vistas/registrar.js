@@ -14,6 +14,7 @@ const Registrar = (function () {
     { id: 'peso', texto: 'Peso', icono: 'balanza' },
     { id: 'vacuna', texto: 'Vacuna', icono: 'jeringa' },
     { id: 'sanidad', texto: 'Sanidad', icono: 'termo' },
+    { id: 'venta', texto: 'Venta', icono: 'grafico' }, // fila ancha debajo de la rejilla
   ];
   const CAUSAS = ['Enfermedad', 'Calor', 'Aplastamiento', 'Depredador', 'Desconocida'];
   const DIARIOS = ['alimento', 'huevos', 'mortalidad', 'peso'];
@@ -39,8 +40,9 @@ const Registrar = (function () {
     c.querySelector('.hoja-cuerpo').innerHTML = html;
   }
 
-  const htmlTipos = () => `<div class="hoja-rejilla">${TIPOS.map(t =>
-    `<button type="button" class="btn btn-secundario reg-tipo-btn" data-accion="reg-tipo" data-tipo="${t.id}">${Ilustracion(ilustracionDe('registro', t.id), { tamano: 'mini' })}<span class="btn-texto">${esc(t.texto)}</span></button>`).join('')}</div>`;
+  const htmlTipos = () => `<div class="hoja-rejilla">${TIPOS.filter(t => t.id !== 'venta').map(t =>
+    `<button type="button" class="btn btn-secundario reg-tipo-btn" data-accion="reg-tipo" data-tipo="${t.id}">${Ilustracion(ilustracionDe('registro', t.id), { tamano: 'mini' })}<span class="btn-texto">${esc(t.texto)}</span></button>`).join('')}</div>
+${Boton({ texto: 'Venta de huevos o aves', icono: 'grafico', variante: 'secundario', accion: 'reg-tipo', datos: { tipo: 'venta' }, clase: 'btn-ancho reg-venta-btn' })}`;
 
   const htmlSinLotes = () => `<div class="reg-vacio">
   <div class="vacia-ilustracion" aria-hidden="true">${Ilustracion(ilustracionDe('estado', 'sin-lotes'), { tamano: 'grande' })}</div>
@@ -139,6 +141,18 @@ const Registrar = (function () {
         `<div class="reg-campo"><label class="reg-etiqueta" for="reg-ultimo">Último día de tratamiento</label>
   <input class="reg-texto" id="reg-ultimo" type="date" value="${esc(st.ultimo || hoyLocal())}" min="${esc(lote().fechaLlegada || '')}" max="${esc(masDiasR(hoyLocal(), 30))}">
   <p class="reg-ayuda">El retiro se cuenta desde el último día que las aves reciben el producto.</p></div>`;
+    } else if (t === 'venta') {
+      /* Qué se vendió, cuánto y a qué precio por unidad; el total se calcula solo. */
+      const que = st.ventaQue, u = que === 'aves' ? 'aves' : st.ventaUnidad, nomU = { huevos: 'huevo', cubetas: 'cubeta', aves: 'ave' }[u];
+      const segQue = `<div class="segmento reg-unidades reg-unidades-2" role="group">${[['huevos', 'Huevos'], ['aves', 'Aves']].map(([id, n]) =>
+        `<button type="button" class="segmento-btn" data-accion="reg-venta-que" data-que="${id}" aria-pressed="${id === que}">${n}</button>`).join('')}</div>`;
+      campos = `<div class="reg-campo"><p class="reg-etiqueta">¿Qué vendiste?</p>${segQue}</div>` +
+        (que === 'huevos' ? `<div class="reg-campo"><p class="reg-etiqueta">¿Cómo los vendiste?</p>${segUnidad('reg-venta-unidad', [['cubetas', 'Cubetas de 30'], ['huevos', 'Huevos sueltos']], u)}</div>` : '') +
+        campo(que === 'aves' ? 'Aves vendidas' : u === 'cubetas' ? 'Cubetas vendidas' : 'Huevos vendidos',
+          Contador({ id: 'reg-valor', valor: st.ventaCant || 0, min: 0, max: que === 'aves' && vivas >= 1 ? vivas : null, paso: 1, etiqueta: 'Cantidad vendida' })) +
+        `<div class="reg-campo"><label class="reg-etiqueta" for="reg-precio">Precio por ${nomU} ($)</label>
+  <input class="reg-texto num" id="reg-precio" type="text" inputmode="decimal" autocomplete="off" value="${esc(st.ventaPrecio)}" placeholder="Ej. 3,50">
+  <p class="reg-ayuda reg-venta-total" aria-live="polite">${textoTotal()}</p></div>`;
     }
     return `${htmlLote()}
 ${campos}
@@ -148,6 +162,18 @@ ${campos}
   ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-atras' })}
   ${Boton({ texto: guardar, variante: 'primario', accion: 'reg-guardar', clase: 'reg-guardar' })}
 </div>`;
+  }
+
+  /* Precio sugerido desde Ajustes (precio de la cubeta); un huevo suelto vale la cubeta / 30. */
+  function precioSugerido(que, unidad) {
+    const c = Number(App.estado.granja && App.estado.granja.precios && App.estado.granja.precios.cubeta);
+    if (que !== 'huevos' || !(c > 0)) return '';
+    return String(unidad === 'huevos' ? redondear(c / 30, 2) : c).replace('.', ',');
+  }
+  const leerPrecio = s => (String(s || '').trim() === '' ? NaN : Number(String(s).trim().replace(',', '.')));
+  function textoTotal() {
+    const c = Number(st.ventaCant) || 0, p = leerPrecio(st.ventaPrecio);
+    return c > 0 && Number.isFinite(p) ? `Total: <b>$${esc(formatoNumero(redondear(c * p, 2), 2))}</b>` : 'El total se calcula solo';
   }
 
   function htmlElegirLote() {
@@ -178,6 +204,7 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
   async function elegirTipo(tipo) {
     if (!st) return;
     st.tipo = tipo; st.existente = null; st.muestra = []; st.enfId = null; st.prodId = null; st.enfTxt = ''; st.prodTxt = ''; st.retiro = 0; st.ultimo = '';
+    if (tipo === 'venta') { st.ventaQue = 'huevos'; st.ventaUnidad = 'cubetas'; st.ventaCant = 0; st.ventaPrecio = precioSugerido('huevos', 'cubetas'); }
     try { await cargarLote(); } catch (e) { st.registros = []; st.vacunas = []; }
     if (!App.hojaAbierta()) return;
     poner(TIPOS.find(t => t.id === tipo).texto, htmlValor());
@@ -216,6 +243,10 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
         const d = { enfermedad: txt('reg-enfermedad'), tratamiento: txt('reg-tratamiento'), retiroDias: num('reg-retiro') };
         const u = txt('reg-ultimo'); if (u && u !== hoyLocal()) d.ultimoDia = u;
         return d;
+      }
+      case 'venta': {
+        const que = st.ventaQue, unidad = que === 'aves' ? 'aves' : st.ventaUnidad, cantidad = num('reg-valor'), precio = leerPrecio(txt('reg-precio'));
+        return { que, unidad, cantidad, precio, total: Number.isFinite(cantidad) && Number.isFinite(precio) ? redondear(cantidad * precio, 2) : NaN };
       }
     }
     return {};
@@ -371,6 +402,17 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
   const recordarSanidad = () => { st.enfTxt = txt('reg-enfermedad'); st.prodTxt = txt('reg-tratamiento'); st.retiro = num('reg-retiro') || 0; st.ultimo = txt('reg-ultimo'); };
   ACCIONES['reg-enf'] = el => { recordarSanidad(); const id = el.dataset.id; st.enfId = st.enfId === id ? null : id; st.prodId = null; st.prodTxt = ''; poner('Sanidad', htmlValor()); };
   ACCIONES['reg-prod'] = el => { recordarSanidad(); const id = el.dataset.id; st.prodId = st.prodId === id ? null : id; poner('Sanidad', htmlValor()); };
+  /* Venta: cambiar qué o cómo se vendió conserva la cantidad y propone el precio de Ajustes. */
+  const recordarVenta = () => { const c = num('reg-valor'); st.ventaCant = Number.isFinite(c) ? c : 0; st.ventaPrecio = txt('reg-precio'); };
+  const repintarVenta = (que, unidad) => {
+    recordarVenta();
+    const antes = precioSugerido(st.ventaQue, st.ventaUnidad);
+    if (st.ventaPrecio === antes) st.ventaPrecio = precioSugerido(que, unidad); // solo si no lo cambió a mano
+    st.ventaQue = que; st.ventaUnidad = unidad;
+    poner('Venta', htmlValor());
+  };
+  ACCIONES['reg-venta-que'] = el => { if (st) repintarVenta(el.dataset.que, st.ventaUnidad || 'cubetas'); };
+  ACCIONES['reg-venta-unidad'] = el => { if (st) repintarVenta(st.ventaQue, el.dataset.unidad); };
   ACCIONES['reg-ave-limpiar'] = () => { st.muestra = []; poner('Peso', htmlValor()); };
   ACCIONES['reg-usar'] = el => {
     const i = $h('#reg-valor');
@@ -394,6 +436,13 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
     const c = App.hojaAbierta();
     if (c) c.querySelectorAll('[data-accion="reg-vacuna"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === st.vacunaId)));
   };
+
+  /* El total de la venta se actualiza al escribir. */
+  document.addEventListener('input', e => {
+    if (!st || st.tipo !== 'venta' || !e.target || !['reg-valor', 'reg-precio'].includes(e.target.id)) return;
+    recordarVenta();
+    const t = $h('.reg-venta-total'); if (t) t.innerHTML = textoTotal();
+  });
 
   return { abrir };
 })();

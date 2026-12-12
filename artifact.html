@@ -899,6 +899,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
   .tarjeta, .rep-tarjeta, .al-card, section > table { break-inside: avoid; }
   * { box-shadow: none !important; animation: none !important; transition: none !important; }
 }
+.reg-venta-btn { margin-top: 12px; }
 
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1828,8 +1829,14 @@ function mortalidadTotal(lote, registros, fecha) {
   return _suma(_delLote(lote, registros, 'mortalidad').filter(r => r.fecha <= fecha), 'cantidad');
 }
 
+/* Aves vendidas hasta `fecha` (registros de venta de aves). */
+function avesVendidas(lote, registros, fecha) {
+  return _suma(_delLote(lote, registros, 'venta').filter(r => r.fecha <= fecha && r.datos && r.datos.que === 'aves'), 'cantidad');
+}
+
+/* Vivas en el galpón: las que llegaron menos las muertas y las vendidas. */
 function avesVivas(lote, registros, fecha) {
-  return lote.avesInicio - mortalidadTotal(lote, registros, fecha);
+  return lote.avesInicio - mortalidadTotal(lote, registros, fecha) - avesVendidas(lote, registros, fecha);
 }
 
 function mortalidadPct(lote, registros, fecha) {
@@ -1960,6 +1967,15 @@ function validarRegistro(tipo, datos, lote, registros, fecha) {
         if (d.ultimoDia > _masDias(fecha, 30)) return no('El último día de tratamiento puede estar como mucho a 30 días');
       }
       break;
+    case 'venta': { // huevos (sueltos o en cubetas de 30) o aves vendidas, con su precio por unidad
+      const unidades = { huevos: ['huevos', 'cubetas'], aves: ['aves'] }[d.que];
+      if (!unidades) return no('Elige qué vendiste: huevos o aves');
+      if (d.unidad !== undefined && d.unidad !== null && !unidades.includes(d.unidad)) return no('La unidad de la venta no es válida');
+      if (!entero(d.cantidad) || Number(d.cantidad) < 1) return no('La cantidad vendida debe ser un número entero de 1 o más');
+      if (d.que === 'aves' && Number(d.cantidad) > avesVivas(lote, regs, fecha)) return no('No puedes vender más aves de las que tienes vivas');
+      if (!(Number.isFinite(Number(d.precio)) && Number(d.precio) >= 0) || d.precio === '' || d.precio === null) return no('El precio debe ser un número de 0 o más');
+      break;
+    }
     case 'plan': // labor del plan del ciclo (la crea Plan.marcarHecha)
       if (!texto(d.titulo)) return no('Falta el título de la labor');
       break;
@@ -2095,7 +2111,9 @@ function resumenReporte(lote, registros, desde, hasta, precios) {
     }
   }
   const ing = _repFin(ingreso), cos = _repFin(costoAlimento);
-  return { desde, hasta, dias, carne, viabilidad: _repFin(viab), conversion: _repFin(conv), produccion: _repFin(produccion),
+  const vs = en('venta'), ventas = vs.length ? _repR6(_suma(vs, 'total')) : null;
+  return { ventas, avesVendidas: _suma(vs.filter(r => r.datos && r.datos.que === 'aves'), 'cantidad'),
+    ventasMenosAlimento: ventas !== null && cos !== null ? _repR6(ventas - cos) : null, desde, hasta, dias, carne, viabilidad: _repFin(viab), conversion: _repFin(conv), produccion: _repFin(produccion),
     cubetas: _repFin(cubetas), pctPostura: _repFin(pct), mortalidad, alimentoKg: _repFin(alimentoKg) || 0,
     costoAlimento: cos, ingreso: ing, margen: ing !== null && cos !== null ? _repR6(ing - cos) : null };
 }
@@ -2140,7 +2158,8 @@ function textoReporte(resumen, lote, periodo, granja) {
     `Alimento: ${formatoNumero(Math.round((resumen.alimentoKg || 0) * 10) / 10)} kg`,
     `Costo de alimento: ${dinero(resumen.costoAlimento)}`,
     `Ingreso: ${dinero(resumen.ingreso)}`,
-    `Margen: ${dinero(resumen.margen)}`
+    `Margen: ${dinero(resumen.margen)}`,
+    ...(resumen.ventas === null || resumen.ventas === undefined ? [] : [`Ventas: ${dinero(resumen.ventas)}`, `Ventas menos alimento: ${dinero(resumen.ventasMenosAlimento)}`])
   ].join('\n');
 }
 
@@ -3850,7 +3869,7 @@ function alertaRetiroPlan(datos, hoy) {
 function alertaSinRegistro(datos, hoy, ahora) {
   if (ahora.getHours() < 18) return [];
   return _activos(datos.lotes)
-    .filter(l => !datos.registros.some(r => r.loteId === l.id && r.fecha === hoy && r.tipo !== 'plan'))
+    .filter(l => !datos.registros.some(r => r.loteId === l.id && r.fecha === hoy && r.tipo !== 'plan' && r.tipo !== 'venta'))
     .map(l => ({ id: 'sin-registro-' + l.id + '-' + hoy, tipo: 'sin-registro', gravedad: 'info', loteId: l.id,
       texto: l.nombre + ': aún no hay registros de hoy',
       accion: { etiqueta: 'Registrar', ruta: _rutaLote(l) } }));
@@ -4541,6 +4560,7 @@ const ESCENAS = {
   'reg-peso': _E('cielo', 'Gallina en la balanza', [100, 76, 0.5], [['p-balanza', 100, 138, 0.6]]),
   'reg-vacuna': _E('cielo', 'Vacuna aplicada', null, [['p-vacuna', 94, 104, 0.8], ['p-gota', 150, 60, 0.3]]),
   'reg-sanidad': _E('salvia', 'Gallina protegida', _IZQ, [['p-escudo', 142, 108, 0.5]]),
+  'reg-venta': _E('menta', 'Huevos y libreta de ventas', null, [['p-libreta', 124, 100, 0.62], ['p-huevo', 62, 134, 0.28], ['p-huevo', 86, 138, 0.28]]),
   /* Estados */
   'est-bienvenida': _E('menta', 'Gallina y pollito frente al galpón', [62, 128, 0.56], [['p-galpon', 118, 82, 0.66], ['p-pollito', 132, 152, 0.32]]),
   'est-sin-lotes': _E('cielo', 'Galpón esperando a sus aves', null, [['p-galpon', 96, 94, 0.88], ['p-pollito', 156, 152, 0.3]]),
@@ -5289,7 +5309,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   const n = x => (Number.isFinite(Number(x)) ? formatoNumero(Number(x)) : '—');
   const copia = o => JSON.parse(JSON.stringify(o));
   const TIPO = { mortalidad: ['Mortalidad', 'cruz'], alimento: ['Alimento', 'saco'], huevos: ['Huevos', 'huevo'],
-    peso: ['Peso', 'balanza'], vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Labor', 'hoja'] };
+    peso: ['Peso', 'balanza'], vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Labor', 'hoja'], venta: ['Venta', 'grafico'] };
 
   function valorReg(r) {
     const d = r.datos || {};
@@ -5303,6 +5323,10 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       case 'peso': return `${formatoPeso(d.gramos)} por ave${Number(d.muestra) > 1 ? ` (promedio de ${n(d.muestra)})` : ''}`;
       case 'vacuna': return d.nombre || 'Vacuna';
       case 'plan': return d.titulo || 'Labor del plan';
+      case 'venta': {
+        const u = { huevos: ['huevo', 'huevos'], cubetas: ['cubeta', 'cubetas'], aves: ['ave', 'aves'] }[d.unidad || d.que] || ['', ''];
+        return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? u[0] : u[1]} · $${formatoNumero(Number(d.total) || 0, 2)}`;
+      }
       case 'sanidad': return [d.enfermedad, d.tratamiento].filter(Boolean).join(' · ') + (Number(d.retiroDias) > 0 ? ` · retiro ${n(d.retiroDias)} días` : '');
     }
     return '';
@@ -7525,6 +7549,7 @@ const Registrar = (function () {
     { id: 'peso', texto: 'Peso', icono: 'balanza' },
     { id: 'vacuna', texto: 'Vacuna', icono: 'jeringa' },
     { id: 'sanidad', texto: 'Sanidad', icono: 'termo' },
+    { id: 'venta', texto: 'Venta', icono: 'grafico' }, // fila ancha debajo de la rejilla
   ];
   const CAUSAS = ['Enfermedad', 'Calor', 'Aplastamiento', 'Depredador', 'Desconocida'];
   const DIARIOS = ['alimento', 'huevos', 'mortalidad', 'peso'];
@@ -7550,8 +7575,9 @@ const Registrar = (function () {
     c.querySelector('.hoja-cuerpo').innerHTML = html;
   }
 
-  const htmlTipos = () => `<div class="hoja-rejilla">${TIPOS.map(t =>
-    `<button type="button" class="btn btn-secundario reg-tipo-btn" data-accion="reg-tipo" data-tipo="${t.id}">${Ilustracion(ilustracionDe('registro', t.id), { tamano: 'mini' })}<span class="btn-texto">${esc(t.texto)}</span></button>`).join('')}</div>`;
+  const htmlTipos = () => `<div class="hoja-rejilla">${TIPOS.filter(t => t.id !== 'venta').map(t =>
+    `<button type="button" class="btn btn-secundario reg-tipo-btn" data-accion="reg-tipo" data-tipo="${t.id}">${Ilustracion(ilustracionDe('registro', t.id), { tamano: 'mini' })}<span class="btn-texto">${esc(t.texto)}</span></button>`).join('')}</div>
+${Boton({ texto: 'Venta de huevos o aves', icono: 'grafico', variante: 'secundario', accion: 'reg-tipo', datos: { tipo: 'venta' }, clase: 'btn-ancho reg-venta-btn' })}`;
 
   const htmlSinLotes = () => `<div class="reg-vacio">
   <div class="vacia-ilustracion" aria-hidden="true">${Ilustracion(ilustracionDe('estado', 'sin-lotes'), { tamano: 'grande' })}</div>
@@ -7650,6 +7676,18 @@ const Registrar = (function () {
         `<div class="reg-campo"><label class="reg-etiqueta" for="reg-ultimo">Último día de tratamiento</label>
   <input class="reg-texto" id="reg-ultimo" type="date" value="${esc(st.ultimo || hoyLocal())}" min="${esc(lote().fechaLlegada || '')}" max="${esc(masDiasR(hoyLocal(), 30))}">
   <p class="reg-ayuda">El retiro se cuenta desde el último día que las aves reciben el producto.</p></div>`;
+    } else if (t === 'venta') {
+      /* Qué se vendió, cuánto y a qué precio por unidad; el total se calcula solo. */
+      const que = st.ventaQue, u = que === 'aves' ? 'aves' : st.ventaUnidad, nomU = { huevos: 'huevo', cubetas: 'cubeta', aves: 'ave' }[u];
+      const segQue = `<div class="segmento reg-unidades reg-unidades-2" role="group">${[['huevos', 'Huevos'], ['aves', 'Aves']].map(([id, n]) =>
+        `<button type="button" class="segmento-btn" data-accion="reg-venta-que" data-que="${id}" aria-pressed="${id === que}">${n}</button>`).join('')}</div>`;
+      campos = `<div class="reg-campo"><p class="reg-etiqueta">¿Qué vendiste?</p>${segQue}</div>` +
+        (que === 'huevos' ? `<div class="reg-campo"><p class="reg-etiqueta">¿Cómo los vendiste?</p>${segUnidad('reg-venta-unidad', [['cubetas', 'Cubetas de 30'], ['huevos', 'Huevos sueltos']], u)}</div>` : '') +
+        campo(que === 'aves' ? 'Aves vendidas' : u === 'cubetas' ? 'Cubetas vendidas' : 'Huevos vendidos',
+          Contador({ id: 'reg-valor', valor: st.ventaCant || 0, min: 0, max: que === 'aves' && vivas >= 1 ? vivas : null, paso: 1, etiqueta: 'Cantidad vendida' })) +
+        `<div class="reg-campo"><label class="reg-etiqueta" for="reg-precio">Precio por ${nomU} ($)</label>
+  <input class="reg-texto num" id="reg-precio" type="text" inputmode="decimal" autocomplete="off" value="${esc(st.ventaPrecio)}" placeholder="Ej. 3,50">
+  <p class="reg-ayuda reg-venta-total" aria-live="polite">${textoTotal()}</p></div>`;
     }
     return `${htmlLote()}
 ${campos}
@@ -7659,6 +7697,18 @@ ${campos}
   ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-atras' })}
   ${Boton({ texto: guardar, variante: 'primario', accion: 'reg-guardar', clase: 'reg-guardar' })}
 </div>`;
+  }
+
+  /* Precio sugerido desde Ajustes (precio de la cubeta); un huevo suelto vale la cubeta / 30. */
+  function precioSugerido(que, unidad) {
+    const c = Number(App.estado.granja && App.estado.granja.precios && App.estado.granja.precios.cubeta);
+    if (que !== 'huevos' || !(c > 0)) return '';
+    return String(unidad === 'huevos' ? redondear(c / 30, 2) : c).replace('.', ',');
+  }
+  const leerPrecio = s => (String(s || '').trim() === '' ? NaN : Number(String(s).trim().replace(',', '.')));
+  function textoTotal() {
+    const c = Number(st.ventaCant) || 0, p = leerPrecio(st.ventaPrecio);
+    return c > 0 && Number.isFinite(p) ? `Total: <b>$${esc(formatoNumero(redondear(c * p, 2), 2))}</b>` : 'El total se calcula solo';
   }
 
   function htmlElegirLote() {
@@ -7689,6 +7739,7 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
   async function elegirTipo(tipo) {
     if (!st) return;
     st.tipo = tipo; st.existente = null; st.muestra = []; st.enfId = null; st.prodId = null; st.enfTxt = ''; st.prodTxt = ''; st.retiro = 0; st.ultimo = '';
+    if (tipo === 'venta') { st.ventaQue = 'huevos'; st.ventaUnidad = 'cubetas'; st.ventaCant = 0; st.ventaPrecio = precioSugerido('huevos', 'cubetas'); }
     try { await cargarLote(); } catch (e) { st.registros = []; st.vacunas = []; }
     if (!App.hojaAbierta()) return;
     poner(TIPOS.find(t => t.id === tipo).texto, htmlValor());
@@ -7727,6 +7778,10 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
         const d = { enfermedad: txt('reg-enfermedad'), tratamiento: txt('reg-tratamiento'), retiroDias: num('reg-retiro') };
         const u = txt('reg-ultimo'); if (u && u !== hoyLocal()) d.ultimoDia = u;
         return d;
+      }
+      case 'venta': {
+        const que = st.ventaQue, unidad = que === 'aves' ? 'aves' : st.ventaUnidad, cantidad = num('reg-valor'), precio = leerPrecio(txt('reg-precio'));
+        return { que, unidad, cantidad, precio, total: Number.isFinite(cantidad) && Number.isFinite(precio) ? redondear(cantidad * precio, 2) : NaN };
       }
     }
     return {};
@@ -7882,6 +7937,17 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
   const recordarSanidad = () => { st.enfTxt = txt('reg-enfermedad'); st.prodTxt = txt('reg-tratamiento'); st.retiro = num('reg-retiro') || 0; st.ultimo = txt('reg-ultimo'); };
   ACCIONES['reg-enf'] = el => { recordarSanidad(); const id = el.dataset.id; st.enfId = st.enfId === id ? null : id; st.prodId = null; st.prodTxt = ''; poner('Sanidad', htmlValor()); };
   ACCIONES['reg-prod'] = el => { recordarSanidad(); const id = el.dataset.id; st.prodId = st.prodId === id ? null : id; poner('Sanidad', htmlValor()); };
+  /* Venta: cambiar qué o cómo se vendió conserva la cantidad y propone el precio de Ajustes. */
+  const recordarVenta = () => { const c = num('reg-valor'); st.ventaCant = Number.isFinite(c) ? c : 0; st.ventaPrecio = txt('reg-precio'); };
+  const repintarVenta = (que, unidad) => {
+    recordarVenta();
+    const antes = precioSugerido(st.ventaQue, st.ventaUnidad);
+    if (st.ventaPrecio === antes) st.ventaPrecio = precioSugerido(que, unidad); // solo si no lo cambió a mano
+    st.ventaQue = que; st.ventaUnidad = unidad;
+    poner('Venta', htmlValor());
+  };
+  ACCIONES['reg-venta-que'] = el => { if (st) repintarVenta(el.dataset.que, st.ventaUnidad || 'cubetas'); };
+  ACCIONES['reg-venta-unidad'] = el => { if (st) repintarVenta(st.ventaQue, el.dataset.unidad); };
   ACCIONES['reg-ave-limpiar'] = () => { st.muestra = []; poner('Peso', htmlValor()); };
   ACCIONES['reg-usar'] = el => {
     const i = $h('#reg-valor');
@@ -7905,6 +7971,13 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
     const c = App.hojaAbierta();
     if (c) c.querySelectorAll('[data-accion="reg-vacuna"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === st.vacunaId)));
   };
+
+  /* El total de la venta se actualiza al escribir. */
+  document.addEventListener('input', e => {
+    if (!st || st.tipo !== 'venta' || !e.target || !['reg-valor', 'reg-precio'].includes(e.target.id)) return;
+    recordarVenta();
+    const t = $h('.reg-venta-total'); if (t) t.innerHTML = textoTotal();
+  });
 
   return { abrir };
 })();
@@ -7966,8 +8039,11 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       t('Conversión', 'balanza', s.conversion === null ? null : Math.round(s.conversion * 100) / 100, 'kg/kg',
         s.carne ? 'Alimento ÷ peso en pie' : 'Alimento ÷ kg de huevo'),
       t('Costo de alimento', 'saco', dinero(s.costoAlimento), '', s.costoAlimento === null ? 'Falta el precio o el alimento' : `${formatoNumero(r1(s.alimentoKg))} kg`),
-      t('Ingreso', 'huevo', dinero(s.ingreso), '', s.ingreso === null ? 'Falta el precio o la producción' : s.carne ? 'Peso en pie × precio del kg' : 'Cubetas vendidas × precio'),
-      t('Margen', 'grafico', dinero(s.margen), '', 'Ingreso − alimento')
+      t('Ingreso', 'huevo', dinero(s.ingreso), '', s.ingreso === null ? 'Falta el precio o la producción' : s.carne ? 'Estimado: peso en pie × precio del kg' : 'Estimado: cubetas × precio'),
+      t('Margen', 'grafico', dinero(s.margen), '', 'Ingreso − alimento'),
+      ...(s.ventas === null || s.ventas === undefined ? [] : [
+        t('Ventas', 'huevo', dinero(s.ventas), '', s.avesVendidas ? `Lo que anotaste · ${formatoNumero(s.avesVendidas)} aves` : 'Lo que anotaste como venta'),
+        t('Ventas − alimento', 'grafico', dinero(s.ventasMenosAlimento), '', s.ventasMenosAlimento === null ? 'Falta el precio del alimento' : 'Lo que te queda tras el alimento')])
     ].join('');
   }
 

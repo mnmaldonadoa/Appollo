@@ -190,7 +190,7 @@ function alertaRetiroPlan(datos, hoy) {
 function alertaSinRegistro(datos, hoy, ahora) {
   if (ahora.getHours() < 18) return [];
   return _activos(datos.lotes)
-    .filter(l => !datos.registros.some(r => r.loteId === l.id && r.fecha === hoy && r.tipo !== 'plan'))
+    .filter(l => !datos.registros.some(r => r.loteId === l.id && r.fecha === hoy && r.tipo !== 'plan' && r.tipo !== 'venta'))
     .map(l => ({ id: 'sin-registro-' + l.id + '-' + hoy, tipo: 'sin-registro', gravedad: 'info', loteId: l.id,
       texto: l.nombre + ': aún no hay registros de hoy',
       accion: { etiqueta: 'Registrar', ruta: _rutaLote(l) } }));

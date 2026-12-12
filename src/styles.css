@@ -886,3 +886,4 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
   .tarjeta, .rep-tarjeta, .al-card, section > table { break-inside: avoid; }
   * { box-shadow: none !important; animation: none !important; transition: none !important; }
 }
+.reg-venta-btn { margin-top: 12px; }

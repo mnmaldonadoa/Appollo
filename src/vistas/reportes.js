@@ -53,8 +53,11 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       t('Conversión', 'balanza', s.conversion === null ? null : Math.round(s.conversion * 100) / 100, 'kg/kg',
         s.carne ? 'Alimento ÷ peso en pie' : 'Alimento ÷ kg de huevo'),
       t('Costo de alimento', 'saco', dinero(s.costoAlimento), '', s.costoAlimento === null ? 'Falta el precio o el alimento' : `${formatoNumero(r1(s.alimentoKg))} kg`),
-      t('Ingreso', 'huevo', dinero(s.ingreso), '', s.ingreso === null ? 'Falta el precio o la producción' : s.carne ? 'Peso en pie × precio del kg' : 'Cubetas vendidas × precio'),
-      t('Margen', 'grafico', dinero(s.margen), '', 'Ingreso − alimento')
+      t('Ingreso', 'huevo', dinero(s.ingreso), '', s.ingreso === null ? 'Falta el precio o la producción' : s.carne ? 'Estimado: peso en pie × precio del kg' : 'Estimado: cubetas × precio'),
+      t('Margen', 'grafico', dinero(s.margen), '', 'Ingreso − alimento'),
+      ...(s.ventas === null || s.ventas === undefined ? [] : [
+        t('Ventas', 'huevo', dinero(s.ventas), '', s.avesVendidas ? `Lo que anotaste · ${formatoNumero(s.avesVendidas)} aves` : 'Lo que anotaste como venta'),
+        t('Ventas − alimento', 'grafico', dinero(s.ventasMenosAlimento), '', s.ventasMenosAlimento === null ? 'Falta el precio del alimento' : 'Lo que te queda tras el alimento')])
     ].join('');
   }
 
