@@ -80,11 +80,13 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     return { serieReal: real, serieEstandar: est, etiquetas: dias.map(ddmm) };
   }
 
+  /* «Cada día: retira…» -> «Retira…»: el encabezado «Rutina de hoy» ya dice cuándo. */
+  const tituloRutina = t => { const m = String(t).match(/^cada (día|semana)\s*:\s*/i); const r = m ? t.slice(m[0].length) : t; return r.charAt(0).toUpperCase() + r.slice(1); };
   const celda = (t, html, ancho) => `<div class="ini-celda${ancho ? ' ini-ancha' : ''}" data-t="${t}">${html}</div>`;
   const kg = x => (x === null ? '—' : formatoNumero(r1(x)) + ' kg');
 
   function construir(d) {
-    const { activos, sel, ms, a, alertas, hoy, alt, sinPlan } = d;
+    const { activos, sel, ms, a, alertas, hoy, alt, sinPlan, rutina, sinRegistro } = d;
     const g = App.estado.granja || {};
     const uno = sel !== 'todos' ? ms[0] : null;
     const selector = activos.length > 1 ? `<div class="ini-selector" role="group" aria-label="Ver lote">${[{ id: 'todos', nombre: 'Todos' }].concat(activos).map(l =>
@@ -105,6 +107,19 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const rapidos = [{ tipo: 'mortalidad', texto: 'Muertes' }, a.postura ? { tipo: 'huevos', texto: 'Huevos' } : { tipo: 'peso', texto: 'Peso' }, { tipo: 'alimento', texto: 'Alimento' }];
     const registro = `<div class="ini-celda ini-ancha" data-t="registro"><h2 class="ini-sub">Anotar hoy</h2><div class="ini-rapidos">${rapidos.map(r =>
       `<button type="button" class="btn btn-secundario ini-rapido ini-rapido-${r.tipo}" data-accion="ini-registrar" data-tipo="${r.tipo}">${Ilustracion(ilustracionDe('registro', r.tipo), { tamano: 'mini' })}<span class="btn-texto">${r.texto}</span></button>`).join('')}</div></div>`;
+    /* Rutina de hoy: las labores de cada día y de cada semana, con casillas (no son avisos). */
+    const nomLote = id => { const l = activos.find(x => x.id === id); return l ? l.nombre || 'Lote' : 'Lote'; };
+    const hechas = rutina.filter(r => r.hecha).length;
+    const rutinaHTML = rutina.length ? `<div class="ini-celda ini-ancha" data-t="rutina"><article class="tarjeta ini-rutina">
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion('man-registros', { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Rutina de hoy</h2><span class="chip${hechas === rutina.length ? ' chip-verde' : ''}">${formatoNumero(hechas)} de ${formatoNumero(rutina.length)}</span></header>
+    <div class="plan-items">${rutina.map(r => `<label class="plan-item ini-rutina-item"><input type="checkbox" data-accion="ini-rutina" data-id="${esc(r.tareaId)}" ${r.hecha ? 'checked' : ''}>
+      <span class="plan-caja" aria-hidden="true"></span><span class="plan-item-texto"><span class="plan-item-t">${esc(tituloRutina(r.titulo))}</span>${sel === 'todos' && activos.length > 1 ? `<span class="plan-item-d">${esc(nomLote(r.loteId))}</span>` : ''}</span></label>`).join('')}</div>
+  </article></div>` : '';
+    /* Desde las 18:00 sin nada anotado hoy: un recordatorio claro arriba de «Para hoy». */
+    const recordatorio = sinRegistro ? `<div class="ini-celda ini-ancha" data-t="recordatorio"><article class="tarjeta tarjeta-ambar ini-recordatorio">
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion('reg-huevos', { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Anota lo de hoy</h2></header>
+    <p class="ini-aviso-texto">Aún no anotaste nada hoy. Toma un minuto: muertes, ${a.postura ? 'huevos' : 'peso'} y alimento.</p>
+    ${Boton({ texto: 'Anotar ahora', icono: 'mas', variante: 'primario', accion: 'ini-anotar', clase: 'btn-ancho' })}</article></div>` : '';
     /* Para hoy: estado del lote y, como mucho, los 3 avisos más urgentes. El resto, en Alertas. */
     const est = a.estado || (alertas.length ? (rojas ? 'rojo' : 'ambar') : 'verde');
     const top = alertas.slice(0, 3);
@@ -131,11 +146,13 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <p class="ini-aviso-texto">${esc(sinPlan.nombre || 'Lote')}: elige las vacunas y labores que quieres que Appollo te recuerde.</p>
     <div class="ini-aviso-botones">${Boton({ texto: 'Elegir tareas', icono: 'sig', variante: 'primario', accion: 'ini-elegir-plan', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}
     ${Boton({ texto: 'Ahora no', variante: 'secundario', accion: 'ini-plan-despues', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}</div></article></div>` : ''}
+  ${recordatorio}
   ${registro}
   ${pendientes}
   ${celda('aves', Tarjeta({ titulo: 'Aves vivas', ilustracion: ilustracionDe('genetica', uno ? uno.l.genetica : null), cifra: a.vivas, pie: `de ${formatoNumero(a.inicio)} al llegar` }))}
   ${celda('mortalidad', Tarjeta({ titulo: 'Mortalidad', ilustracion: 'reg-mortalidad', cifra: r1(a.mortPct), unidad: a.mortPct === null ? '' : '%', pie: `Hoy: ${formatoNumero(a.muertesHoy)} ${a.muertesHoy === 1 ? 'ave' : 'aves'}` }))}
   ${celda('produccion', prod, true)}
+  ${rutinaHTML}
   <details class="ini-celda ini-ancha plegable ini-mas" data-t="mas-numeros"><summary>Ver más números</summary><div class="ini-rejilla">
   ${celda('alimento', Tarjeta({ titulo: 'Alimento de hoy', ilustracion: 'reg-alimento', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }), true)}
   ${celda('rendimiento', Tarjeta({ titulo: 'Rendimiento vs estándar', ilustracion: 'man-registros', cifra: r1(a.rend), unidad: a.rend === null ? '' : '%',
@@ -170,9 +187,13 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const ms = elegidos.map(l => metricas(l, registros, vacunasPlan, hoy, alt));
     let alertas = [];
     try { alertas = generarAlertas({ lotes, registros, vacunasPlan, inventario, planTareas, granja: App.estado.granja }, new Date()); } catch (e) { alertas = []; }
-    alertas = alertas.filter(x => x.gravedad !== 'info' && (sel === 'todos' || !x.loteId || x.loteId === sel));
+    const delSel = x => sel === 'todos' || !x.loteId || x.loteId === sel;
+    const sinRegistro = alertas.some(x => x.tipo === 'sin-registro' && delSel(x));
+    alertas = alertas.filter(x => x.gravedad !== 'info' && delSel(x));
+    let rutina = [];
+    try { rutina = rutinaDeHoy({ lotes, planTareas }, hoy).filter(delSel); } catch (e) { rutina = []; }
     if (!raiz.isConnected) return;
-    raiz.innerHTML = construir({ activos, sel, ms, a: agregado(ms), alertas, hoy, alt, sinPlan: loteSinPlan(elegidos, planTareas) });
+    raiz.innerHTML = construir({ activos, sel, ms, a: agregado(ms), alertas, hoy, alt, sinPlan: loteSinPlan(elegidos, planTareas), rutina, sinRegistro });
     ultimo = raiz.innerHTML;
     raiz.querySelectorAll('[data-t] .tarjeta-cifra[data-cifra]').forEach(el => {
       const t = el.closest('[data-t]').dataset.t, clave = sel + ':' + t, meta = Number(el.dataset.cifra);
@@ -185,6 +206,19 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
   ACCIONES['ini-elegir-plan'] = el => { marcarAvisado(el.dataset.id); ultimo = ''; App.ir('#/lote/' + encodeURIComponent(el.dataset.id) + '/plan'); };
   ACCIONES['ini-plan-despues'] = el => { marcarAvisado(el.dataset.id); ultimo = ''; App.refrescar(); };
+
+  ACCIONES['ini-anotar'] = () => { if (typeof Registrar !== 'undefined') Registrar.abrir(); };
+  /* Casilla de la rutina: marcar guarda la labor de hoy (con Deshacer); desmarcar la quita. */
+  ACCIONES['ini-rutina'] = async el => {
+    const id = el.dataset.id, marcar = el.checked;
+    el.disabled = true;
+    let r;
+    try { r = marcar ? await Plan.marcarHecha(id) : await Plan.desmarcarHecha(id, hoyLocal()); } catch (e) { r = { mensaje: 'No se pudo guardar. Intenta de nuevo.' }; }
+    if (typeof r !== 'function') { el.checked = !marcar; el.disabled = false; App.toast((r && r.mensaje) || 'No se pudo guardar'); return; }
+    vibrar(20);
+    ultimo = ''; App.refrescar(); App.actualizarAlertas();
+    App.toast(marcar ? 'Hecho' : 'Desmarcada', { deshacer: async () => { await r(); ultimo = ''; App.refrescar(); App.actualizarAlertas(); } });
+  };
 
   ACCIONES['ini-registrar'] = el => { if (typeof Registrar !== 'undefined') Registrar.abrir(el.dataset.tipo); };
 

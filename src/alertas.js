@@ -96,13 +96,32 @@ function alertaRetiro(datos, hoy) {
 /* 'YYYY-MM-DD' -> 'DD/MM' (puro, sin DOM). */
 const _ddmm = f => f.slice(8, 10) + '/' + f.slice(5, 7);
 
+/* Rutina: labores de cada día o de cada semana. No salen como alertas (serían decenas el primer día): van a la tarjeta
+   «Rutina de hoy» del Inicio, con casillas. Los químicos que van en las aves (enAves) siguen avisando porque llevan retiro;
+   los de instalaciones (pediluvio, cebos) son rutina. */
+function esRutina(t) {
+  return !!t && !(t.quimico && t.quimico.enAves) && [1, 7].includes(Number(t.cadaDias));
+}
+
+/* -> [{tareaId, loteId, titulo, hecha}] de lotes activos: rutina activa que toca hoy o está atrasada, o que ya se hizo hoy. */
+function rutinaDeHoy(datos, hoy) {
+  const activos = new Set(_activos(datos.lotes).map(l => l.id)), out = [];
+  for (const t of datos.planTareas || []) {
+    if (!activos.has(t.loteId) || t.estado !== 'activa' || !esRutina(t)) continue;
+    const hecha = (t.hechas || []).some(h => h.fecha === hoy);
+    const est = estadoTarea(t, hoy);
+    if (hecha || est === 'hoy' || est === 'atrasada') out.push({ tareaId: t.id, loteId: t.loteId, titulo: t.titulo, hecha });
+  }
+  return out;
+}
+
 /* Labores del plan del ciclo. Atrasadas: UNA alerta ámbar por lote («N labores atrasadas · lote», sin Hecho) para no
    tapar las rojas; hoy -> ámbar y próxima en 1-7 días -> info, una por tarea (llevan tareaId para el botón Hecho). */
 function alertaPlan(datos, hoy) {
   const out = [], activos = new Map(_activos(datos.lotes).map(l => [l.id, l])), atrasadas = new Map();
   for (const t of datos.planTareas || []) {
     const l = activos.get(t.loteId);
-    if (!l) continue;
+    if (!l || esRutina(t)) continue;
     const est = estadoTarea(t, hoy);
     if (est !== 'atrasada' && est !== 'hoy' && est !== 'proxima') continue;
     const f = proximaFecha(t, hoy);
@@ -156,7 +175,7 @@ function alertaRetiroPlan(datos, hoy) {
 function alertaSinRegistro(datos, hoy, ahora) {
   if (ahora.getHours() < 18) return [];
   return _activos(datos.lotes)
-    .filter(l => !datos.registros.some(r => r.loteId === l.id && r.fecha === hoy))
+    .filter(l => !datos.registros.some(r => r.loteId === l.id && r.fecha === hoy && r.tipo !== 'plan'))
     .map(l => ({ id: 'sin-registro-' + l.id + '-' + hoy, tipo: 'sin-registro', gravedad: 'info', loteId: l.id,
       texto: l.nombre + ': aún no hay registros de hoy',
       accion: { etiqueta: 'Registrar', ruta: _rutaLote(l) } }));

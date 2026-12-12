@@ -827,3 +827,9 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .mas-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r); background: var(--superficie); }
 .mas-ic .ic { width: 30px; height: 30px; }
 .mas-menta { background: var(--t-menta); } .mas-cielo { background: var(--t-cielo); } .mas-durazno { background: var(--t-durazno); } .mas-lila { background: var(--t-lila); }
+
+/* Rutina de hoy (Inicio): casillas de las labores diarias y semanales; el texto va en peso normal para leer sin cansar. */
+.ini-rutina .plan-items { display: grid; gap: 8px; }
+.ini-rutina .plan-item-t { font-weight: 400; }
+.ini-rutina-item:has(input:checked) .plan-item-t { text-decoration: line-through; text-decoration-thickness: 2px; }
+.ini-recordatorio .btn { margin-top: 12px; }

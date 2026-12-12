@@ -95,7 +95,7 @@ as = gen({ planTareas: [tar('t1', { fechaBase: '2026-10-30' }), tar('t1b', { fec
   { ...tar('o1', { fechaBase: '2026-10-30' }), loteId: 'L2' }], lotes: [lote, { ...lote, id: 'L2', nombre: 'B' }] });
 p = de(as, 'plan');
 assert.strictEqual(p.map(a => a.id).join(), 'plan-atrasadas-L1,plan-atrasadas-L2');
-assert.strictEqual(p[0].texto, '3 labores atrasadas · A'); assert.strictEqual(p[1].texto, '1 labor atrasada · B');
+assert.strictEqual(p[0].texto, '2 labores atrasadas · A', 'la rutina semanal (t1c) no cuenta'); assert.strictEqual(p[1].texto, '1 labor atrasada · B');
 assert.strictEqual(p[1].accion.ruta, '#/lote/L2/plan');
 assert.ok(p.every(a => a.gravedad === 'ambar'));
 // única sin hastaDia que pasó 30 días sin hacerse: omitida, ya no se acumula
@@ -176,4 +176,22 @@ assert.strictEqual(de(as, 'etiqueta')[0].texto, 'Aplicaste Amprolin el 21/10: re
 as = c.generarAlertas({ ...base({ planTareas: [amp('e8')] }), lotes: [{ ...lote, estado: 'cerrado' }] }, dia(10));
 assert.strictEqual(de(as, 'etiqueta').length, 0, 'lote cerrado');
 assert.strictEqual(c.alertaEtiqueta(base(), HOY).length, 0, 'sin planTareas');
+
+// Rutina (cada día / cada semana, sin químico): fuera de las alertas; va a «Rutina de hoy» en Inicio
+as = gen({ planTareas: [tar('ru1', { cadaDias: 1 }), tar('ru7', { cadaDias: 7 }), tar('ru14', { cadaDias: 14 }),
+  tar('rq7', { cadaDias: 7, quimico: { tipo: 'Antiparasitario', ingredienteActivo: 'x', enAves: true } })] });
+assert.strictEqual(de(as, 'plan').map(a => a.id).sort().join(), 'plan-rq7,plan-ru14', 'diaria y semanal no salen; quincenal y químico sí');
+as = gen({ planTareas: [tar('ra', { cadaDias: 1, fechaBase: '2026-11-01' })] });
+assert.strictEqual(de(as, 'plan').length, 0, 'rutina atrasada tampoco suma atrasadas');
+assert.ok(c.esRutina({ cadaDias: 1 }) && c.esRutina({ cadaDias: 7 }) && !c.esRutina({ cadaDias: 14 }) && !c.esRutina({ cadaDias: 7, quimico: { enAves: true } }) && c.esRutina({ cadaDias: 7, quimico: {} }) && !c.esRutina({}));
+let rut = c.rutinaDeHoy(base({ planTareas: [tar('ru1', { cadaDias: 1 }), tar('ru7', { cadaDias: 7, fechaBase: '2026-10-31' }),
+  tar('rh', { cadaDias: 1, hechas: [{ fecha: HOY }] }), tar('rq', { cadaDias: 1, estado: 'quitada' }), tar('u1')] }), HOY);
+assert.strictEqual(rut.map(r => r.tareaId + ':' + r.hecha).join(), 'ru1:false,ru7:false,rh:true', 'hoy, atrasada y hecha hoy; sin quitadas ni únicas');
+assert.strictEqual(rut[0].loteId, 'L1'); assert.strictEqual(rut[0].titulo, 'Desparasitar');
+rut = c.rutinaDeHoy({ ...base({ planTareas: [tar('ru1', { cadaDias: 1 })] }), lotes: [{ ...lote, estado: 'cerrado' }] }, HOY);
+assert.strictEqual(rut.length, 0, 'lote cerrado');
+assert.strictEqual(c.rutinaDeHoy(base(), HOY).length, 0, 'sin planTareas');
+// la rutina marcada (registro tipo plan) no cuenta como «ya anotaste hoy»
+as = c.generarAlertas(base({ registros: [reg('plan', HOY, { tareaId: 'ru1', titulo: 'x' })] }), dia(19));
+assert.strictEqual(de(as, 'sin-registro').length, 1);
 console.log('alertas.test.js OK');
