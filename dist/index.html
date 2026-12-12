@@ -563,7 +563,9 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .al-ambar { background: var(--t-durazno); --secundario: var(--texto); }
 .al-rojo .chip, .al-ambar .chip { color: var(--texto); }
 .al-texto { font-weight: 700; overflow-wrap: anywhere; }
-.al-botones { display: grid; gap: 8px; }
+.al-botones { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+.al-luego { margin-top: 12px; }
+.al-luego[open] > .al-lista { margin-top: 4px; }
 .inv-grupo { display: grid; gap: 8px; }
 .inv-grupo .seccion-titulo { align-items: center; }
 .inv-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 12px 12px 14px; border-radius: var(--r); background: var(--superficie); border: 2px solid var(--linea); }
@@ -807,6 +809,46 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .pc-etq-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .pc-etq-fila.pc-etq-una { grid-template-columns: minmax(0, 1fr); }
 .pc-etq .reg-texto { min-width: 0; width: 100%; }
+
+/* ---------- Uso sencillo: Inicio «Hoy», plegables y menú Más en botones grandes ---------- */
+/* Patrón tomado de las apps de granja mejor valoradas: lo diario a un toque en la primera pantalla, lo demás plegado. */
+.ini-sub { margin: 0 0 8px; font-family: var(--f-texto); font-size: 1rem; font-weight: 700; color: var(--secundario); letter-spacing: 0; }
+.ini-rapidos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ini-rapido { flex-direction: column; gap: 6px; min-height: 112px; padding: 12px 6px; border-radius: var(--r); border: 0; color: var(--texto); }
+.ini-rapido .btn-texto { font-size: 1.05rem; font-weight: 800; }
+.ini-rapido-mortalidad { background: var(--t-lila); }
+.ini-rapido-huevos { background: var(--t-durazno); }
+.ini-rapido-peso { background: var(--t-cielo); }
+.ini-rapido-alimento { background: var(--t-menta); }
+.ini-hoy { display: grid; gap: 12px; }
+.ini-pend-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ini-pend { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius: var(--r); background: var(--superficie); color: var(--texto); text-decoration: none; }
+.ini-pend:active { transform: scale(var(--presion)); }
+.ini-pend:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.ini-pend-il { flex: none; }
+.ini-pend-texto { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.ini-pend-ir { flex: none; font-size: 1.5rem; font-weight: 800; color: var(--secundario); }
+.ini-ver-alertas { text-decoration: none; }
+.plegable { border-radius: var(--r); }
+.plegable > summary { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 4px; font-weight: 700; color: var(--ok); cursor: pointer; list-style: none; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary::before { content: "›"; display: inline-block; font-size: 1.4rem; line-height: 1; transition: transform var(--t-toque) var(--curva); }
+.plegable[open] > summary::before { transform: rotate(90deg); }
+.plegable > summary:active { background-color: var(--superficie-2); border-radius: var(--r-s); }
+.plegable > summary .num { margin-left: 4px; color: var(--secundario); }
+.ini-mas[open] > .ini-rejilla { margin-top: 4px; }
+.pc-info > summary { font-size: 1rem; }
+.pc-info[open] { display: grid; gap: 8px; }
+.dl-hist-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dl-corregir { flex: none; padding-inline: 18px; }
+.dl-corregir[aria-pressed="true"] { border-color: var(--ok); background: var(--primario-suave); }
+.dl-historial:not(.dl-corrigiendo) .dl-borrar { display: none; }
+.mas-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mas-btn { flex-direction: column; gap: 8px; min-height: 132px; border: 0; border-radius: var(--r); color: var(--texto); }
+.mas-btn .btn-texto { font-size: 1.1rem; font-weight: 800; }
+.mas-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r); background: var(--superficie); }
+.mas-ic .ic { width: 30px; height: 30px; }
+.mas-menta { background: var(--t-menta); } .mas-cielo { background: var(--t-cielo); } .mas-durazno { background: var(--t-durazno); } .mas-lila { background: var(--t-lila); }
 
 </style>
 </head>
@@ -4736,7 +4778,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 </script>
 <script>
 /* =========================================================================
-   APPOLLO · Vista "Alertas": lista por gravedad con acción grande; las vacunas se marcan hechas aquí.
+   APPOLLO · Vista "Alertas": lo urgente y lo de hoy a la vista, lo informativo plegado; las vacunas se marcan hechas aquí.
    ========================================================================= */
 var VISTAS = window.VISTAS || (window.VISTAS = {});
 var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
@@ -4776,9 +4818,14 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       return `<section class="pantalla pantalla-vacia"><div class="vacia-ilustracion" aria-hidden="true">${Ilustracion(ilustracionDe('estado', 'sin-alertas'), { tamano: 'grande' })}</div>
   <h1>Todo en orden</h1><p class="pantalla-texto">No hay nada pendiente. Tus aves y tu inventario van bien.</p></section>`;
     }
+    /* Lo urgente y lo de hoy, a la vista; lo informativo (próximos días, cambios de fase) queda plegado. */
+    const ya = lista.filter(a => a.gravedad !== 'info'), luego = lista.filter(a => a.gravedad === 'info');
+    const plegado = luego.length ? `<details class="plegable al-luego"${ya.length ? '' : ' open'}><summary>Más adelante <span class="num">${formatoNumero(luego.length)}</span></summary>
+  <ul class="al-lista">${luego.map(tarjeta).join('')}</ul></details>` : '';
     return `<section class="pantalla"><h1>Alertas</h1>
-  <p class="pantalla-texto">${formatoNumero(lista.length)} ${lista.length === 1 ? 'aviso' : 'avisos'}, primero lo más urgente.</p>
-  <ul class="al-lista">${lista.map(tarjeta).join('')}</ul></section>`;
+  <p class="pantalla-texto">${ya.length ? `${formatoNumero(ya.length)} para hoy, primero lo más urgente.` : 'Nada urgente hoy.'}</p>
+  ${ya.length ? `<ul class="al-lista">${ya.map(tarjeta).join('')}</ul>` : ''}
+  ${plegado}</section>`;
   };
 
   /* Foco: tras redibujar (Hecho, Deshacer) vuelve al mismo data-accion/data-id; si esa tarjeta ya no está, a la primera
@@ -4933,15 +4980,15 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 </script>
 <script>
 /* =========================================================================
-   APPOLLO · Detalle de lote: pestañas Resumen (gráfica real vs proyectado, historial con Borrar + Deshacer,
-   calendario de vacunas con Marcar aplicada + Deshacer, Cerrar / Reabrir / Borrar lote) y Plan del ciclo (planCiclo.js).
+   APPOLLO · Detalle de lote: pestañas Resumen (gráfica real vs proyectado, próxima vacuna, historial con
+   Corregir → Borrar + Deshacer, resto del calendario de vacunas plegado con Marcar aplicada + Deshacer, Cerrar / Reabrir / Borrar lote) y Plan del ciclo (planCiclo.js).
    ========================================================================= */
 var VISTAS = window.VISTAS || (window.VISTAS = {});
 var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
 (function () {
   'use strict';
-  const PAGINA = 30, limites = {};
+  const PAGINA = 10, limites = {}, corrigiendo = {}; // corrigiendo[loteId]: muestra Borrar en el historial
   const fin = x => (Number.isFinite(x) ? x : null);
   const r1 = x => (x === null ? null : Math.round(x * 10) / 10);
   const masDias = (f, n) => { const d = fechaADate(f); d.setDate(d.getDate() + n); return hoyLocal(d); };
@@ -5031,18 +5078,18 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   </div>
   ${l.resumen ? `<p class="pantalla-texto">${esc(l.resumen)}</p>` : ''}
   <article class="tarjeta" data-t="grafica"><header class="tarjeta-cab"><h2 class="tarjeta-titulo">${carne ? 'Peso (g)' : '% de postura'}: real vs proyectado</h2></header>${grafica(l, regs, res, hasta, alt)}</article>
-  <h2 class="seccion-titulo">Historial</h2>
-  ${orden.length ? `<ul class="dl-lista">${orden.slice(0, lim).map(r => {
+  <h2 class="seccion-titulo">Próxima vacuna</h2>
+  ${vacs.length ? `${pend.length ? `<ul class="dl-lista">${pend.slice(0, 1).map(v => vacunaHtml(v, hoy, activo)).join('')}</ul>` : '<p class="pantalla-texto">No quedan vacunas pendientes.</p>'}
+  ${pend.length > 1 ? `<details class="dl-hechas plegable"><summary>Siguientes vacunas (${formatoNumero(pend.length - 1)})</summary><ul class="dl-lista">${pend.slice(1).map(v => vacunaHtml(v, hoy, activo)).join('')}</ul></details>` : ''}
+  ${hechas.length ? `<details class="dl-hechas plegable"><summary>Aplicadas (${formatoNumero(hechas.length)})</summary><ul class="dl-lista">${hechas.map(v => vacunaHtml(v, hoy, activo)).join('')}</ul></details>` : ''}`
+    : '<p class="pantalla-texto">Este lote no tiene vacunas previstas.</p>'}
+  <div class="dl-hist-cab"><h2 class="seccion-titulo">Historial</h2>${orden.length && activo ? `<button type="button" class="btn btn-secundario dl-corregir" data-accion="dl-corregir" data-id="${esc(l.id)}" aria-pressed="${!!corrigiendo[l.id]}"><span class="btn-texto">${corrigiendo[l.id] ? 'Listo' : 'Corregir'}</span></button>` : ''}</div>
+  ${orden.length ? `<ul class="dl-lista dl-historial${corrigiendo[l.id] || !activo ? ' dl-corrigiendo' : ''}">${orden.slice(0, lim).map(r => {
     const t = TIPO[r.tipo] || [r.tipo, 'hoja'];
     return `<li class="dl-reg">${Ilustracion(ilustracionDe('registro', r.tipo), { tamano: 'mini' })}<div class="dl-fila-texto"><b>${r.tipo === 'plan' ? esc(t[0] + ': ' + valorReg(r)) : esc(t[0] + ' · ' + valorReg(r))}</b><span>${esc(fechaTxt(r.fecha))}</span></div>
   ${r.tipo === 'plan' && !activo ? '' : Boton({ texto: 'Borrar', variante: 'secundario', accion: 'dl-borrar', datos: { id: r.id }, clase: 'dl-borrar' })}</li>`;
   }).join('')}</ul>${orden.length > lim ? Boton({ texto: `Ver más (${formatoNumero(orden.length - lim)})`, variante: 'secundario', accion: 'dl-mas', datos: { id: l.id }, clase: 'btn-ancho' }) : ''}`
     : '<p class="pantalla-texto">Aún no hay registros. Usa ＋ Registrar en la barra de abajo.</p>'}
-  <h2 class="seccion-titulo">Calendario de vacunas</h2>
-  ${vacs.length ? `${pend.length ? `<ul class="dl-lista">${pend.slice(0, 3).map(v => vacunaHtml(v, hoy, activo)).join('')}</ul>` : '<p class="pantalla-texto">No quedan vacunas pendientes.</p>'}
-  ${pend.length > 3 ? `<details class="dl-hechas"><summary>Siguientes vacunas (${formatoNumero(pend.length - 3)})</summary><ul class="dl-lista">${pend.slice(3).map(v => vacunaHtml(v, hoy, activo)).join('')}</ul></details>` : ''}
-  ${hechas.length ? `<details class="dl-hechas"><summary>Aplicadas (${formatoNumero(hechas.length)})</summary><ul class="dl-lista">${hechas.map(v => vacunaHtml(v, hoy, activo)).join('')}</ul></details>` : ''}`
-    : '<p class="pantalla-texto">Este lote no tiene vacunas previstas.</p>'}
   ${l.planV1 ? `<div class="dl-plan"><p class="pantalla-texto">Este lote viene de una proyección guardada en la versión 1 de Appollo.</p>
   ${Boton({ texto: 'Abrir en Planificador', icono: 'grafico', variante: 'secundario', accion: 'dl-abrir-plan', datos: { id: l.id }, clase: 'btn-ancho' })}</div>` : ''}
   <div class="dl-cierre">
@@ -5133,6 +5180,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     await hacer(async () => { deshacer = await Vacunas.aplicar(v); }, 'Vacuna aplicada', () => deshacer());
   };
 
+  /* Borrar un registro es poco frecuente: los botones salen solo tras «Corregir» (menos riesgo de toques por error). */
+  ACCIONES['dl-corregir'] = el => { corrigiendo[el.dataset.id] = !corrigiendo[el.dataset.id]; App.refrescar(); };
   ACCIONES['dl-mas'] = el => { limites[el.dataset.id] = (limites[el.dataset.id] || PAGINA) + PAGINA; App.refrescar(); };
   const confirmar = ver => {
     const c = document.querySelector('#view .dl-confirmar'), b = document.querySelector('#view .dl-cerrar');
@@ -5204,8 +5253,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 </script>
 <script>
 /* =========================================================================
-   APPOLLO · Inicio: selector Todos / lote y tarjetas del día (aves, mortalidad, alimento,
-   producción, estado sanitario, alertas, rendimiento) con minigráfica de 14 días.
+   APPOLLO · Inicio «Hoy»: selector Todos / lote, registro rápido (muertes, huevos o peso, alimento),
+   «Para hoy» con el estado y hasta 3 avisos, 3 cifras clave y, plegado, alimento, rendimiento y gráfica de 14 días.
    "Todos" suma los lotes activos. Lo que no se puede calcular se muestra "—", nunca NaN.
    ========================================================================= */
 var VISTAS = window.VISTAS || (window.VISTAS = {});
@@ -5226,7 +5275,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   const sumaDatos = (rs, campo) => suma(rs.map(r => Number(r.datos && r.datos[campo]) || 0));
   const masDias = (f, n) => { const d = fechaADate(f); d.setDate(d.getDate() + n); return hoyLocal(d); };
   const ddmm = f => f.slice(8, 10) + '/' + f.slice(5, 7);
-  const ESTADO = { verde: 'Verde', ambar: 'Amarillo', rojo: 'Rojo' }, PEOR = ['verde', 'ambar', 'rojo'];
+  const PEOR = ['verde', 'ambar', 'rojo'];
 
   /* Cifras de un lote para el día `hoy`. */
   function metricas(l, regs, vacs, hoy, alt) {
@@ -5304,11 +5353,31 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       prod = Tarjeta({ titulo: 'Peso promedio', ilustracion: 'reg-peso', cifra: m ? m.peso : null, unidad: m && m.peso !== null ? 'g' : '',
         pie: m ? `Estándar ${m.std && fin(m.std.pesoG) !== null ? formatoNumero(Math.round(m.std.pesoG)) + ' g' : '—'}` : 'Elige un lote para ver su peso' });
     }
-    const motivo = alertas.find(x => x.gravedad !== 'info');
     const s14 = a.postura || a.carneUnico ? serie14(ms, a, hoy, alt) : null;
     const graf = Grafico(s14 && s14.serieReal.some(v => v !== null) ? s14 : {});
+    /* Registro rápido: lo que se anota cada día, a un toque desde el Inicio (huevos en postura, peso en carne). */
+    const rapidos = [{ tipo: 'mortalidad', texto: 'Muertes' }, a.postura ? { tipo: 'huevos', texto: 'Huevos' } : { tipo: 'peso', texto: 'Peso' }, { tipo: 'alimento', texto: 'Alimento' }];
+    const registro = `<div class="ini-celda ini-ancha" data-t="registro"><h2 class="ini-sub">Anotar hoy</h2><div class="ini-rapidos">${rapidos.map(r =>
+      `<button type="button" class="btn btn-secundario ini-rapido ini-rapido-${r.tipo}" data-accion="ini-registrar" data-tipo="${r.tipo}">${Ilustracion(ilustracionDe('registro', r.tipo), { tamano: 'mini' })}<span class="btn-texto">${r.texto}</span></button>`).join('')}</div></div>`;
+    /* Para hoy: estado del lote y, como mucho, los 3 avisos más urgentes. El resto, en Alertas. */
+    const est = a.estado || (alertas.length ? (rojas ? 'rojo' : 'ambar') : 'verde');
+    const top = alertas.slice(0, 3);
+    /* Con un solo lote a la vista, el nombre del lote en cada aviso sobra: se quita para leer menos. */
+    const corto = t => {
+      const n = uno && uno.l.nombre;
+      if (!n) return t;
+      for (const pre of ['Labor · ' + n + ': ', n + ': ']) if (t.startsWith(pre)) { t = t.slice(pre.length); break; }
+      if (t.endsWith(' · ' + n)) t = t.slice(0, -(' · ' + n).length);
+      return t.charAt(0).toUpperCase() + t.slice(1);
+    };
+    const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
+    const pendientes = `<div class="ini-celda ini-ancha" data-t="sanitario" data-estado="${a.estado || ''}"><article class="tarjeta tarjeta-${est} ini-hoy">
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2><span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
+    ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">Todo en orden. Solo anota lo de hoy.</p>`}
+    ${alertas.length > top.length ? `<a class="btn btn-secundario btn-ancho ini-ver-alertas" data-t="alertas" data-cifra="${alertas.length}" href="#/alertas"><span class="btn-texto">Ver los ${formatoNumero(alertas.length)} avisos</span></a>` : ''}
+  </article></div>`;
     return `<section class="pantalla inicio">
-  <header class="ini-cab cab-il">${Ilustracion(ilustracionDe('genetica', uno ? uno.l.genetica : null), { tamano: 'media' })}<div class="cab-il-texto"><h1>${esc(g.nombre || 'Inicio')}</h1><p class="pantalla-texto">${sub}</p></div></header>
+  <header class="ini-cab cab-il">${Ilustracion(ilustracionDe('genetica', uno ? uno.l.genetica : null), { tamano: 'mini' })}<div class="cab-il-texto"><h1>${esc(g.nombre || 'Inicio')}</h1><p class="pantalla-texto">${sub}</p></div></header>
   ${selector}
   <div class="ini-rejilla">
   ${sinPlan ? `<div class="ini-celda ini-ancha" data-t="plan-aviso"><article class="tarjeta ini-aviso-plan">
@@ -5316,17 +5385,17 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <p class="ini-aviso-texto">${esc(sinPlan.nombre || 'Lote')}: elige las vacunas y labores que quieres que Appollo te recuerde.</p>
     <div class="ini-aviso-botones">${Boton({ texto: 'Elegir tareas', icono: 'sig', variante: 'primario', accion: 'ini-elegir-plan', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}
     ${Boton({ texto: 'Ahora no', variante: 'secundario', accion: 'ini-plan-despues', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}</div></article></div>` : ''}
+  ${registro}
+  ${pendientes}
   ${celda('aves', Tarjeta({ titulo: 'Aves vivas', ilustracion: ilustracionDe('genetica', uno ? uno.l.genetica : null), cifra: a.vivas, pie: `de ${formatoNumero(a.inicio)} al llegar` }))}
   ${celda('mortalidad', Tarjeta({ titulo: 'Mortalidad', ilustracion: 'reg-mortalidad', cifra: r1(a.mortPct), unidad: a.mortPct === null ? '' : '%', pie: `Hoy: ${formatoNumero(a.muertesHoy)} ${a.muertesHoy === 1 ? 'ave' : 'aves'}` }))}
-  ${celda('alimento', Tarjeta({ titulo: 'Alimento de hoy', ilustracion: 'reg-alimento', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }), true)}
   ${celda('produccion', prod, true)}
-  <div class="ini-celda ini-ancha" data-t="sanitario" data-estado="${a.estado || ''}">${Tarjeta({ titulo: 'Estado sanitario', ilustracion: 'reg-sanidad', estado: a.estado || undefined,
-    cifra: a.estado ? ESTADO[a.estado] : null, pie: motivo ? motivo.texto : a.estado === 'ambar' ? 'Sin registros en los últimos 3 días' : 'Todo en orden' })}</div>
-  <a class="ini-celda ini-ancha ini-enlace" data-t="alertas" href="#/alertas">${Tarjeta({ titulo: 'Alertas pendientes', icono: 'campana', cifra: alertas.length,
-    estado: rojas ? 'rojo' : alertas.length ? 'ambar' : undefined, pie: alertas.length ? 'Toca para verlas' : 'Nada pendiente' })}</a>
+  <details class="ini-celda ini-ancha plegable ini-mas" data-t="mas-numeros"><summary>Ver más números</summary><div class="ini-rejilla">
+  ${celda('alimento', Tarjeta({ titulo: 'Alimento de hoy', ilustracion: 'reg-alimento', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }), true)}
   ${celda('rendimiento', Tarjeta({ titulo: 'Rendimiento vs estándar', ilustracion: 'man-registros', cifra: r1(a.rend), unidad: a.rend === null ? '' : '%',
     pie: a.postura ? 'Postura real ÷ estándar' : 'Peso real ÷ estándar' }), true)}
   ${celda('grafica', `<article class="tarjeta"><header class="tarjeta-cab"><h3 class="tarjeta-titulo">Últimos 14 días · ${a.postura ? '% postura' : 'peso (g)'}</h3></header>${graf}</article>`, true)}
+  </div></details>
   </div>
 </section>`;
   }
@@ -5370,6 +5439,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
   ACCIONES['ini-elegir-plan'] = el => { marcarAvisado(el.dataset.id); ultimo = ''; App.ir('#/lote/' + encodeURIComponent(el.dataset.id) + '/plan'); };
   ACCIONES['ini-plan-despues'] = el => { marcarAvisado(el.dataset.id); ultimo = ''; App.refrescar(); };
+
+  ACCIONES['ini-registrar'] = el => { if (typeof Registrar !== 'undefined') Registrar.abrir(el.dataset.tipo); };
 
   ACCIONES['ini-lote'] = el => {
     const id = el.dataset.id;
@@ -5609,18 +5680,19 @@ VISTAS.lotes = async function () {
 
 </script>
 <script>
-/* Appollo · Vista "Más": acceso a Inventario, Reportes, Planificar y Ajustes. */
+/* Appollo · Vista "Más": botones grandes con ilustración (Inventario, Reportes, Planificar, Ajustes).
+   Una palabra y un color por destino: se reconocen sin leer. */
 var VISTAS = window.VISTAS || (window.VISTAS = {});
 VISTAS.mas = async function () {
   const destinos = [
-    ['Inventario', 'saco', '#/inventario'],
-    ['Reportes', 'grafico', '#/reportes'],
-    ['Planificar', 'huevo', '#/plan/genetica'],
-    ['Ajustes', 'ajustes', '#/ajustes'],
+    ['Inventario', 'reg-alimento', '#/inventario', 'menta'],
+    ['Reportes', 'man-registros', '#/reportes', 'cielo'],
+    ['Planificar', 'reg-huevos', '#/plan/genetica', 'durazno'],
+    ['Ajustes', null, '#/ajustes', 'lila'],
   ];
   return `<section class="pantalla"><h1>Más</h1>
-  <div class="mas-lista">${destinos.map(([t, i, r]) =>
-    Boton({ texto: t, icono: i, variante: 'secundario', accion: 'ir', datos: { ruta: r }, clase: 'btn-ancho btn-lista' })).join('')}</div>
+  <div class="mas-lista mas-rejilla">${destinos.map(([t, il, r, c]) =>
+    `<button type="button" class="btn btn-secundario mas-btn mas-${c}" data-accion="ir" data-ruta="${r}">${il ? Ilustracion(il, { tamano: 'mini' }) : `<span class="mas-ic">${icono('ajustes')}</span>`}<span class="btn-texto">${t}</span></button>`).join('')}</div>
 </section>`;
 };
 
@@ -5752,7 +5824,7 @@ const NuevoLote = (function () {
     const ls = numero(lsGet(K_ALT)), gr = App.estado.granja && App.estado.granja.altitud;
     return Number.isFinite(ls) ? ls : Number.isFinite(gr) ? gr : '';
   };
-  const nuevo = () => ({ paso: 1, gid: null, aves: 100, modo: 'edad', edad: 1, unidad: 'dias', fecha: hoyLocal(), edadLlegada: 0, altitud: altGuardada(), galpon: '', nombre: '', plan: new Set(), planClave: null, abiertas: new Set(['alimento']) });
+  const nuevo = () => ({ paso: 1, gid: null, aves: 100, modo: 'edad', edad: 1, unidad: 'dias', fecha: hoyLocal(), edadLlegada: 0, altitud: altGuardada(), galpon: '', nombre: '', plan: new Set(), planClave: null, abiertas: new Set() });
   let st = null;
   const $v = s => document.querySelector('#view ' + s);
   const val = id => { const el = $v('#' + id); return el ? el.value : undefined; };
@@ -5811,7 +5883,7 @@ const NuevoLote = (function () {
   /* La selección se reinicia solo si cambia lo que se sugiere (genética o edad actual). */
   function prepararPlan() {
     const g = genDe(st.gid), edad = edadActual(), llegada = edadLlegada(), clave = st.gid + '|' + edad + '|' + llegada;
-    if (st.planClave !== clave) { st.planClave = clave; st.plan = new Set(planSugerido(g, edad, llegada)); st.abiertas = new Set(['alimento']); }
+    if (st.planClave !== clave) { st.planClave = clave; st.plan = new Set(planSugerido(g, edad, llegada)); st.abiertas = new Set(); }
   }
   function tareaHTML(t, g) {
     const bloq = noSirve(t, g), marcada = !bloq && st.plan.has(t.id), q = t.quimico;
@@ -5837,11 +5909,12 @@ const NuevoLote = (function () {
     ${abierta ? `<div class="nl-cat-cuerpo"><div class="nl-cat-botones">${Boton({ texto: 'Todo', variante: 'secundario', accion: 'nl-plan-todo', datos: { id: c.id } })}${Boton({ texto: 'Ninguno', variante: 'secundario', accion: 'nl-plan-ninguno', datos: { id: c.id } })}</div>
       <div class="plan-items">${ts.map(t => tareaHTML(t, g)).join('')}</div></div>` : ''}</section>`;
     }).join('');
-    return `<h1>¿Qué vas a hacer en este ciclo?</h1>
-  <p class="nl-contador" role="status" aria-live="polite"><b>${elegidas}</b> ${elegidas === 1 ? 'tarea elegida' : 'tareas elegidas'}</p>
-  <p class="reg-ayuda">Puedes cambiar esto después en el plan del lote.</p>
-  <div class="nl-cats">${cats}</div>
-  <div class="reg-acciones">${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'nl-atras' })}${Boton({ texto: 'Continuar', icono: 'sig', variante: 'primario', accion: 'nl-plan-siguiente' })}</div>`;
+    /* Un toque: el plan recomendado ya viene marcado. Revisar tarea por tarea es opcional (grupos plegados). */
+    return `<div class="cab-il">${Ilustracion(ilustracionDe('categoriaPlan', 'vacuna'), { tamano: 'mini' })}<h1>Plan recomendado</h1></div>
+  <p class="nl-contador" role="status" aria-live="polite">Appollo te recordará <b>${elegidas}</b> ${elegidas === 1 ? 'tarea' : 'tareas'} para estas aves.</p>
+  <div class="reg-acciones">${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'nl-atras' })}${Boton({ texto: 'Usar este plan', icono: 'sig', variante: 'primario', accion: 'nl-plan-siguiente' })}</div>
+  <p class="reg-ayuda">Si quieres, revisa o cambia las tareas por grupo. También puedes hacerlo después en el plan del lote.</p>
+  <div class="nl-cats">${cats}</div>`;
   }
 
   function paso4() {
@@ -6057,8 +6130,9 @@ const PlanCiclo = (function () {
     return `<li class="pc-item pc-${esc(it.estado)}${t.quimico ? ' pc-quimico' : ''}" data-item="${esc(id)}" tabindex="-1">
   <div class="pc-item-cab">${Ilustracion(ilustracionDe('categoriaPlan', t.categoria), { tamano: 'mini' })}
     <div class="dl-fila-texto"><b>${esc(t.titulo)}</b><span>${t.origen === 'propia' ? 'Propia · ' : ''}${esc(c.nombre)} · ${esc(cuandoTarea(it))}</span>${chip(it.estado)}</div></div>
+  ${t.detalle || t.quimico ? `<details class="plegable pc-info"><summary>${t.quimico ? 'Producto y retiro' : 'Cómo hacerlo'}</summary>
   ${t.detalle ? `<p class="pc-detalle">${esc(t.detalle)}</p>` : ''}
-  ${t.quimico ? quimicoHtml(t.quimico) : ''}
+  ${t.quimico ? quimicoHtml(t.quimico) : ''}</details>` : ''}
   ${ret.length ? `<p class="pc-retiro-tarea">${icono('aviso')}<span>${ret.map(esc).join(' · ')}</span></p>` : ''}
   ${etq.map(a => `<p class="pc-etiqueta-tarea">${icono('aviso')}<span>${esc(a.texto)}</span></p>`).join('')}
   ${hechasHtml(t)}
@@ -6077,6 +6151,8 @@ const PlanCiclo = (function () {
 </li>`;
   }
 
+  /* Las labores de cada día son siempre las mismas: van juntas y plegadas para que «Esta semana» muestre lo que cambia. */
+  const diaria = it => it.tipo === 'tarea' && Number(it.dato.cadaDias) === 1 && it.estado !== 'atrasada';
   const abiertos = new Set(); // <details> abiertos ('loteId|clave'): sobreviven al redibujo
   function html(lote, tareas, vacunas, hoy) {
     if (!fechaValida(hoy)) hoy = hoyLocal();
@@ -6097,11 +6173,12 @@ const PlanCiclo = (function () {
     return `<div class="pc-plan">
   ${ret.length ? `<div class="pc-retiro" role="note">${Ilustracion('san-retiro', { tamano: 'mini' })}<div>${ret.map(x => `<p><b>${esc(x)}</b></p>`).join('')}<p>Por productos aplicados en este lote, contado desde el último día de tratamiento registrado (el día indicado incluido).</p></div></div>` : ''}
   ${etq.length ? `<div class="pc-etiqueta" role="note">${Ilustracion('al-etiqueta', { tamano: 'mini' })}<div>${etq.map(a => `<p><b>${esc(a.texto)}</b></p>`).join('')}<p>Este producto no trae retiro en la lista. Si la etiqueta trae días de retiro, anótalos con «Hecho» en esa labor.</p></div></div>` : ''}
-  ${activo ? Boton({ texto: 'Agregar labor', icono: 'mas', variante: 'primario', accion: 'pc-agregar', datos: { id: lid }, clase: 'btn-ancho' })
+  ${activo ? Boton({ texto: 'Agregar labor', icono: 'mas', variante: 'secundario', accion: 'pc-agregar', datos: { id: lid }, clase: 'btn-ancho' })
     : '<p class="pc-solo-lectura">Lote cerrado: el plan es de solo lectura.</p>'}
   ${vacio ? `<p class="pantalla-texto">Aún no hay labores en el plan${activo ? '. Usa «Agregar labor» para elegir del catálogo o escribir una propia.' : '.'}</p>` : ''}
   ${seccion('atrasadas', 'Atrasadas', s.atrasadas)}
-  ${seccion('semana', 'Esta semana', s.semana)}
+  ${seccion('semana', 'Esta semana', s.semana.filter(it => !diaria(it)))}
+  ${s.semana.some(diaria) ? `<section class="pc-seccion pc-sec-rutina" data-sec="rutina">${det('rutina', `Rutina de cada día <span class="num">${formatoNumero(s.semana.filter(diaria).length)}</span>`, lista(s.semana.filter(diaria)), 'plegable')}</section>` : ''}
   ${seccion('proximas', 'Próximas', s.proximas, true)}
   ${seccion('hechas', 'Hechas', s.hechas, true)}
   ${s.quitadas.length ? `<section class="pc-seccion pc-sec-quitadas" data-sec="quitadas">${det('quitadas', `Quitadas <span class="num">${formatoNumero(s.quitadas.length)}</span>`, lista(s.quitadas), 'pc-quitadas')}</section>` : ''}

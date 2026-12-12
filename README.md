@@ -9,19 +9,23 @@ Aplicación móvil (PWA) que funciona **sin internet**. Sirve para llevar el dí
 ## Flujo de uso
 
 1. **Bienvenida** (primera vez): nombre de la granja y qué aves crías.
-2. **Nuevo lote** en 4 pasos: genética, aves y edad (o fecha de llegada), tareas del ciclo, y altitud y galpón. Se genera el calendario de vacunas del lote.
-3. **Inicio:** tarjetas con aves vivas, mortalidad, producción, alimento y estado sanitario; botón central **Registrar** disponible en toda la app.
+2. **Nuevo lote** en 4 pasos: genética, aves y edad (o fecha de llegada), **Plan recomendado** (un toque en «Usar este plan»; revisar las tareas por grupo es opcional), y altitud y galpón. Se genera el calendario de vacunas del lote.
+3. **Inicio «Hoy»:** tres botones grandes para anotar lo de cada día (Muertes, Huevos o Peso, Alimento), **Para hoy** con el estado del lote y hasta 3 avisos, y las cifras de aves vivas, mortalidad y producción. Alimento, rendimiento y la gráfica de 14 días quedan en **Ver más números**. El botón central **Registrar** sigue en toda la app.
 4. **Registrar** (hoja inferior): mortalidad, alimento, huevos, peso, vacuna o sanidad en 3 toques o menos, con **Deshacer**.
-5. **Lotes** y **detalle del lote:** historial, gráfica frente al estándar, vacunas pendientes, cerrar o reabrir el lote.
-6. **Alertas:** mortalidad alta, atraso de registros, vacunas, retiros, cambio de fase e inventario bajo. La insignia de la barra cuenta las urgentes.
+5. **Lotes** y **detalle del lote:** gráfica frente al estándar, próxima vacuna (las demás plegadas), historial (para borrar un registro se toca **Corregir**), cerrar o reabrir el lote.
+6. **Alertas:** mortalidad alta, atraso de registros, vacunas, retiros, cambio de fase e inventario bajo. A la vista solo lo urgente y lo de hoy; lo informativo queda en **Más adelante**. La insignia de la barra cuenta las urgentes.
 7. **Plan del ciclo** (pestaña del detalle del lote): ver abajo.
-8. **Más:** Inventario (el alimento registrado descuenta del stock), Reportes (resumen por periodo, copiar o compartir), Planificar y Ajustes (granja, precios, tema claro/oscuro, respaldo y restauración).
+8. **Más** (cuatro botones grandes con ilustración): Inventario (el alimento registrado descuenta del stock), Reportes (resumen por periodo, copiar o compartir), Planificar y Ajustes (granja, precios, tema claro/oscuro, respaldo y restauración).
+
+## Uso sencillo
+
+Appollo sigue los patrones de las apps de granja mejor valoradas (Herdwatch, Kukufarm, Flockstar) y de la guía AgriTech UX de GSMA para quienes leen poco: lo diario a un toque en la primera pantalla, pocas opciones por pantalla, una palabra y un color por botón, y lo poco frecuente plegado. Capturas de antes y después en `docs/simplificacion/`.
 
 ## Plan del ciclo
 
 Cada lote nuevo puede llevar un plan de labores para todo su ciclo, tomado de un catálogo de referencia (`src/catalogo.js`; fuentes en `docs/fuentes-catalogo.md`). Se elige al crear el lote y se ve en la pestaña **Plan del ciclo** del detalle del lote.
 
-- Las labores se agrupan en **Atrasadas**, **Esta semana**, **Próximas**, **Hechas** y **Quitadas**, con su fecha según la edad del lote. Una labor única sin edad límite que pasa 30 días sin hacerse queda como **omitida** (en Hechas) y deja de avisar.
+- Las labores se agrupan en **Atrasadas**, **Esta semana**, **Rutina de cada día** (plegada), **Próximas**, **Hechas** y **Quitadas**, con su fecha según la edad del lote. Una labor única sin edad límite que pasa 30 días sin hacerse queda como **omitida** (en Hechas) y deja de avisar.
 - **Hecho** guarda la labor (con producto y nota si es un químico) y deja un registro de tipo `plan` en el historial; **Deshacer** lo revierte.
 - En un químico, la fecha de **Hecho** es el **último día de tratamiento (última dosis)**: el retiro se cuenta desde el último día que las aves recibieron el producto. Si el tratamiento dura varios días, se puede volver a tocar **Hecho** en la labor ya hecha para anotar el último día real; cuenta la fecha más reciente.
 - La hoja **Hecho** de un químico trae un campo opcional **Días de retiro según la etiqueta** (huevo y carne; en lotes de carne solo carne), entero de 0 a 365. Si se anota, manda sobre el retiro del catálogo.
@@ -86,8 +90,8 @@ Reglas que las pruebas vigilan: ningún botón o campo de menos de 56 px de alto
 
 ## PWA y uso sin conexión
 
-- La primera vez la app debe abrirse desde una dirección `https` (o `http://localhost`). El service worker guarda `index.html`, el manifest, los íconos y las cuatro tipografías en el caché `appollo-v7`; desde entonces abre sin internet y los datos se escriben en el teléfono.
-- **Sube el número de `CACHE` en `src/sw.js` en cada versión que publiques** (`appollo-v7` → `appollo-v8`…): sin eso los teléfonos que ya instalaron la app siguen con los archivos viejos. La instalación del service worker descarga los archivos con `cache: 'reload'`, así que nunca guarda copias viejas del caché HTTP.
+- La primera vez la app debe abrirse desde una dirección `https` (o `http://localhost`). El service worker guarda `index.html`, el manifest, los íconos y las cuatro tipografías en el caché `appollo-v8`; desde entonces abre sin internet y los datos se escriben en el teléfono.
+- **Sube el número de `CACHE` en `src/sw.js` en cada versión que publiques** (`appollo-v8` → `appollo-v9`…): sin eso los teléfonos que ya instalaron la app siguen con los archivos viejos. La instalación del service worker descarga los archivos con `cache: 'reload'`, así que nunca guarda copias viejas del caché HTTP.
 - La barra de estado y la pantalla de arranque usan el color crema de la app (`#F7F3E8`; `#121A14` en modo oscuro).
 - Si el navegador no deja guardar datos (modo privado), aparece un aviso y conviene exportar un respaldo desde **Ajustes**.
 

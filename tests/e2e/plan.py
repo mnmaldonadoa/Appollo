@@ -122,7 +122,7 @@ def main():
               pg.evaluate("document.activeElement && document.activeElement.outerHTML.slice(0, 80)"))
         pg.click(f"#view [data-accion=pc-hecho][data-id='{atr}']"); hoja(); pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Labor hecha")
         pg.click("#dl-tab-resumen"); pg.wait_for_selector("#view .dl-datos")
-        check("la labor hecha aparece en el historial", "Labor: Revisar cortinas" in pg.inner_text("#view .dl-lista"))
+        check("la labor hecha aparece en el historial", "Labor: Revisar cortinas" in pg.inner_text("#view .dl-historial"))
         pg.click("#dl-tab-plan"); pg.wait_for_selector("#view .pc-plan")
 
         # ---------- Quitar + Deshacer, Quitar + Reactivar ----------
@@ -227,6 +227,7 @@ def main():
         check("la segunda hecha guarda el último día y los días de la etiqueta", fq["hechas"][1] == {"fecha": HOY, "etiquetaCarneDias": 20, "producto": "Flubenol"}, fq["hechas"])
         check("el retiro pasa a contarse desde el último día (huevo 17/11; carne con la etiqueta: 30/11)",
               "No vender huevos hasta el 17/11" in pg.inner_text("#view .pc-retiro") and "No vender carne hasta el 30/11" in pg.inner_text("#view .pc-retiro"), pg.inner_text("#view .pc-retiro"))
+        pg.click(f"#view [data-item='{qui}'] .pc-info > summary")  # producto y retiro van plegados
         t = pg.inner_text(f"#view [data-item='{qui}']")
         check("la química hecha muestra tipo, ingrediente, retiro y producto",
               all(x in t for x in ("Antiparasitario interno", "Flubendazol", "Retiro huevo: 7 días", "No vender huevos hasta el 17/11", "Flubenol")), t)

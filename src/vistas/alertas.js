@@ -1,5 +1,5 @@
 /* =========================================================================
-   APPOLLO · Vista "Alertas": lista por gravedad con acción grande; las vacunas se marcan hechas aquí.
+   APPOLLO · Vista "Alertas": lo urgente y lo de hoy a la vista, lo informativo plegado; las vacunas se marcan hechas aquí.
    ========================================================================= */
 var VISTAS = window.VISTAS || (window.VISTAS = {});
 var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
@@ -39,9 +39,14 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       return `<section class="pantalla pantalla-vacia"><div class="vacia-ilustracion" aria-hidden="true">${Ilustracion(ilustracionDe('estado', 'sin-alertas'), { tamano: 'grande' })}</div>
   <h1>Todo en orden</h1><p class="pantalla-texto">No hay nada pendiente. Tus aves y tu inventario van bien.</p></section>`;
     }
+    /* Lo urgente y lo de hoy, a la vista; lo informativo (próximos días, cambios de fase) queda plegado. */
+    const ya = lista.filter(a => a.gravedad !== 'info'), luego = lista.filter(a => a.gravedad === 'info');
+    const plegado = luego.length ? `<details class="plegable al-luego"${ya.length ? '' : ' open'}><summary>Más adelante <span class="num">${formatoNumero(luego.length)}</span></summary>
+  <ul class="al-lista">${luego.map(tarjeta).join('')}</ul></details>` : '';
     return `<section class="pantalla"><h1>Alertas</h1>
-  <p class="pantalla-texto">${formatoNumero(lista.length)} ${lista.length === 1 ? 'aviso' : 'avisos'}, primero lo más urgente.</p>
-  <ul class="al-lista">${lista.map(tarjeta).join('')}</ul></section>`;
+  <p class="pantalla-texto">${ya.length ? `${formatoNumero(ya.length)} para hoy, primero lo más urgente.` : 'Nada urgente hoy.'}</p>
+  ${ya.length ? `<ul class="al-lista">${ya.map(tarjeta).join('')}</ul>` : ''}
+  ${plegado}</section>`;
   };
 
   /* Foco: tras redibujar (Hecho, Deshacer) vuelve al mismo data-accion/data-id; si esa tarjeta ya no está, a la primera

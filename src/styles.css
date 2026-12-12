@@ -541,7 +541,9 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .al-ambar { background: var(--t-durazno); --secundario: var(--texto); }
 .al-rojo .chip, .al-ambar .chip { color: var(--texto); }
 .al-texto { font-weight: 700; overflow-wrap: anywhere; }
-.al-botones { display: grid; gap: 8px; }
+.al-botones { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 8px; }
+.al-luego { margin-top: 12px; }
+.al-luego[open] > .al-lista { margin-top: 4px; }
 .inv-grupo { display: grid; gap: 8px; }
 .inv-grupo .seccion-titulo { align-items: center; }
 .inv-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 12px 12px 14px; border-radius: var(--r); background: var(--superficie); border: 2px solid var(--linea); }
@@ -785,3 +787,43 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .pc-etq-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .pc-etq-fila.pc-etq-una { grid-template-columns: minmax(0, 1fr); }
 .pc-etq .reg-texto { min-width: 0; width: 100%; }
+
+/* ---------- Uso sencillo: Inicio «Hoy», plegables y menú Más en botones grandes ---------- */
+/* Patrón tomado de las apps de granja mejor valoradas: lo diario a un toque en la primera pantalla, lo demás plegado. */
+.ini-sub { margin: 0 0 8px; font-family: var(--f-texto); font-size: 1rem; font-weight: 700; color: var(--secundario); letter-spacing: 0; }
+.ini-rapidos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ini-rapido { flex-direction: column; gap: 6px; min-height: 112px; padding: 12px 6px; border-radius: var(--r); border: 0; color: var(--texto); }
+.ini-rapido .btn-texto { font-size: 1.05rem; font-weight: 800; }
+.ini-rapido-mortalidad { background: var(--t-lila); }
+.ini-rapido-huevos { background: var(--t-durazno); }
+.ini-rapido-peso { background: var(--t-cielo); }
+.ini-rapido-alimento { background: var(--t-menta); }
+.ini-hoy { display: grid; gap: 12px; }
+.ini-pend-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ini-pend { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius: var(--r); background: var(--superficie); color: var(--texto); text-decoration: none; }
+.ini-pend:active { transform: scale(var(--presion)); }
+.ini-pend:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.ini-pend-il { flex: none; }
+.ini-pend-texto { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 700; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.ini-pend-ir { flex: none; font-size: 1.5rem; font-weight: 800; color: var(--secundario); }
+.ini-ver-alertas { text-decoration: none; }
+.plegable { border-radius: var(--r); }
+.plegable > summary { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 4px; font-weight: 700; color: var(--ok); cursor: pointer; list-style: none; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary::before { content: "›"; display: inline-block; font-size: 1.4rem; line-height: 1; transition: transform var(--t-toque) var(--curva); }
+.plegable[open] > summary::before { transform: rotate(90deg); }
+.plegable > summary:active { background-color: var(--superficie-2); border-radius: var(--r-s); }
+.plegable > summary .num { margin-left: 4px; color: var(--secundario); }
+.ini-mas[open] > .ini-rejilla { margin-top: 4px; }
+.pc-info > summary { font-size: 1rem; }
+.pc-info[open] { display: grid; gap: 8px; }
+.dl-hist-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dl-corregir { flex: none; padding-inline: 18px; }
+.dl-corregir[aria-pressed="true"] { border-color: var(--ok); background: var(--primario-suave); }
+.dl-historial:not(.dl-corrigiendo) .dl-borrar { display: none; }
+.mas-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mas-btn { flex-direction: column; gap: 8px; min-height: 132px; border: 0; border-radius: var(--r); color: var(--texto); }
+.mas-btn .btn-texto { font-size: 1.1rem; font-weight: 800; }
+.mas-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r); background: var(--superficie); }
+.mas-ic .ic { width: 30px; height: 30px; }
+.mas-menta { background: var(--t-menta); } .mas-cielo { background: var(--t-cielo); } .mas-durazno { background: var(--t-durazno); } .mas-lila { background: var(--t-lila); }

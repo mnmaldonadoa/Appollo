@@ -242,7 +242,7 @@ def main():
             registrar_kg(50)
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 0)")
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
-            ir(f"#/lote/{lid}"); pg.click("#view .dl-borrar >> nth=0")
+            ir(f"#/lote/{lid}"); pg.click("#view [data-accion=dl-corregir]"); pg.click("#view .dl-borrar >> nth=0")
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 20)")
             check("borrar ese registro en el detalle deja 20 (no 70)", stock() == 20)
             pg.click("#toast [data-accion=deshacer]")
@@ -275,7 +275,8 @@ def main():
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
             check("sin vínculo no guarda descontadoKg", "descontadoKg" not in pg.evaluate(REGS, "alimento")[0]["datos"])
             poner(20, vinculo=True)
-            ir(f"#/lote/{lid}"); pg.click("#view .dl-borrar >> nth=0")
+            ir(f"#/lote/{lid}"); pg.click("#view [data-accion=dl-corregir][aria-pressed=false]") if pg.locator("#view [data-accion=dl-corregir][aria-pressed=false]").count() else None
+            pg.click("#view .dl-borrar >> nth=0")
             pg.wait_for_selector("#toast:not([hidden])")
             esperar("() => DB.listar('registros').then(r => r.filter(x => x.tipo === 'alimento').length === 0)")  # el borrado terminó de verdad
             pg.wait_for_timeout(100)  # margen corto: si el borrado tocara el stock, ya lo habría hecho
@@ -318,7 +319,7 @@ def main():
                desdeDia:0, fechaBase:'2026-11-04', estado:'activa', hechas:[]})""", lid)
             pg.evaluate("location.reload()"); pg.wait_for_selector("#view .pantalla")
             inicio_listo()
-            check("Inicio cuenta la alerta de plan (tarjeta Alertas pendientes con 1+)", int(pg.locator("#view [data-t=alertas] .tarjeta-cifra").get_attribute("data-cifra")) >= 1)
+            check("Inicio muestra la labor en «Para hoy»", "Desparasitar <b>x</b>" in pg.inner_text("#view [data-t=sanitario] .ini-pend-lista"), pg.inner_text("#view [data-t=sanitario]"))
             pg.screenshot(path=str(CAP / "inicio-plan.png"))
             ir("#/alertas"); quieto()
             card = pg.locator("#view [data-alerta=plan-pt1]")
