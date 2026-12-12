@@ -56,42 +56,33 @@ const Registrar = (function () {
       : `<p class="reg-lote">${dentro}</p>`;
   }
 
+  /* Contador en 0 y el estándar como sugerencia (ver sugerenciaRegistro en calc.js). */
   function predeterminado(tipo) {
-    const l = lote(), hoy = hoyLocal(), vivas = vivasHoy();
-    let e = null;
-    try { e = estandarDia(l, hoy, App.estado.granja && App.estado.granja.altitud, vivas); } catch (x) { e = null; }
-    const ok = x => Number.isFinite(x) && x > 0;
-    if (tipo === 'mortalidad') return { valor: 1 };
-    if (tipo === 'alimento') return { valor: e && ok(e.alimentoKg) ? redondear(e.alimentoKg, 1) : 0, estandar: e && ok(e.alimentoKg) };
-    if (tipo === 'huevos') return { valor: e && ok(e.huevos) ? Math.round(e.huevos) : 0, estandar: e && ok(e.huevos) };
-    if (tipo === 'peso') {
-      // Último peso registrado; si no hay, el estándar de engorde. En postura pesoG es el peso del huevo, no del ave.
-      const ps = st.registros.filter(r => r.tipo === 'peso' && Number(r.datos && r.datos.gramos) > 0).sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
-      if (ps.length) return { valor: Math.round(Number(ps[ps.length - 1].datos.gramos)), ultimo: true };
-      return { valor: esCarne(l) && e && ok(e.pesoG) ? Math.round(e.pesoG) : 0, estandar: esCarne(l) && e && ok(e.pesoG) };
-    }
-    return { valor: 0 };
+    return sugerenciaRegistro(tipo, lote(), st.registros, hoyLocal(), App.estado.granja && App.estado.granja.altitud);
   }
 
   const campo = (etiqueta, html, ayuda) => `<div class="reg-campo"><p class="reg-etiqueta">${etiqueta}</p>${html}${ayuda ? `<p class="reg-ayuda">${ayuda}</p>` : ''}</div>`;
   const pasoPara = v => (v >= 200 ? 5 : v >= 20 ? 1 : 0.5);
 
+  /* «Lo normal hoy: unos N» con un botón «Usar N» que lo pone en el contador. */
+  const sugerencia = (p, unidad) => (p.sugerido === null || p.sugerido === undefined ? '' :
+    `<div class="reg-sugerencia"><p class="reg-ayuda">Lo normal hoy: unos <b>${formatoNumero(p.sugerido)}${unidad ? ' ' + unidad : ''}</b></p>${Boton({ texto: 'Usar ' + formatoNumero(p.sugerido), variante: 'secundario', accion: 'reg-usar', datos: { valor: p.sugerido } })}</div>`);
+
   function htmlValor() {
     const t = st.tipo, p = predeterminado(t), vivas = vivasHoy();
-    const ayudaStd = p.estandar ? `Estándar de hoy para ${formatoNumero(vivas)} aves` : '';
     let campos = '', guardar = 'Guardar';
     if (t === 'mortalidad') {
       campos = campo('Aves muertas hoy', Contador({ id: 'reg-valor', valor: p.valor, min: 1, max: vivas >= 1 ? vivas : null, paso: 1, etiqueta: 'Aves muertas' })) +
         `<div class="reg-campo"><label class="reg-etiqueta" for="reg-causa">Causa (opcional)</label>
   <select class="reg-select" id="reg-causa"><option value="">Sin indicar</option>${CAUSAS.map(c => `<option>${c}</option>`).join('')}</select></div>`;
     } else if (t === 'alimento') {
-      campos = campo('Alimento del día (kg)', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: pasoPara(p.valor), etiqueta: 'Alimento en kilos' }), ayudaStd);
+      campos = campo('Alimento del día (kg)', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: pasoPara(p.sugerido || 0), etiqueta: 'Alimento en kilos' })) + sugerencia(p, 'kg');
     } else if (t === 'huevos') {
-      campos = campo('Huevos recogidos hoy', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: p.valor >= 200 ? 10 : 1, etiqueta: 'Huevos recogidos' }), ayudaStd) +
+      campos = campo('Huevos recogidos hoy', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: 1, etiqueta: 'Huevos recogidos' })) + sugerencia(p, 'huevos') +
         campo('Rotos o sucios', Contador({ id: 'reg-rotos', valor: 0, min: 0, paso: 1, etiqueta: 'Huevos rotos' }));
     } else if (t === 'peso') {
       campos = campo('Peso promedio por ave (g)', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: 10, etiqueta: 'Peso promedio en gramos' }),
-        p.ultimo ? 'Último peso registrado' : p.estandar ? 'Peso estándar para la edad' : 'Pesa una muestra de aves y anota el promedio');
+        p.ultimo ? 'Último peso registrado' : 'Pesa una muestra de aves y anota el promedio') + sugerencia(p, 'g');
     } else if (t === 'vacuna') {
       if (st.vacunas.length) {
         if (!st.vacunas.some(v => v.id === st.vacunaId)) st.vacunaId = st.vacunas[0].id;
@@ -301,6 +292,12 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
   /* ------------------------------ Acciones ------------------------------ */
   ACCIONES['reg-tipo'] = el => elegirTipo(el.dataset.tipo);
   ACCIONES['reg-guardar'] = () => guardar();
+  ACCIONES['reg-usar'] = el => {
+    const i = $h('#reg-valor');
+    if (!i) return;
+    i.value = el.dataset.valor; i.dispatchEvent(new Event('input', { bubbles: true }));
+    try { i.focus({ preventScroll: true }); } catch (e) { /* sin foco */ }
+  };
   ACCIONES['reg-sumar'] = () => guardar('sumar');
   ACCIONES['reg-reemplazar'] = () => guardar('reemplazar');
   ACCIONES['reg-cancelar-dup'] = () => {

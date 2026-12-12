@@ -507,3 +507,24 @@ function validarTareaPropia(o) {
   if (cadaDias) tarea.cadaDias = cadaDias;
   return { tarea };
 }
+
+/* Valor inicial del contador de la hoja Registrar y la cifra sugerida. Los contadores empiezan en 0: quien cuenta con «+»
+   no suma encima del estándar. El estándar va aparte como sugerencia («Lo normal hoy: unos N», botón «Usar N»).
+   -> {valor, sugerido: número | null, ultimo?: true (peso: el último registrado)} */
+function sugerenciaRegistro(tipo, lote, registros, hoy, altitud) {
+  const g = typeof GENETICAS !== 'undefined' ? GENETICAS.find(x => x.id === lote.genetica) : null;
+  const vivas = g ? Math.max(0, avesVivas(lote, registros || [], hoy)) : 0;
+  let e = null;
+  if (g) { try { e = estandarDia(lote, hoy, altitud, vivas); } catch (x) { e = null; } }
+  const ok = x => Number.isFinite(x) && x >= 0.5; // lo que se redondea a 0 no es una sugerencia
+  if (tipo === 'mortalidad') return { valor: 1, sugerido: null };
+  if (tipo === 'alimento') return { valor: 0, sugerido: e && e.alimentoKg >= 0.05 ? Math.round(e.alimentoKg * 10) / 10 : null };
+  if (tipo === 'huevos') return { valor: 0, sugerido: e && ok(e.huevos) ? Math.round(e.huevos) : null };
+  if (tipo === 'peso') {
+    const ps = (registros || []).filter(r => r.loteId === lote.id && r.tipo === 'peso' && Number(r.datos && r.datos.gramos) > 0)
+      .sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+    if (ps.length) return { valor: Math.round(Number(ps[ps.length - 1].datos.gramos)), sugerido: null, ultimo: true };
+    return { valor: 0, sugerido: g && modoDe(g) === 'carne' && e && ok(e.pesoG) ? Math.round(e.pesoG) : null };
+  }
+  return { valor: 0, sugerido: null };
+}

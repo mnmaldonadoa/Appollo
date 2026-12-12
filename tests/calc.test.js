@@ -53,3 +53,22 @@ assert.strictEqual(c.rendimiento(carne, [reg('alimento', '2026-01-20', { kg: 5 }
 const rc2 = rc.concat(reg('peso', '2026-01-18', { gramos: 600 }));
 assert.ok(Math.abs(c.rendimiento(carne, rc2, '2026-01-20') - 100 * 800 / std20) < 1e-9);
 assert.ok(Math.abs(c.rendimiento(carne, rc2, '2026-01-18') - 100 * 600 / c.estandarDia(carne, '2026-01-18', 2800).pesoG) < 1e-9);
+
+// sugerenciaRegistro: el contador empieza en 0 y el estándar va como sugerencia («Lo normal hoy: unos N»)
+{
+  const L = { id: 'S1', genetica: 'hyline-brown', avesInicio: 100, fechaLlegada: '2026-01-01', edadLlegadaDias: 200, estado: 'activo' };
+  const C = { id: 'S2', genetica: 'cobb500', avesInicio: 100, fechaLlegada: '2026-01-01', edadLlegadaDias: 1, estado: 'activo' };
+  const h = c.sugerenciaRegistro('huevos', L, [], '2026-01-20', 2800);
+  assert.strictEqual(h.valor, 0); assert.ok(h.sugerido > 0 && Number.isInteger(h.sugerido), 'huevos: sugerido entero > 0');
+  const a = c.sugerenciaRegistro('alimento', L, [], '2026-01-20', 2800);
+  assert.strictEqual(a.valor, 0); assert.ok(a.sugerido > 0, 'alimento: sugerido > 0');
+  assert.strictEqual(Math.round(a.sugerido * 10) / 10, a.sugerido, 'alimento: una cifra decimal');
+  const pc = c.sugerenciaRegistro('peso', C, [], '2026-01-20', 2800);
+  assert.strictEqual(pc.valor, 0); assert.ok(pc.sugerido > 0, 'peso en carne: sugerido el estándar');
+  assert.strictEqual(c.sugerenciaRegistro('peso', L, [], '2026-01-20', 2800).sugerido, null, 'peso en postura: sin sugerido (pesoG es del huevo)');
+  const pu = c.sugerenciaRegistro('peso', C, [{ loteId: 'S2', tipo: 'peso', fecha: '2026-01-18', datos: { gramos: 640 } }], '2026-01-20', 2800);
+  assert.strictEqual(pu.valor, 640); assert.strictEqual(pu.ultimo, true, 'peso: el último registrado');
+  assert.strictEqual(c.sugerenciaRegistro('mortalidad', L, [], '2026-01-20', 2800).valor, 1);
+  assert.strictEqual(c.sugerenciaRegistro('huevos', { ...L, genetica: 'no-existe' }, [], '2026-01-20', 2800).sugerido, null, 'sin estándar: null');
+}
+console.log('sugerenciaRegistro OK');
