@@ -9,13 +9,13 @@ Aplicación móvil (PWA) que funciona **sin internet**. Sirve para llevar el dí
 ## Flujo de uso
 
 1. **Bienvenida** (primera vez): nombre de la granja y qué aves crías.
-2. **Nuevo lote** en 4 pasos: genética, aves y edad (o fecha de llegada), **Plan recomendado** (un toque en «Usar este plan»; revisar las tareas por grupo es opcional), y altitud y galpón. Se genera el calendario de vacunas del lote.
-3. **Inicio «Hoy»:** tres botones grandes para anotar lo de cada día (Muertes, Huevos o Peso, Alimento), **Para hoy** con el estado del lote y hasta 3 avisos, y las cifras de aves vivas, mortalidad y producción. Alimento, rendimiento y la gráfica de 14 días quedan en **Ver más números**. El botón central **Registrar** sigue en toda la app.
-4. **Registrar** (hoja inferior): mortalidad, alimento, huevos, peso, vacuna o sanidad en 3 toques o menos, con **Deshacer**.
+2. **Nuevo lote** en 4 pasos, sin la barra de abajo: genética (con una línea fácil de cada una; «Gallina criolla (o no sé)» primero en postura), aves y edad en días, semanas o meses (o fecha de llegada), **Plan recomendado** (un toque en «Usar este plan»; en traspatio, menos de 50 aves o criollas, un plan corto) y altitud por zona (Costa, Amazonía, Valle, Sierra, Páramo) y galpón. El nombre se propone solo («Cobb 500 · diciembre»). Si el lote ya llegó, Appollo pregunta **¿Ya aplicaste estas vacunas?** y no las marca como vencidas: las que no se sabe quedan «Sin dato».
+3. **Inicio «Hoy»:** tres botones grandes para anotar lo de cada día (Muertes, Huevos o Peso, Alimento), **Para hoy** con el estado del lote y hasta 3 avisos, la **Rutina de hoy** (labores diarias y semanales del plan con casilla, no como avisos), un recordatorio «Anota lo de hoy» después de las 18:00 y las cifras de aves vivas, mortalidad y producción. Un botón de parlante lee en voz alta «Para hoy», la rutina y cada aviso (voz del teléfono, sin internet). La primera vez, una guía de 4 globos (driver.js) muestra dónde está cada cosa; se puede volver a ver en Ajustes. Alimento, rendimiento y la gráfica de 14 días quedan en **Ver más números**. El botón central **Registrar** sigue en toda la app.
+4. **Registrar** (hoja inferior): mortalidad, alimento, huevos, peso, vacuna, sanidad o **venta** en 3 toques o menos, con **Deshacer**. Los contadores empiezan en 0 y muestran «Lo normal hoy: unos N» con un botón **Usar**. El alimento se anota en kg, libras, quintales o sacos (el peso del saco se cambia en Ajustes) y el peso en gramos, libras o kilos, o pesando varias aves para sacar el promedio. Sanidad ofrece enfermedades y productos de la lista, con su retiro y el último día de tratamiento. La venta (cubetas, huevos sueltos o aves) toma el precio de Ajustes, calcula el total y descuenta las aves vendidas.
 5. **Lotes** y **detalle del lote:** gráfica frente al estándar, próxima vacuna (las demás plegadas), historial (para borrar un registro se toca **Corregir**), cerrar o reabrir el lote.
-6. **Alertas:** mortalidad alta, atraso de registros, vacunas, retiros, cambio de fase e inventario bajo. A la vista solo lo urgente y lo de hoy; lo informativo queda en **Más adelante**. La insignia de la barra cuenta las urgentes.
+6. **Alertas:** mortalidad alta, atraso de registros, vacunas, retiros, cambio de fase e inventario bajo. El retiro va primero y dice «No vender huevos hasta el DD/MM». A la vista solo lo urgente y lo de hoy; lo informativo queda en **Más adelante**. La insignia de la barra cuenta las urgentes.
 7. **Plan del ciclo** (pestaña del detalle del lote): ver abajo.
-8. **Más** (cuatro botones grandes con ilustración): Inventario (el alimento registrado descuenta del stock), Reportes (resumen por periodo, copiar o compartir), Planificar y Ajustes (granja, precios, tema claro/oscuro, respaldo y restauración).
+8. **Más** (cuatro botones grandes con ilustración): Inventario (el alimento registrado descuenta del stock), Reportes (resumen por periodo con ventas y «Ventas − alimento», copiar, compartir o **Guardar PDF**), Planificar (con **Comparar con otra genética** en la proyección) y Ajustes (granja, precios, tema claro/oscuro, respaldo y restauración).
 
 ## Uso sencillo
 
@@ -46,7 +46,8 @@ src/
   alertas.js     Reglas de las alertas (puro)
   db.js          IndexedDB (con respaldo en memoria): listar, obtener, guardar, borrar, exportar e importar
   app.js         Rutas (#/inicio, #/lotes, #/lote/ID, #/alertas, #/mas, #/inventario, #/reportes, #/ajustes, #/plan/...), hojas, toasts
-  ui/            Componentes, gráficos, animaciones e ilustraciones (ilustraciones.js); kit.js/kit.css es el muestrario visual
+  ui/            Componentes, gráficos, animaciones e ilustraciones (ilustraciones.js); voz.js (leer en voz alta), guia.js (guía del primer uso); kit.js/kit.css es el muestrario visual
+  vendor/        driver.js 1.3.6 (MIT, Kamran Ahmed) para la guía, incluido en el archivo: no se pide nada a internet
   vistas/        Una pantalla por archivo (inicio, lotes, nuevoLote, detalleLote, registrar, alertas, inventario, reportes, ajustes, planificar*)
   styles.css     Sistema visual: tokens de color, espacio y radios, tema claro y oscuro
   body.html      Íconos (sprite SVG) y contenedores de la app
@@ -54,6 +55,7 @@ src/
   sw.js          Service worker: guarda la app para usarla sin conexión
 build.py         Une todo en dist/ y artifact.html
 tests/           Pruebas unitarias (Node) y de extremo a extremo (Python + Playwright)
+tools/simular_usuarios.py  Simula 100 personas (traspatio, pequeños, medianos, grandes, curiosos) en la app real y mide avisos, toques y vencidas
 dist/            App lista para publicar (index.html, manifest, sw.js, fuentes, íconos)
 android/         Proyecto Capacitor para el APK
 docs/superpowers/  Especificación y plan de esta versión

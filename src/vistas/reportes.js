@@ -53,8 +53,11 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       t('Conversión', 'balanza', s.conversion === null ? null : Math.round(s.conversion * 100) / 100, 'kg/kg',
         s.carne ? 'Alimento ÷ peso en pie' : 'Alimento ÷ kg de huevo'),
       t('Costo de alimento', 'saco', dinero(s.costoAlimento), '', s.costoAlimento === null ? 'Falta el precio o el alimento' : `${formatoNumero(r1(s.alimentoKg))} kg`),
-      t('Ingreso', 'huevo', dinero(s.ingreso), '', s.ingreso === null ? 'Falta el precio o la producción' : s.carne ? 'Peso en pie × precio del kg' : 'Cubetas vendidas × precio'),
-      t('Margen', 'grafico', dinero(s.margen), '', 'Ingreso − alimento')
+      t('Ingreso', 'huevo', dinero(s.ingreso), '', s.ingreso === null ? 'Falta el precio o la producción' : s.carne ? 'Estimado: peso en pie × precio del kg' : 'Estimado: cubetas × precio'),
+      t('Margen', 'grafico', dinero(s.margen), '', 'Ingreso − alimento'),
+      ...(s.ventas === null || s.ventas === undefined ? [] : [
+        t('Ventas', 'huevo', dinero(s.ventas), '', s.avesVendidas ? `Lo que anotaste · ${formatoNumero(s.avesVendidas)} aves` : 'Lo que anotaste como venta'),
+        t('Ventas − alimento', 'grafico', dinero(s.ventasMenosAlimento), '', s.ventasMenosAlimento === null ? 'Falta el precio del alimento' : 'Lo que te queda tras el alimento')])
     ].join('');
   }
 
@@ -95,7 +98,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   ${sinPrecios ? `<div class="rep-aviso"><p>Escribe tus precios para ver el costo, el ingreso y el margen.</p>${Boton({ texto: 'Poner precios', icono: 'ajustes', variante: 'secundario', accion: 'ir', datos: { ruta: '#/ajustes' }, clase: 'btn-ancho' })}</div>` : ''}
   ${grafica(l, regs, s, g)}
   <div class="rep-acciones">${Boton({ texto: 'Copiar reporte', icono: 'copiar', variante: 'primario', accion: 'rep-copiar', clase: 'btn-ancho btn-grande' })}${
-    comp ? Boton({ texto: 'Compartir', icono: 'sig', variante: 'secundario', accion: 'rep-compartir', clase: 'btn-ancho btn-grande' }) : ''}</div>
+    comp ? Boton({ texto: 'Compartir', icono: 'sig', variante: 'secundario', accion: 'rep-compartir', clase: 'btn-ancho btn-grande' }) : ''}${BotonPDF()}</div>
   <div class="rep-copia" hidden><label class="reg-etiqueta" for="rep-texto">Selecciona y copia el reporte</label><textarea class="reg-texto rep-texto" id="rep-texto" rows="8" readonly></textarea></div>
 </section>`;
   };

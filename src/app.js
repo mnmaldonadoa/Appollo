@@ -73,6 +73,8 @@ const App = (function () {
     if (r.nombre === 'inicio' && estado.granja && !estado.granja.nombre && typeof VISTAS.bienvenida === 'function') r.nombre = 'bienvenida';
     const mio = ++turno, vista = $('#view');
     marcarNav(NAV[r.nombre] || null);
+    // Nuevo lote y bienvenida van sin barra de abajo: tapaba los botones y distraía a mitad de los pasos.
+    document.body.classList.toggle('sin-nav', r.nombre === 'nuevoLote' || r.nombre === 'bienvenida');
     let html, montar = null;
     try {
       const fn = VISTAS[r.nombre];

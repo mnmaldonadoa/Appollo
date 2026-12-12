@@ -155,3 +155,27 @@ assert.ok(Number.isFinite(c.edadDias({ fechaLlegada: null, edadLlegadaDias: 10 }
 assert.ok(Number.isFinite(c.edadDias({ fechaLlegada: null }, '2026-11-04')));
 // Viabilidad de un lote cerrado sin datos en el período
 console.log('reporte (sin llegada) ok');
+
+/* ---------- Ventas: huevos o aves vendidos; las aves vendidas salen de las vivas ---------- */
+{
+  const V = [reg('L1', 'venta', '2026-11-02', { que: 'huevos', unidad: 'cubetas', cantidad: 4, precio: 3.5, total: 14 }),
+    { ...reg('L1', 'venta', '2026-11-03', { que: 'aves', unidad: 'aves', cantidad: 10, precio: 6, total: 60 }), id: 'v2' },
+    { ...reg('L1', 'venta', '2026-11-09', { que: 'aves', unidad: 'aves', cantidad: 5, precio: 6, total: 30 }), id: 'v3' }]; // fuera
+  const R2 = R.concat(V);
+  assert.strictEqual(c.avesVivas(L, R2, '2026-11-03'), 100 - 4 - 2 - 10, 'las aves vendidas ya no están');
+  assert.strictEqual(c.avesVivas(L, R2, '2026-11-02'), 100 - 4 - 2, 'antes de la venta sí');
+  const r = c.resumenReporte(L, R2, '2026-11-01', '2026-11-07', { kgAlimento: 0.5 });
+  cerca(r.ventas, 74); assert.strictEqual(r.avesVendidas, 10);
+  cerca(r.ventasMenosAlimento, 74 - 36.5 * 0.5);
+  assert.strictEqual(c.resumenReporte(L, R2, '2026-11-01', '2026-11-07', {}).ventasMenosAlimento, null, 'sin precio de alimento: null');
+  assert.strictEqual(c.resumenReporte(L, R, '2026-11-01', '2026-11-07', {}).ventas, null, 'sin ventas: null');
+  assert.ok(c.textoReporte(r, L, 'semana', null).includes('Ventas: $74,00'));
+  // validación
+  const ok = d => c.validarRegistro('venta', d, L, R, '2026-11-03');
+  assert.ok(ok({ que: 'huevos', unidad: 'cubetas', cantidad: 2, precio: 3.5 }).ok);
+  assert.ok(ok({ que: 'aves', unidad: 'aves', cantidad: 5, precio: 0 }).ok, 'regaladas: precio 0');
+  for (const mal of [{ que: 'x', cantidad: 1, precio: 1 }, { que: 'aves', cantidad: 0, precio: 1 }, { que: 'aves', cantidad: 1.5, precio: 1 },
+    { que: 'aves', cantidad: 95, precio: 1 }, { que: 'huevos', unidad: 'cubetas', cantidad: 1, precio: -1 }, { que: 'huevos', unidad: 'kg', cantidad: 1, precio: 1 }])
+    assert.strictEqual(ok(mal).ok, false, JSON.stringify(mal));
+}
+console.log('ventas OK');

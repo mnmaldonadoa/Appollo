@@ -20,6 +20,9 @@
 @font-face { font-family: "Nunito"; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/nunito-latin-800-normal.woff2) format("woff2"); }
 </style>
 <style>
+/*! driver.js 1.3.6 · MIT License · Copyright (c) Kamran Ahmed */
+.driver-active .driver-overlay,.driver-active *{pointer-events:none}.driver-active .driver-active-element,.driver-active .driver-active-element *,.driver-popover,.driver-popover *{pointer-events:auto}@keyframes animate-fade-in{0%{opacity:0}to{opacity:1}}.driver-fade .driver-overlay{animation:animate-fade-in .2s ease-in-out}.driver-fade .driver-popover{animation:animate-fade-in .2s}.driver-popover{all:unset;box-sizing:border-box;color:#2d2d2d;margin:0;padding:15px;border-radius:5px;min-width:250px;max-width:300px;box-shadow:0 1px 10px #0006;z-index:1000000000;position:fixed;top:0;right:0;background-color:#fff}.driver-popover *{font-family:Helvetica Neue,Inter,ui-sans-serif,"Apple Color Emoji",Helvetica,Arial,sans-serif}.driver-popover-title{font:19px/normal sans-serif;font-weight:700;display:block;position:relative;line-height:1.5;zoom:1;margin:0}.driver-popover-close-btn{all:unset;position:absolute;top:0;right:0;width:32px;height:28px;cursor:pointer;font-size:18px;font-weight:500;color:#d2d2d2;z-index:1;text-align:center;transition:color;transition-duration:.2s}.driver-popover-close-btn:hover,.driver-popover-close-btn:focus{color:#2d2d2d}.driver-popover-title[style*=block]+.driver-popover-description{margin-top:5px}.driver-popover-description{margin-bottom:0;font:14px/normal sans-serif;line-height:1.5;font-weight:400;zoom:1}.driver-popover-footer{margin-top:15px;text-align:right;zoom:1;display:flex;align-items:center;justify-content:space-between}.driver-popover-progress-text{font-size:13px;font-weight:400;color:#727272;zoom:1}.driver-popover-footer button{all:unset;display:inline-block;box-sizing:border-box;padding:3px 7px;text-decoration:none;text-shadow:1px 1px 0 #fff;background-color:#fff;color:#2d2d2d;font:12px/normal sans-serif;cursor:pointer;outline:0;zoom:1;line-height:1.3;border:1px solid #ccc;border-radius:3px}.driver-popover-footer .driver-popover-btn-disabled{opacity:.5;pointer-events:none}:not(body):has(>.driver-active-element){overflow:hidden!important}.driver-no-interaction,.driver-no-interaction *{pointer-events:none!important}.driver-popover-footer button:hover,.driver-popover-footer button:focus{background-color:#f7f7f7}.driver-popover-navigation-btns{display:flex;flex-grow:1;justify-content:flex-end}.driver-popover-navigation-btns button+button{margin-left:4px}.driver-popover-arrow{content:"";position:absolute;border:5px solid #fff}.driver-popover-arrow-side-over{display:none}.driver-popover-arrow-side-left{left:100%;border-right-color:transparent;border-bottom-color:transparent;border-top-color:transparent}.driver-popover-arrow-side-right{right:100%;border-left-color:transparent;border-bottom-color:transparent;border-top-color:transparent}.driver-popover-arrow-side-top{top:100%;border-right-color:transparent;border-bottom-color:transparent;border-left-color:transparent}.driver-popover-arrow-side-bottom{bottom:100%;border-left-color:transparent;border-top-color:transparent;border-right-color:transparent}.driver-popover-arrow-side-center{display:none}.driver-popover-arrow-side-left.driver-popover-arrow-align-start,.driver-popover-arrow-side-right.driver-popover-arrow-align-start{top:15px}.driver-popover-arrow-side-top.driver-popover-arrow-align-start,.driver-popover-arrow-side-bottom.driver-popover-arrow-align-start{left:15px}.driver-popover-arrow-align-end.driver-popover-arrow-side-left,.driver-popover-arrow-align-end.driver-popover-arrow-side-right{bottom:15px}.driver-popover-arrow-side-top.driver-popover-arrow-align-end,.driver-popover-arrow-side-bottom.driver-popover-arrow-align-end{right:15px}.driver-popover-arrow-side-left.driver-popover-arrow-align-center,.driver-popover-arrow-side-right.driver-popover-arrow-align-center{top:50%;margin-top:-5px}.driver-popover-arrow-side-top.driver-popover-arrow-align-center,.driver-popover-arrow-side-bottom.driver-popover-arrow-align-center{left:50%;margin-left:-5px}.driver-popover-arrow-none{display:none}
+
 /* Appollo 2 · Sistema visual
    Campo andino: papel crema, verde de potrero, tierra, yema de huevo y cielo.
    Todo par de texto/fondo cumple WCAG >= 7:1 (claro y oscuro). Los tonos "-viva" son
@@ -850,6 +853,74 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .mas-ic .ic { width: 30px; height: 30px; }
 .mas-menta { background: var(--t-menta); } .mas-cielo { background: var(--t-cielo); } .mas-durazno { background: var(--t-durazno); } .mas-lila { background: var(--t-lila); }
 
+/* Rutina de hoy (Inicio): casillas de las labores diarias y semanales; el texto va en peso normal para leer sin cansar. */
+.ini-rutina .plan-items { display: grid; gap: 8px; }
+.ini-rutina .plan-item-t { font-weight: 400; }
+.ini-rutina-item:has(input:checked) .plan-item-t { text-decoration: line-through; text-decoration-thickness: 2px; }
+.ini-recordatorio .btn { margin-top: 12px; }
+.reg-sugerencia { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.reg-sugerencia .reg-ayuda { margin: 0; }
+/* Nuevo lote, paso 3: vacunas que ya pasaron (lote que había llegado). */
+.nl-previas { display: grid; gap: 12px; margin-bottom: 16px; }
+.nl-previas-titulo { font-size: 1.15rem; margin: 0; }
+.nl-previas .plan-items { display: grid; gap: 8px; }
+.nl-previas .nl-cat-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.nl-previas .nl-cat-botones .btn { flex: 1 1 0; }
+.gen-facil { display: block; color: var(--texto); }
+/* Registrar: unidad (kg, libras, quintales, sacos / gramos, libras, kilos) y muestra de pesos. */
+.reg-unidades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.reg-unidades-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reg-muestra { margin-top: 12px; }
+.reg-muestra-fila { display: flex; gap: 8px; align-items: stretch; }
+.reg-muestra-fila .reg-texto { flex: 1 1 auto; min-width: 0; }
+.reg-muestra-lista { margin: 8px 0; color: var(--texto); }
+.reg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.reg-chip { flex: 0 1 auto; font-weight: 700; }
+/* Botón de parlante (leer en voz alta): cuadrado de 56 px, junto al título. */
+.btn-voz { flex: none; width: 56px; min-width: 56px; height: 56px; padding: 0; border-radius: 50%; margin-left: auto; }
+.btn-voz .ic { width: 26px; height: 26px; }
+.tarjeta-cab .btn-voz + .chip { margin-left: 8px; }
+/* Sin barra de abajo (Nuevo lote, bienvenida): menos relleno al final de la vista. */
+.sin-nav #nav { display: none; }
+.sin-nav .vista { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+/* Guía del primer uso (driver.js con el estilo de Appollo): tarjeta crema plana, borde de 2 px, botones píldora de 56 px. */
+.driver-popover.guia { background: var(--superficie); color: var(--texto); border: 2px solid var(--texto); border-radius: var(--r);
+  box-shadow: none; padding: 20px; min-width: 260px; max-width: min(340px, calc(100vw - 24px)); }
+.driver-popover.guia * { font-family: var(--f-texto); }
+.driver-popover.guia .driver-popover-title { font-family: var(--f-titulo, var(--f-texto)); font-size: 1.25rem; font-weight: 800; color: var(--texto); padding-right: 72px; }
+.driver-popover.guia .driver-popover-description { font-size: 1.05rem; line-height: 1.5; color: var(--texto); margin-top: 6px; }
+.driver-popover.guia .driver-popover-progress-text { font-size: .95rem; font-weight: 700; color: var(--texto); }
+.driver-popover.guia .driver-popover-footer { margin-top: 16px; gap: 8px; flex-wrap: wrap; }
+.driver-popover.guia .driver-popover-footer button { min-height: 56px; padding: 12px 20px; border-radius: 999px; font: 700 1rem/1.2 var(--f-texto);
+  text-shadow: none; border: 2px solid var(--ok); background: var(--superficie); color: var(--ok); }
+.driver-popover.guia .driver-popover-footer .driver-popover-next-btn { background: var(--primario); color: var(--sobre-primario); border-color: var(--primario); }
+.driver-popover.guia .driver-popover-footer button:focus-visible, .driver-popover.guia .driver-popover-close-btn:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.driver-popover.guia .driver-popover-close-btn { top: 12px; right: 12px; width: auto; height: 48px; min-height: 48px; padding: 0 16px; border-radius: 999px;
+  font: 700 .95rem/48px var(--f-texto); color: var(--texto); background: var(--superficie-2); }
+.driver-popover.guia .driver-popover-arrow { border-color: var(--texto); }
+.driver-popover.guia .driver-popover-arrow-side-top { border-right-color: transparent; border-bottom-color: transparent; border-left-color: transparent; }
+.driver-popover.guia .driver-popover-arrow-side-bottom { border-left-color: transparent; border-top-color: transparent; border-right-color: transparent; }
+.driver-popover.guia .driver-popover-arrow-side-left { border-right-color: transparent; border-bottom-color: transparent; border-top-color: transparent; }
+.driver-popover.guia .driver-popover-arrow-side-right { border-left-color: transparent; border-bottom-color: transparent; border-top-color: transparent; }
+/* Guardar PDF / imprimir: solo el contenido, en claro, sin barra, botones ni avisos; las tarjetas no se parten. */
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff !important; color: #2D3142 !important; }
+  #nav, #toast, #franjas, #capas, .btn, .segmento, select, .plan-pasos, .plan-cab button, .skip { display: none !important; }
+  .vista { padding: 0 !important; min-height: 0 !important; }
+  .tarjeta, .rep-tarjeta, .al-card, section > table { break-inside: avoid; }
+  * { box-shadow: none !important; animation: none !important; transition: none !important; }
+}
+.reg-venta-btn { margin-top: 12px; }
+/* Comparar dos genéticas (Planificar · Proyección) */
+.plan-comparar { display: grid; gap: 12px; }
+.plan-cmp-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-cuerpo, 1rem); }
+.plan-cmp-tabla th, .plan-cmp-tabla td { padding: 10px 6px; border-top: 2px solid var(--linea); text-align: right; vertical-align: top; }
+.plan-cmp-tabla thead th { border-top: 0; font-family: var(--f-titulo); font-weight: 800; color: var(--texto); }
+.plan-cmp-tabla tbody th { text-align: left; font-weight: 600; color: var(--texto); }
+.plan-cmp-mejor { font-weight: 800; color: var(--ok); }
+.plan-cmp-marca { display: block; font-size: 1rem; font-weight: 700; color: var(--ok); }
+
 </style>
 </head>
 <body>
@@ -859,6 +930,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
     <symbol id="i-huevo" viewBox="0 0 24 24"><path d="M12 2.8c-3.6 0-6.6 5.8-6.6 10.6 0 4.2 2.9 7.8 6.6 7.8s6.6-3.6 6.6-7.8C18.6 8.6 15.6 2.8 12 2.8z"/><path d="M9 14.5a3.2 3.2 0 0 0 2.6 3"/></symbol>
     <symbol id="i-saco" viewBox="0 0 24 24"><path d="M7.6 8.5c-2 2.4-3.1 5.4-3.1 8.2 0 2.7 1.6 4.3 4.3 4.3h6.4c2.7 0 4.3-1.6 4.3-4.3 0-2.8-1.1-5.8-3.1-8.2"/><path d="M7.6 8.5h8.8"/><path d="M8.2 8.5L6.6 4.2c2 .9 3.6.8 5.4-.6 1.8 1.4 3.4 1.5 5.4.6l-1.6 4.3"/><path d="M12 12.5v5.5"/><path d="M12 15c-1.2-.2-2-1-2.1-2.2 1.2.1 2 1 2.1 2.2z"/><path d="M12 15c1.2-.2 2-1 2.1-2.2-1.2.1-2 1-2.1 2.2z"/></symbol>
     <symbol id="i-balanza" viewBox="0 0 24 24"><path d="M4 4.5h16"/><path d="M12 4.5v3.5"/><path d="M6.8 8h10.4a2 2 0 0 1 2 1.7l1.4 9a2 2 0 0 1-2 2.3H5.4a2 2 0 0 1-2-2.3l1.4-9A2 2 0 0 1 6.8 8z"/><circle cx="12" cy="14.5" r="3.2"/><path d="M12 14.5l1.7-1.7"/></symbol>
+    <symbol id="i-voz" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
     <symbol id="i-cruz" viewBox="0 0 24 24"><path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/></symbol>
     <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 10.8L12 3.5l9 7.3"/><path d="M5.5 9v10.5A1.5 1.5 0 0 0 7 21h3.2v-5.5h3.6V21H17a1.5 1.5 0 0 0 1.5-1.5V9"/></symbol>
     <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
@@ -945,16 +1017,25 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 <div id="capas"></div>
 
 <script>
+/*! driver.js 1.3.6 · https://github.com/kamranahmedse/driver.js · MIT License · Copyright (c) Kamran Ahmed */
+this.driver=this.driver||{};this.driver.js=function(F){"use strict";let z={},q;function V(e={}){z={animate:!0,allowClose:!0,overlayClickBehavior:"close",overlayOpacity:.7,smoothScroll:!1,disableActiveInteraction:!1,showProgress:!1,stagePadding:10,stageRadius:5,popoverOffset:10,showButtons:["next","previous","close"],disableButtons:[],overlayColor:"#000",...e}}function s(e){return e?z[e]:z}function le(e){q=e}function S(){return q}let A={};function N(e,o){A[e]=o}function E(e){var o;(o=A[e])==null||o.call(A)}function de(){A={}}function O(e,o,t,i){return(e/=i/2)<1?t/2*e*e+o:-t/2*(--e*(e-2)-1)+o}function K(e){const o='a[href]:not([disabled]), button:not([disabled]), textarea:not([disabled]), input[type="text"]:not([disabled]), input[type="radio"]:not([disabled]), input[type="checkbox"]:not([disabled]), select:not([disabled])';return e.flatMap(t=>{const i=t.matches(o),d=Array.from(t.querySelectorAll(o));return[...i?[t]:[],...d]}).filter(t=>getComputedStyle(t).pointerEvents!=="none"&&ve(t))}function Y(e){if(!e||ue(e))return;const o=s("smoothScroll"),t=e.offsetHeight>window.innerHeight;e.scrollIntoView({behavior:!o||pe(e)?"auto":"smooth",inline:"center",block:t?"start":"center"})}function pe(e){if(!e||!e.parentElement)return;const o=e.parentElement;return o.scrollHeight>o.clientHeight}function ue(e){const o=e.getBoundingClientRect();return o.top>=0&&o.left>=0&&o.bottom<=(window.innerHeight||document.documentElement.clientHeight)&&o.right<=(window.innerWidth||document.documentElement.clientWidth)}function ve(e){return!!(e.offsetWidth||e.offsetHeight||e.getClientRects().length)}let D={};function k(e,o){D[e]=o}function l(e){return e?D[e]:D}function X(){D={}}function fe(e,o,t,i){let d=l("__activeStagePosition");const n=d||t.getBoundingClientRect(),f=i.getBoundingClientRect(),w=O(e,n.x,f.x-n.x,o),r=O(e,n.y,f.y-n.y,o),v=O(e,n.width,f.width-n.width,o),g=O(e,n.height,f.height-n.height,o);d={x:w,y:r,width:v,height:g},Q(d),k("__activeStagePosition",d)}function j(e){if(!e)return;const o=e.getBoundingClientRect(),t={x:o.x,y:o.y,width:o.width,height:o.height};k("__activeStagePosition",t),Q(t)}function he(){const e=l("__activeStagePosition"),o=l("__overlaySvg");if(!e)return;if(!o){console.warn("No stage svg found.");return}const t=window.innerWidth,i=window.innerHeight;o.setAttribute("viewBox",`0 0 ${t} ${i}`)}function ge(e){const o=we(e);document.body.appendChild(o),U(o,t=>{t.target.tagName==="path"&&E("overlayClick")}),k("__overlaySvg",o)}function Q(e){const o=l("__overlaySvg");if(!o){ge(e);return}const t=o.firstElementChild;if((t==null?void 0:t.tagName)!=="path")throw new Error("no path element found in stage svg");t.setAttribute("d",Z(e))}function we(e){const o=window.innerWidth,t=window.innerHeight,i=document.createElementNS("http://www.w3.org/2000/svg","svg");i.classList.add("driver-overlay","driver-overlay-animated"),i.setAttribute("viewBox",`0 0 ${o} ${t}`),i.setAttribute("xmlSpace","preserve"),i.setAttribute("xmlnsXlink","http://www.w3.org/1999/xlink"),i.setAttribute("version","1.1"),i.setAttribute("preserveAspectRatio","xMinYMin slice"),i.style.fillRule="evenodd",i.style.clipRule="evenodd",i.style.strokeLinejoin="round",i.style.strokeMiterlimit="2",i.style.zIndex="10000",i.style.position="fixed",i.style.top="0",i.style.left="0",i.style.width="100%",i.style.height="100%";const d=document.createElementNS("http://www.w3.org/2000/svg","path");return d.setAttribute("d",Z(e)),d.style.fill=s("overlayColor")||"rgb(0,0,0)",d.style.opacity=`${s("overlayOpacity")}`,d.style.pointerEvents="auto",d.style.cursor="auto",i.appendChild(d),i}function Z(e){const o=window.innerWidth,t=window.innerHeight,i=s("stagePadding")||0,d=s("stageRadius")||0,n=e.width+i*2,f=e.height+i*2,w=Math.min(d,n/2,f/2),r=Math.floor(Math.max(w,0)),v=e.x-i+r,g=e.y-i,y=n-r*2,a=f-r*2;return`M${o},0L0,0L0,${t}L${o},${t}L${o},0Z
+    M${v},${g} h${y} a${r},${r} 0 0 1 ${r},${r} v${a} a${r},${r} 0 0 1 -${r},${r} h-${y} a${r},${r} 0 0 1 -${r},-${r} v-${a} a${r},${r} 0 0 1 ${r},-${r} z`}function me(){const e=l("__overlaySvg");e&&e.remove()}function ye(){const e=document.getElementById("driver-dummy-element");if(e)return e;let o=document.createElement("div");return o.id="driver-dummy-element",o.style.width="0",o.style.height="0",o.style.pointerEvents="none",o.style.opacity="0",o.style.position="fixed",o.style.top="50%",o.style.left="50%",document.body.appendChild(o),o}function G(e){const{element:o}=e;let t=typeof o=="function"?o():typeof o=="string"?document.querySelector(o):o;t||(t=ye()),xe(t,e)}function be(){const e=l("__activeElement"),o=l("__activeStep");e&&(j(e),he(),ne(e,o))}function xe(e,o){var C;const i=Date.now(),d=l("__activeStep"),n=l("__activeElement")||e,f=!n||n===e,w=e.id==="driver-dummy-element",r=n.id==="driver-dummy-element",v=s("animate"),g=o.onHighlightStarted||s("onHighlightStarted"),y=(o==null?void 0:o.onHighlighted)||s("onHighlighted"),a=(d==null?void 0:d.onDeselected)||s("onDeselected"),p=s(),c=l();!f&&a&&a(r?void 0:n,d,{config:p,state:c,driver:S()}),g&&g(w?void 0:e,o,{config:p,state:c,driver:S()});const u=!f&&v;let h=!1;_e(),k("previousStep",d),k("previousElement",n),k("activeStep",o),k("activeElement",e);const m=()=>{if(l("__transitionCallback")!==m)return;const x=Date.now()-i,T=400-x<=400/2;o.popover&&T&&!h&&u&&(ee(e,o),h=!0),s("animate")&&x<400?fe(x,400,n,e):(j(e),y&&y(w?void 0:e,o,{config:s(),state:l(),driver:S()}),k("__transitionCallback",void 0),k("__previousStep",d),k("__previousElement",n),k("__activeStep",o),k("__activeElement",e)),window.requestAnimationFrame(m)};k("__transitionCallback",m),window.requestAnimationFrame(m),Y(e),!u&&o.popover&&ee(e,o),n.classList.remove("driver-active-element","driver-no-interaction"),n.removeAttribute("aria-haspopup"),n.removeAttribute("aria-expanded"),n.removeAttribute("aria-controls"),((C=o.disableActiveInteraction)!=null?C:s("disableActiveInteraction"))&&e.classList.add("driver-no-interaction"),e.classList.add("driver-active-element"),e.setAttribute("aria-haspopup","dialog"),e.setAttribute("aria-expanded","true"),e.setAttribute("aria-controls","driver-popover-content")}function Ce(){var e;(e=document.getElementById("driver-dummy-element"))==null||e.remove(),document.querySelectorAll(".driver-active-element").forEach(o=>{o.classList.remove("driver-active-element","driver-no-interaction"),o.removeAttribute("aria-haspopup"),o.removeAttribute("aria-expanded"),o.removeAttribute("aria-controls")})}function H(){const e=l("__resizeTimeout");e&&window.cancelAnimationFrame(e),k("__resizeTimeout",window.requestAnimationFrame(be))}function Pe(e){var r;if(!l("isInitialized")||!(e.key==="Tab"||e.keyCode===9))return;const i=l("__activeElement"),d=(r=l("popover"))==null?void 0:r.wrapper,n=K([...d?[d]:[],...i?[i]:[]]),f=n[0],w=n[n.length-1];if(e.preventDefault(),e.shiftKey){const v=n[n.indexOf(document.activeElement)-1]||w;v==null||v.focus()}else{const v=n[n.indexOf(document.activeElement)+1]||f;v==null||v.focus()}}function J(e){var t;((t=s("allowKeyboardControl"))==null||t)&&(e.key==="Escape"?E("escapePress"):e.key==="ArrowRight"?E("arrowRightPress"):e.key==="ArrowLeft"&&E("arrowLeftPress"))}function U(e,o,t){const i=(n,f)=>{const w=n.target;e.contains(w)&&((!t||t(w))&&(n.preventDefault(),n.stopPropagation(),n.stopImmediatePropagation()),f==null||f(n))};document.addEventListener("pointerdown",i,!0),document.addEventListener("mousedown",i,!0),document.addEventListener("pointerup",i,!0),document.addEventListener("mouseup",i,!0),document.addEventListener("click",n=>{i(n,o)},!0)}function ke(){window.addEventListener("keyup",J,!1),window.addEventListener("keydown",Pe,!1),window.addEventListener("resize",H),window.addEventListener("scroll",H)}function Se(){window.removeEventListener("keyup",J),window.removeEventListener("resize",H),window.removeEventListener("scroll",H)}function _e(){const e=l("popover");e&&(e.wrapper.style.display="none")}function ee(e,o){var x,P;let t=l("popover");t&&document.body.removeChild(t.wrapper),t=Ee(),document.body.appendChild(t.wrapper);const{title:i,description:d,showButtons:n,disableButtons:f,showProgress:w,nextBtnText:r=s("nextBtnText")||"Next &rarr;",prevBtnText:v=s("prevBtnText")||"&larr; Previous",progressText:g=s("progressText")||"{current} of {total}"}=o.popover||{};t.nextButton.innerHTML=r,t.previousButton.innerHTML=v,t.progress.innerHTML=g,i?(t.title.innerHTML=i,t.title.style.display="block"):t.title.style.display="none",d?(t.description.innerHTML=d,t.description.style.display="block"):t.description.style.display="none";const y=n||s("showButtons"),a=w||s("showProgress")||!1,p=(y==null?void 0:y.includes("next"))||(y==null?void 0:y.includes("previous"))||a;t.closeButton.style.display=y.includes("close")?"block":"none",p?(t.footer.style.display="flex",t.progress.style.display=a?"block":"none",t.nextButton.style.display=y.includes("next")?"block":"none",t.previousButton.style.display=y.includes("previous")?"block":"none"):t.footer.style.display="none";const c=f||s("disableButtons")||[];c!=null&&c.includes("next")&&(t.nextButton.disabled=!0,t.nextButton.classList.add("driver-popover-btn-disabled")),c!=null&&c.includes("previous")&&(t.previousButton.disabled=!0,t.previousButton.classList.add("driver-popover-btn-disabled")),c!=null&&c.includes("close")&&(t.closeButton.disabled=!0,t.closeButton.classList.add("driver-popover-btn-disabled"));const u=t.wrapper;u.style.display="block",u.style.left="",u.style.top="",u.style.bottom="",u.style.right="",u.id="driver-popover-content",u.setAttribute("role","dialog"),u.setAttribute("aria-labelledby","driver-popover-title"),u.setAttribute("aria-describedby","driver-popover-description");const h=t.arrow;h.className="driver-popover-arrow";const m=((x=o.popover)==null?void 0:x.popoverClass)||s("popoverClass")||"";u.className=`driver-popover ${m}`.trim(),U(t.wrapper,T=>{var W,I,M;const L=T.target,$=((W=o.popover)==null?void 0:W.onNextClick)||s("onNextClick"),B=((I=o.popover)==null?void 0:I.onPrevClick)||s("onPrevClick"),R=((M=o.popover)==null?void 0:M.onCloseClick)||s("onCloseClick");if(L.closest(".driver-popover-next-btn"))return $?$(e,o,{config:s(),state:l(),driver:S()}):E("nextClick");if(L.closest(".driver-popover-prev-btn"))return B?B(e,o,{config:s(),state:l(),driver:S()}):E("prevClick");if(L.closest(".driver-popover-close-btn"))return R?R(e,o,{config:s(),state:l(),driver:S()}):E("closeClick")},T=>!(t!=null&&t.description.contains(T))&&!(t!=null&&t.title.contains(T))&&typeof T.className=="string"&&T.className.includes("driver-popover")),k("popover",t);const b=((P=o.popover)==null?void 0:P.onPopoverRender)||s("onPopoverRender");b&&b(t,{config:s(),state:l(),driver:S()}),ne(e,o),Y(u);const C=e.classList.contains("driver-dummy-element"),_=K([u,...C?[]:[e]]);_.length>0&&_[0].focus()}function te(){const e=l("popover");if(!(e!=null&&e.wrapper))return;const o=e.wrapper.getBoundingClientRect(),t=s("stagePadding")||0,i=s("popoverOffset")||0;return{width:o.width+t+i,height:o.height+t+i,realWidth:o.width,realHeight:o.height}}function oe(e,o){const{elementDimensions:t,popoverDimensions:i,popoverPadding:d,popoverArrowDimensions:n}=o;return e==="start"?Math.max(Math.min(t.top-d,window.innerHeight-i.realHeight-n.width),n.width):e==="end"?Math.max(Math.min(t.top-(i==null?void 0:i.realHeight)+t.height+d,window.innerHeight-(i==null?void 0:i.realHeight)-n.width),n.width):e==="center"?Math.max(Math.min(t.top+t.height/2-(i==null?void 0:i.realHeight)/2,window.innerHeight-(i==null?void 0:i.realHeight)-n.width),n.width):0}function ie(e,o){const{elementDimensions:t,popoverDimensions:i,popoverPadding:d,popoverArrowDimensions:n}=o;return e==="start"?Math.max(Math.min(t.left-d,window.innerWidth-i.realWidth-n.width),n.width):e==="end"?Math.max(Math.min(t.left-(i==null?void 0:i.realWidth)+t.width+d,window.innerWidth-(i==null?void 0:i.realWidth)-n.width),n.width):e==="center"?Math.max(Math.min(t.left+t.width/2-(i==null?void 0:i.realWidth)/2,window.innerWidth-(i==null?void 0:i.realWidth)-n.width),n.width):0}function ne(e,o){const t=l("popover");if(!t)return;const{align:i="start",side:d="left"}=(o==null?void 0:o.popover)||{},n=i,f=e.id==="driver-dummy-element"?"over":d,w=s("stagePadding")||0,r=te(),v=t.arrow.getBoundingClientRect(),g=e.getBoundingClientRect(),y=g.top-r.height;let a=y>=0;const p=window.innerHeight-(g.bottom+r.height);let c=p>=0;const u=g.left-r.width;let h=u>=0;const m=window.innerWidth-(g.right+r.width);let b=m>=0;const C=!a&&!c&&!h&&!b;let _=f;if(f==="top"&&a?b=h=c=!1:f==="bottom"&&c?b=h=a=!1:f==="left"&&h?b=a=c=!1:f==="right"&&b&&(h=a=c=!1),f==="over"){const x=window.innerWidth/2-r.realWidth/2,P=window.innerHeight/2-r.realHeight/2;t.wrapper.style.left=`${x}px`,t.wrapper.style.right="auto",t.wrapper.style.top=`${P}px`,t.wrapper.style.bottom="auto"}else if(C){const x=window.innerWidth/2-(r==null?void 0:r.realWidth)/2,P=10;t.wrapper.style.left=`${x}px`,t.wrapper.style.right="auto",t.wrapper.style.bottom=`${P}px`,t.wrapper.style.top="auto"}else if(h){const x=Math.min(u,window.innerWidth-(r==null?void 0:r.realWidth)-v.width),P=oe(n,{elementDimensions:g,popoverDimensions:r,popoverPadding:w,popoverArrowDimensions:v});t.wrapper.style.left=`${x}px`,t.wrapper.style.top=`${P}px`,t.wrapper.style.bottom="auto",t.wrapper.style.right="auto",_="left"}else if(b){const x=Math.min(m,window.innerWidth-(r==null?void 0:r.realWidth)-v.width),P=oe(n,{elementDimensions:g,popoverDimensions:r,popoverPadding:w,popoverArrowDimensions:v});t.wrapper.style.right=`${x}px`,t.wrapper.style.top=`${P}px`,t.wrapper.style.bottom="auto",t.wrapper.style.left="auto",_="right"}else if(a){const x=Math.min(y,window.innerHeight-r.realHeight-v.width);let P=ie(n,{elementDimensions:g,popoverDimensions:r,popoverPadding:w,popoverArrowDimensions:v});t.wrapper.style.top=`${x}px`,t.wrapper.style.left=`${P}px`,t.wrapper.style.bottom="auto",t.wrapper.style.right="auto",_="top"}else if(c){const x=Math.min(p,window.innerHeight-(r==null?void 0:r.realHeight)-v.width);let P=ie(n,{elementDimensions:g,popoverDimensions:r,popoverPadding:w,popoverArrowDimensions:v});t.wrapper.style.left=`${P}px`,t.wrapper.style.bottom=`${x}px`,t.wrapper.style.top="auto",t.wrapper.style.right="auto",_="bottom"}C?t.arrow.classList.add("driver-popover-arrow-none"):Te(n,_,e)}function Te(e,o,t){const i=l("popover");if(!i)return;const d=t.getBoundingClientRect(),n=te(),f=i.arrow,w=n.width,r=window.innerWidth,v=d.width,g=d.left,y=n.height,a=window.innerHeight,p=d.top,c=d.height;f.className="driver-popover-arrow";let u=o,h=e;if(o==="top"?(g+v<=0?(u="right",h="end"):g+v-w<=0&&(u="top",h="start"),g>=r?(u="left",h="end"):g+w>=r&&(u="top",h="end")):o==="bottom"?(g+v<=0?(u="right",h="start"):g+v-w<=0&&(u="bottom",h="start"),g>=r?(u="left",h="start"):g+w>=r&&(u="bottom",h="end")):o==="left"?(p+c<=0?(u="bottom",h="end"):p+c-y<=0&&(u="left",h="start"),p>=a?(u="top",h="end"):p+y>=a&&(u="left",h="end")):o==="right"&&(p+c<=0?(u="bottom",h="start"):p+c-y<=0&&(u="right",h="start"),p>=a?(u="top",h="start"):p+y>=a&&(u="right",h="end")),!u)f.classList.add("driver-popover-arrow-none");else{f.classList.add(`driver-popover-arrow-side-${u}`),f.classList.add(`driver-popover-arrow-align-${h}`);const m=t.getBoundingClientRect(),b=f.getBoundingClientRect(),C=s("stagePadding")||0,_=m.left-C<window.innerWidth&&m.right+C>0&&m.top-C<window.innerHeight&&m.bottom+C>0;o==="bottom"&&_&&(b.x>m.x&&b.x+b.width<m.x+m.width?i.wrapper.style.transform="translateY(0)":(f.classList.remove(`driver-popover-arrow-align-${h}`),f.classList.add("driver-popover-arrow-none"),i.wrapper.style.transform=`translateY(-${C/2}px)`))}}function Ee(){const e=document.createElement("div");e.classList.add("driver-popover");const o=document.createElement("div");o.classList.add("driver-popover-arrow");const t=document.createElement("header");t.id="driver-popover-title",t.classList.add("driver-popover-title"),t.style.display="none",t.innerText="Popover Title";const i=document.createElement("div");i.id="driver-popover-description",i.classList.add("driver-popover-description"),i.style.display="none",i.innerText="Popover description is here";const d=document.createElement("button");d.type="button",d.classList.add("driver-popover-close-btn"),d.setAttribute("aria-label","Close"),d.innerHTML="&times;";const n=document.createElement("footer");n.classList.add("driver-popover-footer");const f=document.createElement("span");f.classList.add("driver-popover-progress-text"),f.innerText="";const w=document.createElement("span");w.classList.add("driver-popover-navigation-btns");const r=document.createElement("button");r.type="button",r.classList.add("driver-popover-prev-btn"),r.innerHTML="&larr; Previous";const v=document.createElement("button");return v.type="button",v.classList.add("driver-popover-next-btn"),v.innerHTML="Next &rarr;",w.appendChild(r),w.appendChild(v),n.appendChild(f),n.appendChild(w),e.appendChild(d),e.appendChild(o),e.appendChild(t),e.appendChild(i),e.appendChild(n),{wrapper:e,arrow:o,title:t,description:i,footer:n,previousButton:r,nextButton:v,closeButton:d,footerButtons:w,progress:f}}function Le(){var o;const e=l("popover");e&&((o=e.wrapper.parentElement)==null||o.removeChild(e.wrapper))}const $e="";function Ae(e={}){V(e);function o(){s("allowClose")&&g()}function t(){const a=s("overlayClickBehavior");if(s("allowClose")&&a==="close"){g();return}a==="nextStep"&&i()}function i(){const a=l("activeIndex"),p=s("steps")||[];if(typeof a=="undefined")return;const c=a+1;p[c]?v(c):g()}function d(){const a=l("activeIndex"),p=s("steps")||[];if(typeof a=="undefined")return;const c=a-1;p[c]?v(c):g()}function n(a){(s("steps")||[])[a]?v(a):g()}function f(){var b;if(l("__transitionCallback"))return;const p=l("activeIndex"),c=l("__activeStep"),u=l("__activeElement");if(typeof p=="undefined"||typeof c=="undefined"||typeof l("activeIndex")=="undefined")return;const m=((b=c.popover)==null?void 0:b.onPrevClick)||s("onPrevClick");if(m)return m(u,c,{config:s(),state:l(),driver:S()});d()}function w(){var m;if(l("__transitionCallback"))return;const p=l("activeIndex"),c=l("__activeStep"),u=l("__activeElement");if(typeof p=="undefined"||typeof c=="undefined")return;const h=((m=c.popover)==null?void 0:m.onNextClick)||s("onNextClick");if(h)return h(u,c,{config:s(),state:l(),driver:S()});i()}function r(){l("isInitialized")||(k("isInitialized",!0),document.body.classList.add("driver-active",s("animate")?"driver-fade":"driver-simple"),ke(),N("overlayClick",t),N("escapePress",o),N("arrowLeftPress",f),N("arrowRightPress",w))}function v(a=0){var R,W,I,M,re,se,ae,ce;const p=s("steps");if(!p){console.error("No steps to drive through"),g();return}if(!p[a]){g();return}k("__activeOnDestroyed",document.activeElement),k("activeIndex",a);const c=p[a],u=p[a+1],h=p[a-1],m=((R=c.popover)==null?void 0:R.doneBtnText)||s("doneBtnText")||"Done",b=s("allowClose"),C=typeof((W=c.popover)==null?void 0:W.showProgress)!="undefined"?(I=c.popover)==null?void 0:I.showProgress:s("showProgress"),x=(((M=c.popover)==null?void 0:M.progressText)||s("progressText")||"{{current}} of {{total}}").replace("{{current}}",`${a+1}`).replace("{{total}}",`${p.length}`),P=((re=c.popover)==null?void 0:re.showButtons)||s("showButtons"),T=["next","previous",...b?["close"]:[]].filter(He=>!(P!=null&&P.length)||P.includes(He)),L=((se=c.popover)==null?void 0:se.onNextClick)||s("onNextClick"),$=((ae=c.popover)==null?void 0:ae.onPrevClick)||s("onPrevClick"),B=((ce=c.popover)==null?void 0:ce.onCloseClick)||s("onCloseClick");G({...c,popover:{showButtons:T,nextBtnText:u?void 0:m,disableButtons:[...h?[]:["previous"]],showProgress:C,progressText:x,onNextClick:L||(()=>{u?v(a+1):g()}),onPrevClick:$||(()=>{v(a-1)}),onCloseClick:B||(()=>{g()}),...(c==null?void 0:c.popover)||{}}})}function g(a=!0){const p=l("__activeElement"),c=l("__activeStep"),u=l("__activeOnDestroyed"),h=s("onDestroyStarted");if(a&&h){const C=!p||(p==null?void 0:p.id)==="driver-dummy-element";h(C?void 0:p,c,{config:s(),state:l(),driver:S()});return}const m=(c==null?void 0:c.onDeselected)||s("onDeselected"),b=s("onDestroyed");if(document.body.classList.remove("driver-active","driver-fade","driver-simple"),Se(),Le(),Ce(),me(),de(),X(),p&&c){const C=p.id==="driver-dummy-element";m&&m(C?void 0:p,c,{config:s(),state:l(),driver:S()}),b&&b(C?void 0:p,c,{config:s(),state:l(),driver:S()})}u&&u.focus()}const y={isActive:()=>l("isInitialized")||!1,refresh:H,drive:(a=0)=>{r(),v(a)},setConfig:V,setSteps:a=>{X(),V({...s(),steps:a})},getConfig:s,getState:l,getActiveIndex:()=>l("activeIndex"),isFirstStep:()=>l("activeIndex")===0,isLastStep:()=>{const a=s("steps")||[],p=l("activeIndex");return p!==void 0&&p===a.length-1},getActiveStep:()=>l("activeStep"),getActiveElement:()=>l("activeElement"),getPreviousElement:()=>l("previousElement"),getPreviousStep:()=>l("previousStep"),moveNext:i,movePrevious:d,moveTo:n,hasNextStep:()=>{const a=s("steps")||[],p=l("activeIndex");return p!==void 0&&!!a[p+1]},hasPreviousStep:()=>{const a=s("steps")||[],p=l("activeIndex");return p!==void 0&&!!a[p-1]},highlight:a=>{r(),G({...a,popover:a.popover?{showButtons:[],showProgress:!1,progressText:"",...a.popover}:void 0})},destroy:()=>{g(!1)}};return le(y),y}return F.driver=Ae,Object.defineProperty(F,Symbol.toStringTag,{value:"Module"}),F}({});
+
+</script>
+<script>
 /* =========================================================================
    APPOLLO · Base de datos técnica (funciona sin internet)
    Valores de referencia tomados de las guías de manejo de cada genética.
    Para actualizar una genética, edita solo este archivo.
    ========================================================================= */
 
+/* Zonas de altitud de Ecuador (metros): las mismas en Nuevo lote y en Planificar. */
+const ZONAS_ALTITUD = [[0, 'Costa'], [500, 'Amazonía'], [1500, 'Valle'], [2800, 'Sierra'], [3500, 'Páramo']];
+
 const GENETICAS = [
   /* ----------------------------- POSTURA ----------------------------- */
   {
-    id: 'hyline-brown', nombre: 'Hy-Line Brown', tipo: 'postura', rasgo: 'Huevo marrón',
+    id: 'hyline-brown', facil: 'Gallina roja ponedora · huevo marrón', nombre: 'Hy-Line Brown', tipo: 'postura', rasgo: 'Huevo marrón',
     origen: 'Hy-Line International',
     desc: 'La ponedora marrón más difundida en granjas comerciales. Dócil, persistente y de cáscara fuerte.',
     datos: [['Pico', '95–97 %'], ['Huevos/ave a 90 sem', '415–434'], ['50 % de postura', '144 días'], ['Consumo', '≈110 g/día']],
@@ -964,7 +1045,7 @@ const GENETICAS = [
     fuente: 'Hy-Line Brown, estándares internacionales de rendimiento (2024)'
   },
   {
-    id: 'lohmann-brown', nombre: 'Lohmann Brown-Classic', tipo: 'postura', rasgo: 'Huevo marrón',
+    id: 'lohmann-brown', facil: 'Gallina roja ponedora · huevo marrón', nombre: 'Lohmann Brown-Classic', tipo: 'postura', rasgo: 'Huevo marrón',
     origen: 'Lohmann Breeders',
     desc: 'Robusta y de huevo grande; muy usada en jaula y en piso. Buena conversión y cáscara resistente.',
     datos: [['Pico', '94–96 %'], ['Huevos/ave a 80 sem', '≈367'], ['50 % de postura', '140–145 días'], ['Consumo', '115–125 g/día']],
@@ -974,7 +1055,7 @@ const GENETICAS = [
     fuente: 'Lohmann Brown-Classic, datos de rendimiento en jaula (2021)'
   },
   {
-    id: 'isa-brown', nombre: 'ISA Brown', tipo: 'postura', rasgo: 'Huevo marrón',
+    id: 'isa-brown', facil: 'Gallina roja ponedora · huevo marrón', nombre: 'ISA Brown', tipo: 'postura', rasgo: 'Huevo marrón',
     origen: 'Hendrix Genetics',
     desc: 'Ponedora eficiente y adaptable; buena opción para granjas medianas y sistemas en piso.',
     datos: [['Pico', '96 %'], ['Huevos/ave a 90 sem', '≈420'], ['50 % de postura', '144 días'], ['Consumo', '≈111 g/día']],
@@ -984,7 +1065,7 @@ const GENETICAS = [
     fuente: 'ISA Brown, guía de producto en jaula (Hendrix Genetics)'
   },
   {
-    id: 'hisex-brown', nombre: 'Hisex Brown', tipo: 'postura', rasgo: 'Huevo marrón',
+    id: 'hisex-brown', facil: 'Gallina roja ponedora · huevo marrón', nombre: 'Hisex Brown', tipo: 'postura', rasgo: 'Huevo marrón',
     origen: 'Hendrix Genetics',
     desc: 'Ponedora marrón de tamaño medio, tranquila y con buena calidad interna del huevo.',
     datos: [['Pico', '96 %'], ['Huevos/ave a 90 sem', '≈408'], ['50 % de postura', '143 días'], ['Consumo', '≈112 g/día']],
@@ -994,7 +1075,7 @@ const GENETICAS = [
     fuente: 'Hisex Brown, guía comercial (Hendrix Genetics)'
   },
   {
-    id: 'lohmann-lsl', nombre: 'Lohmann LSL-Classic', tipo: 'postura', rasgo: 'Huevo blanco',
+    id: 'lohmann-lsl', facil: 'Gallina blanca ponedora · huevo blanco', nombre: 'Lohmann LSL-Classic', tipo: 'postura', rasgo: 'Huevo blanco',
     origen: 'Lohmann Breeders',
     desc: 'Ponedora blanca liviana; come menos por huevo y tiene muy buena persistencia. Más nerviosa que las marrones.',
     datos: [['Pico', '94–96 %'], ['Huevos/ave a 80 sem', '≈371'], ['50 % de postura', '140–145 días'], ['Consumo', '≈106 g/día']],
@@ -1006,7 +1087,7 @@ const GENETICAS = [
 
   /* ------------------------------ CARNE ------------------------------ */
   {
-    id: 'cobb500', nombre: 'Cobb 500', tipo: 'carne', rasgo: 'Pollo de engorde',
+    id: 'cobb500', facil: 'Pollo blanco de engorde rápido (6 semanas)', nombre: 'Cobb 500', tipo: 'carne', rasgo: 'Pollo de engorde',
     origen: 'Cobb-Vantress',
     desc: 'El pollo de engorde más usado en el país. Crecimiento muy rápido y excelente conversión.',
     datos: [['Peso a 42 días', '≈3,28 kg'], ['Conversión a 42 d', '1,56'], ['Peso a 35 días', '≈2,52 kg'], ['Rendimiento canal', '≈75 %']],
@@ -1020,7 +1101,7 @@ const GENETICAS = [
     fuente: 'Cobb500, suplemento de rendimiento y nutrición (2022), mixto'
   },
   {
-    id: 'ross308', nombre: 'Ross 308', tipo: 'carne', rasgo: 'Pollo de engorde',
+    id: 'ross308', facil: 'Pollo blanco de engorde rápido (6 semanas)', nombre: 'Ross 308', tipo: 'carne', rasgo: 'Pollo de engorde',
     origen: 'Aviagen',
     desc: 'Pollo de engorde de alto rendimiento de pechuga; resistente y uniforme.',
     datos: [['Peso a 42 días', '≈3,00 kg'], ['Conversión a 42 d', '1,53'], ['Peso a 35 días', '≈2,30 kg'], ['Rendimiento canal', '≈74 %']],
@@ -1034,7 +1115,7 @@ const GENETICAS = [
     fuente: 'Ross 308, objetivos de rendimiento (Aviagen, 2022), mixto'
   },
   {
-    id: 'campero', nombre: 'Pollo campero', tipo: 'carne', rasgo: 'Crecimiento lento',
+    id: 'campero', facil: 'Pollo de colores, de campo, crece despacio', nombre: 'Pollo campero', tipo: 'carne', rasgo: 'Crecimiento lento',
     origen: 'Líneas de color (tipo Sasso, Redbro, Kabir)',
     desc: 'Pollo de color para semipastoreo. Crece más lento, es rústico y su carne es más firme; se paga mejor.',
     datos: [['Peso a 70 días', '≈2,1–2,2 kg'], ['Conversión a 70 d', '≈2,8'], ['Sistema', 'Semipastoreo'], ['Rendimiento canal', '≈70 %']],
@@ -1050,7 +1131,7 @@ const GENETICAS = [
 
   /* ------------------------- DOBLE PROPÓSITO ------------------------- */
   {
-    id: 'rhode-island', nombre: 'Rhode Island Red', tipo: 'doble', rasgo: 'Huevo marrón y carne',
+    id: 'rhode-island', facil: 'Gallina roja de patio · huevos y carne', nombre: 'Rhode Island Red', tipo: 'doble', rasgo: 'Huevo marrón y carne',
     origen: 'Raza estadounidense',
     desc: 'Rústica y buena ponedora para traspatio y pastoreo. Los gallos se aprovechan para carne.',
     datos: [['Huevos/año', '200–250'], ['Pico', '≈80 %'], ['Gallo adulto', '3,5–3,9 kg'], ['Inicio de postura', '22–24 sem']],
@@ -1066,7 +1147,7 @@ const GENETICAS = [
     fuente: 'Valores medios de la raza en sistemas semiintensivos (referencial)'
   },
   {
-    id: 'plymouth-rock', nombre: 'Plymouth Rock Barrada', tipo: 'doble', rasgo: 'Huevo marrón y carne',
+    id: 'plymouth-rock', facil: 'Gallina jabada (rayas blancas y negras) · huevos y carne', nombre: 'Plymouth Rock Barrada', tipo: 'doble', rasgo: 'Huevo marrón y carne',
     origen: 'Raza estadounidense',
     desc: 'Gallina “jabada” tranquila y resistente al frío; buena para pastoreo en zonas altas.',
     datos: [['Huevos/año', '180–220'], ['Pico', '≈75 %'], ['Gallo adulto', '3,4–4,0 kg'], ['Inicio de postura', '22–25 sem']],
@@ -1084,7 +1165,7 @@ const GENETICAS = [
 
   /* ----------------------------- CRIOLLA ----------------------------- */
   {
-    id: 'criolla', nombre: 'Gallina criolla', tipo: 'criolla', rasgo: 'Campesina · traspatio',
+    id: 'criolla', nombreElegir: 'Gallina criolla (o no sé)', facil: 'La gallina de campo de siempre, de cualquier color', nombre: 'Gallina criolla', tipo: 'criolla', rasgo: 'Campesina · traspatio',
     origen: 'Población local',
     desc: 'Muy rústica y adaptada a cada zona; huevo pequeño y de yema intensa. Rinde mucho más con vacunas y buena comida.',
     datos: [['Huevos/año', '60–150'], ['Peso del huevo', '50–55 g'], ['Gallina adulta', '2,0–2,5 kg'], ['Gallo adulto', '2,8–3,2 kg']],
@@ -1724,13 +1805,42 @@ function brechas(st, manejo, sel, base) {
   return out.sort((a, b) => b.gana - a.gana);
 }
 
+/* ------------------------- Comparar dos genéticas ------------------------- */
+/* Otras genéticas que producen lo mismo y que aún sirven a la edad del lote. */
+function geneticasComparables(st) {
+  return GENETICAS.filter(g => g.id !== st.g.id && modoDe(g, st.modo) === st.modo &&
+    (st.modo === 'huevos' ? !!g.postura && st.dias <= 693 : !!g.carne && st.dias < g.carne.rango[1]));
+}
+
+/* El mismo lote (edad, aves, altitud, manejo marcado) con otra genética.
+   filas: [{id, n, a, b, dec, mejor: 'a'|'b'|null}]; null si gid2 no es comparable. */
+function compararGeneticas(st, sel, gid2) {
+  const g2 = geneticasComparables(st).find(g => g.id === gid2);
+  if (!g2) return null;
+  let dFinB = st.dFin;
+  if (st.modo === 'carne') dFinB = Math.max(g2.carne.rango[0], Math.min(g2.carne.rango[1], st.dFin), st.dias + 1);
+  const st2 = Object.assign({}, st, { g: g2, dFin: dFinB, real: null });
+  const ra = proyectar(st, construirManejo(st), sel), rb = proyectar(st2, construirManejo(st2), sel);
+  const fila = (id, n, k, dec, menosEsMejor) => {
+    const a = ra[k], b = rb[k], ga = menosEsMejor ? b - a : a - b;
+    return { id, n, a, b, dec, mejor: Math.abs(ga) < 1e-9 ? null : ga > 0 ? 'a' : 'b' };
+  };
+  const filas = st.modo === 'huevos'
+    ? [fila('huevos', 'Huevos del lote', 'huevos', 0), fila('cubetas', 'Cubetas de 30', 'cubetas', 0), fila('pico', 'Pico de postura (%)', 'pico', 1),
+      fila('conversion', 'Conversión (kg/kg)', 'conversion', 2, true), fila('viab', 'Aves que viven (%)', 'viab', 1)]
+    : [fila('peso', 'Peso por ave (kg)', 'pesoFin', 2), fila('kgVivo', 'Kilos en pie', 'kgVivo', 0),
+      fila('conversion', 'Conversión', 'caAcum', 2, true), fila('viab', 'Aves que viven (%)', 'viab', 1)];
+  if (st.modo === 'carne') { filas[0].a /= 1000; filas[0].b /= 1000; }
+  return { a: { id: st.g.id, nombre: st.g.nombre }, b: { id: g2.id, nombre: g2.nombre }, dFinB, filas };
+}
+
 /* ------------------------------ Formato ------------------------------ */
 function fmt(x, dec = 0) {
   if (!isFinite(x)) return '—';
   return x.toLocaleString('es-EC', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 }
 
-if (typeof module !== 'undefined') module.exports = { hdStd, ewStd, consumoPostura, pesoStd, caStd, construirManejo, factores, proyectar, brechas, simHuevos, simCarne, modoDe, fase, fmt };
+if (typeof module !== 'undefined') module.exports = { hdStd, ewStd, consumoPostura, pesoStd, caStd, construirManejo, factores, proyectar, brechas, simHuevos, simCarne, modoDe, fase, fmt, geneticasComparables, compararGeneticas };
 
 </script>
 <script>
@@ -1770,8 +1880,14 @@ function mortalidadTotal(lote, registros, fecha) {
   return _suma(_delLote(lote, registros, 'mortalidad').filter(r => r.fecha <= fecha), 'cantidad');
 }
 
+/* Aves vendidas hasta `fecha` (registros de venta de aves). */
+function avesVendidas(lote, registros, fecha) {
+  return _suma(_delLote(lote, registros, 'venta').filter(r => r.fecha <= fecha && r.datos && r.datos.que === 'aves'), 'cantidad');
+}
+
+/* Vivas en el galpón: las que llegaron menos las muertas y las vendidas. */
 function avesVivas(lote, registros, fecha) {
-  return lote.avesInicio - mortalidadTotal(lote, registros, fecha);
+  return lote.avesInicio - mortalidadTotal(lote, registros, fecha) - avesVendidas(lote, registros, fecha);
 }
 
 function mortalidadPct(lote, registros, fecha) {
@@ -1896,7 +2012,21 @@ function validarRegistro(tipo, datos, lote, registros, fecha) {
       if (!texto(d.enfermedad) && !texto(d.tratamiento)) return no('Escribe la enfermedad o el tratamiento');
       if (d.retiroDias !== undefined && d.retiroDias !== null && d.retiroDias !== '' &&
         (!entero(d.retiroDias) || Number(d.retiroDias) < 0)) return no('Los días de retiro deben ser un número entero de 0 o más');
+      if (d.ultimoDia !== undefined && d.ultimoDia !== null && d.ultimoDia !== '') {
+        if (!fechaValida(d.ultimoDia)) return no('El último día de tratamiento no es una fecha válida');
+        if (fechaValida(lote.fechaLlegada) && d.ultimoDia < lote.fechaLlegada) return no('El último día de tratamiento es anterior a la llegada del lote');
+        if (d.ultimoDia > _masDias(fecha, 30)) return no('El último día de tratamiento puede estar como mucho a 30 días');
+      }
       break;
+    case 'venta': { // huevos (sueltos o en cubetas de 30) o aves vendidas, con su precio por unidad
+      const unidades = { huevos: ['huevos', 'cubetas'], aves: ['aves'] }[d.que];
+      if (!unidades) return no('Elige qué vendiste: huevos o aves');
+      if (d.unidad !== undefined && d.unidad !== null && !unidades.includes(d.unidad)) return no('La unidad de la venta no es válida');
+      if (!entero(d.cantidad) || Number(d.cantidad) < 1) return no('La cantidad vendida debe ser un número entero de 1 o más');
+      if (d.que === 'aves' && Number(d.cantidad) > avesVivas(lote, regs, fecha)) return no('No puedes vender más aves de las que tienes vivas');
+      if (!(Number.isFinite(Number(d.precio)) && Number(d.precio) >= 0) || d.precio === '' || d.precio === null) return no('El precio debe ser un número de 0 o más');
+      break;
+    }
     case 'plan': // labor del plan del ciclo (la crea Plan.marcarHecha)
       if (!texto(d.titulo)) return no('Falta el título de la labor');
       break;
@@ -1921,7 +2051,7 @@ function _masDias(fecha, n) {
 
 function estadoSanitario(lote, registros, vacunasPlan, fecha) {
   const regs = (registros || []).filter(r => r && r.loteId === lote.id);
-  const vacs = (vacunasPlan || []).filter(v => v && v.loteId === lote.id && !v.fechaAplicada && v.fechaPrevista);
+  const vacs = (vacunasPlan || []).filter(v => v && v.loteId === lote.id && !v.fechaAplicada && !v.sinDato && v.fechaPrevista);
   const activo = lote.estado === 'activo', manana = _masDias(fecha, 1);
   let ambar = false;
 
@@ -1931,7 +2061,8 @@ function estadoSanitario(lote, registros, vacunasPlan, fecha) {
   }
   for (const r of regs) {
     const dias = Number(r.datos && r.datos.retiroDias) || 0;
-    if (r.tipo === 'sanidad' && dias > 0 && r.fecha <= fecha && fecha <= _masDias(r.fecha, dias)) return 'rojo';
+    const fin = _masDias(r.datos && fechaValida(r.datos.ultimoDia) ? r.datos.ultimoDia : r.fecha, dias); // desde el último día de tratamiento
+    if (r.tipo === 'sanidad' && dias > 0 && r.fecha <= fecha && fecha <= fin) return 'rojo';
   }
 
   const g = _genDe(lote);
@@ -2031,7 +2162,9 @@ function resumenReporte(lote, registros, desde, hasta, precios) {
     }
   }
   const ing = _repFin(ingreso), cos = _repFin(costoAlimento);
-  return { desde, hasta, dias, carne, viabilidad: _repFin(viab), conversion: _repFin(conv), produccion: _repFin(produccion),
+  const vs = en('venta'), ventas = vs.length ? _repR6(_suma(vs, 'total')) : null;
+  return { ventas, avesVendidas: _suma(vs.filter(r => r.datos && r.datos.que === 'aves'), 'cantidad'),
+    ventasMenosAlimento: ventas !== null && cos !== null ? _repR6(ventas - cos) : null, desde, hasta, dias, carne, viabilidad: _repFin(viab), conversion: _repFin(conv), produccion: _repFin(produccion),
     cubetas: _repFin(cubetas), pctPostura: _repFin(pct), mortalidad, alimentoKg: _repFin(alimentoKg) || 0,
     costoAlimento: cos, ingreso: ing, margen: ing !== null && cos !== null ? _repR6(ing - cos) : null };
 }
@@ -2076,7 +2209,8 @@ function textoReporte(resumen, lote, periodo, granja) {
     `Alimento: ${formatoNumero(Math.round((resumen.alimentoKg || 0) * 10) / 10)} kg`,
     `Costo de alimento: ${dinero(resumen.costoAlimento)}`,
     `Ingreso: ${dinero(resumen.ingreso)}`,
-    `Margen: ${dinero(resumen.margen)}`
+    `Margen: ${dinero(resumen.margen)}`,
+    ...(resumen.ventas === null || resumen.ventas === undefined ? [] : [`Ventas: ${dinero(resumen.ventas)}`, `Ventas menos alimento: ${dinero(resumen.ventasMenosAlimento)}`])
   ].join('\n');
 }
 
@@ -2244,6 +2378,55 @@ function validarTareaPropia(o) {
   return { tarea };
 }
 
+/* Valor inicial del contador de la hoja Registrar y la cifra sugerida. Los contadores empiezan en 0: quien cuenta con «+»
+   no suma encima del estándar. El estándar va aparte como sugerencia («Lo normal hoy: unos N», botón «Usar N»).
+   -> {valor, sugerido: número | null, ultimo?: true (peso: el último registrado)} */
+function sugerenciaRegistro(tipo, lote, registros, hoy, altitud) {
+  const g = typeof GENETICAS !== 'undefined' ? GENETICAS.find(x => x.id === lote.genetica) : null;
+  const vivas = g ? Math.max(0, avesVivas(lote, registros || [], hoy)) : 0;
+  let e = null;
+  if (g) { try { e = estandarDia(lote, hoy, altitud, vivas); } catch (x) { e = null; } }
+  const ok = x => Number.isFinite(x) && x >= 0.5; // lo que se redondea a 0 no es una sugerencia
+  if (tipo === 'mortalidad') return { valor: 1, sugerido: null };
+  if (tipo === 'alimento') return { valor: 0, sugerido: e && e.alimentoKg >= 0.05 ? Math.round(e.alimentoKg * 10) / 10 : null };
+  if (tipo === 'huevos') return { valor: 0, sugerido: e && ok(e.huevos) ? Math.round(e.huevos) : null };
+  if (tipo === 'peso') {
+    const ps = (registros || []).filter(r => r.loteId === lote.id && r.tipo === 'peso' && Number(r.datos && r.datos.gramos) > 0)
+      .sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+    if (ps.length) return { valor: Math.round(Number(ps[ps.length - 1].datos.gramos)), sugerido: null, ultimo: true };
+    return { valor: 0, sugerido: g && modoDe(g) === 'carne' && e && ok(e.pesoG) ? Math.round(e.pesoG) : null };
+  }
+  return { valor: 0, sugerido: null };
+}
+
+/* 'YYYY-MM-DD' -> 'DD/MM' (fechas cortas, como se dicen). Lo que no es fecha se devuelve tal cual. */
+function fechaCorta(f) {
+  return typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f) ? f.slice(8, 10) + '/' + f.slice(5, 7) : String(f || '');
+}
+
+/* ------------------------------ Unidades ------------------------------
+   Todo se guarda en kg (alimento) y en gramos (peso de las aves); la unidad elegida solo cambia lo que se anota.
+   Quintal = 100 lb. El saco no tiene tamaño fijo: se pasa kgSaco (Ajustes, 40 kg por defecto). */
+const UNIDADES_ALIMENTO = [['kg', 'kg', 1], ['lb', 'libras', 0.45359237], ['qq', 'quintales', 45.359237], ['saco', 'sacos', null]];
+const UNIDADES_PESO = [['g', 'gramos', 1], ['lb', 'libras', 453.59237], ['kg', 'kilos', 1000]];
+const _factorAlimento = (u, kgSaco) => {
+  const x = UNIDADES_ALIMENTO.find(z => z[0] === u);
+  if (!x) return NaN;
+  if (x[2] !== null) return x[2];
+  const s = Number(kgSaco);
+  return Number.isFinite(s) && s > 0 ? s : NaN;
+};
+const _num2 = v => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v.trim().replace(',', '.')) : NaN);
+function aKg(valor, unidad, kgSaco) { return Math.round(_num2(valor) * _factorAlimento(unidad, kgSaco) * 1000) / 1000; }
+function deKg(kg, unidad, kgSaco) { return Number(kg) / _factorAlimento(unidad, kgSaco); }
+function aGramos(valor, unidad) { const x = UNIDADES_PESO.find(z => z[0] === unidad); return x ? _num2(valor) * x[2] : NaN; }
+function deGramos(g, unidad) { const x = UNIDADES_PESO.find(z => z[0] === unidad); return x ? Number(g) / x[2] : NaN; }
+/* Promedio en gramos de una muestra de pesos anotados en `unidad` (ignora vacíos, texto y no positivos); null si no hay ninguno. */
+function promedioPesos(lista, unidad) {
+  const gs = (lista || []).map(v => aGramos(v, unidad)).filter(g => Number.isFinite(g) && g > 0);
+  return gs.length ? gs.reduce((a, b) => a + b, 0) / gs.length : null;
+}
+
 </script>
 <script>
 /* Catálogo de tareas del ciclo de vida (huevos y carne). Contenido revisado en docs/catalogo-borrador.json.
@@ -2263,6 +2446,7 @@ const CATEGORIAS_PLAN = [
   { id: 'quimico', nombre: 'Productos y retiros', icono: 'capsula' }
 ];
 
+/* traspatio: true marca el plan corto para criollas o lotes de menos de 50 aves (sin tareas de galpón grande). */
 const CATALOGO_AVISO_QUIMICO = 'Confirma producto, dosis y retiro con la etiqueta y tu veterinario.';
 
 const CATALOGO = [
@@ -2295,6 +2479,7 @@ const CATALOGO = [
   },
   {
     id: 'lle-alimento-papel',
+    traspatio: true,
     categoria: 'llegada',
     titulo: 'Al llegar: pon alimento sobre papel o bandejas, junto al agua, y activa los bebederos',
     detalle: 'Llena los comederos y riega alimento en papel para que lo encuentren rápido. Toca las tetinas o llena los bebederos mientras los colocas.',
@@ -2532,6 +2717,7 @@ const CATALOGO = [
   },
   {
     id: 'amb-nidos',
+    traspatio: true,
     categoria: 'ambiente',
     titulo: 'Antes de la postura: ten listos los nidos, uno por cada 4 gallinas',
     detalle: 'La guía ISA pide mantenerlos cerrados hasta ver el primer huevo y entonces abrirlos. Sigue la indicación de la guía de tu genética.',
@@ -2768,6 +2954,7 @@ const CATALOGO = [
   },
   {
     id: 'ali-acceso-carne',
+    traspatio: true,
     categoria: 'alimento',
     titulo: 'Cada día: asegura que todas las aves lleguen al alimento y tengan agua todo el tiempo',
     detalle: 'Revisa la altura de comederos y bebederos y que haya espacio suficiente para todas.',
@@ -2854,6 +3041,7 @@ const CATALOGO = [
   },
   {
     id: 'sel-diaria-carne',
+    traspatio: true,
     categoria: 'seleccion',
     titulo: 'Cada día: recorre el galpón y sacrifica de forma humana a las aves enfermas, lisiadas o que no llegan al agua',
     detalle: 'Camina despacio y en silencio entre las aves. Las que no pueden comer ni beber se sacrifican cuanto antes.',
@@ -2908,6 +3096,7 @@ const CATALOGO = [
   },
   {
     id: 'lim-cama',
+    traspatio: true,
     categoria: 'limpieza',
     titulo: 'Cada semana: revisa la cama; debe estar seca y suelta, cambia las partes mojadas',
     detalle: 'Rompe las costras cerca de bebederos y puertas y agrega cama seca si hace falta.',
@@ -2918,6 +3107,7 @@ const CATALOGO = [
   },
   {
     id: 'lim-separar',
+    traspatio: true,
     categoria: 'limpieza',
     titulo: 'No mezcles aves de distintas edades ni especies; las aves compradas van aparte al menos 14 días',
     detalle: 'Lo ideal es "todo dentro, todo fuera": un solo lote y una sola edad por galpón.',
@@ -3062,6 +3252,7 @@ const CATALOGO = [
   },
   {
     id: 'agua-bebederos',
+    traspatio: true,
     categoria: 'agua',
     titulo: 'Lava los bebederos cada día las 2 primeras semanas y luego cada semana',
     detalle: 'Los bebederos sucios son una fuente de diarrea.',
@@ -3149,6 +3340,7 @@ const CATALOGO = [
   },
   {
     id: 'reg-recoger-huevos',
+    traspatio: true,
     categoria: 'registros',
     titulo: 'Cada día: recoge los huevos al menos 2 veces y guárdalos en frío; descarta los rotos',
     detalle: 'No vendas huevos recogidos del suelo. Limpia los sucios en seco, sin remojar. Al inicio de la postura recoge varias veces los huevos de piso.',
@@ -3177,6 +3369,7 @@ const CATALOGO = [
   },
   {
     id: 'pla-alimento',
+    traspatio: true,
     categoria: 'plagas',
     titulo: 'Guarda el alimento en recipientes cerrados, fuera del alcance de roedores y aves silvestres',
     detalle: 'Ajusta los comederos para que no se desperdicie alimento.',
@@ -3205,6 +3398,7 @@ const CATALOGO = [
   },
   {
     id: 'pla-acaros-revision',
+    traspatio: true,
     categoria: 'plagas',
     titulo: 'Cada semana: busca ácaros en nidos, perchas y bandejas, y en las plumas alrededor de la cloaca',
     detalle: 'El ácaro rojo se esconde en grietas y sale de noche; el ácaro del norte y los piojos se ven al abrir las plumas.',
@@ -3215,6 +3409,7 @@ const CATALOGO = [
   },
   {
     id: 'mor-retirar',
+    traspatio: true,
     categoria: 'mortalidad',
     titulo: 'Cada día: retira las aves muertas (en clima caliente cada 12 horas) y guárdalas en un recipiente cerrado',
     detalle: 'Anota cuántas murieron y, si sabes, la causa.',
@@ -3234,6 +3429,7 @@ const CATALOGO = [
   },
   {
     id: 'mor-alerta',
+    traspatio: true,
     categoria: 'mortalidad',
     titulo: 'Si mueren muchas aves de golpe: no muevas ni vendas aves ni huevos y avisa a Agrocalidad antes de enterrarlas',
     detalle: 'La mortalidad alta sin explicación debe notificarse antes de eliminar los cuerpos.',
@@ -3272,6 +3468,7 @@ const CATALOGO = [
   },
   {
     id: 'qui-despara-pastoreo',
+    traspatio: true,
     categoria: 'quimico',
     titulo: 'Aves de pastoreo: desparasitación interna solo si el análisis de heces sale positivo',
     detalle: 'Tratar solo cuando hace falta reduce la resistencia. Si tu veterinario indica repetir, sigue su indicación y la etiqueta. Evita el día de una vacuna. Retiro de referencia en el Reino Unido (VMD). En Ecuador manda la etiqueta del producto registrado en Agrocalidad.',
@@ -3544,22 +3741,32 @@ function _sumaDias(fecha, n) {
 }
 /* Número con coma decimal (formatoNumero vive en la interfaz; en pruebas sin DOM se usa un equivalente). */
 const _num = (x, d) => (typeof formatoNumero === 'function' ? formatoNumero(x, d) : (d === undefined ? String(x) : Number(x).toFixed(d)).replace('.', ','));
+/* 'YYYY-MM-DD' -> 'DD/MM' (puro, sin DOM). */
+const _ddmm = f => f.slice(8, 10) + '/' + f.slice(5, 7);
 const _rutaLote = l => '#/lote/' + l.id;
 const _activos = lotes => lotes.filter(l => l.estado === 'activo');
 
 function alertaVacunas(datos, hoy) {
   const out = [], manana = _sumaDias(hoy, 1);
-  const activos = new Map(_activos(datos.lotes).map(l => [l.id, l]));
+  const activos = new Map(_activos(datos.lotes).map(l => [l.id, l])), sinDato = new Map();
   for (const v of datos.vacunasPlan || []) {
     const l = activos.get(v.loteId);
     if (!l || v.fechaAplicada) continue;
+    // Lote que ya había llegado: las vacunas pasadas que el usuario no marcó no son «vencidas» (no sabemos): un aviso por lote.
+    if (v.sinDato && v.fechaPrevista < hoy) { sinDato.set(l.id, (sinDato.get(l.id) || 0) + 1); continue; }
     let gravedad = null, cuando = '';
-    if (v.fechaPrevista < hoy) { gravedad = 'rojo'; cuando = 'vencida (' + v.fechaPrevista + ')'; }
+    if (v.fechaPrevista < hoy) { gravedad = 'rojo'; cuando = 'vencida (' + _ddmm(v.fechaPrevista) + ')'; }
     else if (v.fechaPrevista === hoy) { gravedad = 'ambar'; cuando = 'es hoy'; }
     else if (v.fechaPrevista === manana) { gravedad = 'ambar'; cuando = 'es mañana'; }
     if (!gravedad) continue;
     out.push({ id: 'vacuna-' + v.id, tipo: 'vacuna', gravedad, loteId: l.id,
       texto: 'Vacuna ' + v.nombre + ' · ' + l.nombre + ': ' + cuando,
+      accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) } });
+  }
+  for (const [id, n] of sinDato) {
+    const l = activos.get(id);
+    out.push({ id: 'vacunas-sin-dato-' + id, tipo: 'vacuna', gravedad: 'ambar', loteId: id,
+      texto: n + (n === 1 ? ' vacuna sin dato · ' : ' vacunas sin dato · ') + l.nombre,
       accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) } });
   }
   return out;
@@ -3610,24 +3817,48 @@ function alertaInventario(datos) {
       accion: { etiqueta: 'Ver inventario', ruta: '#/inventario' } }));
 }
 
+/* Qué no se vende durante un retiro: postura -> huevos, carne -> carne, doble/criolla o desconocida -> huevos ni carne. */
+function _queNoVender(l) {
+  const g = GENETICAS.find(x => x.id === l.genetica);
+  return !g ? 'huevos ni carne' : g.tipo === 'postura' ? 'huevos' : g.tipo === 'carne' ? 'carne' : 'huevos ni carne';
+}
+
 function alertaRetiro(datos, hoy) {
   const out = [], activos = new Map(_activos(datos.lotes).map(l => [l.id, l]));
   for (const r of datos.registros) {
     const dias = Number(r.datos && r.datos.retiroDias) || 0;
     const l = activos.get(r.loteId);
     if (r.tipo !== 'sanidad' || dias <= 0 || !l) continue;
-    const fin = _sumaDias(r.fecha, dias);
+    const desde = r.datos.ultimoDia && fechaValida(r.datos.ultimoDia) ? r.datos.ultimoDia : r.fecha; // último día de tratamiento
+    const fin = _sumaDias(desde, dias);
     if (hoy <= fin) {
       out.push({ id: 'retiro-' + r.id, tipo: 'retiro', gravedad: 'rojo', loteId: l.id,
-        texto: 'No vendas huevos/carne hasta ' + fin + ' · ' + l.nombre,
+        texto: 'No vender ' + _queNoVender(l) + ' hasta el ' + _ddmm(fin) + ' · ' + l.nombre,
         accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) } });
     }
   }
   return out;
 }
 
-/* 'YYYY-MM-DD' -> 'DD/MM' (puro, sin DOM). */
-const _ddmm = f => f.slice(8, 10) + '/' + f.slice(5, 7);
+
+/* Rutina: labores de cada día o de cada semana. No salen como alertas (serían decenas el primer día): van a la tarjeta
+   «Rutina de hoy» del Inicio, con casillas. Los químicos que van en las aves (enAves) siguen avisando porque llevan retiro;
+   los de instalaciones (pediluvio, cebos) son rutina. */
+function esRutina(t) {
+  return !!t && !(t.quimico && t.quimico.enAves) && [1, 7].includes(Number(t.cadaDias));
+}
+
+/* -> [{tareaId, loteId, titulo, hecha}] de lotes activos: rutina activa que toca hoy o está atrasada, o que ya se hizo hoy. */
+function rutinaDeHoy(datos, hoy) {
+  const activos = new Set(_activos(datos.lotes).map(l => l.id)), out = [];
+  for (const t of datos.planTareas || []) {
+    if (!activos.has(t.loteId) || t.estado !== 'activa' || !esRutina(t)) continue;
+    const hecha = (t.hechas || []).some(h => h.fecha === hoy);
+    const est = estadoTarea(t, hoy);
+    if (hecha || est === 'hoy' || est === 'atrasada') out.push({ tareaId: t.id, loteId: t.loteId, titulo: t.titulo, hecha });
+  }
+  return out;
+}
 
 /* Labores del plan del ciclo. Atrasadas: UNA alerta ámbar por lote («N labores atrasadas · lote», sin Hecho) para no
    tapar las rojas; hoy -> ámbar y próxima en 1-7 días -> info, una por tarea (llevan tareaId para el botón Hecho). */
@@ -3635,7 +3866,7 @@ function alertaPlan(datos, hoy) {
   const out = [], activos = new Map(_activos(datos.lotes).map(l => [l.id, l])), atrasadas = new Map();
   for (const t of datos.planTareas || []) {
     const l = activos.get(t.loteId);
-    if (!l) continue;
+    if (!l || esRutina(t)) continue;
     const est = estadoTarea(t, hoy);
     if (est !== 'atrasada' && est !== 'hoy' && est !== 'proxima') continue;
     const f = proximaFecha(t, hoy);
@@ -3689,7 +3920,7 @@ function alertaRetiroPlan(datos, hoy) {
 function alertaSinRegistro(datos, hoy, ahora) {
   if (ahora.getHours() < 18) return [];
   return _activos(datos.lotes)
-    .filter(l => !datos.registros.some(r => r.loteId === l.id && r.fecha === hoy))
+    .filter(l => !datos.registros.some(r => r.loteId === l.id && r.fecha === hoy && r.tipo !== 'plan' && r.tipo !== 'venta'))
     .map(l => ({ id: 'sin-registro-' + l.id + '-' + hoy, tipo: 'sin-registro', gravedad: 'info', loteId: l.id,
       texto: l.nombre + ': aún no hay registros de hoy',
       accion: { etiqueta: 'Registrar', ruta: _rutaLote(l) } }));
@@ -3719,11 +3950,12 @@ function alertaCambioAlimento(datos, hoy) {
 function generarAlertas(datos, ahora) {
   const hoy = hoyLocal(ahora);
   const orden = { rojo: 0, ambar: 1, info: 2 };
+  const primero = a => (a.tipo === 'retiro' ? 0 : 1); // «No vender…» es lo que más dinero cuesta si se olvida
   return [
     ...alertaVacunas(datos, hoy), ...alertaMortalidad(datos, hoy), ...alertaPostura(datos, hoy),
     ...alertaInventario(datos), ...alertaRetiro(datos, hoy), ...alertaRetiroPlan(datos, hoy), ...alertaEtiqueta(datos, hoy), ...alertaPlan(datos, hoy), ...alertaSinRegistro(datos, hoy, ahora),
     ...alertaCambioAlimento(datos, hoy)
-  ].map((a, i) => [a, i]).sort((x, y) => orden[x[0].gravedad] - orden[y[0].gravedad] || x[1] - y[1]).map(x => x[0]);
+  ].map((a, i) => [a, i]).sort((x, y) => orden[x[0].gravedad] - orden[y[0].gravedad] || primero(x[0]) - primero(y[0]) || x[1] - y[1]).map(x => x[0]);
 }
 
 </script>
@@ -4105,6 +4337,22 @@ const Plan = (function () {
     });
   }
 
+  /* Quita la hecha del día `fecha` (casilla de «Rutina de hoy» desmarcada) y su registro de tipo plan; deshacer las devuelve. */
+  function desmarcarHecha(tareaId, fecha) {
+    return serie(async () => {
+      const c = await cargar(tareaId);
+      if (c.mensaje) return c;
+      const f = copia(c.t), previo = copia(c.t);
+      f.hechas = (f.hechas || []).filter(h => h.fecha !== fecha);
+      if (f.hechas.length === (c.t.hechas || []).length) return no('Esa tarea no está hecha ese día');
+      const regs = (await DB.listar('registros', { loteId: c.t.loteId, tipo: 'plan' }))
+        .filter(r => r.fecha === fecha && r.datos && r.datos.tareaId === c.t.id).map(copia);
+      await DB.guardar('planTareas', f);
+      for (const r of regs) await DB.borrar('registros', r.id);
+      return async () => { await DB.guardar('planTareas', previo); for (const r of regs) await DB.guardar('registros', r); };
+    });
+  }
+
   function mover(tareaId, nuevaFecha) {
     return serie(async () => {
       const c = await cargar(tareaId);
@@ -4145,7 +4393,7 @@ const Plan = (function () {
     });
   }
 
-  return { crearInicial, agregarCatalogo, agregarPropia, quitar, reactivar, marcarHecha, mover, editar, listar, borrarDeLote };
+  return { crearInicial, agregarCatalogo, agregarPropia, quitar, reactivar, marcarHecha, desmarcarHecha, mover, editar, listar, borrarDeLote };
 })();
 
 </script>
@@ -4159,6 +4407,13 @@ function esc(s) {
 }
 
 /* Número con formato local (1.234,5). Lo usa también contar() para que la cifra final coincida. */
+/* Peso de un ave en gramos: hasta 999 «950 g»; desde 1000 en kilos con una cifra, «1,1 kg» (1.116 g se leía como 1 g). */
+function formatoPeso(g) {
+  const n = Number(g);
+  if (g === null || g === undefined || g === '' || !Number.isFinite(n)) return '—';
+  return n >= 1000 ? formatoNumero(Math.round(n / 100) / 10) + ' kg' : formatoNumero(Math.round(n)) + ' g';
+}
+
 function formatoNumero(n, decimales) {
   const v = Number(n);
   if (!Number.isFinite(v)) return '';
@@ -4243,6 +4498,15 @@ function Esqueleto(n) {
   for (let i = 0; i < k; i++) b += `<div class="esqueleto-bloque" aria-hidden="true"></div>`;
   return `<div class="esqueleto" role="status"><span class="solo-lector">Cargando…</span>${b}</div>`;
 }
+
+/* «Guardar PDF»: el diálogo de impresión del navegador permite guardar en PDF. En el APK (Capacitor) no existe: sin botón. */
+function puedeImprimir() {
+  return typeof window !== 'undefined' && typeof window.print === 'function' && !window.Capacitor;
+}
+function BotonPDF() {
+  return puedeImprimir() ? Boton({ texto: 'Guardar PDF', variante: 'secundario', accion: 'imprimir', clase: 'btn-ancho' }) : '';
+}
+if (typeof window !== 'undefined') (window.ACCIONES || (window.ACCIONES = {})).imprimir = () => { try { window.print(); } catch (e) { /* sin impresión */ } };
 
 </script>
 <script>
@@ -4347,6 +4611,7 @@ const ESCENAS = {
   'reg-peso': _E('cielo', 'Gallina en la balanza', [100, 76, 0.5], [['p-balanza', 100, 138, 0.6]]),
   'reg-vacuna': _E('cielo', 'Vacuna aplicada', null, [['p-vacuna', 94, 104, 0.8], ['p-gota', 150, 60, 0.3]]),
   'reg-sanidad': _E('salvia', 'Gallina protegida', _IZQ, [['p-escudo', 142, 108, 0.5]]),
+  'reg-venta': _E('menta', 'Huevos y libreta de ventas', null, [['p-libreta', 124, 100, 0.62], ['p-huevo', 62, 134, 0.28], ['p-huevo', 86, 138, 0.28]]),
   /* Estados */
   'est-bienvenida': _E('menta', 'Gallina y pollito frente al galpón', [62, 128, 0.56], [['p-galpon', 118, 82, 0.66], ['p-pollito', 132, 152, 0.32]]),
   'est-sin-lotes': _E('cielo', 'Galpón esperando a sus aves', null, [['p-galpon', 96, 94, 0.88], ['p-pollito', 156, 152, 0.3]]),
@@ -4428,8 +4693,8 @@ function TarjetaGenetica({ g, elegida = false, accion, clase = '', extra = '' } 
   const tipo = typeof TIPOS !== 'undefined' && TIPOS[g.tipo] ? TIPOS[g.tipo].corto : g.tipo;
   return `<button type="button" class="gen-opcion tg${elegida ? ' tg-elegida' : ''}${clase ? ' ' + esc(clase) : ''}" data-accion="${esc(accion)}" data-id="${esc(g.id)}" aria-pressed="${elegida ? 'true' : 'false'}">
   <span class="tg-ave" data-il="${k}">${Ilustracion(k, { tamano: 'media' })}</span>
-  <span class="tg-texto"><span class="gen-cab"><b class="gen-nombre">${esc(g.nombre)}</b><span class="gen-tipo gen-tipo-${esc(g.tipo)}">${esc(tipo)}</span></span>
-  <span class="gen-desc">${esc(g.rasgo)}${g.origen ? ' · ' + esc(g.origen) : ''}</span>${extra}</span></button>`;
+  <span class="tg-texto"><span class="gen-cab"><b class="gen-nombre">${esc(g.nombreElegir || g.nombre)}</b><span class="gen-tipo gen-tipo-${esc(g.tipo)}">${esc(tipo)}</span></span>
+  ${g.facil ? `<span class="gen-facil">${esc(g.facil)}</span>` : ''}<span class="gen-desc">${esc(g.rasgo)}${g.origen ? ' · ' + esc(g.origen) : ''}</span>${extra}</span></button>`;
 }
 
 /* true si el dato tiene una escena propia en el mapeo (no un respaldo). Sirve para poner la mini solo donde aporta. */
@@ -4551,6 +4816,91 @@ function vibrar(ms) {
 </script>
 <script>
 /* =========================================================================
+   APPOLLO · Voz: lee en voz alta avisos y tareas para quien lee poco. Usa la voz del teléfono (speechSynthesis),
+   que funciona sin internet cuando el teléfono trae una voz en español. Sin API, los botones no se muestran.
+   Voz.disponible() -> bool · Voz.decir(texto) -> bool (false si no hay voz) · BotonVoz(texto) -> HTML ('' sin API)
+   ========================================================================= */
+var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
+
+const Voz = (function () {
+  'use strict';
+  const api = () => (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null);
+  const disponible = () => !!api();
+  /* La mejor voz en español: primero la de Ecuador o Latinoamérica, luego cualquier «es». */
+  function vozEs() {
+    const s = api(); if (!s) return null;
+    const vs = (s.getVoices && s.getVoices()) || [];
+    const de = re => vs.find(v => re.test(String(v.lang || '').replace('_', '-')));
+    return de(/^es-EC/i) || de(/^es-(419|MX|CO|PE|US|AR|CL)/i) || de(/^es/i) || null;
+  }
+  /* Quita lo que suena mal leído: el nombre del lote tras « · », signos y comillas. */
+  const limpiar = t => String(t || '').replace(/[«»"()]/g, '').replace(/\s·\s/g, '. ').replace(/\s+/g, ' ').trim();
+  function decir(texto) {
+    const s = api(); if (!s) return false;
+    const u = new window.SpeechSynthesisUtterance(limpiar(texto));
+    const v = vozEs();
+    u.lang = v ? v.lang : 'es-EC';
+    if (v) u.voice = v;
+    u.rate = 0.9; // un poco más despacio que lo normal
+    try { s.cancel(); s.speak(u); } catch (e) { return false; }
+    return true;
+  }
+  return { disponible, decir, limpiar };
+})();
+
+/* Botón de parlante de 56 px con el texto a leer en data-texto. */
+function BotonVoz(texto, etiqueta) {
+  if (!Voz.disponible()) return '';
+  return `<button type="button" class="btn btn-secundario btn-voz" data-accion="hablar" data-texto="${esc(texto)}" aria-label="${esc(etiqueta || 'Escuchar')}">${icono('voz')}</button>`;
+}
+
+ACCIONES.hablar = el => { if (!Voz.decir(el.dataset.texto)) App.toast('Tu teléfono no tiene voz para leer en voz alta'); };
+
+</script>
+<script>
+/* =========================================================================
+   APPOLLO · Guía del primer uso: 4 globos que señalan lo importante del Inicio, una sola vez.
+   Usa driver.js (vendor/, MIT) con el estilo de Appollo (styles.css, «Guía del primer uso»).
+   Guia.iniciar() la muestra si no se vio; Guia.vista() -> bool; Guia.reiniciar() la vuelve a mostrar (Ajustes).
+   ========================================================================= */
+var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
+
+const Guia = (function () {
+  'use strict';
+  const K = 'appollo.v2.guiaVista';
+  const vista = () => { try { return localStorage.getItem(K) === '1'; } catch (e) { return true; } };
+  const marcar = () => { try { localStorage.setItem(K, '1'); } catch (e) { /* sin almacenamiento */ } };
+  const PASOS = [
+    ['#view [data-t=registro]', 'Anota lo de cada día', 'Toca Muertes, Huevos o Alimento y pon el número. Tres toques y listo.'],
+    ['#view [data-t=sanitario]', 'Para hoy', 'Aquí ves lo que toca hacer hoy, lo más urgente primero. Toca el parlante para escucharlo.'],
+    ['#nav .nav-registrar', 'Registrar', 'Este botón está en todas las pantallas: vacunas, sanidad, peso y más.'],
+    ['#nav [data-nav=alertas]', 'Alertas', 'Si algo necesita tu atención, aquí aparece un número.']
+  ];
+  let activo = null;
+
+  function iniciar() {
+    if (vista() || activo || typeof window.driver === 'undefined' || !window.driver.js) return false;
+    const pasos = PASOS.filter(([sel]) => document.querySelector(sel))
+      .map(([element, title, description]) => ({ element, popover: { title, description } }));
+    if (pasos.length < 2) return false;
+    activo = window.driver.js.driver({
+      steps: pasos, animate: !reducirMovimiento(), smoothScroll: !reducirMovimiento(), allowClose: true,
+      overlayOpacity: 0.55, overlayColor: '#1B1F2A', stagePadding: 6, stageRadius: 24, popoverClass: 'guia', showProgress: true,
+      progressText: '{{current}} de {{total}}', nextBtnText: 'Siguiente', prevBtnText: 'Atrás', doneBtnText: 'Listo',
+      showButtons: ['next', 'previous', 'close'],
+      onPopoverRender: p => { if (p.closeButton) { p.closeButton.setAttribute('aria-label', 'Saltar la guía'); p.closeButton.textContent = 'Saltar'; } },
+      onDestroyed: () => { marcar(); activo = null; }
+    });
+    activo.drive();
+    return true;
+  }
+  const reiniciar = () => { try { localStorage.removeItem(K); } catch (e) { /* sin almacenamiento */ } };
+  return { iniciar, vista, reiniciar };
+})();
+
+</script>
+<script>
+/* =========================================================================
    APPOLLO · Ajustes: granja, precios, tema y respaldo de datos (exportar / importar .json).
    Granja y precios viven en el registro único del almacén 'granja' (precios: {cubeta, kgAlimento, kgPeso}).
    ========================================================================= */
@@ -4594,6 +4944,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <div class="reg-campo"><p class="reg-etiqueta" id="aj-tipo-et">¿Qué aves crías?</p>
       <div class="segmento" role="group" aria-labelledby="aj-tipo-et">${TIPOS.map(([id, t]) =>
         `<button type="button" class="segmento-btn" data-accion="aj-tipo" data-tipo="${id}" aria-pressed="${id === tipoSel}">${t}</button>`).join('')}</div></div>
+    <div class="reg-campo"><label class="reg-etiqueta" for="aj-saco">¿Cuántos kilos trae tu saco de alimento?</label>
+      <input class="reg-texto" id="aj-saco" type="text" inputmode="decimal" autocomplete="off" placeholder="40" value="${esc(numTxt(g.kgPorSaco))}">
+      <p class="reg-ayuda">Para anotar el alimento en sacos. Si está vacío se usan 40 kg. Un quintal son 100 libras (45,4 kg).</p></div>
     <p id="aj-granja-msg" role="alert" hidden></p>
     ${Boton({ texto: 'Guardar granja', icono: 'escudo', variante: 'primario', accion: 'aj-guardar-granja', clase: 'btn-ancho' })}
   </div>
@@ -4603,6 +4956,10 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       <input class="reg-texto" id="aj-p-${k}" data-precio="${k}" type="text" inputmode="decimal" autocomplete="off" placeholder="${ej}" value="${esc(numTxt(pr[k]))}"></div>`).join('')}
     <p id="aj-precios-msg" role="alert" hidden></p>
     ${Boton({ texto: 'Guardar precios', icono: 'saco', variante: 'primario', accion: 'aj-guardar-precios', clase: 'btn-ancho' })}
+  </div>
+  <div class="aj-seccion"><h2>Ayuda</h2>
+    <p class="aj-nota">Vuelve a ver los globos que explican el Inicio.</p>
+    ${Boton({ texto: 'Ver la guía otra vez', icono: 'info', variante: 'secundario', accion: 'aj-guia', clase: 'btn-ancho' })}
   </div>
   <div class="aj-seccion"><h2>Tema</h2>
     <div class="segmento" role="group" aria-label="Tema">${TEMAS.map(([id, t]) =>
@@ -4649,8 +5006,13 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const inp = $v('#aj-nombre');
     inp.classList.toggle('aj-campo-error', !nombre);
     if (!nombre) { msg('aj-granja-msg', 'Escribe el nombre de tu granja'); inp.focus(); return; }
+    const sacoTxt = (($v('#aj-saco') || {}).value || '').trim().replace(',', '.');
+    const saco = sacoTxt === '' ? null : /^\d+(\.\d+)?$/.test(sacoTxt) ? Number(sacoTxt) : NaN;
+    if (saco !== null && !(saco > 0 && saco <= 200)) { msg('aj-granja-msg', 'El saco debe pesar entre 1 y 200 kg'); return; }
     try {
-      const g = await DB.guardar('granja', Object.assign({}, (await DB.obtener('granja', 'granja')) || App.estado.granja, { id: 'granja', nombre, tipo: tipoSel || '' }));
+      const g0 = Object.assign({}, (await DB.obtener('granja', 'granja')) || App.estado.granja, { id: 'granja', nombre, tipo: tipoSel || '' });
+      if (saco === null) delete g0.kgPorSaco; else g0.kgPorSaco = Math.round(saco * 100) / 100;
+      const g = await DB.guardar('granja', g0);
       App.estado.granja = g;
       msg('aj-granja-msg', 'Granja guardada', true);
       App.toast('Granja guardada');
@@ -4675,6 +5037,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       App.toast('Precios guardados');
     } catch (e) { msg('aj-precios-msg', 'No se pudo guardar. Intenta otra vez.'); }
   };
+
+  ACCIONES['aj-guia'] = () => { if (typeof Guia !== 'undefined') Guia.reiniciar(); App.ir('#/inicio'); };
 
   ACCIONES['aj-tema'] = async el => {
     const t = el.dataset.tema;
@@ -4802,7 +5166,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const hecha = a.tipo === 'vacuna' && String(a.id).startsWith('vacuna-');
     const labor = a.tipo === 'plan' && a.tareaId; // la alerta agrupada de atrasadas no lleva Hecho
     return `<li class="al-card al-${esc(a.gravedad)}" data-alerta="${esc(a.id)}">
-  <div class="al-cab"><span class="al-il">${Ilustracion(ilustracionDe('alerta', a.tipo), { tamano: 'mini' })}</span><span class="${g.clase}">${a.gravedad === 'info' ? '' : '<span class="chip-punto" aria-hidden="true"></span>'}${g.chip}</span></div>
+  <div class="al-cab"><span class="al-il">${Ilustracion(ilustracionDe('alerta', a.tipo), { tamano: 'mini' })}</span><span class="${g.clase}">${a.gravedad === 'info' ? '' : '<span class="chip-punto" aria-hidden="true"></span>'}${g.chip}</span>${BotonVoz(a.texto, 'Escuchar este aviso')}</div>
   <p class="al-texto">${esc(a.texto)}</p>
   <div class="al-botones">
     ${Boton({ texto: a.accion && a.accion.etiqueta || 'Ver', variante: 'primario', accion: 'ir', datos: { ruta: a.accion && a.accion.ruta }, clase: 'btn-ancho' })}
@@ -4996,17 +5360,24 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   const n = x => (Number.isFinite(Number(x)) ? formatoNumero(Number(x)) : '—');
   const copia = o => JSON.parse(JSON.stringify(o));
   const TIPO = { mortalidad: ['Mortalidad', 'cruz'], alimento: ['Alimento', 'saco'], huevos: ['Huevos', 'huevo'],
-    peso: ['Peso', 'balanza'], vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Labor', 'hoja'] };
+    peso: ['Peso', 'balanza'], vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Labor', 'hoja'], venta: ['Venta', 'grafico'] };
 
   function valorReg(r) {
     const d = r.datos || {};
     switch (r.tipo) {
       case 'mortalidad': return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? 'ave' : 'aves'}${d.causa ? ' · ' + d.causa : ''}`;
-      case 'alimento': return `${n(d.kg)} kg`;
+      case 'alimento': {
+        const e = d.entrada, nom = e && (UNIDADES_ALIMENTO.find(x => x[0] === e.unidad) || [])[1];
+        return nom ? `${n(e.valor)} ${nom} (${n(Math.round(Number(d.kg) * 10) / 10)} kg)` : `${n(d.kg)} kg`;
+      }
       case 'huevos': return `${n(d.cantidad)} huevos${Number(d.rotos) > 0 ? ' · ' + n(d.rotos) + ' rotos' : ''}`;
-      case 'peso': return `${n(d.gramos)} g por ave`;
+      case 'peso': return `${formatoPeso(d.gramos)} por ave${Number(d.muestra) > 1 ? ` (promedio de ${n(d.muestra)})` : ''}`;
       case 'vacuna': return d.nombre || 'Vacuna';
       case 'plan': return d.titulo || 'Labor del plan';
+      case 'venta': {
+        const u = { huevos: ['huevo', 'huevos'], cubetas: ['cubeta', 'cubetas'], aves: ['ave', 'aves'] }[d.unidad || d.que] || ['', ''];
+        return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? u[0] : u[1]} · $${formatoNumero(Number(d.total) || 0, 2)}`;
+      }
       case 'sanidad': return [d.enfermedad, d.tratamiento].filter(Boolean).join(' · ') + (Number(d.retiroDias) > 0 ? ` · retiro ${n(d.retiroDias)} días` : '');
     }
     return '';
@@ -5029,8 +5400,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   }
 
   function vacunaHtml(v, hoy, activo) {
-    let chip = ['verde', 'Aplicada ' + fechaTxt(v.fechaAplicada)];
-    if (!v.fechaAplicada) chip = v.fechaPrevista < hoy ? ['rojo', 'Vencida'] : v.fechaPrevista === hoy ? ['ambar', 'Hoy']
+    let chip = ['verde', v.aplicadaAntes ? 'Ya aplicada' : 'Aplicada ' + fechaTxt(v.fechaAplicada)];
+    if (!v.fechaAplicada && v.sinDato && v.fechaPrevista < hoy) chip = ['ambar', 'Sin dato'];
+    else if (!v.fechaAplicada) chip = v.fechaPrevista < hoy ? ['rojo', 'Vencida'] : v.fechaPrevista === hoy ? ['ambar', 'Hoy']
       : v.fechaPrevista === masDias(hoy, 1) ? ['ambar', 'Mañana'] : ['', 'Prevista'];
     return `<li class="dl-vac${v.fechaAplicada ? ' dl-vac-hecha' : ''}">
   <div class="dl-fila-texto"><b>${esc(v.nombre)}</b><span>${esc(fechaTxt(v.fechaPrevista))}${v.via ? ' · ' + esc(v.via) : ''}</span></div>
@@ -5334,11 +5706,13 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     return { serieReal: real, serieEstandar: est, etiquetas: dias.map(ddmm) };
   }
 
+  /* «Cada día: retira…» -> «Retira…»: el encabezado «Rutina de hoy» ya dice cuándo. */
+  const tituloRutina = t => { const m = String(t).match(/^cada (día|semana)\s*:\s*/i); const r = m ? t.slice(m[0].length) : t; return r.charAt(0).toUpperCase() + r.slice(1); };
   const celda = (t, html, ancho) => `<div class="ini-celda${ancho ? ' ini-ancha' : ''}" data-t="${t}">${html}</div>`;
   const kg = x => (x === null ? '—' : formatoNumero(r1(x)) + ' kg');
 
   function construir(d) {
-    const { activos, sel, ms, a, alertas, hoy, alt, sinPlan } = d;
+    const { activos, sel, ms, a, alertas, hoy, alt, sinPlan, rutina, sinRegistro } = d;
     const g = App.estado.granja || {};
     const uno = sel !== 'todos' ? ms[0] : null;
     const selector = activos.length > 1 ? `<div class="ini-selector" role="group" aria-label="Ver lote">${[{ id: 'todos', nombre: 'Todos' }].concat(activos).map(l =>
@@ -5350,8 +5724,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       pie: `Postura ${a.pct === null ? '—' : formatoNumero(r1(a.pct)) + ' %'} · estándar ${a.pctStd === null ? '—' : formatoNumero(r1(a.pctStd)) + ' %'}` });
     else {
       const m = a.carneUnico;
-      prod = Tarjeta({ titulo: 'Peso promedio', ilustracion: 'reg-peso', cifra: m ? m.peso : null, unidad: m && m.peso !== null ? 'g' : '',
-        pie: m ? `Estándar ${m.std && fin(m.std.pesoG) !== null ? formatoNumero(Math.round(m.std.pesoG)) + ' g' : '—'}` : 'Elige un lote para ver su peso' });
+      const kgs = m && m.peso !== null && m.peso >= 1000; // 1.116 g se leía como 1 g: desde 1000 g, en kilos
+      prod = Tarjeta({ titulo: 'Peso promedio', ilustracion: 'reg-peso', cifra: m && m.peso !== null ? (kgs ? Math.round(m.peso / 100) / 10 : m.peso) : null, unidad: m && m.peso !== null ? (kgs ? 'kg' : 'g') : '',
+        pie: m ? `Estándar ${m.std && fin(m.std.pesoG) !== null ? formatoPeso(m.std.pesoG) : '—'}` : 'Elige un lote para ver su peso' });
     }
     const s14 = a.postura || a.carneUnico ? serie14(ms, a, hoy, alt) : null;
     const graf = Grafico(s14 && s14.serieReal.some(v => v !== null) ? s14 : {});
@@ -5359,20 +5734,34 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const rapidos = [{ tipo: 'mortalidad', texto: 'Muertes' }, a.postura ? { tipo: 'huevos', texto: 'Huevos' } : { tipo: 'peso', texto: 'Peso' }, { tipo: 'alimento', texto: 'Alimento' }];
     const registro = `<div class="ini-celda ini-ancha" data-t="registro"><h2 class="ini-sub">Anotar hoy</h2><div class="ini-rapidos">${rapidos.map(r =>
       `<button type="button" class="btn btn-secundario ini-rapido ini-rapido-${r.tipo}" data-accion="ini-registrar" data-tipo="${r.tipo}">${Ilustracion(ilustracionDe('registro', r.tipo), { tamano: 'mini' })}<span class="btn-texto">${r.texto}</span></button>`).join('')}</div></div>`;
+    /* Rutina de hoy: las labores de cada día y de cada semana, con casillas (no son avisos). */
+    const nomLote = id => { const l = activos.find(x => x.id === id); return l ? l.nombre || 'Lote' : 'Lote'; };
+    const hechas = rutina.filter(r => r.hecha).length;
+    const rutinaHTML = rutina.length ? `<div class="ini-celda ini-ancha" data-t="rutina"><article class="tarjeta ini-rutina">
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion('man-registros', { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Rutina de hoy</h2>${BotonVoz('Rutina de hoy. ' + rutina.filter(r => !r.hecha).map(r => tituloRutina(r.titulo)).join('. '), 'Escuchar la rutina')}<span class="chip${hechas === rutina.length ? ' chip-verde' : ''}">${formatoNumero(hechas)} de ${formatoNumero(rutina.length)}</span></header>
+    <div class="plan-items">${rutina.map(r => `<label class="plan-item ini-rutina-item"><input type="checkbox" data-accion="ini-rutina" data-id="${esc(r.tareaId)}" ${r.hecha ? 'checked' : ''}>
+      <span class="plan-caja" aria-hidden="true"></span><span class="plan-item-texto"><span class="plan-item-t">${esc(tituloRutina(r.titulo))}</span>${sel === 'todos' && activos.length > 1 ? `<span class="plan-item-d">${esc(nomLote(r.loteId))}</span>` : ''}</span></label>`).join('')}</div>
+  </article></div>` : '';
+    /* Desde las 18:00 sin nada anotado hoy: un recordatorio claro arriba de «Para hoy». */
+    const recordatorio = sinRegistro ? `<div class="ini-celda ini-ancha" data-t="recordatorio"><article class="tarjeta tarjeta-ambar ini-recordatorio">
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion('reg-huevos', { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Anota lo de hoy</h2></header>
+    <p class="ini-aviso-texto">Aún no anotaste nada hoy. Toma un minuto: muertes, ${a.postura ? 'huevos' : 'peso'} y alimento.</p>
+    ${Boton({ texto: 'Anotar ahora', icono: 'mas', variante: 'primario', accion: 'ini-anotar', clase: 'btn-ancho' })}</article></div>` : '';
     /* Para hoy: estado del lote y, como mucho, los 3 avisos más urgentes. El resto, en Alertas. */
     const est = a.estado || (alertas.length ? (rojas ? 'rojo' : 'ambar') : 'verde');
     const top = alertas.slice(0, 3);
     /* Con un solo lote a la vista, el nombre del lote en cada aviso sobra: se quita para leer menos. */
-    const corto = t => {
+    const corto = (t, x) => {
       const n = uno && uno.l.nombre;
-      if (!n) return t;
+      if (!n || (x && x.loteId && x.loteId !== uno.l.id)) return t;
       for (const pre of ['Labor · ' + n + ': ', n + ': ']) if (t.startsWith(pre)) { t = t.slice(pre.length); break; }
       if (t.endsWith(' · ' + n)) t = t.slice(0, -(' · ' + n).length);
+      t = t.split(' · ' + n + ':').join(':'); // «Vacuna Marek · Lote: es hoy» -> «Vacuna Marek: es hoy»
       return t.charAt(0).toUpperCase() + t.slice(1);
     };
-    const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
+    const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto, x))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
     const pendientes = `<div class="ini-celda ini-ancha" data-t="sanitario" data-estado="${a.estado || ''}"><article class="tarjeta tarjeta-${est} ini-hoy">
-    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2><span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2>${BotonVoz('Para hoy. ' + (top.length ? top.map(x => corto(x.texto, x)).join('. ') : 'Todo en orden. Solo anota lo de hoy.'), 'Escuchar lo de hoy')}<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
     ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">Todo en orden. Solo anota lo de hoy.</p>`}
     ${alertas.length > top.length ? `<a class="btn btn-secundario btn-ancho ini-ver-alertas" data-t="alertas" data-cifra="${alertas.length}" href="#/alertas"><span class="btn-texto">Ver los ${formatoNumero(alertas.length)} avisos</span></a>` : ''}
   </article></div>`;
@@ -5385,11 +5774,13 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <p class="ini-aviso-texto">${esc(sinPlan.nombre || 'Lote')}: elige las vacunas y labores que quieres que Appollo te recuerde.</p>
     <div class="ini-aviso-botones">${Boton({ texto: 'Elegir tareas', icono: 'sig', variante: 'primario', accion: 'ini-elegir-plan', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}
     ${Boton({ texto: 'Ahora no', variante: 'secundario', accion: 'ini-plan-despues', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}</div></article></div>` : ''}
+  ${recordatorio}
   ${registro}
   ${pendientes}
   ${celda('aves', Tarjeta({ titulo: 'Aves vivas', ilustracion: ilustracionDe('genetica', uno ? uno.l.genetica : null), cifra: a.vivas, pie: `de ${formatoNumero(a.inicio)} al llegar` }))}
   ${celda('mortalidad', Tarjeta({ titulo: 'Mortalidad', ilustracion: 'reg-mortalidad', cifra: r1(a.mortPct), unidad: a.mortPct === null ? '' : '%', pie: `Hoy: ${formatoNumero(a.muertesHoy)} ${a.muertesHoy === 1 ? 'ave' : 'aves'}` }))}
   ${celda('produccion', prod, true)}
+  ${rutinaHTML}
   <details class="ini-celda ini-ancha plegable ini-mas" data-t="mas-numeros"><summary>Ver más números</summary><div class="ini-rejilla">
   ${celda('alimento', Tarjeta({ titulo: 'Alimento de hoy', ilustracion: 'reg-alimento', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }), true)}
   ${celda('rendimiento', Tarjeta({ titulo: 'Rendimiento vs estándar', ilustracion: 'man-registros', cifra: r1(a.rend), unidad: a.rend === null ? '' : '%',
@@ -5424,10 +5815,16 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const ms = elegidos.map(l => metricas(l, registros, vacunasPlan, hoy, alt));
     let alertas = [];
     try { alertas = generarAlertas({ lotes, registros, vacunasPlan, inventario, planTareas, granja: App.estado.granja }, new Date()); } catch (e) { alertas = []; }
-    alertas = alertas.filter(x => x.gravedad !== 'info' && (sel === 'todos' || !x.loteId || x.loteId === sel));
+    const delSel = x => sel === 'todos' || !x.loteId || x.loteId === sel;
+    const sinRegistro = alertas.some(x => x.tipo === 'sin-registro' && delSel(x));
+    alertas = alertas.filter(x => x.gravedad !== 'info' && delSel(x));
+    let rutina = [];
+    try { rutina = rutinaDeHoy({ lotes, planTareas }, hoy).filter(delSel); } catch (e) { rutina = []; }
     if (!raiz.isConnected) return;
-    raiz.innerHTML = construir({ activos, sel, ms, a: agregado(ms), alertas, hoy, alt, sinPlan: loteSinPlan(elegidos, planTareas) });
+    raiz.innerHTML = construir({ activos, sel, ms, a: agregado(ms), alertas, hoy, alt, sinPlan: loteSinPlan(elegidos, planTareas), rutina, sinRegistro });
     ultimo = raiz.innerHTML;
+    /* Primera vez con un lote: la guía de 4 globos (una sola vez; no tapa una hoja abierta). */
+    if (typeof Guia !== 'undefined' && !Guia.vista()) setTimeout(() => { if (raiz.isConnected && !App.hojaAbierta() && location.hash.startsWith('#/inicio')) Guia.iniciar(); }, 500);
     raiz.querySelectorAll('[data-t] .tarjeta-cifra[data-cifra]').forEach(el => {
       const t = el.closest('[data-t]').dataset.t, clave = sel + ':' + t, meta = Number(el.dataset.cifra);
       if (previo[clave] !== undefined && previo[clave] !== meta) { const c = el.closest('.tarjeta'); if (c && !reducirMovimiento()) c.classList.add('pop'); }
@@ -5439,6 +5836,19 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
   ACCIONES['ini-elegir-plan'] = el => { marcarAvisado(el.dataset.id); ultimo = ''; App.ir('#/lote/' + encodeURIComponent(el.dataset.id) + '/plan'); };
   ACCIONES['ini-plan-despues'] = el => { marcarAvisado(el.dataset.id); ultimo = ''; App.refrescar(); };
+
+  ACCIONES['ini-anotar'] = () => { if (typeof Registrar !== 'undefined') Registrar.abrir(); };
+  /* Casilla de la rutina: marcar guarda la labor de hoy (con Deshacer); desmarcar la quita. */
+  ACCIONES['ini-rutina'] = async el => {
+    const id = el.dataset.id, marcar = el.checked;
+    el.disabled = true;
+    let r;
+    try { r = marcar ? await Plan.marcarHecha(id) : await Plan.desmarcarHecha(id, hoyLocal()); } catch (e) { r = { mensaje: 'No se pudo guardar. Intenta de nuevo.' }; }
+    if (typeof r !== 'function') { el.checked = !marcar; el.disabled = false; App.toast((r && r.mensaje) || 'No se pudo guardar'); return; }
+    vibrar(20);
+    ultimo = ''; App.refrescar(); App.actualizarAlertas();
+    App.toast(marcar ? 'Hecho' : 'Desmarcada', { deshacer: async () => { await r(); ultimo = ''; App.refrescar(); App.actualizarAlertas(); } });
+  };
 
   ACCIONES['ini-registrar'] = el => { if (typeof Registrar !== 'undefined') Registrar.abrir(el.dataset.tipo); };
 
@@ -5647,7 +6057,10 @@ function resumenLote(l, registros, vacunas, fecha) {
   const vivas = Number.isFinite(Number(l.avesInicio)) ? Math.max(0, avesVivas(l, registros, fin)) : null;
   return { g, ok, edad, vivas, estado: ok ? estadoSanitario(l, registros, vacunas, fin) : null };
 }
-const textoEdad = d => (d === null || d === undefined ? 'Edad —' : `${formatoNumero(d)}\u00a0${d === 1 ? 'día' : 'días'} · ${formatoNumero(Math.floor(d / 7))}\u00a0sem`);
+/* Desde 4 meses se suma la edad en meses (o años), como la piensa quien cría en el patio. */
+const textoMeses = d => { const m = Math.floor(d / 30), a = Math.floor(d / 365);
+  return d >= 730 ? `${formatoNumero(a)}\u00a0años${m - a * 12 >= 1 ? ' y ' + formatoNumero(m - a * 12) + '\u00a0' + (m - a * 12 === 1 ? 'mes' : 'meses') : ''}` : `${formatoNumero(m)}\u00a0meses`; };
+const textoEdad = d => (d === null || d === undefined ? 'Edad —' : `${formatoNumero(d)}\u00a0${d === 1 ? 'día' : 'días'} · ${formatoNumero(Math.floor(d / 7))}\u00a0sem${d >= 120 ? ' · ' + textoMeses(d) : ''}`);
 const chipEstado = e => (e ? `<span class="chip chip-${e}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[e]}</span>` : '');
 
 VISTAS.lotes = async function () {
@@ -5710,14 +6123,16 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 const NuevoLote = (function () {
   'use strict';
   const K_ALT = 'appollo.v2.altitud', REPITE_CADA = 63, MAX_AVES = 1000000;
-  const ALTITUDES = [[0, 'Costa'], [500, 'Amazonía'], [1500, 'Valle'], [2800, 'Sierra'], [3500, 'Páramo']];
-  const ORDEN = { postura: ['postura', 'doble', 'criolla', 'carne'], carne: ['carne', 'doble', 'criolla', 'postura'] };
+  const ALTITUDES = ZONAS_ALTITUD;
+  /* La criolla (o «no sé») va primero para quien cría gallinas: es lo que tiene la mayoría en el patio. */
+  const ORDEN = { postura: ['criolla', 'postura', 'doble', 'carne'], carne: ['carne', 'doble', 'criolla', 'postura'] };
   const genDe = id => GENETICAS.find(g => g.id === id);
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
 
   /* --------------------------- Reglas (sin DOM) --------------------------- */
-  const maxDias = g => (modoDe(g) === 'huevos' ? 693 : g.carne.rango[1] - 1);
+  /* Criollas y doble propósito viven años en el patio: hasta 5 años. Las de línea comercial, 99 semanas. */
+  const maxDias = g => (g.tipo === 'criolla' || g.tipo === 'doble' ? 1825 : modoDe(g) === 'huevos' ? 693 : g.carne.rango[1] - 1);
   const masDias = (f, n) => { const d = fechaADate(f); d.setDate(d.getDate() + n); return hoyLocal(d); };
   const corta = g => g.nombre.split(' ').slice(0, 2).join(' ');
   const numero = x => (typeof x === 'number' ? x : typeof x === 'string' && x.trim() !== '' ? Number(x) : NaN);
@@ -5737,6 +6152,12 @@ const NuevoLote = (function () {
     return out.sort((a, b) => (a.fechaPrevista < b.fechaPrevista ? -1 : 1));
   }
 
+  /* Vacunas del plan con fecha anterior a hoy (lote que ya había llegado): se preguntan al crear. clave = vacunaId|fecha. */
+  function vacunasPasadas(g, lote) {
+    const hoy = hoyLocal();
+    return planVacunas(g, Object.assign({ id: '' }, lote)).filter(v => v.fechaPrevista < hoy).map(v => Object.assign(v, { clave: v.vacunaId + '|' + v.fechaPrevista }));
+  }
+
   /* Tareas del catálogo que se muestran: las de la genética y el modo que aún no pasaron por edad (hastaDia >= edad).
      Sin edad válida (null) se muestran todas. */
   const noSirve = (t, g) => bloqueadaEnModo(t, modoDe(g));
@@ -5747,8 +6168,20 @@ const NuevoLote = (function () {
     return tareasDelCatalogo(g, modoDe(g)).filter(t => (edad === null || edad === undefined || t.hastaDia === undefined || t.hastaDia === null || t.hastaDia >= edad)
       && (e === null || e === undefined || sugeribleAlLlegar(t, e)));
   }
-  /* Ids marcados por defecto: todas las visibles menos las que no se usan en postura de huevo. */
-  const planSugerido = (g, edad, edadLlegada) => tareasVisibles(g, edad, edadLlegada).filter(t => !noSirve(t, g)).map(t => t.id);
+  /* Traspatio: gallina criolla o menos de 50 aves. Recibe el plan corto (tareas con traspatio: true del catálogo). */
+  const esTraspatio = (g, aves) => !!g && (g.id === 'criolla' || (Number.isFinite(Number(aves)) && Number(aves) > 0 && Number(aves) < 50));
+  /* Ids marcados por defecto: todas las visibles menos las que no se usan en postura de huevo; en traspatio, solo las sencillas. */
+  const planSugerido = (g, edad, edadLlegada, aves) => tareasVisibles(g, edad, edadLlegada)
+    .filter(t => !noSirve(t, g) && (!esTraspatio(g, aves) || t.traspatio)).map(t => t.id);
+
+  /* Nombre por defecto: «Cobb 500 · diciembre» (mes de llegada) o «Cobb 500 · G1» (galpón); si ya existe, « 2», « 3»… */
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function nombrePorDefecto(g, fechaLlegada, galpon, existentes) {
+    const mes = fechaValida(fechaLlegada) ? MESES[Number(fechaLlegada.slice(5, 7)) - 1] : 'lote';
+    const base = `${corta(g)} · ${String(galpon || '').trim() || mes}`, usados = new Set((existentes || []).map(l => l && l.nombre));
+    if (!usados.has(base)) return base;
+    for (let i = 2; ; i++) if (!usados.has(base + ' ' + i)) return base + ' ' + i;
+  }
 
   /* -> {mensaje} si algo no vale, o {lote} listo para guardar (sin id). */
   function validar(o) {
@@ -5787,18 +6220,28 @@ const NuevoLote = (function () {
       if (!Number.isFinite(alt) || alt < 0 || alt > 6000) return no('La altitud debe estar entre 0 y 6000 m');
     }
     const galpon = String(o.galpon || '').trim().slice(0, 40);
-    const nombre = String(o.nombre || '').trim().slice(0, 60) || `${corta(g)} · ${galpon || 'Lote'}`;
+    const nombre = String(o.nombre || '').trim().slice(0, 60) || nombrePorDefecto(g, fecha, galpon, o.existentes);
     return { lote: Object.assign(lote, { nombre, galpon, altitud: alt, creado: new Date().toISOString() }) };
   }
 
   async function crear(o) {
+    if (!String((o && o.nombre) || '').trim()) { try { o = Object.assign({}, o, { existentes: await DB.listar('lotes') }); } catch (e) { /* sin lista: nombre sin número */ } }
     const v = validar(o);
     if (v.mensaje) throw new Error(v.mensaje);
     const g = genDe(v.lote.genetica), hechos = [];
     let lote;
     try {
       lote = await DB.guardar('lotes', v.lote);
-      for (const p of planVacunas(g, lote)) hechos.push((await DB.guardar('vacunasPlan', p)).id);
+      /* o.vacunasPrevias (claves vacunaId|fecha aplicadas): las pasadas marcadas quedan aplicadas en su fecha, el resto «sin dato».
+         Sin o.vacunasPrevias todo queda como antes. */
+      const previas = Array.isArray(o.vacunasPrevias) ? new Set(o.vacunasPrevias) : null, hoy = hoyLocal();
+      for (const p of planVacunas(g, lote)) {
+        if (previas && p.fechaPrevista < hoy) {
+          if (previas.has(p.vacunaId + '|' + p.fechaPrevista)) Object.assign(p, { fechaAplicada: p.fechaPrevista, aplicadaAntes: true });
+          else p.sinDato = true;
+        }
+        hechos.push((await DB.guardar('vacunasPlan', p)).id);
+      }
       if (Array.isArray(o.plan) && o.plan.length) {
         const r = await Plan.crearInicial(lote, g, modoDe(g), o.plan);
         if (!Array.isArray(r)) throw new Error('plan');
@@ -5824,13 +6267,15 @@ const NuevoLote = (function () {
     const ls = numero(lsGet(K_ALT)), gr = App.estado.granja && App.estado.granja.altitud;
     return Number.isFinite(ls) ? ls : Number.isFinite(gr) ? gr : '';
   };
-  const nuevo = () => ({ paso: 1, gid: null, aves: 100, modo: 'edad', edad: 1, unidad: 'dias', fecha: hoyLocal(), edadLlegada: 0, altitud: altGuardada(), galpon: '', nombre: '', plan: new Set(), planClave: null, abiertas: new Set() });
+  const nuevo = () => ({ previas: null, previasClave: null, paso: 1, gid: null, aves: 100, modo: 'edad', edad: 1, unidad: 'dias', fecha: hoyLocal(), edadLlegada: 0, altitud: altGuardada(), galpon: '', nombre: '', plan: new Set(), planClave: null, abiertas: new Set() });
   let st = null;
   const $v = s => document.querySelector('#view ' + s);
   const val = id => { const el = $v('#' + id); return el ? el.value : undefined; };
 
   function presets(g) {
     const d = x => [x, 'dias', x === 1 ? '1 día' : x + ' días'], s = x => [x, 'semanas', x + ' sem'];
+    const m = x => [x, 'meses', x === 12 ? '1 año' : x === 24 ? '2 años' : x + ' meses'];
+    if (g.tipo === 'criolla' || g.tipo === 'doble') return [d(1), m(2), m(5), m(8), m(12), m(24)];
     if (modoDe(g) === 'huevos') return [d(1), s(4), s(10), s(17), s(25), s(40), s(60)];
     return (esBroiler(g) ? [1, 7, 14, 21, 28, 35] : g.id === 'campero' ? [1, 14, 28, 42, 56] : [1, 28, 56, 84]).map(d);
   }
@@ -5843,8 +6288,9 @@ const NuevoLote = (function () {
   }
   const datos = () => {
     const o = { genetica: st.gid, avesInicio: st.aves, altitud: st.altitud, galpon: st.galpon, nombre: st.nombre, plan: Array.from(st.plan) };
+    if (st.previas) o.vacunasPrevias = Array.from(st.previas);
     if (st.modo === 'fecha') { o.fechaLlegada = st.fecha || ' '; o.edadLlegadaDias = st.edadLlegada; }
-    else { const n = numero(st.edad); o.edadDias = st.unidad === 'semanas' && Number.isFinite(n) ? Math.round(n * 7) : st.edad; }
+    else { const n = numero(st.edad), f = { semanas: 7, meses: 30 }[st.unidad]; o.edadDias = f && Number.isFinite(n) ? Math.round(n * f) : st.edad; }
     return o;
   };
   const seg = (accion, clave, ops) => `<div class="segmento" role="group">${ops.map(([v, t]) =>
@@ -5864,9 +6310,9 @@ const NuevoLote = (function () {
     const g = genDe(st.gid), max = maxDias(g);
     const edad = st.modo === 'edad'
       ? campo('nl-edad', 'Edad de las aves hoy', Contador({ id: 'nl-edad', valor: st.edad, min: 0, paso: 1, etiqueta: 'Edad' }) +
-        seg('nl-unidad', 'unidad', [['dias', 'Días'], ['semanas', 'Semanas']]) +
+        seg('nl-unidad', 'unidad', [['dias', 'Días'], ['semanas', 'Semanas'], ['meses', 'Meses']]) +
         `<div class="nl-presets">${presets(g).map(([n, u, t]) => `<button type="button" class="segmento-btn" data-accion="nl-preset" data-valor="${n}" data-unidad="${u}">${t}</button>`).join('')}</div>`,
-        `Máximo para ${esc(g.nombre)}: ${formatoNumero(max)} días (${semanas(max)})`)
+        max >= 730 ? `Hasta ${formatoNumero(Math.round(max / 365))} años. Un mes cuenta como 30 días.` : `Máximo para ${esc(g.nombre)}: ${formatoNumero(max)} días (${semanas(max)})`)
       : campo('nl-fecha', 'Fecha de llegada', texto('nl-fecha', st.fecha, `type="date" max="${hoyLocal()}"`)) +
         campo('nl-edad-llegada', 'Edad al llegar (días)', Contador({ id: 'nl-edad-llegada', valor: st.edadLlegada, min: 0, paso: 1, etiqueta: 'Edad al llegar en días' }), 'Pon 0 o 1 si llegaron pollitos recién nacidos');
     return `<div class="cab-il">${Ilustracion('man-densidad', { tamano: 'mini' })}<h1>${esc(g.nombre)}</h1></div>
@@ -5882,8 +6328,10 @@ const NuevoLote = (function () {
   const edadLlegada = () => { const v = validar(Object.assign(datos(), { altitud: null })); return v.lote ? Number(v.lote.edadLlegadaDias) || 0 : null; };
   /* La selección se reinicia solo si cambia lo que se sugiere (genética o edad actual). */
   function prepararPlan() {
-    const g = genDe(st.gid), edad = edadActual(), llegada = edadLlegada(), clave = st.gid + '|' + edad + '|' + llegada;
-    if (st.planClave !== clave) { st.planClave = clave; st.plan = new Set(planSugerido(g, edad, llegada)); st.abiertas = new Set(); }
+    /* Lote que ya había llegado: las labores únicas de días ya pasados no se ofrecen (nacerían atrasadas): el corte es la edad de hoy. */
+    const g = genDe(st.gid), edad = edadActual(), llegada = edadLlegada(), corte = edad === null ? llegada : Math.max(llegada, edad);
+    const clave = st.gid + '|' + edad + '|' + llegada + '|' + esTraspatio(g, numero(st.aves));
+    if (st.planClave !== clave) { st.planClave = clave; st.plan = new Set(planSugerido(g, edad, corte, numero(st.aves))); st.abiertas = new Set(); }
   }
   function tareaHTML(t, g) {
     const bloq = noSirve(t, g), marcada = !bloq && st.plan.has(t.id), q = t.quimico;
@@ -5896,9 +6344,29 @@ const NuevoLote = (function () {
       <span class="plan-caja" aria-hidden="true"></span>
       <span class="plan-item-texto"><span class="plan-item-t">${esc(t.titulo)}</span><span class="plan-item-d nl-detalle">${esc(t.detalle)}</span>${quim}${nota}</span></label>`;
   }
+  /* Vacunas con fecha anterior a hoy (el lote ya había llegado): «¿Ya las aplicaste?», todas marcadas al empezar. */
+  function pasadasAhora() {
+    const v = validar(Object.assign(datos(), { altitud: null }));
+    return v.lote ? vacunasPasadas(genDe(st.gid), v.lote) : [];
+  }
+  function bloquePrevias() {
+    const pas = pasadasAhora(), clave = st.gid + '|' + pas.map(v => v.clave).join();
+    if (!pas.length) { st.previas = null; st.previasClave = null; return ''; }
+    if (st.previasClave !== clave) { st.previasClave = clave; st.previas = new Set(pas.map(v => v.clave)); }
+    return `<section class="nl-previas tarjeta">
+    <div class="cab-il">${Ilustracion(ilustracionDe('registro', 'vacuna'), { tamano: 'mini' })}<h2 class="nl-previas-titulo">¿Ya aplicaste estas vacunas?</h2></div>
+    <p class="reg-ayuda">Tus aves ya pasaron la edad de estas vacunas. Marca las que se aplicaron (en la incubadora o donde las compraste). Las que no marques quedan «sin dato», no como vencidas.</p>
+    <div class="nl-cat-botones">${Boton({ texto: 'Sí, todas', variante: 'secundario', accion: 'nl-previas-todas' })}${Boton({ texto: 'Ninguna o no sé', variante: 'secundario', accion: 'nl-previas-ninguna' })}</div>
+    <div class="plan-items">${pas.map(v => `<label class="plan-item"><input type="checkbox" data-accion="nl-previa" data-id="${esc(v.clave)}" ${st.previas.has(v.clave) ? 'checked' : ''}>
+      <span class="plan-caja" aria-hidden="true"></span><span class="plan-item-texto"><span class="plan-item-t">${esc(v.nombre)}</span><span class="plan-item-d">${esc(fechaCorta(v.fechaPrevista))} · ${esc(v.via)}</span></span></label>`).join('')}</div>
+  </section>`;
+  }
+
   function paso3() {
     prepararPlan();
-    const g = genDe(st.gid), todas = tareasVisibles(g, edadActual(), edadLlegada());
+    const previas = bloquePrevias();
+    const e0 = edadActual(), l0 = edadLlegada();
+    const g = genDe(st.gid), todas = tareasVisibles(g, e0, e0 === null ? l0 : Math.max(l0, e0));
     const elegidas = todas.filter(t => st.plan.has(t.id) && !noSirve(t, g)).length;
     const cats = CATEGORIAS_PLAN.map(c => {
       const ts = todas.filter(t => t.categoria === c.id);
@@ -5911,6 +6379,7 @@ const NuevoLote = (function () {
     }).join('');
     /* Un toque: el plan recomendado ya viene marcado. Revisar tarea por tarea es opcional (grupos plegados). */
     return `<div class="cab-il">${Ilustracion(ilustracionDe('categoriaPlan', 'vacuna'), { tamano: 'mini' })}<h1>Plan recomendado</h1></div>
+  ${previas}
   <p class="nl-contador" role="status" aria-live="polite">Appollo te recordará <b>${elegidas}</b> ${elegidas === 1 ? 'tarea' : 'tareas'} para estas aves.</p>
   <div class="reg-acciones">${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'nl-atras' })}${Boton({ texto: 'Usar este plan', icono: 'sig', variante: 'primario', accion: 'nl-plan-siguiente' })}</div>
   <p class="reg-ayuda">Si quieres, revisa o cambia las tareas por grupo. También puedes hacerlo después en el plan del lote.</p>
@@ -5918,7 +6387,7 @@ const NuevoLote = (function () {
   }
 
   function paso4() {
-    const g = genDe(st.gid), v = validar(datos()), def = v.lote ? `${corta(g)} · ${String(st.galpon || '').trim() || 'Lote'}` : '';
+    const v = validar(datos()), def = v.lote ? v.lote.nombre : '';
     return `<div class="cab-il">${Ilustracion('man-temperatura', { tamano: 'mini' })}<h1>¿Dónde están?</h1></div>
   <div class="reg-campo"><label class="reg-etiqueta" for="nl-altitud">Altitud de la granja (metros)</label>
     <div class="nl-alturas">${ALTITUDES.map(([m, t]) => `<button type="button" class="segmento-btn nl-altura" data-accion="nl-altitud" data-valor="${m}" aria-pressed="${String(st.altitud) === String(m)}"><b>${formatoNumero(m)} m</b><span>${t}</span></button>`).join('')}</div>
@@ -5980,11 +6449,14 @@ const NuevoLote = (function () {
     const el = $v(`[data-accion="${accion}"][data-id="${id}"]`);
     if (el) { try { el.focus({ preventScroll: true }); } catch (e) { /* sin foco */ } }
   };
-  const idsDe = cat => tareasVisibles(genDe(st.gid), edadActual(), edadLlegada()).filter(t => t.categoria === cat && !noSirve(t, genDe(st.gid))).map(t => t.id);
+  const idsDe = cat => tareasVisibles(genDe(st.gid), edadActual(), Math.max(edadLlegada() || 0, edadActual() || 0)).filter(t => t.categoria === cat && !noSirve(t, genDe(st.gid))).map(t => t.id);
   ACCIONES['nl-plan-tarea'] = el => conservar(() => { const id = el.dataset.id; if (st.plan.has(id)) st.plan.delete(id); else st.plan.add(id); }, 'nl-plan-tarea', el.dataset.id);
   ACCIONES['nl-plan-todo'] = el => conservar(() => idsDe(el.dataset.id).forEach(id => st.plan.add(id)), 'nl-plan-todo', el.dataset.id);
   ACCIONES['nl-plan-ninguno'] = el => conservar(() => idsDe(el.dataset.id).forEach(id => st.plan.delete(id)), 'nl-plan-ninguno', el.dataset.id);
   ACCIONES['nl-plan-abrir'] = el => conservar(() => { const id = el.dataset.id; if (st.abiertas.has(id)) st.abiertas.delete(id); else st.abiertas.add(id); }, 'nl-plan-abrir', el.dataset.id);
+  ACCIONES['nl-previa'] = el => conservar(() => { const k = el.dataset.id; if (st.previas.has(k)) st.previas.delete(k); else st.previas.add(k); }, 'nl-previa', el.dataset.id);
+  ACCIONES['nl-previas-todas'] = () => conservar(() => pasadasAhora().forEach(v => st.previas.add(v.clave)), 'nl-previas-todas', '');
+  ACCIONES['nl-previas-ninguna'] = () => conservar(() => st.previas.clear(), 'nl-previas-ninguna', '');
   ACCIONES['nl-plan-siguiente'] = () => { st.paso = 4; pintar(true); };
   ACCIONES['nl-crear'] = async el => {
     leer();
@@ -5999,7 +6471,7 @@ const NuevoLote = (function () {
     App.actualizarAlertas();
   };
 
-  return { crear, validar, maxDias, planVacunas, planSugerido, tareasVisibles };
+  return { crear, validar, maxDias, planVacunas, planSugerido, tareasVisibles, vacunasPasadas, esTraspatio, nombrePorDefecto };
 })();
 
 </script>
@@ -6574,7 +7046,7 @@ const PlanEstado = (function () {
   function escribir(campo, valor) {
     if (campo === 'edad') { S.edad = valor === '' ? null : Number(valor); S.fin = null; }
     else if (campo === 'aves') S.aves = valor === '' ? NaN : Math.round(Number(valor));
-    else if (campo === 'alt') S.alt = Math.max(0, Math.min(4500, Number(valor) || 0));
+    else if (campo === 'alt') S.alt = Math.max(0, Math.min(6000, Number(valor) || 0));
     else if (campo === 'real') S.real = valor === '' ? null : Number(valor);
     guardar();
   }
@@ -6830,6 +7302,25 @@ const PlanProyeccion = (function () {
       <div class="plan-eco-total"><span>Margen sobre alimento</span><span class="num${isFinite(mar) ? (mar >= 0 ? ' plan-pos' : ' plan-neg') : ''}">${usd(mar)}</span></div>`;
   }
 
+  /* El mismo lote y el mismo manejo con otra genética del mismo tipo, lado a lado. */
+  function comparacionHTML(st) {
+    const otras = geneticasComparables(st);
+    if (!otras.length) return '';
+    const gid = otras.some(g => g.id === P.S.cmp) ? P.S.cmp : '';
+    const cmp = gid ? compararGeneticas(st, P.selSet(), gid) : null;
+    const celda = (f, k) => `<td class="num${f.mejor === k ? ' plan-cmp-mejor' : ''}">${fmt(f[k], f.dec)}${f.mejor === k ? '<span class="plan-cmp-marca">mejor</span>' : ''}</td>`;
+    return `<article class="tarjeta plan-comparar">
+    <header class="tarjeta-cab"><h2 class="tarjeta-titulo">Comparar con otra genética</h2></header>
+    <div class="reg-campo"><label class="reg-etiqueta" for="plan-cmp">Con el mismo lote y el mismo manejo</label>
+      <select id="plan-cmp" class="reg-select"><option value="">Elige una genética</option>${otras.map(g =>
+        `<option value="${esc(g.id)}"${g.id === gid ? ' selected' : ''}>${esc(g.nombreElegir || g.nombre)}</option>`).join('')}</select></div>
+    ${cmp ? `<table class="plan-cmp-tabla"><thead><tr><th scope="col"><span class="solo-lector">Cifra</span></th><th scope="col">${esc(cmp.a.nombre)}</th><th scope="col">${esc(cmp.b.nombre)}</th></tr></thead>
+      <tbody>${cmp.filas.map(f => `<tr><th scope="row">${esc(f.n)}</th>${celda(f, 'a')}${celda(f, 'b')}</tr>`).join('')}</tbody></table>
+      ${st.modo === 'carne' && cmp.dFinB !== st.dFin ? `<p class="reg-ayuda">${esc(cmp.b.nombre)} se calcula a los ${cmp.dFinB} días, su edad de venta más cercana.</p>` : ''}
+      <p class="reg-ayuda">Es una estimación con los estándares de cada casa genética. Precio del pollito, clima y mercado también cuentan.</p>` : ''}
+  </article>`;
+  }
+
   function html() {
     const { st, r, ref, br } = P.calcular();
     const h = r.tipo === 'huevos';
@@ -6888,6 +7379,7 @@ const PlanProyeccion = (function () {
       <ul class="plan-brechas">${br.slice(0, 5).map(b => `<li><span class="plan-brecha-texto"><span class="plan-brecha-n">${esc(b.n)}</span><span class="plan-brecha-c">${esc(b.cat)}</span></span><span class="plan-brecha-g num">+${fmt(b.gana, 0)} ${unidadGana}</span></li>`).join('')}</ul>`
       : `<p class="reg-ayuda">Aplicas todas las prácticas recomendadas para esta fase.</p>`}
   </article>
+  ${comparacionHTML(st)}
   ${avisos.length ? `<div class="plan-aviso plan-aviso-suave">${icono('info')}<span>${avisos.map(esc).join('<br>')}</span></div>` : ''}
   <article class="tarjeta plan-precios">
     <header class="tarjeta-cab"><h2 class="tarjeta-titulo">Ingresos y margen</h2></header>
@@ -6908,6 +7400,7 @@ const PlanProyeccion = (function () {
     </ul></details>
   <div class="rep-acciones plan-acciones plan-final">
     ${Boton({ texto: 'Copiar resumen', icono: 'copiar', variante: 'secundario', accion: 'plan-copiar', clase: 'btn-ancho' })}
+    ${BotonPDF()}
     <div class="rep-copia plan-copia" hidden><label class="reg-etiqueta" for="plan-copia-texto">Selecciona y copia el resumen</label><textarea class="reg-texto rep-texto" id="plan-copia-texto" rows="7" readonly></textarea></div>
     ${Boton({ texto: 'Crear lote con este plan', icono: 'mas', variante: 'primario', accion: 'plan-crear-lote', clase: 'btn-ancho btn-grande' })}
     ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'plan-ir', datos: { paso: 'manejo' }, clase: 'btn-ancho' })}
@@ -6915,6 +7408,10 @@ const PlanProyeccion = (function () {
   }
 
   function montar(raiz) {
+    raiz.addEventListener('change', e => {
+      if (e.target.id !== 'plan-cmp') return;
+      P.S.cmp = e.target.value || null; P.guardar(); P.refrescar(e.target);
+    });
     raiz.addEventListener('input', e => {
       const t = e.target, k = { 'plan-p-cubeta': 'cubeta', 'plan-p-kg': 'kgVivo', 'plan-p-alim': 'kgAlim' }[t.id];
       if (!k) return;
@@ -7017,7 +7514,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <button type="button" class="contador-btn contador-mas" data-accion="plan-mas" data-c="${c}" aria-label="Sumar"><span aria-hidden="true">+</span></button></div>`;
   function pasoLote() {
     const g = P.gen(), dual = g.tipo === 'doble' || g.tipo === 'criolla';
-    const alts = [[100, 'Costa'], [400, 'Amazonía'], [1800, 'Valle'], [2800, 'Sierra']];
+    const alts = ZONAS_ALTITUD;
     const seg = (accion, actual, ops, etiqueta) => `<div class="segmento" role="group" aria-label="${etiqueta}">${ops.map(([v, t]) =>
       `<button type="button" class="segmento-btn" data-accion="${accion}" data-v="${v}" aria-pressed="${actual === v}">${t}</button>`).join('')}</div>`;
     return `<div class="cab-il">${Ilustracion('man-densidad', { tamano: 'mini' })}<h1>Datos del lote</h1></div>
@@ -7036,7 +7533,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     ${pasador('aves', Number.isFinite(S.aves) ? S.aves : '', 'Número de aves vivas', 'numeric')}
     <p class="reg-error plan-error" id="plan-err-aves" role="alert"></p></div>
   <div class="reg-campo"><label class="reg-etiqueta" for="plan-alt">Altitud de la granja (msnm)</label>
-    <input class="reg-texto num" id="plan-alt" type="number" inputmode="numeric" min="0" max="4500" step="50" value="${esc(S.alt)}">
+    <input class="reg-texto num" id="plan-alt" type="number" inputmode="numeric" min="0" max="6000" step="50" value="${esc(S.alt)}">
     <div class="nl-presets" role="group" aria-label="Zonas">${alts.map(a =>
       `<button type="button" class="segmento-btn" data-accion="plan-alt" data-v="${a[0]}" aria-pressed="${Number(S.alt) === a[0]}">${a[1]} · ${fmt(a[0])} m</button>`).join('')}</div>
     <p class="reg-ayuda" id="plan-ayuda-alt"></p></div>
@@ -7073,6 +7570,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
   /* ============================== Vista ============================== */
   VISTAS.planificar = async function (params) {
+    // Sin altitud elegida aquí, se parte de la altitud guardada de la granja.
+    const ga = App.estado.granja && Number(App.estado.granja.altitud);
+    if (!S.altMano && App.estado.granja && App.estado.granja.altitud !== null && Number.isFinite(ga)) S.alt = ga;
     const pedido = (params && params.paso) || 'genetica', paso = P.pasoPermitido(pedido);
     if (paso !== pedido || location.hash !== '#/plan/' + paso) history.replaceState(null, '', '#/plan/' + paso);
     const cuerpo = paso === 'genetica' ? pasoGenetica() : paso === 'lote' ? pasoLote() : paso === 'manejo' ? PlanManejo.html() : PlanProyeccion.html();
@@ -7085,6 +7585,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       vivoLote();
       raiz.addEventListener('input', e => {
         const id = e.target.id;
+        if (id === 'plan-alt') S.altMano = true;
         if (id === 'plan-edad' || id === 'plan-aves' || id === 'plan-alt' || id === 'plan-real') { P.escribir(id.slice(5), e.target.value); if (id !== 'plan-real') vivoLote(); }
       });
     } else if (paso === 'manejo') PlanManejo.montar(raiz);
@@ -7098,7 +7599,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   ACCIONES['plan-obj'] = el => { if (P.elegirObjetivo(el.dataset.v)) P.refrescar(el); };
   ACCIONES['plan-unidad'] = el => { if (P.elegirUnidad(el.dataset.v)) P.refrescar(el); };
   ACCIONES['plan-preset'] = el => { S.edad = Number(el.dataset.v); S.unidad = el.dataset.u; S.fin = null; P.guardar(); P.refrescar(el); };
-  ACCIONES['plan-alt'] = el => { S.alt = Number(el.dataset.v); P.guardar(); const i = $v('#plan-alt'); if (i) i.value = S.alt; vivoLote(); };
+  ACCIONES['plan-alt'] = el => { S.alt = Number(el.dataset.v); S.altMano = true; P.guardar(); const i = $v('#plan-alt'); if (i) i.value = S.alt; vivoLote(); };
   const pasoBtn = (el, signo) => { const v = P.paso(el.dataset.c, signo); const i = $v('#plan-' + el.dataset.c); if (i) i.value = v; vivoLote(); };
   ACCIONES['plan-mas'] = el => pasoBtn(el, 1);
   ACCIONES['plan-menos'] = el => pasoBtn(el, -1);
@@ -7123,6 +7624,7 @@ const Registrar = (function () {
     { id: 'peso', texto: 'Peso', icono: 'balanza' },
     { id: 'vacuna', texto: 'Vacuna', icono: 'jeringa' },
     { id: 'sanidad', texto: 'Sanidad', icono: 'termo' },
+    { id: 'venta', texto: 'Venta', icono: 'grafico' }, // fila ancha debajo de la rejilla
   ];
   const CAUSAS = ['Enfermedad', 'Calor', 'Aplastamiento', 'Depredador', 'Desconocida'];
   const DIARIOS = ['alimento', 'huevos', 'mortalidad', 'peso'];
@@ -7134,6 +7636,7 @@ const Registrar = (function () {
   const lote = () => st && st.lotes.find(l => l.id === st.loteId);
   const gen = l => (typeof GENETICAS !== 'undefined' ? GENETICAS.find(g => g.id === l.genetica) : null);
   const esCarne = l => { const g = gen(l); return !!g && modoDe(g) === 'carne'; };
+  const masDiasR = (f, n) => { const d = fechaADate(f); d.setDate(d.getDate() + n); return hoyLocal(d); };
   const redondear = (x, d) => { const f = Math.pow(10, d); return Math.round(x * f) / f; };
   const num = id => { const el = $h('#' + id); return el ? (el.value === '' ? NaN : Number(el.value)) : NaN; };
   const txt = id => { const el = $h('#' + id); return el ? el.value.trim() : ''; };
@@ -7147,8 +7650,9 @@ const Registrar = (function () {
     c.querySelector('.hoja-cuerpo').innerHTML = html;
   }
 
-  const htmlTipos = () => `<div class="hoja-rejilla">${TIPOS.map(t =>
-    `<button type="button" class="btn btn-secundario reg-tipo-btn" data-accion="reg-tipo" data-tipo="${t.id}">${Ilustracion(ilustracionDe('registro', t.id), { tamano: 'mini' })}<span class="btn-texto">${esc(t.texto)}</span></button>`).join('')}</div>`;
+  const htmlTipos = () => `<div class="hoja-rejilla">${TIPOS.filter(t => t.id !== 'venta').map(t =>
+    `<button type="button" class="btn btn-secundario reg-tipo-btn" data-accion="reg-tipo" data-tipo="${t.id}">${Ilustracion(ilustracionDe('registro', t.id), { tamano: 'mini' })}<span class="btn-texto">${esc(t.texto)}</span></button>`).join('')}</div>
+${Boton({ texto: 'Venta de huevos o aves', icono: 'grafico', variante: 'secundario', accion: 'reg-tipo', datos: { tipo: 'venta' }, clase: 'btn-ancho reg-venta-btn' })}`;
 
   const htmlSinLotes = () => `<div class="reg-vacio">
   <div class="vacia-ilustracion" aria-hidden="true">${Ilustracion(ilustracionDe('estado', 'sin-lotes'), { tamano: 'grande' })}</div>
@@ -7165,57 +7669,100 @@ const Registrar = (function () {
       : `<p class="reg-lote">${dentro}</p>`;
   }
 
+  /* Unidades recordadas en el teléfono. */
+  const K_UA = 'appollo.v2.unidadAlimento', K_UP = 'appollo.v2.unidadPeso';
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
+  const unidadAli = () => { const u = lsGet(K_UA); return UNIDADES_ALIMENTO.some(x => x[0] === u) ? u : 'kg'; };
+  const unidadPeso = () => { const u = lsGet(K_UP); return UNIDADES_PESO.some(x => x[0] === u) ? u : 'g'; };
+  const kgSaco = () => { const k = Number(App.estado.granja && App.estado.granja.kgPorSaco); return k > 0 ? k : 40; };
+  const segUnidad = (accion, lista, actual) => `<div class="segmento reg-unidades reg-unidades-${lista.length}" role="group">${lista.map(([id, nombre]) =>
+    `<button type="button" class="segmento-btn" data-accion="${accion}" data-unidad="${id}" aria-pressed="${id === actual}">${nombre}</button>`).join('')}</div>`;
+
+  /* Contador en 0 y el estándar como sugerencia (ver sugerenciaRegistro en calc.js). */
   function predeterminado(tipo) {
-    const l = lote(), hoy = hoyLocal(), vivas = vivasHoy();
-    let e = null;
-    try { e = estandarDia(l, hoy, App.estado.granja && App.estado.granja.altitud, vivas); } catch (x) { e = null; }
-    const ok = x => Number.isFinite(x) && x > 0;
-    if (tipo === 'mortalidad') return { valor: 1 };
-    if (tipo === 'alimento') return { valor: e && ok(e.alimentoKg) ? redondear(e.alimentoKg, 1) : 0, estandar: e && ok(e.alimentoKg) };
-    if (tipo === 'huevos') return { valor: e && ok(e.huevos) ? Math.round(e.huevos) : 0, estandar: e && ok(e.huevos) };
-    if (tipo === 'peso') {
-      // Último peso registrado; si no hay, el estándar de engorde. En postura pesoG es el peso del huevo, no del ave.
-      const ps = st.registros.filter(r => r.tipo === 'peso' && Number(r.datos && r.datos.gramos) > 0).sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
-      if (ps.length) return { valor: Math.round(Number(ps[ps.length - 1].datos.gramos)), ultimo: true };
-      return { valor: esCarne(l) && e && ok(e.pesoG) ? Math.round(e.pesoG) : 0, estandar: esCarne(l) && e && ok(e.pesoG) };
-    }
-    return { valor: 0 };
+    return sugerenciaRegistro(tipo, lote(), st.registros, hoyLocal(), App.estado.granja && App.estado.granja.altitud);
   }
 
   const campo = (etiqueta, html, ayuda) => `<div class="reg-campo"><p class="reg-etiqueta">${etiqueta}</p>${html}${ayuda ? `<p class="reg-ayuda">${ayuda}</p>` : ''}</div>`;
   const pasoPara = v => (v >= 200 ? 5 : v >= 20 ? 1 : 0.5);
 
+  /* «Lo normal hoy: unos N» con un botón «Usar N» que lo pone en el contador. */
+  const sugerencia = (p, unidad) => (p.sugerido === null || p.sugerido === undefined ? '' :
+    `<div class="reg-sugerencia"><p class="reg-ayuda">Lo normal hoy: unos <b>${formatoNumero(p.sugerido)}${unidad ? ' ' + unidad : ''}</b></p>${Boton({ texto: 'Usar ' + formatoNumero(p.sugerido), variante: 'secundario', accion: 'reg-usar', datos: { valor: p.sugerido } })}</div>`);
+
   function htmlValor() {
     const t = st.tipo, p = predeterminado(t), vivas = vivasHoy();
-    const ayudaStd = p.estandar ? `Estándar de hoy para ${formatoNumero(vivas)} aves` : '';
     let campos = '', guardar = 'Guardar';
     if (t === 'mortalidad') {
       campos = campo('Aves muertas hoy', Contador({ id: 'reg-valor', valor: p.valor, min: 1, max: vivas >= 1 ? vivas : null, paso: 1, etiqueta: 'Aves muertas' })) +
         `<div class="reg-campo"><label class="reg-etiqueta" for="reg-causa">Causa (opcional)</label>
   <select class="reg-select" id="reg-causa"><option value="">Sin indicar</option>${CAUSAS.map(c => `<option>${c}</option>`).join('')}</select></div>`;
     } else if (t === 'alimento') {
-      campos = campo('Alimento del día (kg)', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: pasoPara(p.valor), etiqueta: 'Alimento en kilos' }), ayudaStd);
+      /* Unidad elegida (kg, libras, quintales o sacos) y recordada; se guarda siempre en kg. */
+      const u = unidadAli(), nom = (UNIDADES_ALIMENTO.find(x => x[0] === u) || [])[1] || 'kg';
+      const sug = p.sugerido === null ? p : { valor: 0, sugerido: redondear(deKg(p.sugerido, u, kgSaco()), u === 'kg' ? 1 : u === 'lb' ? 0 : 1) };
+      if (sug.sugerido === 0) sug.sugerido = null;
+      campos = `<div class="reg-campo"><p class="reg-etiqueta">¿En qué lo mides?</p>${segUnidad('reg-unidad-ali', UNIDADES_ALIMENTO, u)}</div>` +
+        campo(`Alimento del día (${nom})`, Contador({ id: 'reg-valor', valor: 0, min: 0, paso: u === 'kg' ? pasoPara(p.sugerido || 0) : u === 'lb' ? 1 : 0.5, etiqueta: 'Alimento en ' + nom }),
+          u === 'saco' ? `Saco de ${formatoNumero(kgSaco())} kg (cámbialo en Ajustes)` : '') + sugerencia(sug, nom);
     } else if (t === 'huevos') {
-      campos = campo('Huevos recogidos hoy', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: p.valor >= 200 ? 10 : 1, etiqueta: 'Huevos recogidos' }), ayudaStd) +
+      campos = campo('Huevos recogidos hoy', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: 1, etiqueta: 'Huevos recogidos' })) + sugerencia(p, 'huevos') +
         campo('Rotos o sucios', Contador({ id: 'reg-rotos', valor: 0, min: 0, paso: 1, etiqueta: 'Huevos rotos' }));
     } else if (t === 'peso') {
-      campos = campo('Peso promedio por ave (g)', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: 10, etiqueta: 'Peso promedio en gramos' }),
-        p.ultimo ? 'Último peso registrado' : p.estandar ? 'Peso estándar para la edad' : 'Pesa una muestra de aves y anota el promedio');
+      /* Peso en gramos, libras o kilos; «Pesar varias aves» saca el promedio de la muestra. Se guarda en gramos. */
+      const u = unidadPeso(), nom = (UNIDADES_PESO.find(x => x[0] === u) || [])[1] || 'gramos', dec = u === 'g' ? 0 : 2;
+      const conv = x => (x === null || x === undefined ? x : redondear(deGramos(x, u), dec));
+      campos = `<div class="reg-campo"><p class="reg-etiqueta">¿En qué pesas?</p>${segUnidad('reg-unidad-peso', UNIDADES_PESO, u)}</div>` +
+        campo(`Peso promedio por ave (${nom})`, Contador({ id: 'reg-valor', valor: conv(p.valor) || 0, min: 0, paso: u === 'g' ? 10 : 0.1, etiqueta: 'Peso promedio en ' + nom }),
+          p.ultimo ? 'Último peso registrado' : '') + sugerencia({ sugerido: conv(p.sugerido) }, nom) +
+        `<details class="plegable reg-muestra"${st.muestra.length ? ' open' : ''}><summary>Pesar varias aves</summary>
+  <p class="reg-ayuda">Pesa una por una y toca «Añadir». Appollo saca el promedio.</p>
+  <div class="reg-muestra-fila"><input class="reg-texto" id="reg-ave" type="text" inputmode="decimal" autocomplete="off" aria-label="Peso de un ave en ${nom}" placeholder="Peso en ${nom}">
+  ${Boton({ texto: 'Añadir', icono: 'mas', variante: 'secundario', accion: 'reg-ave-anadir' })}</div>
+  <p class="reg-muestra-lista" aria-live="polite">${st.muestra.length ? `${formatoNumero(st.muestra.length)} ${st.muestra.length === 1 ? 'ave' : 'aves'}: ${st.muestra.map(x => formatoNumero(x)).join(' · ')}` : 'Aún no hay aves pesadas'}</p>
+  ${st.muestra.length ? Boton({ texto: 'Empezar de nuevo', variante: 'secundario', accion: 'reg-ave-limpiar', clase: 'btn-ancho' }) : ''}</details>`;
     } else if (t === 'vacuna') {
       if (st.vacunas.length) {
         if (!st.vacunas.some(v => v.id === st.vacunaId)) st.vacunaId = st.vacunas[0].id;
         guardar = 'Marcar aplicada';
         campos = `<div class="reg-campo"><p class="reg-etiqueta">Vacuna pendiente</p><div class="reg-opciones">${st.vacunas.map(v =>
           `<button type="button" class="reg-opcion" data-accion="reg-vacuna" data-id="${esc(v.id)}" aria-pressed="${v.id === st.vacunaId}">
-  <b>${esc(v.nombre)}</b><span>${esc(v.fechaPrevista || '')}${v.via ? ' · ' + esc(v.via) : ''}</span></button>`).join('')}</div></div>`;
+  <b>${esc(v.nombre)}</b><span>${esc(fechaCorta(v.fechaPrevista || ''))}${v.via ? ' · ' + esc(v.via) : ''}</span></button>`).join('')}</div></div>`;
       } else {
         campos = `<p class="reg-nota">No hay vacunas pendientes en este lote. Puedes anotar una vacuna aplicada fuera del plan.</p>` +
           `<div class="reg-campo"><label class="reg-etiqueta" for="reg-vacuna-nombre">Nombre de la vacuna</label><input class="reg-texto" id="reg-vacuna-nombre" type="text" autocomplete="off"></div>`;
       }
     } else if (t === 'sanidad') {
-      campos = `<div class="reg-campo"><label class="reg-etiqueta" for="reg-enfermedad">Enfermedad o síntoma</label><input class="reg-texto" id="reg-enfermedad" type="text" autocomplete="off"></div>
-<div class="reg-campo"><label class="reg-etiqueta" for="reg-tratamiento">Tratamiento</label><input class="reg-texto" id="reg-tratamiento" type="text" autocomplete="off"></div>` +
-        campo('Días de retiro (sin vender huevos ni carne)', Contador({ id: 'reg-retiro', valor: 0, min: 0, paso: 1, etiqueta: 'Días de retiro' }));
+      /* Elegir de la lista (enfermedades y productos de data.js, sin dosis) o escribir. El retiro se cuenta desde el último día. */
+      const g = gen(lote()), modo = g ? modoDe(g) : 'huevos';
+      const enfs = typeof ENFERMEDADES !== 'undefined' ? ENFERMEDADES.filter(e => !e.modos || e.modos.includes(modo)) : [];
+      const enf = enfs.find(e => e.id === st.enfId), prods = enf ? (enf.quimicos || []).filter(q => !(q.noPostura && modo === 'huevos')) : [];
+      const prod = prods.find(q => q.id === st.prodId);
+      const que = !g ? 'huevos ni carne' : g.tipo === 'postura' ? 'huevos' : g.tipo === 'carne' ? 'carne' : 'huevos ni carne';
+      const chips = (lista, accion, sel) => `<div class="reg-chips">${lista.map(x =>
+        `<button type="button" class="segmento-btn reg-chip" data-accion="${accion}" data-id="${esc(x.id)}" aria-pressed="${x.id === sel}">${esc(x.n)}</button>`).join('')}</div>`;
+      campos = (enfs.length ? `<div class="reg-campo"><p class="reg-etiqueta">¿Qué tienen? (elige o escribe)</p>${chips(enfs, 'reg-enf', st.enfId)}</div>` : '') +
+        `<div class="reg-campo"><label class="reg-etiqueta" for="reg-enfermedad">Enfermedad o síntoma</label><input class="reg-texto" id="reg-enfermedad" type="text" autocomplete="off" value="${esc(enf ? enf.n : st.enfTxt || '')}"></div>` +
+        (prods.length ? `<div class="reg-campo"><p class="reg-etiqueta">Producto que usaste (opcional)</p>${chips(prods, 'reg-prod', st.prodId)}
+  ${prod ? `<p class="reg-nota">${esc(prod.retiro)} ${esc(CATALOGO_AVISO_QUIMICO)}</p>` : ''}</div>` : '') +
+        `<div class="reg-campo"><label class="reg-etiqueta" for="reg-tratamiento">Tratamiento</label><input class="reg-texto" id="reg-tratamiento" type="text" autocomplete="off" value="${esc(prod ? prod.n : st.prodTxt || '')}"></div>` +
+        campo(`Días de retiro (sin vender ${que})`, Contador({ id: 'reg-retiro', valor: st.retiro || 0, min: 0, paso: 1, etiqueta: 'Días de retiro' }), 'Míralos en la etiqueta del producto') +
+        `<div class="reg-campo"><label class="reg-etiqueta" for="reg-ultimo">Último día de tratamiento</label>
+  <input class="reg-texto" id="reg-ultimo" type="date" value="${esc(st.ultimo || hoyLocal())}" min="${esc(lote().fechaLlegada || '')}" max="${esc(masDiasR(hoyLocal(), 30))}">
+  <p class="reg-ayuda">El retiro se cuenta desde el último día que las aves reciben el producto.</p></div>`;
+    } else if (t === 'venta') {
+      /* Qué se vendió, cuánto y a qué precio por unidad; el total se calcula solo. */
+      const que = st.ventaQue, u = que === 'aves' ? 'aves' : st.ventaUnidad, nomU = { huevos: 'huevo', cubetas: 'cubeta', aves: 'ave' }[u];
+      const segQue = `<div class="segmento reg-unidades reg-unidades-2" role="group">${[['huevos', 'Huevos'], ['aves', 'Aves']].map(([id, n]) =>
+        `<button type="button" class="segmento-btn" data-accion="reg-venta-que" data-que="${id}" aria-pressed="${id === que}">${n}</button>`).join('')}</div>`;
+      campos = `<div class="reg-campo"><p class="reg-etiqueta">¿Qué vendiste?</p>${segQue}</div>` +
+        (que === 'huevos' ? `<div class="reg-campo"><p class="reg-etiqueta">¿Cómo los vendiste?</p>${segUnidad('reg-venta-unidad', [['cubetas', 'Cubetas de 30'], ['huevos', 'Huevos sueltos']], u)}</div>` : '') +
+        campo(que === 'aves' ? 'Aves vendidas' : u === 'cubetas' ? 'Cubetas vendidas' : 'Huevos vendidos',
+          Contador({ id: 'reg-valor', valor: st.ventaCant || 0, min: 0, max: que === 'aves' && vivas >= 1 ? vivas : null, paso: 1, etiqueta: 'Cantidad vendida' })) +
+        `<div class="reg-campo"><label class="reg-etiqueta" for="reg-precio">Precio por ${nomU} ($)</label>
+  <input class="reg-texto num" id="reg-precio" type="text" inputmode="decimal" autocomplete="off" value="${esc(st.ventaPrecio)}" placeholder="Ej. 3,50">
+  <p class="reg-ayuda reg-venta-total" aria-live="polite">${textoTotal()}</p></div>`;
     }
     return `${htmlLote()}
 ${campos}
@@ -7225,6 +7772,18 @@ ${campos}
   ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-atras' })}
   ${Boton({ texto: guardar, variante: 'primario', accion: 'reg-guardar', clase: 'reg-guardar' })}
 </div>`;
+  }
+
+  /* Precio sugerido desde Ajustes (precio de la cubeta); un huevo suelto vale la cubeta / 30. */
+  function precioSugerido(que, unidad) {
+    const c = Number(App.estado.granja && App.estado.granja.precios && App.estado.granja.precios.cubeta);
+    if (que !== 'huevos' || !(c > 0)) return '';
+    return String(unidad === 'huevos' ? redondear(c / 30, 2) : c).replace('.', ',');
+  }
+  const leerPrecio = s => (String(s || '').trim() === '' ? NaN : Number(String(s).trim().replace(',', '.')));
+  function textoTotal() {
+    const c = Number(st.ventaCant) || 0, p = leerPrecio(st.ventaPrecio);
+    return c > 0 && Number.isFinite(p) ? `Total: <b>$${esc(formatoNumero(redondear(c * p, 2), 2))}</b>` : 'El total se calcula solo';
   }
 
   function htmlElegirLote() {
@@ -7241,7 +7800,7 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
     if (!activos.length) { st = null; App.abrirHoja({ titulo: 'Registrar', contenido: htmlSinLotes() }); return; }
     const pref = App.estado.loteActivoId;
     st = { lotes: activos, loteId: activos.some(l => l.id === pref) ? pref : activos[0].id, tipo: null,
-      registros: [], vacunas: [], vacunaId: null, guardando: false, existente: null };
+      registros: [], vacunas: [], vacunaId: null, guardando: false, existente: null, muestra: [] };
     App.abrirHoja({ titulo: '¿Qué registras?', contenido: htmlTipos() });
     if (tipo && TIPOS.some(t => t.id === tipo)) await elegirTipo(tipo);
   }
@@ -7254,7 +7813,8 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
 
   async function elegirTipo(tipo) {
     if (!st) return;
-    st.tipo = tipo; st.existente = null;
+    st.tipo = tipo; st.existente = null; st.muestra = []; st.enfId = null; st.prodId = null; st.enfTxt = ''; st.prodTxt = ''; st.retiro = 0; st.ultimo = '';
+    if (tipo === 'venta') { st.ventaQue = 'huevos'; st.ventaUnidad = 'cubetas'; st.ventaCant = 0; st.ventaPrecio = precioSugerido('huevos', 'cubetas'); }
     try { await cargarLote(); } catch (e) { st.registros = []; st.vacunas = []; }
     if (!App.hojaAbierta()) return;
     poner(TIPOS.find(t => t.id === tipo).texto, htmlValor());
@@ -7274,21 +7834,37 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
   function leerDatos() {
     switch (st.tipo) {
       case 'mortalidad': { const d = { cantidad: num('reg-valor') }; const c = txt('reg-causa'); if (c) d.causa = c; return d; }
-      case 'alimento': return { kg: num('reg-valor') };
+      case 'alimento': {
+        const u = unidadAli(), v = num('reg-valor');
+        return u === 'kg' ? { kg: v } : { kg: aKg(v, u, kgSaco()), entrada: { valor: v, unidad: u } };
+      }
       case 'huevos': return { cantidad: num('reg-valor'), rotos: Number.isFinite(num('reg-rotos')) ? num('reg-rotos') : 0 };
-      case 'peso': return { gramos: num('reg-valor') };
+      case 'peso': {
+        const u = unidadPeso(), g = Math.round(aGramos(num('reg-valor'), u));
+        const d = { gramos: Number.isFinite(g) ? g : NaN };
+        if (st.muestra.length) d.muestra = st.muestra.length;
+        return d;
+      }
       case 'vacuna': {
         const v = st.vacunas.find(x => x.id === st.vacunaId);
         return v ? { nombre: v.nombre, via: v.via || '', planId: v.id } : { nombre: txt('reg-vacuna-nombre'), via: '' };
       }
-      case 'sanidad': return { enfermedad: txt('reg-enfermedad'), tratamiento: txt('reg-tratamiento'), retiroDias: num('reg-retiro') };
+      case 'sanidad': {
+        const d = { enfermedad: txt('reg-enfermedad'), tratamiento: txt('reg-tratamiento'), retiroDias: num('reg-retiro') };
+        const u = txt('reg-ultimo'); if (u && u !== hoyLocal()) d.ultimoDia = u;
+        return d;
+      }
+      case 'venta': {
+        const que = st.ventaQue, unidad = que === 'aves' ? 'aves' : st.ventaUnidad, cantidad = num('reg-valor'), precio = leerPrecio(txt('reg-precio'));
+        return { que, unidad, cantidad, precio, total: Number.isFinite(cantidad) && Number.isFinite(precio) ? redondear(cantidad * precio, 2) : NaN };
+      }
     }
     return {};
   }
 
   function sumarDatos(a, b) {
     const n = k => Number(a && a[k]) || 0, m = k => Number(b && b[k]) || 0;
-    if (st.tipo === 'alimento') return { kg: redondear(n('kg') + m('kg'), 3) };
+    if (st.tipo === 'alimento') return { kg: redondear(n('kg') + m('kg'), 3) }; // la unidad de entrada ya no aplica a la suma
     if (st.tipo === 'huevos') return { cantidad: n('cantidad') + m('cantidad'), rotos: n('rotos') + m('rotos') };
     const d = { cantidad: n('cantidad') + m('cantidad') }, causa = (b && b.causa) || (a && a.causa);
     if (causa) d.causa = causa;
@@ -7410,6 +7986,50 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
   /* ------------------------------ Acciones ------------------------------ */
   ACCIONES['reg-tipo'] = el => elegirTipo(el.dataset.tipo);
   ACCIONES['reg-guardar'] = () => guardar();
+  /* Cambiar de unidad convierte lo que ya estaba escrito. */
+  const cambiarUnidad = (clave, nueva, aBase, deBase) => {
+    const i = $h('#reg-valor'), v = i && i.value !== '' ? Number(i.value) : 0, viejo = lsGet(clave);
+    lsSet(clave, nueva);
+    if (!st || !App.hojaAbierta()) return;
+    poner(TIPOS.find(t => t.id === st.tipo).texto, htmlValor());
+    const j = $h('#reg-valor');
+    if (j && v > 0) j.value = String(redondear(deBase(aBase(v, viejo), nueva), 2));
+  };
+  ACCIONES['reg-unidad-ali'] = el => cambiarUnidad(K_UA, el.dataset.unidad, (v, u) => aKg(v, u || 'kg', kgSaco()), (k, u) => deKg(k, u, kgSaco()));
+  ACCIONES['reg-unidad-peso'] = el => { const prev = st.muestra.length ? unidadPeso() : null;
+    if (prev) st.muestra = st.muestra.map(x => redondear(deGramos(aGramos(x, prev), el.dataset.unidad), 2));
+    cambiarUnidad(K_UP, el.dataset.unidad, (v, u) => aGramos(v, u || 'g'), deGramos); };
+  ACCIONES['reg-ave-anadir'] = () => {
+    const i = $h('#reg-ave'), v = i ? Number(String(i.value).trim().replace(',', '.')) : NaN;
+    if (!(Number.isFinite(v) && v > 0)) { mostrarError('Escribe el peso del ave con números'); if (i) i.focus(); return; }
+    st.muestra.push(v);
+    const prom = promedioPesos(st.muestra, unidadPeso());
+    poner('Peso', htmlValor());
+    const j = $h('#reg-valor'); if (j) j.value = String(redondear(deGramos(prom, unidadPeso()), unidadPeso() === 'g' ? 0 : 2));
+    const k = $h('#reg-ave'); if (k) try { k.focus({ preventScroll: true }); } catch (e) { /* sin foco */ }
+  };
+  /* Sanidad: los chips llenan los campos; lo ya escrito se conserva al volver a pintar. */
+  const recordarSanidad = () => { st.enfTxt = txt('reg-enfermedad'); st.prodTxt = txt('reg-tratamiento'); st.retiro = num('reg-retiro') || 0; st.ultimo = txt('reg-ultimo'); };
+  ACCIONES['reg-enf'] = el => { recordarSanidad(); const id = el.dataset.id; st.enfId = st.enfId === id ? null : id; st.prodId = null; st.prodTxt = ''; poner('Sanidad', htmlValor()); };
+  ACCIONES['reg-prod'] = el => { recordarSanidad(); const id = el.dataset.id; st.prodId = st.prodId === id ? null : id; poner('Sanidad', htmlValor()); };
+  /* Venta: cambiar qué o cómo se vendió conserva la cantidad y propone el precio de Ajustes. */
+  const recordarVenta = () => { const c = num('reg-valor'); st.ventaCant = Number.isFinite(c) ? c : 0; st.ventaPrecio = txt('reg-precio'); };
+  const repintarVenta = (que, unidad) => {
+    recordarVenta();
+    const antes = precioSugerido(st.ventaQue, st.ventaUnidad);
+    if (st.ventaPrecio === antes) st.ventaPrecio = precioSugerido(que, unidad); // solo si no lo cambió a mano
+    st.ventaQue = que; st.ventaUnidad = unidad;
+    poner('Venta', htmlValor());
+  };
+  ACCIONES['reg-venta-que'] = el => { if (st) repintarVenta(el.dataset.que, st.ventaUnidad || 'cubetas'); };
+  ACCIONES['reg-venta-unidad'] = el => { if (st) repintarVenta(st.ventaQue, el.dataset.unidad); };
+  ACCIONES['reg-ave-limpiar'] = () => { st.muestra = []; poner('Peso', htmlValor()); };
+  ACCIONES['reg-usar'] = el => {
+    const i = $h('#reg-valor');
+    if (!i) return;
+    i.value = el.dataset.valor; i.dispatchEvent(new Event('input', { bubbles: true }));
+    try { i.focus({ preventScroll: true }); } catch (e) { /* sin foco */ }
+  };
   ACCIONES['reg-sumar'] = () => guardar('sumar');
   ACCIONES['reg-reemplazar'] = () => guardar('reemplazar');
   ACCIONES['reg-cancelar-dup'] = () => {
@@ -7426,6 +8046,13 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
     const c = App.hojaAbierta();
     if (c) c.querySelectorAll('[data-accion="reg-vacuna"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === st.vacunaId)));
   };
+
+  /* El total de la venta se actualiza al escribir. */
+  document.addEventListener('input', e => {
+    if (!st || st.tipo !== 'venta' || !e.target || !['reg-valor', 'reg-precio'].includes(e.target.id)) return;
+    recordarVenta();
+    const t = $h('.reg-venta-total'); if (t) t.innerHTML = textoTotal();
+  });
 
   return { abrir };
 })();
@@ -7487,8 +8114,11 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       t('Conversión', 'balanza', s.conversion === null ? null : Math.round(s.conversion * 100) / 100, 'kg/kg',
         s.carne ? 'Alimento ÷ peso en pie' : 'Alimento ÷ kg de huevo'),
       t('Costo de alimento', 'saco', dinero(s.costoAlimento), '', s.costoAlimento === null ? 'Falta el precio o el alimento' : `${formatoNumero(r1(s.alimentoKg))} kg`),
-      t('Ingreso', 'huevo', dinero(s.ingreso), '', s.ingreso === null ? 'Falta el precio o la producción' : s.carne ? 'Peso en pie × precio del kg' : 'Cubetas vendidas × precio'),
-      t('Margen', 'grafico', dinero(s.margen), '', 'Ingreso − alimento')
+      t('Ingreso', 'huevo', dinero(s.ingreso), '', s.ingreso === null ? 'Falta el precio o la producción' : s.carne ? 'Estimado: peso en pie × precio del kg' : 'Estimado: cubetas × precio'),
+      t('Margen', 'grafico', dinero(s.margen), '', 'Ingreso − alimento'),
+      ...(s.ventas === null || s.ventas === undefined ? [] : [
+        t('Ventas', 'huevo', dinero(s.ventas), '', s.avesVendidas ? `Lo que anotaste · ${formatoNumero(s.avesVendidas)} aves` : 'Lo que anotaste como venta'),
+        t('Ventas − alimento', 'grafico', dinero(s.ventasMenosAlimento), '', s.ventasMenosAlimento === null ? 'Falta el precio del alimento' : 'Lo que te queda tras el alimento')])
     ].join('');
   }
 
@@ -7529,7 +8159,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   ${sinPrecios ? `<div class="rep-aviso"><p>Escribe tus precios para ver el costo, el ingreso y el margen.</p>${Boton({ texto: 'Poner precios', icono: 'ajustes', variante: 'secundario', accion: 'ir', datos: { ruta: '#/ajustes' }, clase: 'btn-ancho' })}</div>` : ''}
   ${grafica(l, regs, s, g)}
   <div class="rep-acciones">${Boton({ texto: 'Copiar reporte', icono: 'copiar', variante: 'primario', accion: 'rep-copiar', clase: 'btn-ancho btn-grande' })}${
-    comp ? Boton({ texto: 'Compartir', icono: 'sig', variante: 'secundario', accion: 'rep-compartir', clase: 'btn-ancho btn-grande' }) : ''}</div>
+    comp ? Boton({ texto: 'Compartir', icono: 'sig', variante: 'secundario', accion: 'rep-compartir', clase: 'btn-ancho btn-grande' }) : ''}${BotonPDF()}</div>
   <div class="rep-copia" hidden><label class="reg-etiqueta" for="rep-texto">Selecciona y copia el reporte</label><textarea class="reg-texto rep-texto" id="rep-texto" rows="8" readonly></textarea></div>
 </section>`;
   };
@@ -7647,6 +8277,8 @@ const App = (function () {
     if (r.nombre === 'inicio' && estado.granja && !estado.granja.nombre && typeof VISTAS.bienvenida === 'function') r.nombre = 'bienvenida';
     const mio = ++turno, vista = $('#view');
     marcarNav(NAV[r.nombre] || null);
+    // Nuevo lote y bienvenida van sin barra de abajo: tapaba los botones y distraía a mitad de los pasos.
+    document.body.classList.toggle('sin-nav', r.nombre === 'nuevoLote' || r.nombre === 'bienvenida');
     let html, montar = null;
     try {
       const fn = VISTAS[r.nombre];

@@ -15,17 +15,24 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   const n = x => (Number.isFinite(Number(x)) ? formatoNumero(Number(x)) : '—');
   const copia = o => JSON.parse(JSON.stringify(o));
   const TIPO = { mortalidad: ['Mortalidad', 'cruz'], alimento: ['Alimento', 'saco'], huevos: ['Huevos', 'huevo'],
-    peso: ['Peso', 'balanza'], vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Labor', 'hoja'] };
+    peso: ['Peso', 'balanza'], vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Labor', 'hoja'], venta: ['Venta', 'grafico'] };
 
   function valorReg(r) {
     const d = r.datos || {};
     switch (r.tipo) {
       case 'mortalidad': return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? 'ave' : 'aves'}${d.causa ? ' · ' + d.causa : ''}`;
-      case 'alimento': return `${n(d.kg)} kg`;
+      case 'alimento': {
+        const e = d.entrada, nom = e && (UNIDADES_ALIMENTO.find(x => x[0] === e.unidad) || [])[1];
+        return nom ? `${n(e.valor)} ${nom} (${n(Math.round(Number(d.kg) * 10) / 10)} kg)` : `${n(d.kg)} kg`;
+      }
       case 'huevos': return `${n(d.cantidad)} huevos${Number(d.rotos) > 0 ? ' · ' + n(d.rotos) + ' rotos' : ''}`;
-      case 'peso': return `${n(d.gramos)} g por ave`;
+      case 'peso': return `${formatoPeso(d.gramos)} por ave${Number(d.muestra) > 1 ? ` (promedio de ${n(d.muestra)})` : ''}`;
       case 'vacuna': return d.nombre || 'Vacuna';
       case 'plan': return d.titulo || 'Labor del plan';
+      case 'venta': {
+        const u = { huevos: ['huevo', 'huevos'], cubetas: ['cubeta', 'cubetas'], aves: ['ave', 'aves'] }[d.unidad || d.que] || ['', ''];
+        return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? u[0] : u[1]} · $${formatoNumero(Number(d.total) || 0, 2)}`;
+      }
       case 'sanidad': return [d.enfermedad, d.tratamiento].filter(Boolean).join(' · ') + (Number(d.retiroDias) > 0 ? ` · retiro ${n(d.retiroDias)} días` : '');
     }
     return '';
@@ -48,8 +55,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   }
 
   function vacunaHtml(v, hoy, activo) {
-    let chip = ['verde', 'Aplicada ' + fechaTxt(v.fechaAplicada)];
-    if (!v.fechaAplicada) chip = v.fechaPrevista < hoy ? ['rojo', 'Vencida'] : v.fechaPrevista === hoy ? ['ambar', 'Hoy']
+    let chip = ['verde', v.aplicadaAntes ? 'Ya aplicada' : 'Aplicada ' + fechaTxt(v.fechaAplicada)];
+    if (!v.fechaAplicada && v.sinDato && v.fechaPrevista < hoy) chip = ['ambar', 'Sin dato'];
+    else if (!v.fechaAplicada) chip = v.fechaPrevista < hoy ? ['rojo', 'Vencida'] : v.fechaPrevista === hoy ? ['ambar', 'Hoy']
       : v.fechaPrevista === masDias(hoy, 1) ? ['ambar', 'Mañana'] : ['', 'Prevista'];
     return `<li class="dl-vac${v.fechaAplicada ? ' dl-vac-hecha' : ''}">
   <div class="dl-fila-texto"><b>${esc(v.nombre)}</b><span>${esc(fechaTxt(v.fechaPrevista))}${v.via ? ' · ' + esc(v.via) : ''}</span></div>

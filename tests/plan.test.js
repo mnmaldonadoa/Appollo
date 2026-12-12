@@ -462,6 +462,23 @@ module.exports = (async () => {
   assert.strictEqual((await P.editar(ed.id, { titulo: 'z' })).mensaje, 'El lote está cerrado');
   assert.ok((await P.editar('nope', { titulo: 'z' })).mensaje);
 
+  // desmarcarHecha: quita la hecha del día y su registro; con deshacer
+  const lDes = await mkLote();
+  const [fDes] = J(await P.crearInicial(lDes, g, 'huevos', ['mor-retirar']));
+  assert.strictEqual(c.estadoTarea(fDes, hoy), 'hoy');
+  await P.marcarHecha(fDes.id);
+  assert.strictEqual(c.estadoTarea(J(await c.DB.obtener('planTareas', fDes.id)), hoy), 'proxima');
+  const undoDes = await P.desmarcarHecha(fDes.id, hoy);
+  assert.strictEqual(typeof undoDes, 'function');
+  assert.strictEqual(c.estadoTarea(J(await c.DB.obtener('planTareas', fDes.id)), hoy), 'hoy', 'vuelve a hoy');
+  assert.strictEqual(J(await c.DB.listar('registros', { loteId: lDes.id, tipo: 'plan' })).length, 0, 'borra el registro');
+  await undoDes();
+  assert.strictEqual(J(await c.DB.obtener('planTareas', fDes.id)).hechas.length, 1, 'deshacer devuelve la hecha');
+  assert.strictEqual(J(await c.DB.listar('registros', { loteId: lDes.id, tipo: 'plan' })).length, 1, 'y el registro');
+  assert.ok((await P.desmarcarHecha(fDes.id, dias(hoy, -5))).mensaje, 'sin hecha ese día');
+  await c.DB.guardar('lotes', Object.assign({}, lDes, { estado: 'cerrado' }));
+  assert.strictEqual((await P.desmarcarHecha(fDes.id, hoy)).mensaje, 'El lote está cerrado');
+
   // tareas inexistentes
   assert.ok((await P.quitar('nope')).mensaje); assert.ok((await P.marcarHecha('nope', {})).mensaje);
 

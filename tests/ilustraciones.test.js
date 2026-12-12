@@ -50,7 +50,7 @@ const tiposAlerta = [...new Set([...src('alertas.js').matchAll(/tipo: '([a-z-]+)
 assert.strictEqual(tiposAlerta.length, 9, 'alertas.js tiene 9 tipos');
 for (const t of tiposAlerta) { const k = ilustracionDe('alerta', t); assert.strictEqual(k, 'al-' + t); assert.ok(existe(k), k); }
 const tiposRegistro = [...src('vistas/registrar.js').matchAll(/\{ id: '([a-z]+)', texto:/g)].map(m => m[1]);
-assert.strictEqual(tiposRegistro.length, 6);
+assert.strictEqual(tiposRegistro.length, 7, 'seis de la rejilla y venta');
 for (const t of tiposRegistro) { const k = ilustracionDe('registro', t); assert.strictEqual(k, 'reg-' + t); assert.ok(existe(k), k); }
 const CAT_PLAN = { alimento: 'man-alimento', ambiente: 'man-temperatura', seleccion: 'man-seleccion', limpieza: 'man-bioseguridad', agua: 'man-agua',
   registros: 'man-registros', plagas: 'san-plagas', mortalidad: 'reg-mortalidad', llegada: 'man-llegada', quimico: 'san-quimico', vacuna: 'san-vacuna' };
@@ -86,7 +86,7 @@ for (const e of ['sin-lotes', 'sin-alertas', 'sin-inventario', 'sin-registros', 
 }
 assert.deepStrictEqual(['alimento', 'vacuna', 'medicamento', 'otro'].map(x => ilustracionDe('inventario', x)), ['man-alimento', 'san-vacuna', 'san-quimico', 'man-registros']);
 assert.deepStrictEqual(['postura', 'carne', 'ambas'].map(x => ilustracionDe('bienvenida', x)), ['gen-hyline-brown', 'gen-ross308', 'gen-rhode-island']);
-assert.strictEqual(Object.keys(ESCENAS).length, 53, '53 escenas del inventario');
+assert.strictEqual(Object.keys(ESCENAS).length, 54, '54 escenas del inventario');
 
 // Respaldos
 assert.strictEqual(ilustracionDe('genetica', 'xyz'), 'gen-generica');
@@ -207,3 +207,9 @@ for (const [k, e] of Object.entries(ESCENAS)) {
     assert.ok(Math.abs(p[1] - nx) <= 60 * ns, `${k}: huevo dentro del ancho del nido`);
   });
 }
+
+// TarjetaGenetica: línea en español sencillo y «Gallina criolla (o no sé)»
+{ const c3 = require('./cargar').cargar();
+  for (const g of c3.GENETICAS) assert.ok(g.facil && g.facil.length > 5, g.id + ': descripción sencilla');
+  const h = c3.TarjetaGenetica({ g: Object.assign({}, c3.GENETICAS.find(g => g.id === 'criolla'), { facil: '<b>x</b>' }), accion: 'a' });
+  assert.ok(h.includes('Gallina criolla (o no sé)') && h.includes('&lt;b&gt;x') && !h.includes('<b>x'), 'escapada'); }

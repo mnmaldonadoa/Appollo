@@ -92,4 +92,62 @@ assert.ok(sugL('isa-brown', 30).includes('qui-roedores') && sugL('isa-brown', 30
 assert.ok(sug('isa-brown', 0).includes('lle-precalentar') && sugL('isa-brown', 0).includes('lle-precalentar'), 'llegada a 0 días: las de antes de la llegada se quedan');
 assert.ok(sug('isa-brown', 20).includes('amb-perchas'), 'llegó con 0 días y tiene 20: la única del día 21 sigue (corte solo por hastaDia)');
 assert.deepStrictEqual([sugL('isa-brown', 0).length, sugL('isa-brown', 30).length, sugL('isa-brown', 120).length], [61, 30, 21], 'cantidades fijas de la sugerencia ISA Brown');
-console.log('ok   nuevolote.test.js');
+
+// 8b. Plan corto de traspatio: criolla o menos de 50 aves -> 4 a 11 tareas sencillas para todo el ciclo, sin pediluvio, cebos, purga ni pesajes de 100
+const NO_TRASPATIO = ['lim-pediluvio', 'qui-roedores', 'reg-plano-cebos', 'agua-purga-carne-1', 'agua-purga-carne', 'agua-purga-postura', 'reg-peso-huevo', 'ali-peso-carne', 'ali-peso-postura-1'];
+for (const [gid, aves, edad] of [['criolla', 15, 150], ['criolla', 200, 0], ['isa-brown', 30, 0], ['cobb500', 30, 0], ['rhode-island', 12, 200]]) {
+  const t = JSON.parse(JSON.stringify(NuevoLote.planSugerido(ctx.GENETICAS.find(g => g.id === gid), edad, edad, aves)));
+  assert.ok(t.length >= 4 && t.length <= 11, gid + ' ' + aves + ' aves: plan corto (' + t.length + ')');
+  assert.ok(!t.some(id => NO_TRASPATIO.includes(id)), gid + ': sin tareas de galpón grande');
+  assert.ok(t.includes('mor-retirar'), gid + ': retirar las muertas sí');
+}
+assert.strictEqual(NuevoLote.planSugerido(ctx.GENETICAS.find(g => g.id === 'hyline-brown'), 0, 0, 100).length, 67, '100 aves de línea: plan completo');
+assert.ok(NuevoLote.esTraspatio(ctx.GENETICAS.find(g => g.id === 'criolla'), 500) && NuevoLote.esTraspatio(ctx.GENETICAS.find(g => g.id === 'isa-brown'), 49) && !NuevoLote.esTraspatio(ctx.GENETICAS.find(g => g.id === 'isa-brown'), 50));
+
+// 8c. Criollas y doble propósito viven años: hasta 5 años (1825 días) sin NaN; las de línea siguen en 99 semanas
+const G = id => ctx.GENETICAS.find(g => g.id === id);
+assert.strictEqual(NuevoLote.maxDias(G('criolla')), 1825); assert.strictEqual(NuevoLote.maxDias(G('rhode-island')), 1825);
+assert.strictEqual(NuevoLote.maxDias(G('hyline-brown')), 693);
+assert.ok(NuevoLote.validar({ genetica: 'criolla', avesInicio: 10, edadDias: 1500 }).lote, 'criolla de 4 años vale');
+assert.ok(NuevoLote.validar({ genetica: 'criolla', avesInicio: 10, edadDias: 1826 }).mensaje, 'más de 5 años no');
+for (const gid of ['criolla', 'rhode-island', 'plymouth-rock']) for (let d = 0; d <= 1825; d += 25) {
+  const e = ctx.estandarDia({ id: 'x', genetica: gid, avesInicio: 10, fechaLlegada: '2020-01-01', edadLlegadaDias: d, estado: 'activo' }, '2020-01-01', 2800, 10);
+  for (const k of ['huevos', 'alimentoKg', 'hdPct', 'mortEsperada']) assert.ok(Number.isFinite(e[k]), gid + ' día ' + d + ': ' + k + ' finito');
+}
+assert.ok(plan('criolla', 0).every(v => dias('2026-01-01', v.fechaPrevista) <= 1825), 'refuerzos solo hasta los 5 años');
+
+// 8d. Nombre por defecto: genética + mes de llegada (o galpón), sin repetir
+const gC = ctx.GENETICAS.find(g => g.id === 'cobb500');
+assert.strictEqual(NuevoLote.nombrePorDefecto(gC, '2026-12-03', '', []), 'Cobb 500 · diciembre');
+assert.strictEqual(NuevoLote.nombrePorDefecto(gC, '2026-12-03', 'G1', []), 'Cobb 500 · G1');
+assert.strictEqual(NuevoLote.nombrePorDefecto(gC, '2026-12-03', '', [{ nombre: 'Cobb 500 · diciembre' }]), 'Cobb 500 · diciembre 2');
+assert.strictEqual(NuevoLote.nombrePorDefecto(gC, '2026-12-03', '', [{ nombre: 'Cobb 500 · diciembre' }, { nombre: 'Cobb 500 · diciembre 2' }]), 'Cobb 500 · diciembre 3');
+
+// 9. Lote que ya llegó (hace 40 días con 0 días): el plan no nace con labores atrasadas y las vacunas pasadas se preguntan
+module.exports = (async () => {
+  const hoy = ctx.hoyLocal(), hace = n => { const d = new Date(); d.setDate(d.getDate() - n); return ctx.hoyLocal(d); };
+  ctx.App = { estado: { granja: { id: 'granja' } } };
+  const J = x => JSON.parse(JSON.stringify(x));
+  for (const gid of ['isa-brown', 'criolla', 'cobb500']) {
+    const g = ctx.GENETICAS.find(x => x.id === gid);
+    const todo = NuevoLote.planSugerido(g, 30, 30); // lo que marca el paso 3: edad de hoy como corte de las únicas
+    const l = await NuevoLote.crear({ genetica: gid, avesInicio: 100, fechaLlegada: hace(30), edadLlegadaDias: 0, altitud: null, plan: todo });
+    const fs = J(await ctx.Plan.listar(l.id));
+    assert.strictEqual(fs.filter(f => ctx.estadoTarea(f, hoy) === 'atrasada').length, 0, gid + ': 0 labores atrasadas al crear un lote que llegó hace 30 días');
+  }
+  // vacunas pasadas: las marcadas quedan aplicadas (en su fecha); las no marcadas, «sin dato», nunca rojas
+  const g = ctx.GENETICAS.find(x => x.id === 'cobb500');
+  const pas = NuevoLote.vacunasPasadas(g, { fechaLlegada: hace(20), edadLlegadaDias: 1 });
+  assert.ok(pas.length >= 2 && pas.every(v => v.fechaPrevista < hoy && v.clave), 'vacunas pasadas con clave');
+  const l2 = await NuevoLote.crear({ genetica: 'cobb500', avesInicio: 100, fechaLlegada: hace(20), edadLlegadaDias: 1, altitud: null,
+    vacunasPrevias: [pas[0].clave] });
+  const vs = J(await ctx.DB.listar('vacunasPlan', { loteId: l2.id }));
+  const v0 = vs.find(v => v.vacunaId + '|' + v.fechaPrevista === pas[0].clave);
+  assert.strictEqual(v0.fechaAplicada, v0.fechaPrevista); assert.strictEqual(v0.aplicadaAntes, true);
+  assert.strictEqual(vs.filter(v => v.fechaPrevista < hoy && !v.fechaAplicada).every(v => v.sinDato === true), true, 'no marcadas: sinDato');
+  assert.notStrictEqual(ctx.estadoSanitario(J(await ctx.DB.obtener('lotes', l2.id)), [], vs.filter(v => v.fechaPrevista < hoy), hoy), 'rojo', 'sin dato no pone el lote en rojo');
+  // sin vacunasPrevias: como antes (vencidas)
+  const l3 = await NuevoLote.crear({ genetica: 'cobb500', avesInicio: 100, fechaLlegada: hace(20), edadLlegadaDias: 1, altitud: null });
+  assert.ok(J(await ctx.DB.listar('vacunasPlan', { loteId: l3.id })).every(v => !v.sinDato && !v.aplicadaAntes));
+  console.log('ok   nuevolote.test.js');
+})();

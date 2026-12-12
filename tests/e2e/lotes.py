@@ -164,7 +164,8 @@ def main():
             check("tras 3 muertes Inicio muestra 97 aves", cifra(pg, "aves", "97"), pg.evaluate(CIFRA, "aves"))
             check("tras 3 muertes mortalidad 3 %", cifra(pg, "mortalidad", "3"), pg.evaluate(CIFRA, "mortalidad"))
             check("3 % de muertes en un día pone el estado en rojo", pg.get_attribute("#view [data-t=sanitario]", "data-estado") == "rojo")
-            pg.click("#view [data-t=alertas]")
+            # Con la rutina fuera de los avisos, «Ver los N avisos» solo sale con más de 3: si no, la barra lleva a Alertas.
+            pg.click("#view [data-t=alertas]" if pg.locator("#view [data-t=alertas]").count() else "#nav [data-nav=alertas]")
             check("tarjeta de alertas lleva a #/alertas", cumple(lambda: pg.wait_for_function("location.hash === '#/alertas'")))
 
             # Segundo lote: el selector suma con "Todos"

@@ -51,7 +51,14 @@ as = gen({ registros: [reg('alimento', HOY, { kg: 1 }), reg('sanidad', '2026-11-
 let r = de(as, 'retiro');
 assert.strictEqual(r.length, 1); assert.strictEqual(r[0].gravedad, 'rojo');
 assert.strictEqual(r[0].id, 'retiro-s1');
-assert.ok(r[0].texto.includes('No vendas huevos/carne hasta 2026-11-04'));
+assert.strictEqual(r[0].texto, 'No vender huevos hasta el 04/11 · A', 'lote de postura: solo huevos, fecha DD/MM');
+const conG = (gid, o) => c.generarAlertas({ ...base(o), lotes: [{ ...lote, genetica: gid }] }, dia(10));
+const sanidad = { registros: [reg('sanidad', '2026-11-01', { enfermedad: 'x', tratamiento: 'y', retiroDias: 3 }, 's1')] };
+assert.strictEqual(de(conG('cobb500', sanidad), 'retiro')[0].texto, 'No vender carne hasta el 04/11 · A');
+assert.strictEqual(de(conG('criolla', sanidad), 'retiro')[0].texto, 'No vender huevos ni carne hasta el 04/11 · A');
+assert.strictEqual(de(conG('no-existe', sanidad), 'retiro')[0].texto, 'No vender huevos ni carne hasta el 04/11 · A');
+// el retiro de sanidad cuenta desde el último día de tratamiento si se anotó
+assert.strictEqual(de(gen({ registros: [reg('sanidad', '2026-11-01', { retiroDias: 3, ultimoDia: '2026-11-02' }, 's9')] }), 'retiro')[0].texto, 'No vender huevos hasta el 05/11 · A');
 as = gen({ registros: [reg('alimento', HOY, { kg: 1 }), reg('sanidad', '2026-10-30', { enfermedad: 'x', tratamiento: 'y', retiroDias: 3 }, 's2')] });
 assert.strictEqual(de(as, 'retiro').length, 0);
 
@@ -95,7 +102,7 @@ as = gen({ planTareas: [tar('t1', { fechaBase: '2026-10-30' }), tar('t1b', { fec
   { ...tar('o1', { fechaBase: '2026-10-30' }), loteId: 'L2' }], lotes: [lote, { ...lote, id: 'L2', nombre: 'B' }] });
 p = de(as, 'plan');
 assert.strictEqual(p.map(a => a.id).join(), 'plan-atrasadas-L1,plan-atrasadas-L2');
-assert.strictEqual(p[0].texto, '3 labores atrasadas · A'); assert.strictEqual(p[1].texto, '1 labor atrasada · B');
+assert.strictEqual(p[0].texto, '2 labores atrasadas · A', 'la rutina semanal (t1c) no cuenta'); assert.strictEqual(p[1].texto, '1 labor atrasada · B');
 assert.strictEqual(p[1].accion.ruta, '#/lote/L2/plan');
 assert.ok(p.every(a => a.gravedad === 'ambar'));
 // única sin hastaDia que pasó 30 días sin hacerse: omitida, ya no se acumula
@@ -152,7 +159,9 @@ for (let i = 1; i < as.length; i++) assert.ok(orden[as[i - 1].gravedad] <= orden
 as = gen({ planTareas: [tar('a3', { fechaBase: '2026-10-30' }), tar('a4', { fechaBase: '2026-10-31' }), quim('q7')],
   vacunasPlan: [{ id: 'v1', loteId: 'L1', nombre: 'N', fechaPrevista: '2026-11-02', via: 'ocular' }] });
 assert.deepStrictEqual([...as.filter(a => a.tipo !== 'sin-registro' && a.tipo !== 'fase').map(a => a.id + ':' + a.gravedad)],
-  ['vacuna-v1:rojo', 'retiro-plan-huevo-L1:rojo', 'retiro-plan-carne-L1:rojo', 'plan-atrasadas-L1:ambar']);
+  ['retiro-plan-huevo-L1:rojo', 'retiro-plan-carne-L1:rojo', 'vacuna-v1:rojo', 'plan-atrasadas-L1:ambar'], 'el retiro va primero');
+assert.strictEqual(gen({ vacunasPlan: [{ id: 'v1', loteId: 'L1', nombre: 'Newcastle', fechaPrevista: '2026-11-02', via: 'ocular' }] }).find(a => a.tipo === 'vacuna').texto,
+  'Vacuna Newcastle · A: vencida (02/11)');
 // Retiro de un tratamiento de varios días: cuenta desde la última hecha registrada
 as = gen({ planTareas: [quim('q8', { quimico: { retiroCarneDias: 7 }, hechas: [{ fecha: '2026-10-25' }, { fecha: '2026-11-01' }] })] });
 assert.strictEqual(de(as, 'retiro')[0].texto, 'No vender carne hasta el 08/11 · A');
@@ -176,4 +185,29 @@ assert.strictEqual(de(as, 'etiqueta')[0].texto, 'Aplicaste Amprolin el 21/10: re
 as = c.generarAlertas({ ...base({ planTareas: [amp('e8')] }), lotes: [{ ...lote, estado: 'cerrado' }] }, dia(10));
 assert.strictEqual(de(as, 'etiqueta').length, 0, 'lote cerrado');
 assert.strictEqual(c.alertaEtiqueta(base(), HOY).length, 0, 'sin planTareas');
+
+// Rutina (cada día / cada semana, sin químico): fuera de las alertas; va a «Rutina de hoy» en Inicio
+as = gen({ planTareas: [tar('ru1', { cadaDias: 1 }), tar('ru7', { cadaDias: 7 }), tar('ru14', { cadaDias: 14 }),
+  tar('rq7', { cadaDias: 7, quimico: { tipo: 'Antiparasitario', ingredienteActivo: 'x', enAves: true } })] });
+assert.strictEqual(de(as, 'plan').map(a => a.id).sort().join(), 'plan-rq7,plan-ru14', 'diaria y semanal no salen; quincenal y químico sí');
+as = gen({ planTareas: [tar('ra', { cadaDias: 1, fechaBase: '2026-11-01' })] });
+assert.strictEqual(de(as, 'plan').length, 0, 'rutina atrasada tampoco suma atrasadas');
+assert.ok(c.esRutina({ cadaDias: 1 }) && c.esRutina({ cadaDias: 7 }) && !c.esRutina({ cadaDias: 14 }) && !c.esRutina({ cadaDias: 7, quimico: { enAves: true } }) && c.esRutina({ cadaDias: 7, quimico: {} }) && !c.esRutina({}));
+let rut = c.rutinaDeHoy(base({ planTareas: [tar('ru1', { cadaDias: 1 }), tar('ru7', { cadaDias: 7, fechaBase: '2026-10-31' }),
+  tar('rh', { cadaDias: 1, hechas: [{ fecha: HOY }] }), tar('rq', { cadaDias: 1, estado: 'quitada' }), tar('u1')] }), HOY);
+assert.strictEqual(rut.map(r => r.tareaId + ':' + r.hecha).join(), 'ru1:false,ru7:false,rh:true', 'hoy, atrasada y hecha hoy; sin quitadas ni únicas');
+assert.strictEqual(rut[0].loteId, 'L1'); assert.strictEqual(rut[0].titulo, 'Desparasitar');
+rut = c.rutinaDeHoy({ ...base({ planTareas: [tar('ru1', { cadaDias: 1 })] }), lotes: [{ ...lote, estado: 'cerrado' }] }, HOY);
+assert.strictEqual(rut.length, 0, 'lote cerrado');
+assert.strictEqual(c.rutinaDeHoy(base(), HOY).length, 0, 'sin planTareas');
+// la rutina marcada (registro tipo plan) no cuenta como «ya anotaste hoy»
+as = c.generarAlertas(base({ registros: [reg('plan', HOY, { tareaId: 'ru1', titulo: 'x' })] }), dia(19));
+assert.strictEqual(de(as, 'sin-registro').length, 1);
+// una venta tampoco es el registro diario de producción
+as = c.generarAlertas(base({ registros: [reg('venta', HOY, { que: 'huevos', unidad: 'cubetas', cantidad: 2, precio: 3, total: 6 })] }), dia(19));
+assert.strictEqual(de(as, 'sin-registro').length, 1, 'venta no cuenta como registro del día');
+// Vacunas «sin dato» (lote que ya llegó, sin marcar): un solo aviso ámbar por lote, ninguna roja
+as = gen({ vacunasPlan: ['a', 'b', 'c'].map(k => ({ id: 's' + k, loteId: 'L1', nombre: 'N' + k, fechaPrevista: '2026-10-2' + 'abc'.indexOf(k), via: 'x', sinDato: true })) });
+assert.strictEqual(de(as, 'vacuna').length, 1); assert.strictEqual(de(as, 'vacuna')[0].gravedad, 'ambar');
+assert.strictEqual(de(as, 'vacuna')[0].id, 'vacunas-sin-dato-L1'); assert.strictEqual(de(as, 'vacuna')[0].texto, '3 vacunas sin dato · A');
 console.log('alertas.test.js OK');

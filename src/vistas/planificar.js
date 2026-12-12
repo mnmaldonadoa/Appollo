@@ -57,7 +57,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <button type="button" class="contador-btn contador-mas" data-accion="plan-mas" data-c="${c}" aria-label="Sumar"><span aria-hidden="true">+</span></button></div>`;
   function pasoLote() {
     const g = P.gen(), dual = g.tipo === 'doble' || g.tipo === 'criolla';
-    const alts = [[100, 'Costa'], [400, 'Amazonía'], [1800, 'Valle'], [2800, 'Sierra']];
+    const alts = ZONAS_ALTITUD;
     const seg = (accion, actual, ops, etiqueta) => `<div class="segmento" role="group" aria-label="${etiqueta}">${ops.map(([v, t]) =>
       `<button type="button" class="segmento-btn" data-accion="${accion}" data-v="${v}" aria-pressed="${actual === v}">${t}</button>`).join('')}</div>`;
     return `<div class="cab-il">${Ilustracion('man-densidad', { tamano: 'mini' })}<h1>Datos del lote</h1></div>
@@ -76,7 +76,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     ${pasador('aves', Number.isFinite(S.aves) ? S.aves : '', 'Número de aves vivas', 'numeric')}
     <p class="reg-error plan-error" id="plan-err-aves" role="alert"></p></div>
   <div class="reg-campo"><label class="reg-etiqueta" for="plan-alt">Altitud de la granja (msnm)</label>
-    <input class="reg-texto num" id="plan-alt" type="number" inputmode="numeric" min="0" max="4500" step="50" value="${esc(S.alt)}">
+    <input class="reg-texto num" id="plan-alt" type="number" inputmode="numeric" min="0" max="6000" step="50" value="${esc(S.alt)}">
     <div class="nl-presets" role="group" aria-label="Zonas">${alts.map(a =>
       `<button type="button" class="segmento-btn" data-accion="plan-alt" data-v="${a[0]}" aria-pressed="${Number(S.alt) === a[0]}">${a[1]} · ${fmt(a[0])} m</button>`).join('')}</div>
     <p class="reg-ayuda" id="plan-ayuda-alt"></p></div>
@@ -113,6 +113,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
   /* ============================== Vista ============================== */
   VISTAS.planificar = async function (params) {
+    // Sin altitud elegida aquí, se parte de la altitud guardada de la granja.
+    const ga = App.estado.granja && Number(App.estado.granja.altitud);
+    if (!S.altMano && App.estado.granja && App.estado.granja.altitud !== null && Number.isFinite(ga)) S.alt = ga;
     const pedido = (params && params.paso) || 'genetica', paso = P.pasoPermitido(pedido);
     if (paso !== pedido || location.hash !== '#/plan/' + paso) history.replaceState(null, '', '#/plan/' + paso);
     const cuerpo = paso === 'genetica' ? pasoGenetica() : paso === 'lote' ? pasoLote() : paso === 'manejo' ? PlanManejo.html() : PlanProyeccion.html();
@@ -125,6 +128,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       vivoLote();
       raiz.addEventListener('input', e => {
         const id = e.target.id;
+        if (id === 'plan-alt') S.altMano = true;
         if (id === 'plan-edad' || id === 'plan-aves' || id === 'plan-alt' || id === 'plan-real') { P.escribir(id.slice(5), e.target.value); if (id !== 'plan-real') vivoLote(); }
       });
     } else if (paso === 'manejo') PlanManejo.montar(raiz);
@@ -138,7 +142,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   ACCIONES['plan-obj'] = el => { if (P.elegirObjetivo(el.dataset.v)) P.refrescar(el); };
   ACCIONES['plan-unidad'] = el => { if (P.elegirUnidad(el.dataset.v)) P.refrescar(el); };
   ACCIONES['plan-preset'] = el => { S.edad = Number(el.dataset.v); S.unidad = el.dataset.u; S.fin = null; P.guardar(); P.refrescar(el); };
-  ACCIONES['plan-alt'] = el => { S.alt = Number(el.dataset.v); P.guardar(); const i = $v('#plan-alt'); if (i) i.value = S.alt; vivoLote(); };
+  ACCIONES['plan-alt'] = el => { S.alt = Number(el.dataset.v); S.altMano = true; P.guardar(); const i = $v('#plan-alt'); if (i) i.value = S.alt; vivoLote(); };
   const pasoBtn = (el, signo) => { const v = P.paso(el.dataset.c, signo); const i = $v('#plan-' + el.dataset.c); if (i) i.value = v; vivoLote(); };
   ACCIONES['plan-mas'] = el => pasoBtn(el, 1);
   ACCIONES['plan-menos'] = el => pasoBtn(el, -1);

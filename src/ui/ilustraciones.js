@@ -99,6 +99,7 @@ const ESCENAS = {
   'reg-peso': _E('cielo', 'Gallina en la balanza', [100, 76, 0.5], [['p-balanza', 100, 138, 0.6]]),
   'reg-vacuna': _E('cielo', 'Vacuna aplicada', null, [['p-vacuna', 94, 104, 0.8], ['p-gota', 150, 60, 0.3]]),
   'reg-sanidad': _E('salvia', 'Gallina protegida', _IZQ, [['p-escudo', 142, 108, 0.5]]),
+  'reg-venta': _E('menta', 'Huevos y libreta de ventas', null, [['p-libreta', 124, 100, 0.62], ['p-huevo', 62, 134, 0.28], ['p-huevo', 86, 138, 0.28]]),
   /* Estados */
   'est-bienvenida': _E('menta', 'Gallina y pollito frente al galpón', [62, 128, 0.56], [['p-galpon', 118, 82, 0.66], ['p-pollito', 132, 152, 0.32]]),
   'est-sin-lotes': _E('cielo', 'Galpón esperando a sus aves', null, [['p-galpon', 96, 94, 0.88], ['p-pollito', 156, 152, 0.3]]),
@@ -180,8 +181,8 @@ function TarjetaGenetica({ g, elegida = false, accion, clase = '', extra = '' } 
   const tipo = typeof TIPOS !== 'undefined' && TIPOS[g.tipo] ? TIPOS[g.tipo].corto : g.tipo;
   return `<button type="button" class="gen-opcion tg${elegida ? ' tg-elegida' : ''}${clase ? ' ' + esc(clase) : ''}" data-accion="${esc(accion)}" data-id="${esc(g.id)}" aria-pressed="${elegida ? 'true' : 'false'}">
   <span class="tg-ave" data-il="${k}">${Ilustracion(k, { tamano: 'media' })}</span>
-  <span class="tg-texto"><span class="gen-cab"><b class="gen-nombre">${esc(g.nombre)}</b><span class="gen-tipo gen-tipo-${esc(g.tipo)}">${esc(tipo)}</span></span>
-  <span class="gen-desc">${esc(g.rasgo)}${g.origen ? ' · ' + esc(g.origen) : ''}</span>${extra}</span></button>`;
+  <span class="tg-texto"><span class="gen-cab"><b class="gen-nombre">${esc(g.nombreElegir || g.nombre)}</b><span class="gen-tipo gen-tipo-${esc(g.tipo)}">${esc(tipo)}</span></span>
+  ${g.facil ? `<span class="gen-facil">${esc(g.facil)}</span>` : ''}<span class="gen-desc">${esc(g.rasgo)}${g.origen ? ' · ' + esc(g.origen) : ''}</span>${extra}</span></button>`;
 }
 
 /* true si el dato tiene una escena propia en el mapeo (no un respaldo). Sirve para poner la mini solo donde aporta. */

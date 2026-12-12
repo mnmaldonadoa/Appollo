@@ -403,7 +403,7 @@ def main():
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
 
             # ---------- 10. A las 19:00: aviso 'sin registro' no suma al contador ----------
-            ctx2 = U.nuevo_contexto(br, viewport={"width": 360, "height": 740}); ctx2.clock.set_fixed_time("2026-11-04T19:00:00")
+            ctx2 = U.nuevo_contexto(br, viewport={"width": 360, "height": 740}); ctx2.clock.set_fixed_time("2026-11-04T19:00:00-05:00")  # hora de Ecuador (sin zona se lee como UTC: 14:00)
             p2 = ctx2.new_page(); p2.on("pageerror", lambda e: errores.append("pageerror: " + str(e)))
             p2.on("console", lambda m: m.type == "error" and errores.append("console: " + m.text))
             p2.goto(url); p2.wait_for_selector("#view .pantalla")
@@ -416,6 +416,11 @@ def main():
             check("a las 19:00 aparece el aviso 'sin registro' etiquetado 'Aviso'",
                   card.count() == 1 and "Aviso" in card.inner_text() and "aún no hay registros" in card.inner_text(), p2.inner_text("#view"))
             check("el aviso informativo no cuenta en la insignia", p2.evaluate("document.querySelector('#nav-insignia').hidden"))
+            p2.evaluate("location.hash = '#/inicio'"); p2.wait_for_selector("#view [data-t=recordatorio]", timeout=5000)
+            check("a las 19:00 Inicio pide «Anota lo de hoy» con un botón que abre el registro",
+                  "Anota lo de hoy" in p2.inner_text("#view [data-t=recordatorio]"))
+            p2.click("#view [data-accion=ini-anotar]"); p2.wait_for_selector(".hoja [data-accion=reg-tipo]", timeout=3000)
+            check("«Anotar ahora» abre ¿Qué registras?", p2.locator(".hoja [data-accion=reg-tipo]").count() == 7, "6 tipos y la venta")
             ctx2.close()
             check("sin errores de consola", not errores, errores[:5])
             ctx.close(); br.close()

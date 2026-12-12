@@ -7,6 +7,13 @@ function esc(s) {
 }
 
 /* Número con formato local (1.234,5). Lo usa también contar() para que la cifra final coincida. */
+/* Peso de un ave en gramos: hasta 999 «950 g»; desde 1000 en kilos con una cifra, «1,1 kg» (1.116 g se leía como 1 g). */
+function formatoPeso(g) {
+  const n = Number(g);
+  if (g === null || g === undefined || g === '' || !Number.isFinite(n)) return '—';
+  return n >= 1000 ? formatoNumero(Math.round(n / 100) / 10) + ' kg' : formatoNumero(Math.round(n)) + ' g';
+}
+
 function formatoNumero(n, decimales) {
   const v = Number(n);
   if (!Number.isFinite(v)) return '';
@@ -91,3 +98,12 @@ function Esqueleto(n) {
   for (let i = 0; i < k; i++) b += `<div class="esqueleto-bloque" aria-hidden="true"></div>`;
   return `<div class="esqueleto" role="status"><span class="solo-lector">Cargando…</span>${b}</div>`;
 }
+
+/* «Guardar PDF»: el diálogo de impresión del navegador permite guardar en PDF. En el APK (Capacitor) no existe: sin botón. */
+function puedeImprimir() {
+  return typeof window !== 'undefined' && typeof window.print === 'function' && !window.Capacitor;
+}
+function BotonPDF() {
+  return puedeImprimir() ? Boton({ texto: 'Guardar PDF', variante: 'secundario', accion: 'imprimir', clase: 'btn-ancho' }) : '';
+}
+if (typeof window !== 'undefined') (window.ACCIONES || (window.ACCIONES = {})).imprimir = () => { try { window.print(); } catch (e) { /* sin impresión */ } };

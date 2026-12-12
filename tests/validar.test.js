@@ -50,6 +50,12 @@ invalido(v('vacuna', { nombre: '  ' }), 'vacuna sin nombre');
 assert.strictEqual(v('sanidad', { enfermedad: 'Coriza', tratamiento: '', retiroDias: 7 }).ok, true);
 invalido(v('sanidad', { enfermedad: '', tratamiento: ' ', retiroDias: 0 }), 'sanidad vacía');
 invalido(v('sanidad', { enfermedad: 'Coriza', retiroDias: -1 }), 'retiro negativo');
+// último día de tratamiento (para contar el retiro): fecha válida, desde la llegada y hasta 30 días adelante
+assert.strictEqual(v('sanidad', { enfermedad: 'Coriza', retiroDias: 7, ultimoDia: masDias(5) }).ok, true);
+assert.strictEqual(v('sanidad', { enfermedad: 'Coriza', retiroDias: 7, ultimoDia: '' }).ok, true, 'vacío: opcional');
+invalido(v('sanidad', { enfermedad: 'Coriza', ultimoDia: '2026-02-30' }), 'último día inválido');
+invalido(v('sanidad', { enfermedad: 'Coriza', ultimoDia: masDias(-31) }), 'último día antes de la llegada');
+invalido(v('sanidad', { enfermedad: 'Coriza', ultimoDia: masDias(31) }), 'último día a más de 30 días');
 invalido(v('otro', { x: 1 }), 'tipo desconocido');
 
 // Fechas

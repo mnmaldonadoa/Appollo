@@ -42,6 +42,25 @@ const PlanProyeccion = (function () {
       <div class="plan-eco-total"><span>Margen sobre alimento</span><span class="num${isFinite(mar) ? (mar >= 0 ? ' plan-pos' : ' plan-neg') : ''}">${usd(mar)}</span></div>`;
   }
 
+  /* El mismo lote y el mismo manejo con otra genética del mismo tipo, lado a lado. */
+  function comparacionHTML(st) {
+    const otras = geneticasComparables(st);
+    if (!otras.length) return '';
+    const gid = otras.some(g => g.id === P.S.cmp) ? P.S.cmp : '';
+    const cmp = gid ? compararGeneticas(st, P.selSet(), gid) : null;
+    const celda = (f, k) => `<td class="num${f.mejor === k ? ' plan-cmp-mejor' : ''}">${fmt(f[k], f.dec)}${f.mejor === k ? '<span class="plan-cmp-marca">mejor</span>' : ''}</td>`;
+    return `<article class="tarjeta plan-comparar">
+    <header class="tarjeta-cab"><h2 class="tarjeta-titulo">Comparar con otra genética</h2></header>
+    <div class="reg-campo"><label class="reg-etiqueta" for="plan-cmp">Con el mismo lote y el mismo manejo</label>
+      <select id="plan-cmp" class="reg-select"><option value="">Elige una genética</option>${otras.map(g =>
+        `<option value="${esc(g.id)}"${g.id === gid ? ' selected' : ''}>${esc(g.nombreElegir || g.nombre)}</option>`).join('')}</select></div>
+    ${cmp ? `<table class="plan-cmp-tabla"><thead><tr><th scope="col"><span class="solo-lector">Cifra</span></th><th scope="col">${esc(cmp.a.nombre)}</th><th scope="col">${esc(cmp.b.nombre)}</th></tr></thead>
+      <tbody>${cmp.filas.map(f => `<tr><th scope="row">${esc(f.n)}</th>${celda(f, 'a')}${celda(f, 'b')}</tr>`).join('')}</tbody></table>
+      ${st.modo === 'carne' && cmp.dFinB !== st.dFin ? `<p class="reg-ayuda">${esc(cmp.b.nombre)} se calcula a los ${cmp.dFinB} días, su edad de venta más cercana.</p>` : ''}
+      <p class="reg-ayuda">Es una estimación con los estándares de cada casa genética. Precio del pollito, clima y mercado también cuentan.</p>` : ''}
+  </article>`;
+  }
+
   function html() {
     const { st, r, ref, br } = P.calcular();
     const h = r.tipo === 'huevos';
@@ -100,6 +119,7 @@ const PlanProyeccion = (function () {
       <ul class="plan-brechas">${br.slice(0, 5).map(b => `<li><span class="plan-brecha-texto"><span class="plan-brecha-n">${esc(b.n)}</span><span class="plan-brecha-c">${esc(b.cat)}</span></span><span class="plan-brecha-g num">+${fmt(b.gana, 0)} ${unidadGana}</span></li>`).join('')}</ul>`
       : `<p class="reg-ayuda">Aplicas todas las prácticas recomendadas para esta fase.</p>`}
   </article>
+  ${comparacionHTML(st)}
   ${avisos.length ? `<div class="plan-aviso plan-aviso-suave">${icono('info')}<span>${avisos.map(esc).join('<br>')}</span></div>` : ''}
   <article class="tarjeta plan-precios">
     <header class="tarjeta-cab"><h2 class="tarjeta-titulo">Ingresos y margen</h2></header>
@@ -120,6 +140,7 @@ const PlanProyeccion = (function () {
     </ul></details>
   <div class="rep-acciones plan-acciones plan-final">
     ${Boton({ texto: 'Copiar resumen', icono: 'copiar', variante: 'secundario', accion: 'plan-copiar', clase: 'btn-ancho' })}
+    ${BotonPDF()}
     <div class="rep-copia plan-copia" hidden><label class="reg-etiqueta" for="plan-copia-texto">Selecciona y copia el resumen</label><textarea class="reg-texto rep-texto" id="plan-copia-texto" rows="7" readonly></textarea></div>
     ${Boton({ texto: 'Crear lote con este plan', icono: 'mas', variante: 'primario', accion: 'plan-crear-lote', clase: 'btn-ancho btn-grande' })}
     ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'plan-ir', datos: { paso: 'manejo' }, clase: 'btn-ancho' })}
@@ -127,6 +148,10 @@ const PlanProyeccion = (function () {
   }
 
   function montar(raiz) {
+    raiz.addEventListener('change', e => {
+      if (e.target.id !== 'plan-cmp') return;
+      P.S.cmp = e.target.value || null; P.guardar(); P.refrescar(e.target);
+    });
     raiz.addEventListener('input', e => {
       const t = e.target, k = { 'plan-p-cubeta': 'cubeta', 'plan-p-kg': 'kgVivo', 'plan-p-alim': 'kgAlim' }[t.id];
       if (!k) return;

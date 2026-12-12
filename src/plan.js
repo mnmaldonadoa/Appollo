@@ -158,6 +158,22 @@ const Plan = (function () {
     });
   }
 
+  /* Quita la hecha del día `fecha` (casilla de «Rutina de hoy» desmarcada) y su registro de tipo plan; deshacer las devuelve. */
+  function desmarcarHecha(tareaId, fecha) {
+    return serie(async () => {
+      const c = await cargar(tareaId);
+      if (c.mensaje) return c;
+      const f = copia(c.t), previo = copia(c.t);
+      f.hechas = (f.hechas || []).filter(h => h.fecha !== fecha);
+      if (f.hechas.length === (c.t.hechas || []).length) return no('Esa tarea no está hecha ese día');
+      const regs = (await DB.listar('registros', { loteId: c.t.loteId, tipo: 'plan' }))
+        .filter(r => r.fecha === fecha && r.datos && r.datos.tareaId === c.t.id).map(copia);
+      await DB.guardar('planTareas', f);
+      for (const r of regs) await DB.borrar('registros', r.id);
+      return async () => { await DB.guardar('planTareas', previo); for (const r of regs) await DB.guardar('registros', r); };
+    });
+  }
+
   function mover(tareaId, nuevaFecha) {
     return serie(async () => {
       const c = await cargar(tareaId);
@@ -198,5 +214,5 @@ const Plan = (function () {
     });
   }
 
-  return { crearInicial, agregarCatalogo, agregarPropia, quitar, reactivar, marcarHecha, mover, editar, listar, borrarDeLote };
+  return { crearInicial, agregarCatalogo, agregarPropia, quitar, reactivar, marcarHecha, desmarcarHecha, mover, editar, listar, borrarDeLote };
 })();

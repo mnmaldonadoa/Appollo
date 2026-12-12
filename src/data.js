@@ -4,10 +4,13 @@
    Para actualizar una genética, edita solo este archivo.
    ========================================================================= */
 
+/* Zonas de altitud de Ecuador (metros): las mismas en Nuevo lote y en Planificar. */
+const ZONAS_ALTITUD = [[0, 'Costa'], [500, 'Amazonía'], [1500, 'Valle'], [2800, 'Sierra'], [3500, 'Páramo']];
+
 const GENETICAS = [
   /* ----------------------------- POSTURA ----------------------------- */
   {
-    id: 'hyline-brown', nombre: 'Hy-Line Brown', tipo: 'postura', rasgo: 'Huevo marrón',
+    id: 'hyline-brown', facil: 'Gallina roja ponedora · huevo marrón', nombre: 'Hy-Line Brown', tipo: 'postura', rasgo: 'Huevo marrón',
     origen: 'Hy-Line International',
     desc: 'La ponedora marrón más difundida en granjas comerciales. Dócil, persistente y de cáscara fuerte.',
     datos: [['Pico', '95–97 %'], ['Huevos/ave a 90 sem', '415–434'], ['50 % de postura', '144 días'], ['Consumo', '≈110 g/día']],
@@ -17,7 +20,7 @@ const GENETICAS = [
     fuente: 'Hy-Line Brown, estándares internacionales de rendimiento (2024)'
   },
   {
-    id: 'lohmann-brown', nombre: 'Lohmann Brown-Classic', tipo: 'postura', rasgo: 'Huevo marrón',
+    id: 'lohmann-brown', facil: 'Gallina roja ponedora · huevo marrón', nombre: 'Lohmann Brown-Classic', tipo: 'postura', rasgo: 'Huevo marrón',
     origen: 'Lohmann Breeders',
     desc: 'Robusta y de huevo grande; muy usada en jaula y en piso. Buena conversión y cáscara resistente.',
     datos: [['Pico', '94–96 %'], ['Huevos/ave a 80 sem', '≈367'], ['50 % de postura', '140–145 días'], ['Consumo', '115–125 g/día']],
@@ -27,7 +30,7 @@ const GENETICAS = [
     fuente: 'Lohmann Brown-Classic, datos de rendimiento en jaula (2021)'
   },
   {
-    id: 'isa-brown', nombre: 'ISA Brown', tipo: 'postura', rasgo: 'Huevo marrón',
+    id: 'isa-brown', facil: 'Gallina roja ponedora · huevo marrón', nombre: 'ISA Brown', tipo: 'postura', rasgo: 'Huevo marrón',
     origen: 'Hendrix Genetics',
     desc: 'Ponedora eficiente y adaptable; buena opción para granjas medianas y sistemas en piso.',
     datos: [['Pico', '96 %'], ['Huevos/ave a 90 sem', '≈420'], ['50 % de postura', '144 días'], ['Consumo', '≈111 g/día']],
@@ -37,7 +40,7 @@ const GENETICAS = [
     fuente: 'ISA Brown, guía de producto en jaula (Hendrix Genetics)'
   },
   {
-    id: 'hisex-brown', nombre: 'Hisex Brown', tipo: 'postura', rasgo: 'Huevo marrón',
+    id: 'hisex-brown', facil: 'Gallina roja ponedora · huevo marrón', nombre: 'Hisex Brown', tipo: 'postura', rasgo: 'Huevo marrón',
     origen: 'Hendrix Genetics',
     desc: 'Ponedora marrón de tamaño medio, tranquila y con buena calidad interna del huevo.',
     datos: [['Pico', '96 %'], ['Huevos/ave a 90 sem', '≈408'], ['50 % de postura', '143 días'], ['Consumo', '≈112 g/día']],
@@ -47,7 +50,7 @@ const GENETICAS = [
     fuente: 'Hisex Brown, guía comercial (Hendrix Genetics)'
   },
   {
-    id: 'lohmann-lsl', nombre: 'Lohmann LSL-Classic', tipo: 'postura', rasgo: 'Huevo blanco',
+    id: 'lohmann-lsl', facil: 'Gallina blanca ponedora · huevo blanco', nombre: 'Lohmann LSL-Classic', tipo: 'postura', rasgo: 'Huevo blanco',
     origen: 'Lohmann Breeders',
     desc: 'Ponedora blanca liviana; come menos por huevo y tiene muy buena persistencia. Más nerviosa que las marrones.',
     datos: [['Pico', '94–96 %'], ['Huevos/ave a 80 sem', '≈371'], ['50 % de postura', '140–145 días'], ['Consumo', '≈106 g/día']],
@@ -59,7 +62,7 @@ const GENETICAS = [
 
   /* ------------------------------ CARNE ------------------------------ */
   {
-    id: 'cobb500', nombre: 'Cobb 500', tipo: 'carne', rasgo: 'Pollo de engorde',
+    id: 'cobb500', facil: 'Pollo blanco de engorde rápido (6 semanas)', nombre: 'Cobb 500', tipo: 'carne', rasgo: 'Pollo de engorde',
     origen: 'Cobb-Vantress',
     desc: 'El pollo de engorde más usado en el país. Crecimiento muy rápido y excelente conversión.',
     datos: [['Peso a 42 días', '≈3,28 kg'], ['Conversión a 42 d', '1,56'], ['Peso a 35 días', '≈2,52 kg'], ['Rendimiento canal', '≈75 %']],
@@ -73,7 +76,7 @@ const GENETICAS = [
     fuente: 'Cobb500, suplemento de rendimiento y nutrición (2022), mixto'
   },
   {
-    id: 'ross308', nombre: 'Ross 308', tipo: 'carne', rasgo: 'Pollo de engorde',
+    id: 'ross308', facil: 'Pollo blanco de engorde rápido (6 semanas)', nombre: 'Ross 308', tipo: 'carne', rasgo: 'Pollo de engorde',
     origen: 'Aviagen',
     desc: 'Pollo de engorde de alto rendimiento de pechuga; resistente y uniforme.',
     datos: [['Peso a 42 días', '≈3,00 kg'], ['Conversión a 42 d', '1,53'], ['Peso a 35 días', '≈2,30 kg'], ['Rendimiento canal', '≈74 %']],
@@ -87,7 +90,7 @@ const GENETICAS = [
     fuente: 'Ross 308, objetivos de rendimiento (Aviagen, 2022), mixto'
   },
   {
-    id: 'campero', nombre: 'Pollo campero', tipo: 'carne', rasgo: 'Crecimiento lento',
+    id: 'campero', facil: 'Pollo de colores, de campo, crece despacio', nombre: 'Pollo campero', tipo: 'carne', rasgo: 'Crecimiento lento',
     origen: 'Líneas de color (tipo Sasso, Redbro, Kabir)',
     desc: 'Pollo de color para semipastoreo. Crece más lento, es rústico y su carne es más firme; se paga mejor.',
     datos: [['Peso a 70 días', '≈2,1–2,2 kg'], ['Conversión a 70 d', '≈2,8'], ['Sistema', 'Semipastoreo'], ['Rendimiento canal', '≈70 %']],
@@ -103,7 +106,7 @@ const GENETICAS = [
 
   /* ------------------------- DOBLE PROPÓSITO ------------------------- */
   {
-    id: 'rhode-island', nombre: 'Rhode Island Red', tipo: 'doble', rasgo: 'Huevo marrón y carne',
+    id: 'rhode-island', facil: 'Gallina roja de patio · huevos y carne', nombre: 'Rhode Island Red', tipo: 'doble', rasgo: 'Huevo marrón y carne',
     origen: 'Raza estadounidense',
     desc: 'Rústica y buena ponedora para traspatio y pastoreo. Los gallos se aprovechan para carne.',
     datos: [['Huevos/año', '200–250'], ['Pico', '≈80 %'], ['Gallo adulto', '3,5–3,9 kg'], ['Inicio de postura', '22–24 sem']],
@@ -119,7 +122,7 @@ const GENETICAS = [
     fuente: 'Valores medios de la raza en sistemas semiintensivos (referencial)'
   },
   {
-    id: 'plymouth-rock', nombre: 'Plymouth Rock Barrada', tipo: 'doble', rasgo: 'Huevo marrón y carne',
+    id: 'plymouth-rock', facil: 'Gallina jabada (rayas blancas y negras) · huevos y carne', nombre: 'Plymouth Rock Barrada', tipo: 'doble', rasgo: 'Huevo marrón y carne',
     origen: 'Raza estadounidense',
     desc: 'Gallina “jabada” tranquila y resistente al frío; buena para pastoreo en zonas altas.',
     datos: [['Huevos/año', '180–220'], ['Pico', '≈75 %'], ['Gallo adulto', '3,4–4,0 kg'], ['Inicio de postura', '22–25 sem']],
@@ -137,7 +140,7 @@ const GENETICAS = [
 
   /* ----------------------------- CRIOLLA ----------------------------- */
   {
-    id: 'criolla', nombre: 'Gallina criolla', tipo: 'criolla', rasgo: 'Campesina · traspatio',
+    id: 'criolla', nombreElegir: 'Gallina criolla (o no sé)', facil: 'La gallina de campo de siempre, de cualquier color', nombre: 'Gallina criolla', tipo: 'criolla', rasgo: 'Campesina · traspatio',
     origen: 'Población local',
     desc: 'Muy rústica y adaptada a cada zona; huevo pequeño y de yema intensa. Rinde mucho más con vacunas y buena comida.',
     datos: [['Huevos/año', '60–150'], ['Peso del huevo', '50–55 g'], ['Gallina adulta', '2,0–2,5 kg'], ['Gallo adulto', '2,8–3,2 kg']],

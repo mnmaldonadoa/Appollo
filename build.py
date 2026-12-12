@@ -23,8 +23,8 @@ FUENTES = [
     ("Nunito", 700, "nunito-latin-700-normal.woff2"),
     ("Nunito", 800, "nunito-latin-800-normal.woff2"),
 ]
-SCRIPTS = ("data.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "db.js", "plan.js",
-           "ui/componentes.js", "ui/ilustraciones.js", "ui/grafico.js", "ui/animar.js")
+SCRIPTS = ("vendor/driver.js.iife.js", "data.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "db.js", "plan.js",
+           "ui/componentes.js", "ui/ilustraciones.js", "ui/grafico.js", "ui/animar.js", "ui/voz.js", "ui/guia.js")
 
 
 def scripts_app():
@@ -57,7 +57,8 @@ def leer(nombre):
 
 
 def cuerpo():
-    css, body = leer("styles.css"), leer("body.html")
+    # driver.js (guía del primer uso, MIT) va antes: styles.css le pone el estilo de Appollo encima.
+    css, body = leer("vendor/driver.css") + "\n" + leer("styles.css"), leer("body.html")
     scripts = "\n".join(f"<script>\n{leer(n)}\n</script>" for n in scripts_app())
     return css, body, scripts
 

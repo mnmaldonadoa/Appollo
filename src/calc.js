@@ -34,8 +34,14 @@ function mortalidadTotal(lote, registros, fecha) {
   return _suma(_delLote(lote, registros, 'mortalidad').filter(r => r.fecha <= fecha), 'cantidad');
 }
 
+/* Aves vendidas hasta `fecha` (registros de venta de aves). */
+function avesVendidas(lote, registros, fecha) {
+  return _suma(_delLote(lote, registros, 'venta').filter(r => r.fecha <= fecha && r.datos && r.datos.que === 'aves'), 'cantidad');
+}
+
+/* Vivas en el galpón: las que llegaron menos las muertas y las vendidas. */
 function avesVivas(lote, registros, fecha) {
-  return lote.avesInicio - mortalidadTotal(lote, registros, fecha);
+  return lote.avesInicio - mortalidadTotal(lote, registros, fecha) - avesVendidas(lote, registros, fecha);
 }
 
 function mortalidadPct(lote, registros, fecha) {
@@ -160,7 +166,21 @@ function validarRegistro(tipo, datos, lote, registros, fecha) {
       if (!texto(d.enfermedad) && !texto(d.tratamiento)) return no('Escribe la enfermedad o el tratamiento');
       if (d.retiroDias !== undefined && d.retiroDias !== null && d.retiroDias !== '' &&
         (!entero(d.retiroDias) || Number(d.retiroDias) < 0)) return no('Los días de retiro deben ser un número entero de 0 o más');
+      if (d.ultimoDia !== undefined && d.ultimoDia !== null && d.ultimoDia !== '') {
+        if (!fechaValida(d.ultimoDia)) return no('El último día de tratamiento no es una fecha válida');
+        if (fechaValida(lote.fechaLlegada) && d.ultimoDia < lote.fechaLlegada) return no('El último día de tratamiento es anterior a la llegada del lote');
+        if (d.ultimoDia > _masDias(fecha, 30)) return no('El último día de tratamiento puede estar como mucho a 30 días');
+      }
       break;
+    case 'venta': { // huevos (sueltos o en cubetas de 30) o aves vendidas, con su precio por unidad
+      const unidades = { huevos: ['huevos', 'cubetas'], aves: ['aves'] }[d.que];
+      if (!unidades) return no('Elige qué vendiste: huevos o aves');
+      if (d.unidad !== undefined && d.unidad !== null && !unidades.includes(d.unidad)) return no('La unidad de la venta no es válida');
+      if (!entero(d.cantidad) || Number(d.cantidad) < 1) return no('La cantidad vendida debe ser un número entero de 1 o más');
+      if (d.que === 'aves' && Number(d.cantidad) > avesVivas(lote, regs, fecha)) return no('No puedes vender más aves de las que tienes vivas');
+      if (!(Number.isFinite(Number(d.precio)) && Number(d.precio) >= 0) || d.precio === '' || d.precio === null) return no('El precio debe ser un número de 0 o más');
+      break;
+    }
     case 'plan': // labor del plan del ciclo (la crea Plan.marcarHecha)
       if (!texto(d.titulo)) return no('Falta el título de la labor');
       break;
@@ -185,7 +205,7 @@ function _masDias(fecha, n) {
 
 function estadoSanitario(lote, registros, vacunasPlan, fecha) {
   const regs = (registros || []).filter(r => r && r.loteId === lote.id);
-  const vacs = (vacunasPlan || []).filter(v => v && v.loteId === lote.id && !v.fechaAplicada && v.fechaPrevista);
+  const vacs = (vacunasPlan || []).filter(v => v && v.loteId === lote.id && !v.fechaAplicada && !v.sinDato && v.fechaPrevista);
   const activo = lote.estado === 'activo', manana = _masDias(fecha, 1);
   let ambar = false;
 
@@ -195,7 +215,8 @@ function estadoSanitario(lote, registros, vacunasPlan, fecha) {
   }
   for (const r of regs) {
     const dias = Number(r.datos && r.datos.retiroDias) || 0;
-    if (r.tipo === 'sanidad' && dias > 0 && r.fecha <= fecha && fecha <= _masDias(r.fecha, dias)) return 'rojo';
+    const fin = _masDias(r.datos && fechaValida(r.datos.ultimoDia) ? r.datos.ultimoDia : r.fecha, dias); // desde el último día de tratamiento
+    if (r.tipo === 'sanidad' && dias > 0 && r.fecha <= fecha && fecha <= fin) return 'rojo';
   }
 
   const g = _genDe(lote);
@@ -295,7 +316,9 @@ function resumenReporte(lote, registros, desde, hasta, precios) {
     }
   }
   const ing = _repFin(ingreso), cos = _repFin(costoAlimento);
-  return { desde, hasta, dias, carne, viabilidad: _repFin(viab), conversion: _repFin(conv), produccion: _repFin(produccion),
+  const vs = en('venta'), ventas = vs.length ? _repR6(_suma(vs, 'total')) : null;
+  return { ventas, avesVendidas: _suma(vs.filter(r => r.datos && r.datos.que === 'aves'), 'cantidad'),
+    ventasMenosAlimento: ventas !== null && cos !== null ? _repR6(ventas - cos) : null, desde, hasta, dias, carne, viabilidad: _repFin(viab), conversion: _repFin(conv), produccion: _repFin(produccion),
     cubetas: _repFin(cubetas), pctPostura: _repFin(pct), mortalidad, alimentoKg: _repFin(alimentoKg) || 0,
     costoAlimento: cos, ingreso: ing, margen: ing !== null && cos !== null ? _repR6(ing - cos) : null };
 }
@@ -340,7 +363,8 @@ function textoReporte(resumen, lote, periodo, granja) {
     `Alimento: ${formatoNumero(Math.round((resumen.alimentoKg || 0) * 10) / 10)} kg`,
     `Costo de alimento: ${dinero(resumen.costoAlimento)}`,
     `Ingreso: ${dinero(resumen.ingreso)}`,
-    `Margen: ${dinero(resumen.margen)}`
+    `Margen: ${dinero(resumen.margen)}`,
+    ...(resumen.ventas === null || resumen.ventas === undefined ? [] : [`Ventas: ${dinero(resumen.ventas)}`, `Ventas menos alimento: ${dinero(resumen.ventasMenosAlimento)}`])
   ].join('\n');
 }
 
@@ -506,4 +530,53 @@ function validarTareaPropia(o) {
     detalle: typeof o.detalle === 'string' ? o.detalle.trim() : '', desdeDia: 0, fechaBase: o.fecha };
   if (cadaDias) tarea.cadaDias = cadaDias;
   return { tarea };
+}
+
+/* Valor inicial del contador de la hoja Registrar y la cifra sugerida. Los contadores empiezan en 0: quien cuenta con «+»
+   no suma encima del estándar. El estándar va aparte como sugerencia («Lo normal hoy: unos N», botón «Usar N»).
+   -> {valor, sugerido: número | null, ultimo?: true (peso: el último registrado)} */
+function sugerenciaRegistro(tipo, lote, registros, hoy, altitud) {
+  const g = typeof GENETICAS !== 'undefined' ? GENETICAS.find(x => x.id === lote.genetica) : null;
+  const vivas = g ? Math.max(0, avesVivas(lote, registros || [], hoy)) : 0;
+  let e = null;
+  if (g) { try { e = estandarDia(lote, hoy, altitud, vivas); } catch (x) { e = null; } }
+  const ok = x => Number.isFinite(x) && x >= 0.5; // lo que se redondea a 0 no es una sugerencia
+  if (tipo === 'mortalidad') return { valor: 1, sugerido: null };
+  if (tipo === 'alimento') return { valor: 0, sugerido: e && e.alimentoKg >= 0.05 ? Math.round(e.alimentoKg * 10) / 10 : null };
+  if (tipo === 'huevos') return { valor: 0, sugerido: e && ok(e.huevos) ? Math.round(e.huevos) : null };
+  if (tipo === 'peso') {
+    const ps = (registros || []).filter(r => r.loteId === lote.id && r.tipo === 'peso' && Number(r.datos && r.datos.gramos) > 0)
+      .sort((a, b) => (a.fecha < b.fecha ? -1 : 1));
+    if (ps.length) return { valor: Math.round(Number(ps[ps.length - 1].datos.gramos)), sugerido: null, ultimo: true };
+    return { valor: 0, sugerido: g && modoDe(g) === 'carne' && e && ok(e.pesoG) ? Math.round(e.pesoG) : null };
+  }
+  return { valor: 0, sugerido: null };
+}
+
+/* 'YYYY-MM-DD' -> 'DD/MM' (fechas cortas, como se dicen). Lo que no es fecha se devuelve tal cual. */
+function fechaCorta(f) {
+  return typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f) ? f.slice(8, 10) + '/' + f.slice(5, 7) : String(f || '');
+}
+
+/* ------------------------------ Unidades ------------------------------
+   Todo se guarda en kg (alimento) y en gramos (peso de las aves); la unidad elegida solo cambia lo que se anota.
+   Quintal = 100 lb. El saco no tiene tamaño fijo: se pasa kgSaco (Ajustes, 40 kg por defecto). */
+const UNIDADES_ALIMENTO = [['kg', 'kg', 1], ['lb', 'libras', 0.45359237], ['qq', 'quintales', 45.359237], ['saco', 'sacos', null]];
+const UNIDADES_PESO = [['g', 'gramos', 1], ['lb', 'libras', 453.59237], ['kg', 'kilos', 1000]];
+const _factorAlimento = (u, kgSaco) => {
+  const x = UNIDADES_ALIMENTO.find(z => z[0] === u);
+  if (!x) return NaN;
+  if (x[2] !== null) return x[2];
+  const s = Number(kgSaco);
+  return Number.isFinite(s) && s > 0 ? s : NaN;
+};
+const _num2 = v => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v.trim().replace(',', '.')) : NaN);
+function aKg(valor, unidad, kgSaco) { return Math.round(_num2(valor) * _factorAlimento(unidad, kgSaco) * 1000) / 1000; }
+function deKg(kg, unidad, kgSaco) { return Number(kg) / _factorAlimento(unidad, kgSaco); }
+function aGramos(valor, unidad) { const x = UNIDADES_PESO.find(z => z[0] === unidad); return x ? _num2(valor) * x[2] : NaN; }
+function deGramos(g, unidad) { const x = UNIDADES_PESO.find(z => z[0] === unidad); return x ? Number(g) / x[2] : NaN; }
+/* Promedio en gramos de una muestra de pesos anotados en `unidad` (ignora vacíos, texto y no positivos); null si no hay ninguno. */
+function promedioPesos(lista, unidad) {
+  const gs = (lista || []).map(v => aGramos(v, unidad)).filter(g => Number.isFinite(g) && g > 0);
+  return gs.length ? gs.reduce((a, b) => a + b, 0) / gs.length : null;
 }
