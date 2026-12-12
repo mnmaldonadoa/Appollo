@@ -15,6 +15,7 @@ const CATEGORIAS_PLAN = [
   { id: 'quimico', nombre: 'Productos y retiros', icono: 'capsula' }
 ];
 
+/* traspatio: true marca el plan corto para criollas o lotes de menos de 50 aves (sin tareas de galpón grande). */
 const CATALOGO_AVISO_QUIMICO = 'Confirma producto, dosis y retiro con la etiqueta y tu veterinario.';
 
 const CATALOGO = [
@@ -47,6 +48,7 @@ const CATALOGO = [
   },
   {
     id: 'lle-alimento-papel',
+    traspatio: true,
     categoria: 'llegada',
     titulo: 'Al llegar: pon alimento sobre papel o bandejas, junto al agua, y activa los bebederos',
     detalle: 'Llena los comederos y riega alimento en papel para que lo encuentren rápido. Toca las tetinas o llena los bebederos mientras los colocas.',
@@ -284,6 +286,7 @@ const CATALOGO = [
   },
   {
     id: 'amb-nidos',
+    traspatio: true,
     categoria: 'ambiente',
     titulo: 'Antes de la postura: ten listos los nidos, uno por cada 4 gallinas',
     detalle: 'La guía ISA pide mantenerlos cerrados hasta ver el primer huevo y entonces abrirlos. Sigue la indicación de la guía de tu genética.',
@@ -520,6 +523,7 @@ const CATALOGO = [
   },
   {
     id: 'ali-acceso-carne',
+    traspatio: true,
     categoria: 'alimento',
     titulo: 'Cada día: asegura que todas las aves lleguen al alimento y tengan agua todo el tiempo',
     detalle: 'Revisa la altura de comederos y bebederos y que haya espacio suficiente para todas.',
@@ -606,6 +610,7 @@ const CATALOGO = [
   },
   {
     id: 'sel-diaria-carne',
+    traspatio: true,
     categoria: 'seleccion',
     titulo: 'Cada día: recorre el galpón y sacrifica de forma humana a las aves enfermas, lisiadas o que no llegan al agua',
     detalle: 'Camina despacio y en silencio entre las aves. Las que no pueden comer ni beber se sacrifican cuanto antes.',
@@ -660,6 +665,7 @@ const CATALOGO = [
   },
   {
     id: 'lim-cama',
+    traspatio: true,
     categoria: 'limpieza',
     titulo: 'Cada semana: revisa la cama; debe estar seca y suelta, cambia las partes mojadas',
     detalle: 'Rompe las costras cerca de bebederos y puertas y agrega cama seca si hace falta.',
@@ -670,6 +676,7 @@ const CATALOGO = [
   },
   {
     id: 'lim-separar',
+    traspatio: true,
     categoria: 'limpieza',
     titulo: 'No mezcles aves de distintas edades ni especies; las aves compradas van aparte al menos 14 días',
     detalle: 'Lo ideal es "todo dentro, todo fuera": un solo lote y una sola edad por galpón.',
@@ -814,6 +821,7 @@ const CATALOGO = [
   },
   {
     id: 'agua-bebederos',
+    traspatio: true,
     categoria: 'agua',
     titulo: 'Lava los bebederos cada día las 2 primeras semanas y luego cada semana',
     detalle: 'Los bebederos sucios son una fuente de diarrea.',
@@ -901,6 +909,7 @@ const CATALOGO = [
   },
   {
     id: 'reg-recoger-huevos',
+    traspatio: true,
     categoria: 'registros',
     titulo: 'Cada día: recoge los huevos al menos 2 veces y guárdalos en frío; descarta los rotos',
     detalle: 'No vendas huevos recogidos del suelo. Limpia los sucios en seco, sin remojar. Al inicio de la postura recoge varias veces los huevos de piso.',
@@ -929,6 +938,7 @@ const CATALOGO = [
   },
   {
     id: 'pla-alimento',
+    traspatio: true,
     categoria: 'plagas',
     titulo: 'Guarda el alimento en recipientes cerrados, fuera del alcance de roedores y aves silvestres',
     detalle: 'Ajusta los comederos para que no se desperdicie alimento.',
@@ -957,6 +967,7 @@ const CATALOGO = [
   },
   {
     id: 'pla-acaros-revision',
+    traspatio: true,
     categoria: 'plagas',
     titulo: 'Cada semana: busca ácaros en nidos, perchas y bandejas, y en las plumas alrededor de la cloaca',
     detalle: 'El ácaro rojo se esconde en grietas y sale de noche; el ácaro del norte y los piojos se ven al abrir las plumas.',
@@ -967,6 +978,7 @@ const CATALOGO = [
   },
   {
     id: 'mor-retirar',
+    traspatio: true,
     categoria: 'mortalidad',
     titulo: 'Cada día: retira las aves muertas (en clima caliente cada 12 horas) y guárdalas en un recipiente cerrado',
     detalle: 'Anota cuántas murieron y, si sabes, la causa.',
@@ -986,6 +998,7 @@ const CATALOGO = [
   },
   {
     id: 'mor-alerta',
+    traspatio: true,
     categoria: 'mortalidad',
     titulo: 'Si mueren muchas aves de golpe: no muevas ni vendas aves ni huevos y avisa a Agrocalidad antes de enterrarlas',
     detalle: 'La mortalidad alta sin explicación debe notificarse antes de eliminar los cuerpos.',
@@ -1024,6 +1037,7 @@ const CATALOGO = [
   },
   {
     id: 'qui-despara-pastoreo',
+    traspatio: true,
     categoria: 'quimico',
     titulo: 'Aves de pastoreo: desparasitación interna solo si el análisis de heces sale positivo',
     detalle: 'Tratar solo cuando hace falta reduce la resistencia. Si tu veterinario indica repetir, sigue su indicación y la etiqueta. Evita el día de una vacuna. Retiro de referencia en el Reino Unido (VMD). En Ecuador manda la etiqueta del producto registrado en Agrocalidad.',

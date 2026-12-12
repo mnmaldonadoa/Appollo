@@ -93,6 +93,17 @@ assert.ok(sug('isa-brown', 0).includes('lle-precalentar') && sugL('isa-brown', 0
 assert.ok(sug('isa-brown', 20).includes('amb-perchas'), 'llegó con 0 días y tiene 20: la única del día 21 sigue (corte solo por hastaDia)');
 assert.deepStrictEqual([sugL('isa-brown', 0).length, sugL('isa-brown', 30).length, sugL('isa-brown', 120).length], [61, 30, 21], 'cantidades fijas de la sugerencia ISA Brown');
 
+// 8b. Plan corto de traspatio: criolla o menos de 50 aves -> 4 a 11 tareas sencillas para todo el ciclo, sin pediluvio, cebos, purga ni pesajes de 100
+const NO_TRASPATIO = ['lim-pediluvio', 'qui-roedores', 'reg-plano-cebos', 'agua-purga-carne-1', 'agua-purga-carne', 'agua-purga-postura', 'reg-peso-huevo', 'ali-peso-carne', 'ali-peso-postura-1'];
+for (const [gid, aves, edad] of [['criolla', 15, 150], ['criolla', 200, 0], ['isa-brown', 30, 0], ['cobb500', 30, 0], ['rhode-island', 12, 200]]) {
+  const t = JSON.parse(JSON.stringify(NuevoLote.planSugerido(ctx.GENETICAS.find(g => g.id === gid), edad, edad, aves)));
+  assert.ok(t.length >= 4 && t.length <= 11, gid + ' ' + aves + ' aves: plan corto (' + t.length + ')');
+  assert.ok(!t.some(id => NO_TRASPATIO.includes(id)), gid + ': sin tareas de galpón grande');
+  assert.ok(t.includes('mor-retirar'), gid + ': retirar las muertas sí');
+}
+assert.strictEqual(NuevoLote.planSugerido(ctx.GENETICAS.find(g => g.id === 'hyline-brown'), 0, 0, 100).length, 67, '100 aves de línea: plan completo');
+assert.ok(NuevoLote.esTraspatio(ctx.GENETICAS.find(g => g.id === 'criolla'), 500) && NuevoLote.esTraspatio(ctx.GENETICAS.find(g => g.id === 'isa-brown'), 49) && !NuevoLote.esTraspatio(ctx.GENETICAS.find(g => g.id === 'isa-brown'), 50));
+
 // 9. Lote que ya llegó (hace 40 días con 0 días): el plan no nace con labores atrasadas y las vacunas pasadas se preguntan
 module.exports = (async () => {
   const hoy = ctx.hoyLocal(), hace = n => { const d = new Date(); d.setDate(d.getDate() - n); return ctx.hoyLocal(d); };

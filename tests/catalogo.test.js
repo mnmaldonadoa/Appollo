@@ -67,3 +67,6 @@ assert.strictEqual(c.bloqueadaEnModo(tq('qui-despara-postura'), 'huevos'), false
 assert.strictEqual(c.motivoBloqueo(tq('qui-cocci-pollitas')), 'Solo para crianza de pollitas; no aplica en gallinas ya en postura');
 assert.strictEqual(c.motivoBloqueo(tq('qui-cocci-toltrazuril')), 'No se usa en gallinas de postura de huevo para consumo');
 console.log('catalogo.test.js OK');
+
+// traspatio: solo como bandera booleana y nunca en tareas de galpón grande
+for (const t of require('./cargar').cargar().CATALOGO) if ('traspatio' in t) assert.strictEqual(t.traspatio, true, t.id);

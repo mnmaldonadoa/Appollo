@@ -53,8 +53,11 @@ const NuevoLote = (function () {
     return tareasDelCatalogo(g, modoDe(g)).filter(t => (edad === null || edad === undefined || t.hastaDia === undefined || t.hastaDia === null || t.hastaDia >= edad)
       && (e === null || e === undefined || sugeribleAlLlegar(t, e)));
   }
-  /* Ids marcados por defecto: todas las visibles menos las que no se usan en postura de huevo. */
-  const planSugerido = (g, edad, edadLlegada) => tareasVisibles(g, edad, edadLlegada).filter(t => !noSirve(t, g)).map(t => t.id);
+  /* Traspatio: gallina criolla o menos de 50 aves. Recibe el plan corto (tareas con traspatio: true del catálogo). */
+  const esTraspatio = (g, aves) => !!g && (g.id === 'criolla' || (Number.isFinite(Number(aves)) && Number(aves) > 0 && Number(aves) < 50));
+  /* Ids marcados por defecto: todas las visibles menos las que no se usan en postura de huevo; en traspatio, solo las sencillas. */
+  const planSugerido = (g, edad, edadLlegada, aves) => tareasVisibles(g, edad, edadLlegada)
+    .filter(t => !noSirve(t, g) && (!esTraspatio(g, aves) || t.traspatio)).map(t => t.id);
 
   /* -> {mensaje} si algo no vale, o {lote} listo para guardar (sin id). */
   function validar(o) {
@@ -200,8 +203,8 @@ const NuevoLote = (function () {
   function prepararPlan() {
     /* Lote que ya había llegado: las labores únicas de días ya pasados no se ofrecen (nacerían atrasadas): el corte es la edad de hoy. */
     const g = genDe(st.gid), edad = edadActual(), llegada = edadLlegada(), corte = edad === null ? llegada : Math.max(llegada, edad);
-    const clave = st.gid + '|' + edad + '|' + llegada;
-    if (st.planClave !== clave) { st.planClave = clave; st.plan = new Set(planSugerido(g, edad, corte)); st.abiertas = new Set(); }
+    const clave = st.gid + '|' + edad + '|' + llegada + '|' + esTraspatio(g, numero(st.aves));
+    if (st.planClave !== clave) { st.planClave = clave; st.plan = new Set(planSugerido(g, edad, corte, numero(st.aves))); st.abiertas = new Set(); }
   }
   function tareaHTML(t, g) {
     const bloq = noSirve(t, g), marcada = !bloq && st.plan.has(t.id), q = t.quimico;
@@ -341,5 +344,5 @@ const NuevoLote = (function () {
     App.actualizarAlertas();
   };
 
-  return { crear, validar, maxDias, planVacunas, planSugerido, tareasVisibles, vacunasPasadas };
+  return { crear, validar, maxDias, planVacunas, planSugerido, tareasVisibles, vacunasPasadas, esTraspatio };
 })();
