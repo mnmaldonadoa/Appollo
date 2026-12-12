@@ -160,6 +160,11 @@ function validarRegistro(tipo, datos, lote, registros, fecha) {
       if (!texto(d.enfermedad) && !texto(d.tratamiento)) return no('Escribe la enfermedad o el tratamiento');
       if (d.retiroDias !== undefined && d.retiroDias !== null && d.retiroDias !== '' &&
         (!entero(d.retiroDias) || Number(d.retiroDias) < 0)) return no('Los días de retiro deben ser un número entero de 0 o más');
+      if (d.ultimoDia !== undefined && d.ultimoDia !== null && d.ultimoDia !== '') {
+        if (!fechaValida(d.ultimoDia)) return no('El último día de tratamiento no es una fecha válida');
+        if (fechaValida(lote.fechaLlegada) && d.ultimoDia < lote.fechaLlegada) return no('El último día de tratamiento es anterior a la llegada del lote');
+        if (d.ultimoDia > _masDias(fecha, 30)) return no('El último día de tratamiento puede estar como mucho a 30 días');
+      }
       break;
     case 'plan': // labor del plan del ciclo (la crea Plan.marcarHecha)
       if (!texto(d.titulo)) return no('Falta el título de la labor');
@@ -195,7 +200,8 @@ function estadoSanitario(lote, registros, vacunasPlan, fecha) {
   }
   for (const r of regs) {
     const dias = Number(r.datos && r.datos.retiroDias) || 0;
-    if (r.tipo === 'sanidad' && dias > 0 && r.fecha <= fecha && fecha <= _masDias(r.fecha, dias)) return 'rojo';
+    const fin = _masDias(r.datos && fechaValida(r.datos.ultimoDia) ? r.datos.ultimoDia : r.fecha, dias); // desde el último día de tratamiento
+    if (r.tipo === 'sanidad' && dias > 0 && r.fecha <= fecha && fecha <= fin) return 'rojo';
   }
 
   const g = _genDe(lote);

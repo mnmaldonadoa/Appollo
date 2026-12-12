@@ -25,6 +25,7 @@ const Registrar = (function () {
   const lote = () => st && st.lotes.find(l => l.id === st.loteId);
   const gen = l => (typeof GENETICAS !== 'undefined' ? GENETICAS.find(g => g.id === l.genetica) : null);
   const esCarne = l => { const g = gen(l); return !!g && modoDe(g) === 'carne'; };
+  const masDiasR = (f, n) => { const d = fechaADate(f); d.setDate(d.getDate() + n); return hoyLocal(d); };
   const redondear = (x, d) => { const f = Math.pow(10, d); return Math.round(x * f) / f; };
   const num = id => { const el = $h('#' + id); return el ? (el.value === '' ? NaN : Number(el.value)) : NaN; };
   const txt = id => { const el = $h('#' + id); return el ? el.value.trim() : ''; };
@@ -121,9 +122,23 @@ const Registrar = (function () {
           `<div class="reg-campo"><label class="reg-etiqueta" for="reg-vacuna-nombre">Nombre de la vacuna</label><input class="reg-texto" id="reg-vacuna-nombre" type="text" autocomplete="off"></div>`;
       }
     } else if (t === 'sanidad') {
-      campos = `<div class="reg-campo"><label class="reg-etiqueta" for="reg-enfermedad">Enfermedad o síntoma</label><input class="reg-texto" id="reg-enfermedad" type="text" autocomplete="off"></div>
-<div class="reg-campo"><label class="reg-etiqueta" for="reg-tratamiento">Tratamiento</label><input class="reg-texto" id="reg-tratamiento" type="text" autocomplete="off"></div>` +
-        campo('Días de retiro (sin vender huevos ni carne)', Contador({ id: 'reg-retiro', valor: 0, min: 0, paso: 1, etiqueta: 'Días de retiro' }));
+      /* Elegir de la lista (enfermedades y productos de data.js, sin dosis) o escribir. El retiro se cuenta desde el último día. */
+      const g = gen(lote()), modo = g ? modoDe(g) : 'huevos';
+      const enfs = typeof ENFERMEDADES !== 'undefined' ? ENFERMEDADES.filter(e => !e.modos || e.modos.includes(modo)) : [];
+      const enf = enfs.find(e => e.id === st.enfId), prods = enf ? (enf.quimicos || []).filter(q => !(q.noPostura && modo === 'huevos')) : [];
+      const prod = prods.find(q => q.id === st.prodId);
+      const que = !g ? 'huevos ni carne' : g.tipo === 'postura' ? 'huevos' : g.tipo === 'carne' ? 'carne' : 'huevos ni carne';
+      const chips = (lista, accion, sel) => `<div class="reg-chips">${lista.map(x =>
+        `<button type="button" class="segmento-btn reg-chip" data-accion="${accion}" data-id="${esc(x.id)}" aria-pressed="${x.id === sel}">${esc(x.n)}</button>`).join('')}</div>`;
+      campos = (enfs.length ? `<div class="reg-campo"><p class="reg-etiqueta">¿Qué tienen? (elige o escribe)</p>${chips(enfs, 'reg-enf', st.enfId)}</div>` : '') +
+        `<div class="reg-campo"><label class="reg-etiqueta" for="reg-enfermedad">Enfermedad o síntoma</label><input class="reg-texto" id="reg-enfermedad" type="text" autocomplete="off" value="${esc(enf ? enf.n : st.enfTxt || '')}"></div>` +
+        (prods.length ? `<div class="reg-campo"><p class="reg-etiqueta">Producto que usaste (opcional)</p>${chips(prods, 'reg-prod', st.prodId)}
+  ${prod ? `<p class="reg-nota">${esc(prod.retiro)} ${esc(CATALOGO_AVISO_QUIMICO)}</p>` : ''}</div>` : '') +
+        `<div class="reg-campo"><label class="reg-etiqueta" for="reg-tratamiento">Tratamiento</label><input class="reg-texto" id="reg-tratamiento" type="text" autocomplete="off" value="${esc(prod ? prod.n : st.prodTxt || '')}"></div>` +
+        campo(`Días de retiro (sin vender ${que})`, Contador({ id: 'reg-retiro', valor: st.retiro || 0, min: 0, paso: 1, etiqueta: 'Días de retiro' }), 'Míralos en la etiqueta del producto') +
+        `<div class="reg-campo"><label class="reg-etiqueta" for="reg-ultimo">Último día de tratamiento</label>
+  <input class="reg-texto" id="reg-ultimo" type="date" value="${esc(st.ultimo || hoyLocal())}" min="${esc(lote().fechaLlegada || '')}" max="${esc(masDiasR(hoyLocal(), 30))}">
+  <p class="reg-ayuda">El retiro se cuenta desde el último día que las aves reciben el producto.</p></div>`;
     }
     return `${htmlLote()}
 ${campos}
@@ -162,7 +177,7 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
 
   async function elegirTipo(tipo) {
     if (!st) return;
-    st.tipo = tipo; st.existente = null; st.muestra = [];
+    st.tipo = tipo; st.existente = null; st.muestra = []; st.enfId = null; st.prodId = null; st.enfTxt = ''; st.prodTxt = ''; st.retiro = 0; st.ultimo = '';
     try { await cargarLote(); } catch (e) { st.registros = []; st.vacunas = []; }
     if (!App.hojaAbierta()) return;
     poner(TIPOS.find(t => t.id === tipo).texto, htmlValor());
@@ -197,7 +212,11 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
         const v = st.vacunas.find(x => x.id === st.vacunaId);
         return v ? { nombre: v.nombre, via: v.via || '', planId: v.id } : { nombre: txt('reg-vacuna-nombre'), via: '' };
       }
-      case 'sanidad': return { enfermedad: txt('reg-enfermedad'), tratamiento: txt('reg-tratamiento'), retiroDias: num('reg-retiro') };
+      case 'sanidad': {
+        const d = { enfermedad: txt('reg-enfermedad'), tratamiento: txt('reg-tratamiento'), retiroDias: num('reg-retiro') };
+        const u = txt('reg-ultimo'); if (u && u !== hoyLocal()) d.ultimoDia = u;
+        return d;
+      }
     }
     return {};
   }
@@ -348,6 +367,10 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
     const j = $h('#reg-valor'); if (j) j.value = String(redondear(deGramos(prom, unidadPeso()), unidadPeso() === 'g' ? 0 : 2));
     const k = $h('#reg-ave'); if (k) try { k.focus({ preventScroll: true }); } catch (e) { /* sin foco */ }
   };
+  /* Sanidad: los chips llenan los campos; lo ya escrito se conserva al volver a pintar. */
+  const recordarSanidad = () => { st.enfTxt = txt('reg-enfermedad'); st.prodTxt = txt('reg-tratamiento'); st.retiro = num('reg-retiro') || 0; st.ultimo = txt('reg-ultimo'); };
+  ACCIONES['reg-enf'] = el => { recordarSanidad(); const id = el.dataset.id; st.enfId = st.enfId === id ? null : id; st.prodId = null; st.prodTxt = ''; poner('Sanidad', htmlValor()); };
+  ACCIONES['reg-prod'] = el => { recordarSanidad(); const id = el.dataset.id; st.prodId = st.prodId === id ? null : id; poner('Sanidad', htmlValor()); };
   ACCIONES['reg-ave-limpiar'] = () => { st.muestra = []; poner('Peso', htmlValor()); };
   ACCIONES['reg-usar'] = el => {
     const i = $h('#reg-valor');

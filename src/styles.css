@@ -849,3 +849,5 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .reg-muestra-fila { display: flex; gap: 8px; align-items: stretch; }
 .reg-muestra-fila .reg-texto { flex: 1 1 auto; min-width: 0; }
 .reg-muestra-lista { margin: 8px 0; color: var(--texto); }
+.reg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.reg-chip { flex: 0 1 auto; font-weight: 700; }
