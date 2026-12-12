@@ -11,6 +11,8 @@ function _sumaDias(fecha, n) {
 }
 /* Número con coma decimal (formatoNumero vive en la interfaz; en pruebas sin DOM se usa un equivalente). */
 const _num = (x, d) => (typeof formatoNumero === 'function' ? formatoNumero(x, d) : (d === undefined ? String(x) : Number(x).toFixed(d)).replace('.', ','));
+/* 'YYYY-MM-DD' -> 'DD/MM' (puro, sin DOM). */
+const _ddmm = f => f.slice(8, 10) + '/' + f.slice(5, 7);
 const _rutaLote = l => '#/lote/' + l.id;
 const _activos = lotes => lotes.filter(l => l.estado === 'activo');
 
@@ -23,7 +25,7 @@ function alertaVacunas(datos, hoy) {
     // Lote que ya había llegado: las vacunas pasadas que el usuario no marcó no son «vencidas» (no sabemos): un aviso por lote.
     if (v.sinDato && v.fechaPrevista < hoy) { sinDato.set(l.id, (sinDato.get(l.id) || 0) + 1); continue; }
     let gravedad = null, cuando = '';
-    if (v.fechaPrevista < hoy) { gravedad = 'rojo'; cuando = 'vencida (' + v.fechaPrevista + ')'; }
+    if (v.fechaPrevista < hoy) { gravedad = 'rojo'; cuando = 'vencida (' + _ddmm(v.fechaPrevista) + ')'; }
     else if (v.fechaPrevista === hoy) { gravedad = 'ambar'; cuando = 'es hoy'; }
     else if (v.fechaPrevista === manana) { gravedad = 'ambar'; cuando = 'es mañana'; }
     if (!gravedad) continue;
@@ -85,24 +87,29 @@ function alertaInventario(datos) {
       accion: { etiqueta: 'Ver inventario', ruta: '#/inventario' } }));
 }
 
+/* Qué no se vende durante un retiro: postura -> huevos, carne -> carne, doble/criolla o desconocida -> huevos ni carne. */
+function _queNoVender(l) {
+  const g = GENETICAS.find(x => x.id === l.genetica);
+  return !g ? 'huevos ni carne' : g.tipo === 'postura' ? 'huevos' : g.tipo === 'carne' ? 'carne' : 'huevos ni carne';
+}
+
 function alertaRetiro(datos, hoy) {
   const out = [], activos = new Map(_activos(datos.lotes).map(l => [l.id, l]));
   for (const r of datos.registros) {
     const dias = Number(r.datos && r.datos.retiroDias) || 0;
     const l = activos.get(r.loteId);
     if (r.tipo !== 'sanidad' || dias <= 0 || !l) continue;
-    const fin = _sumaDias(r.fecha, dias);
+    const desde = r.datos.ultimoDia && fechaValida(r.datos.ultimoDia) ? r.datos.ultimoDia : r.fecha; // último día de tratamiento
+    const fin = _sumaDias(desde, dias);
     if (hoy <= fin) {
       out.push({ id: 'retiro-' + r.id, tipo: 'retiro', gravedad: 'rojo', loteId: l.id,
-        texto: 'No vendas huevos/carne hasta ' + fin + ' · ' + l.nombre,
+        texto: 'No vender ' + _queNoVender(l) + ' hasta el ' + _ddmm(fin) + ' · ' + l.nombre,
         accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) } });
     }
   }
   return out;
 }
 
-/* 'YYYY-MM-DD' -> 'DD/MM' (puro, sin DOM). */
-const _ddmm = f => f.slice(8, 10) + '/' + f.slice(5, 7);
 
 /* Rutina: labores de cada día o de cada semana. No salen como alertas (serían decenas el primer día): van a la tarjeta
    «Rutina de hoy» del Inicio, con casillas. Los químicos que van en las aves (enAves) siguen avisando porque llevan retiro;
@@ -213,9 +220,10 @@ function alertaCambioAlimento(datos, hoy) {
 function generarAlertas(datos, ahora) {
   const hoy = hoyLocal(ahora);
   const orden = { rojo: 0, ambar: 1, info: 2 };
+  const primero = a => (a.tipo === 'retiro' ? 0 : 1); // «No vender…» es lo que más dinero cuesta si se olvida
   return [
     ...alertaVacunas(datos, hoy), ...alertaMortalidad(datos, hoy), ...alertaPostura(datos, hoy),
     ...alertaInventario(datos), ...alertaRetiro(datos, hoy), ...alertaRetiroPlan(datos, hoy), ...alertaEtiqueta(datos, hoy), ...alertaPlan(datos, hoy), ...alertaSinRegistro(datos, hoy, ahora),
     ...alertaCambioAlimento(datos, hoy)
-  ].map((a, i) => [a, i]).sort((x, y) => orden[x[0].gravedad] - orden[y[0].gravedad] || x[1] - y[1]).map(x => x[0]);
+  ].map((a, i) => [a, i]).sort((x, y) => orden[x[0].gravedad] - orden[y[0].gravedad] || primero(x[0]) - primero(y[0]) || x[1] - y[1]).map(x => x[0]);
 }

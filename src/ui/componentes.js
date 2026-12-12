@@ -7,6 +7,13 @@ function esc(s) {
 }
 
 /* Número con formato local (1.234,5). Lo usa también contar() para que la cifra final coincida. */
+/* Peso de un ave en gramos: hasta 999 «950 g»; desde 1000 en kilos con una cifra, «1,1 kg» (1.116 g se leía como 1 g). */
+function formatoPeso(g) {
+  const n = Number(g);
+  if (g === null || g === undefined || g === '' || !Number.isFinite(n)) return '—';
+  return n >= 1000 ? formatoNumero(Math.round(n / 100) / 10) + ' kg' : formatoNumero(Math.round(n)) + ' g';
+}
+
 function formatoNumero(n, decimales) {
   const v = Number(n);
   if (!Number.isFinite(v)) return '';

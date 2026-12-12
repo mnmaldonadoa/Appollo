@@ -3598,6 +3598,8 @@ function _sumaDias(fecha, n) {
 }
 /* Número con coma decimal (formatoNumero vive en la interfaz; en pruebas sin DOM se usa un equivalente). */
 const _num = (x, d) => (typeof formatoNumero === 'function' ? formatoNumero(x, d) : (d === undefined ? String(x) : Number(x).toFixed(d)).replace('.', ','));
+/* 'YYYY-MM-DD' -> 'DD/MM' (puro, sin DOM). */
+const _ddmm = f => f.slice(8, 10) + '/' + f.slice(5, 7);
 const _rutaLote = l => '#/lote/' + l.id;
 const _activos = lotes => lotes.filter(l => l.estado === 'activo');
 
@@ -3610,7 +3612,7 @@ function alertaVacunas(datos, hoy) {
     // Lote que ya había llegado: las vacunas pasadas que el usuario no marcó no son «vencidas» (no sabemos): un aviso por lote.
     if (v.sinDato && v.fechaPrevista < hoy) { sinDato.set(l.id, (sinDato.get(l.id) || 0) + 1); continue; }
     let gravedad = null, cuando = '';
-    if (v.fechaPrevista < hoy) { gravedad = 'rojo'; cuando = 'vencida (' + v.fechaPrevista + ')'; }
+    if (v.fechaPrevista < hoy) { gravedad = 'rojo'; cuando = 'vencida (' + _ddmm(v.fechaPrevista) + ')'; }
     else if (v.fechaPrevista === hoy) { gravedad = 'ambar'; cuando = 'es hoy'; }
     else if (v.fechaPrevista === manana) { gravedad = 'ambar'; cuando = 'es mañana'; }
     if (!gravedad) continue;
@@ -3672,24 +3674,29 @@ function alertaInventario(datos) {
       accion: { etiqueta: 'Ver inventario', ruta: '#/inventario' } }));
 }
 
+/* Qué no se vende durante un retiro: postura -> huevos, carne -> carne, doble/criolla o desconocida -> huevos ni carne. */
+function _queNoVender(l) {
+  const g = GENETICAS.find(x => x.id === l.genetica);
+  return !g ? 'huevos ni carne' : g.tipo === 'postura' ? 'huevos' : g.tipo === 'carne' ? 'carne' : 'huevos ni carne';
+}
+
 function alertaRetiro(datos, hoy) {
   const out = [], activos = new Map(_activos(datos.lotes).map(l => [l.id, l]));
   for (const r of datos.registros) {
     const dias = Number(r.datos && r.datos.retiroDias) || 0;
     const l = activos.get(r.loteId);
     if (r.tipo !== 'sanidad' || dias <= 0 || !l) continue;
-    const fin = _sumaDias(r.fecha, dias);
+    const desde = r.datos.ultimoDia && fechaValida(r.datos.ultimoDia) ? r.datos.ultimoDia : r.fecha; // último día de tratamiento
+    const fin = _sumaDias(desde, dias);
     if (hoy <= fin) {
       out.push({ id: 'retiro-' + r.id, tipo: 'retiro', gravedad: 'rojo', loteId: l.id,
-        texto: 'No vendas huevos/carne hasta ' + fin + ' · ' + l.nombre,
+        texto: 'No vender ' + _queNoVender(l) + ' hasta el ' + _ddmm(fin) + ' · ' + l.nombre,
         accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) } });
     }
   }
   return out;
 }
 
-/* 'YYYY-MM-DD' -> 'DD/MM' (puro, sin DOM). */
-const _ddmm = f => f.slice(8, 10) + '/' + f.slice(5, 7);
 
 /* Rutina: labores de cada día o de cada semana. No salen como alertas (serían decenas el primer día): van a la tarjeta
    «Rutina de hoy» del Inicio, con casillas. Los químicos que van en las aves (enAves) siguen avisando porque llevan retiro;
@@ -3800,11 +3807,12 @@ function alertaCambioAlimento(datos, hoy) {
 function generarAlertas(datos, ahora) {
   const hoy = hoyLocal(ahora);
   const orden = { rojo: 0, ambar: 1, info: 2 };
+  const primero = a => (a.tipo === 'retiro' ? 0 : 1); // «No vender…» es lo que más dinero cuesta si se olvida
   return [
     ...alertaVacunas(datos, hoy), ...alertaMortalidad(datos, hoy), ...alertaPostura(datos, hoy),
     ...alertaInventario(datos), ...alertaRetiro(datos, hoy), ...alertaRetiroPlan(datos, hoy), ...alertaEtiqueta(datos, hoy), ...alertaPlan(datos, hoy), ...alertaSinRegistro(datos, hoy, ahora),
     ...alertaCambioAlimento(datos, hoy)
-  ].map((a, i) => [a, i]).sort((x, y) => orden[x[0].gravedad] - orden[y[0].gravedad] || x[1] - y[1]).map(x => x[0]);
+  ].map((a, i) => [a, i]).sort((x, y) => orden[x[0].gravedad] - orden[y[0].gravedad] || primero(x[0]) - primero(y[0]) || x[1] - y[1]).map(x => x[0]);
 }
 
 </script>
@@ -4256,6 +4264,13 @@ function esc(s) {
 }
 
 /* Número con formato local (1.234,5). Lo usa también contar() para que la cifra final coincida. */
+/* Peso de un ave en gramos: hasta 999 «950 g»; desde 1000 en kilos con una cifra, «1,1 kg» (1.116 g se leía como 1 g). */
+function formatoPeso(g) {
+  const n = Number(g);
+  if (g === null || g === undefined || g === '' || !Number.isFinite(n)) return '—';
+  return n >= 1000 ? formatoNumero(Math.round(n / 100) / 10) + ' kg' : formatoNumero(Math.round(n)) + ' g';
+}
+
 function formatoNumero(n, decimales) {
   const v = Number(n);
   if (!Number.isFinite(v)) return '';
@@ -5101,7 +5116,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       case 'mortalidad': return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? 'ave' : 'aves'}${d.causa ? ' · ' + d.causa : ''}`;
       case 'alimento': return `${n(d.kg)} kg`;
       case 'huevos': return `${n(d.cantidad)} huevos${Number(d.rotos) > 0 ? ' · ' + n(d.rotos) + ' rotos' : ''}`;
-      case 'peso': return `${n(d.gramos)} g por ave`;
+      case 'peso': return `${formatoPeso(d.gramos)} por ave`;
       case 'vacuna': return d.nombre || 'Vacuna';
       case 'plan': return d.titulo || 'Labor del plan';
       case 'sanidad': return [d.enfermedad, d.tratamiento].filter(Boolean).join(' · ') + (Number(d.retiroDias) > 0 ? ` · retiro ${n(d.retiroDias)} días` : '');
@@ -5126,8 +5141,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   }
 
   function vacunaHtml(v, hoy, activo) {
-    let chip = ['verde', 'Aplicada ' + fechaTxt(v.fechaAplicada)];
-    if (!v.fechaAplicada) chip = v.fechaPrevista < hoy ? ['rojo', 'Vencida'] : v.fechaPrevista === hoy ? ['ambar', 'Hoy']
+    let chip = ['verde', v.aplicadaAntes ? 'Ya aplicada' : 'Aplicada ' + fechaTxt(v.fechaAplicada)];
+    if (!v.fechaAplicada && v.sinDato && v.fechaPrevista < hoy) chip = ['ambar', 'Sin dato'];
+    else if (!v.fechaAplicada) chip = v.fechaPrevista < hoy ? ['rojo', 'Vencida'] : v.fechaPrevista === hoy ? ['ambar', 'Hoy']
       : v.fechaPrevista === masDias(hoy, 1) ? ['ambar', 'Mañana'] : ['', 'Prevista'];
     return `<li class="dl-vac${v.fechaAplicada ? ' dl-vac-hecha' : ''}">
   <div class="dl-fila-texto"><b>${esc(v.nombre)}</b><span>${esc(fechaTxt(v.fechaPrevista))}${v.via ? ' · ' + esc(v.via) : ''}</span></div>
@@ -5449,8 +5465,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       pie: `Postura ${a.pct === null ? '—' : formatoNumero(r1(a.pct)) + ' %'} · estándar ${a.pctStd === null ? '—' : formatoNumero(r1(a.pctStd)) + ' %'}` });
     else {
       const m = a.carneUnico;
-      prod = Tarjeta({ titulo: 'Peso promedio', ilustracion: 'reg-peso', cifra: m ? m.peso : null, unidad: m && m.peso !== null ? 'g' : '',
-        pie: m ? `Estándar ${m.std && fin(m.std.pesoG) !== null ? formatoNumero(Math.round(m.std.pesoG)) + ' g' : '—'}` : 'Elige un lote para ver su peso' });
+      const kgs = m && m.peso !== null && m.peso >= 1000; // 1.116 g se leía como 1 g: desde 1000 g, en kilos
+      prod = Tarjeta({ titulo: 'Peso promedio', ilustracion: 'reg-peso', cifra: m && m.peso !== null ? (kgs ? Math.round(m.peso / 100) / 10 : m.peso) : null, unidad: m && m.peso !== null ? (kgs ? 'kg' : 'g') : '',
+        pie: m ? `Estándar ${m.std && fin(m.std.pesoG) !== null ? formatoPeso(m.std.pesoG) : '—'}` : 'Elige un lote para ver su peso' });
     }
     const s14 = a.postura || a.carneUnico ? serie14(ms, a, hoy, alt) : null;
     const graf = Grafico(s14 && s14.serieReal.some(v => v !== null) ? s14 : {});
@@ -7374,7 +7391,7 @@ const Registrar = (function () {
         guardar = 'Marcar aplicada';
         campos = `<div class="reg-campo"><p class="reg-etiqueta">Vacuna pendiente</p><div class="reg-opciones">${st.vacunas.map(v =>
           `<button type="button" class="reg-opcion" data-accion="reg-vacuna" data-id="${esc(v.id)}" aria-pressed="${v.id === st.vacunaId}">
-  <b>${esc(v.nombre)}</b><span>${esc(v.fechaPrevista || '')}${v.via ? ' · ' + esc(v.via) : ''}</span></button>`).join('')}</div></div>`;
+  <b>${esc(v.nombre)}</b><span>${esc(fechaCorta(v.fechaPrevista || ''))}${v.via ? ' · ' + esc(v.via) : ''}</span></button>`).join('')}</div></div>`;
       } else {
         campos = `<p class="reg-nota">No hay vacunas pendientes en este lote. Puedes anotar una vacuna aplicada fuera del plan.</p>` +
           `<div class="reg-campo"><label class="reg-etiqueta" for="reg-vacuna-nombre">Nombre de la vacuna</label><input class="reg-texto" id="reg-vacuna-nombre" type="text" autocomplete="off"></div>`;

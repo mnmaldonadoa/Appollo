@@ -79,3 +79,8 @@ const g = c.Grafico({ serieReal: [1, 2, 3], serieEstandar: [1, 2, 4], etiquetas:
 assert.ok(g.includes('stroke-dasharray'), 'estándar es discontinua');
 assert.ok(!g.includes('<1>'));
 assert.ok(/Real/.test(g) && /Estándar/.test(g), 'leyenda con texto');
+
+// formatoPeso: gramos hasta 999, kilos con una cifra decimal desde 1000
+{ const c2 = require('./cargar').cargar();
+  assert.strictEqual(c2.formatoPeso(950), '950 g'); assert.strictEqual(c2.formatoPeso(1116), '1,1 kg'); assert.strictEqual(c2.formatoPeso(2000), '2 kg');
+  assert.strictEqual(c2.formatoPeso(null), '—'); assert.strictEqual(c2.fechaCorta('2026-11-04'), '04/11'); }

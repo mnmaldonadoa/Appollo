@@ -51,7 +51,14 @@ as = gen({ registros: [reg('alimento', HOY, { kg: 1 }), reg('sanidad', '2026-11-
 let r = de(as, 'retiro');
 assert.strictEqual(r.length, 1); assert.strictEqual(r[0].gravedad, 'rojo');
 assert.strictEqual(r[0].id, 'retiro-s1');
-assert.ok(r[0].texto.includes('No vendas huevos/carne hasta 2026-11-04'));
+assert.strictEqual(r[0].texto, 'No vender huevos hasta el 04/11 · A', 'lote de postura: solo huevos, fecha DD/MM');
+const conG = (gid, o) => c.generarAlertas({ ...base(o), lotes: [{ ...lote, genetica: gid }] }, dia(10));
+const sanidad = { registros: [reg('sanidad', '2026-11-01', { enfermedad: 'x', tratamiento: 'y', retiroDias: 3 }, 's1')] };
+assert.strictEqual(de(conG('cobb500', sanidad), 'retiro')[0].texto, 'No vender carne hasta el 04/11 · A');
+assert.strictEqual(de(conG('criolla', sanidad), 'retiro')[0].texto, 'No vender huevos ni carne hasta el 04/11 · A');
+assert.strictEqual(de(conG('no-existe', sanidad), 'retiro')[0].texto, 'No vender huevos ni carne hasta el 04/11 · A');
+// el retiro de sanidad cuenta desde el último día de tratamiento si se anotó
+assert.strictEqual(de(gen({ registros: [reg('sanidad', '2026-11-01', { retiroDias: 3, ultimoDia: '2026-11-02' }, 's9')] }), 'retiro')[0].texto, 'No vender huevos hasta el 05/11 · A');
 as = gen({ registros: [reg('alimento', HOY, { kg: 1 }), reg('sanidad', '2026-10-30', { enfermedad: 'x', tratamiento: 'y', retiroDias: 3 }, 's2')] });
 assert.strictEqual(de(as, 'retiro').length, 0);
 
@@ -152,7 +159,9 @@ for (let i = 1; i < as.length; i++) assert.ok(orden[as[i - 1].gravedad] <= orden
 as = gen({ planTareas: [tar('a3', { fechaBase: '2026-10-30' }), tar('a4', { fechaBase: '2026-10-31' }), quim('q7')],
   vacunasPlan: [{ id: 'v1', loteId: 'L1', nombre: 'N', fechaPrevista: '2026-11-02', via: 'ocular' }] });
 assert.deepStrictEqual([...as.filter(a => a.tipo !== 'sin-registro' && a.tipo !== 'fase').map(a => a.id + ':' + a.gravedad)],
-  ['vacuna-v1:rojo', 'retiro-plan-huevo-L1:rojo', 'retiro-plan-carne-L1:rojo', 'plan-atrasadas-L1:ambar']);
+  ['retiro-plan-huevo-L1:rojo', 'retiro-plan-carne-L1:rojo', 'vacuna-v1:rojo', 'plan-atrasadas-L1:ambar'], 'el retiro va primero');
+assert.strictEqual(gen({ vacunasPlan: [{ id: 'v1', loteId: 'L1', nombre: 'Newcastle', fechaPrevista: '2026-11-02', via: 'ocular' }] }).find(a => a.tipo === 'vacuna').texto,
+  'Vacuna Newcastle · A: vencida (02/11)');
 // Retiro de un tratamiento de varios días: cuenta desde la última hecha registrada
 as = gen({ planTareas: [quim('q8', { quimico: { retiroCarneDias: 7 }, hechas: [{ fecha: '2026-10-25' }, { fecha: '2026-11-01' }] })] });
 assert.strictEqual(de(as, 'retiro')[0].texto, 'No vender carne hasta el 08/11 · A');

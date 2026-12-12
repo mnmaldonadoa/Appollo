@@ -23,7 +23,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       case 'mortalidad': return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? 'ave' : 'aves'}${d.causa ? ' · ' + d.causa : ''}`;
       case 'alimento': return `${n(d.kg)} kg`;
       case 'huevos': return `${n(d.cantidad)} huevos${Number(d.rotos) > 0 ? ' · ' + n(d.rotos) + ' rotos' : ''}`;
-      case 'peso': return `${n(d.gramos)} g por ave`;
+      case 'peso': return `${formatoPeso(d.gramos)} por ave`;
       case 'vacuna': return d.nombre || 'Vacuna';
       case 'plan': return d.titulo || 'Labor del plan';
       case 'sanidad': return [d.enfermedad, d.tratamiento].filter(Boolean).join(' · ') + (Number(d.retiroDias) > 0 ? ` · retiro ${n(d.retiroDias)} días` : '');
@@ -48,8 +48,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   }
 
   function vacunaHtml(v, hoy, activo) {
-    let chip = ['verde', 'Aplicada ' + fechaTxt(v.fechaAplicada)];
-    if (!v.fechaAplicada) chip = v.fechaPrevista < hoy ? ['rojo', 'Vencida'] : v.fechaPrevista === hoy ? ['ambar', 'Hoy']
+    let chip = ['verde', v.aplicadaAntes ? 'Ya aplicada' : 'Aplicada ' + fechaTxt(v.fechaAplicada)];
+    if (!v.fechaAplicada && v.sinDato && v.fechaPrevista < hoy) chip = ['ambar', 'Sin dato'];
+    else if (!v.fechaAplicada) chip = v.fechaPrevista < hoy ? ['rojo', 'Vencida'] : v.fechaPrevista === hoy ? ['ambar', 'Hoy']
       : v.fechaPrevista === masDias(hoy, 1) ? ['ambar', 'Mañana'] : ['', 'Prevista'];
     return `<li class="dl-vac${v.fechaAplicada ? ' dl-vac-hecha' : ''}">
   <div class="dl-fila-texto"><b>${esc(v.nombre)}</b><span>${esc(fechaTxt(v.fechaPrevista))}${v.via ? ' · ' + esc(v.via) : ''}</span></div>
