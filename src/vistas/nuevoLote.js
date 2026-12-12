@@ -11,7 +11,8 @@ const NuevoLote = (function () {
   'use strict';
   const K_ALT = 'appollo.v2.altitud', REPITE_CADA = 63, MAX_AVES = 1000000;
   const ALTITUDES = [[0, 'Costa'], [500, 'Amazonía'], [1500, 'Valle'], [2800, 'Sierra'], [3500, 'Páramo']];
-  const ORDEN = { postura: ['postura', 'doble', 'criolla', 'carne'], carne: ['carne', 'doble', 'criolla', 'postura'] };
+  /* La criolla (o «no sé») va primero para quien cría gallinas: es lo que tiene la mayoría en el patio. */
+  const ORDEN = { postura: ['criolla', 'postura', 'doble', 'carne'], carne: ['carne', 'doble', 'criolla', 'postura'] };
   const genDe = id => GENETICAS.find(g => g.id === id);
   const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };

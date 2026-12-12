@@ -841,3 +841,4 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .nl-previas .plan-items { display: grid; gap: 8px; }
 .nl-previas .nl-cat-botones { display: flex; gap: 8px; flex-wrap: wrap; }
 .nl-previas .nl-cat-botones .btn { flex: 1 1 0; }
+.gen-facil { display: block; color: var(--texto); }

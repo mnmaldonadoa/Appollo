@@ -207,3 +207,9 @@ for (const [k, e] of Object.entries(ESCENAS)) {
     assert.ok(Math.abs(p[1] - nx) <= 60 * ns, `${k}: huevo dentro del ancho del nido`);
   });
 }
+
+// TarjetaGenetica: línea en español sencillo y «Gallina criolla (o no sé)»
+{ const c3 = require('./cargar').cargar();
+  for (const g of c3.GENETICAS) assert.ok(g.facil && g.facil.length > 5, g.id + ': descripción sencilla');
+  const h = c3.TarjetaGenetica({ g: Object.assign({}, c3.GENETICAS.find(g => g.id === 'criolla'), { facil: '<b>x</b>' }), accion: 'a' });
+  assert.ok(h.includes('Gallina criolla (o no sé)') && h.includes('&lt;b&gt;x') && !h.includes('<b>x'), 'escapada'); }
