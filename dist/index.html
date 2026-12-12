@@ -5837,7 +5837,10 @@ function resumenLote(l, registros, vacunas, fecha) {
   const vivas = Number.isFinite(Number(l.avesInicio)) ? Math.max(0, avesVivas(l, registros, fin)) : null;
   return { g, ok, edad, vivas, estado: ok ? estadoSanitario(l, registros, vacunas, fin) : null };
 }
-const textoEdad = d => (d === null || d === undefined ? 'Edad —' : `${formatoNumero(d)}\u00a0${d === 1 ? 'día' : 'días'} · ${formatoNumero(Math.floor(d / 7))}\u00a0sem`);
+/* Desde 4 meses se suma la edad en meses (o años), como la piensa quien cría en el patio. */
+const textoMeses = d => { const m = Math.floor(d / 30), a = Math.floor(d / 365);
+  return d >= 730 ? `${formatoNumero(a)}\u00a0años${m - a * 12 >= 1 ? ' y ' + formatoNumero(m - a * 12) + '\u00a0' + (m - a * 12 === 1 ? 'mes' : 'meses') : ''}` : `${formatoNumero(m)}\u00a0meses`; };
+const textoEdad = d => (d === null || d === undefined ? 'Edad —' : `${formatoNumero(d)}\u00a0${d === 1 ? 'día' : 'días'} · ${formatoNumero(Math.floor(d / 7))}\u00a0sem${d >= 120 ? ' · ' + textoMeses(d) : ''}`);
 const chipEstado = e => (e ? `<span class="chip chip-${e}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[e]}</span>` : '');
 
 VISTAS.lotes = async function () {
@@ -5908,7 +5911,8 @@ const NuevoLote = (function () {
   const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
 
   /* --------------------------- Reglas (sin DOM) --------------------------- */
-  const maxDias = g => (modoDe(g) === 'huevos' ? 693 : g.carne.rango[1] - 1);
+  /* Criollas y doble propósito viven años en el patio: hasta 5 años. Las de línea comercial, 99 semanas. */
+  const maxDias = g => (g.tipo === 'criolla' || g.tipo === 'doble' ? 1825 : modoDe(g) === 'huevos' ? 693 : g.carne.rango[1] - 1);
   const masDias = (f, n) => { const d = fechaADate(f); d.setDate(d.getDate() + n); return hoyLocal(d); };
   const corta = g => g.nombre.split(' ').slice(0, 2).join(' ');
   const numero = x => (typeof x === 'number' ? x : typeof x === 'string' && x.trim() !== '' ? Number(x) : NaN);
@@ -6040,6 +6044,8 @@ const NuevoLote = (function () {
 
   function presets(g) {
     const d = x => [x, 'dias', x === 1 ? '1 día' : x + ' días'], s = x => [x, 'semanas', x + ' sem'];
+    const m = x => [x, 'meses', x === 12 ? '1 año' : x === 24 ? '2 años' : x + ' meses'];
+    if (g.tipo === 'criolla' || g.tipo === 'doble') return [d(1), m(2), m(5), m(8), m(12), m(24)];
     if (modoDe(g) === 'huevos') return [d(1), s(4), s(10), s(17), s(25), s(40), s(60)];
     return (esBroiler(g) ? [1, 7, 14, 21, 28, 35] : g.id === 'campero' ? [1, 14, 28, 42, 56] : [1, 28, 56, 84]).map(d);
   }
@@ -6054,7 +6060,7 @@ const NuevoLote = (function () {
     const o = { genetica: st.gid, avesInicio: st.aves, altitud: st.altitud, galpon: st.galpon, nombre: st.nombre, plan: Array.from(st.plan) };
     if (st.previas) o.vacunasPrevias = Array.from(st.previas);
     if (st.modo === 'fecha') { o.fechaLlegada = st.fecha || ' '; o.edadLlegadaDias = st.edadLlegada; }
-    else { const n = numero(st.edad); o.edadDias = st.unidad === 'semanas' && Number.isFinite(n) ? Math.round(n * 7) : st.edad; }
+    else { const n = numero(st.edad), f = { semanas: 7, meses: 30 }[st.unidad]; o.edadDias = f && Number.isFinite(n) ? Math.round(n * f) : st.edad; }
     return o;
   };
   const seg = (accion, clave, ops) => `<div class="segmento" role="group">${ops.map(([v, t]) =>
@@ -6074,9 +6080,9 @@ const NuevoLote = (function () {
     const g = genDe(st.gid), max = maxDias(g);
     const edad = st.modo === 'edad'
       ? campo('nl-edad', 'Edad de las aves hoy', Contador({ id: 'nl-edad', valor: st.edad, min: 0, paso: 1, etiqueta: 'Edad' }) +
-        seg('nl-unidad', 'unidad', [['dias', 'Días'], ['semanas', 'Semanas']]) +
+        seg('nl-unidad', 'unidad', [['dias', 'Días'], ['semanas', 'Semanas'], ['meses', 'Meses']]) +
         `<div class="nl-presets">${presets(g).map(([n, u, t]) => `<button type="button" class="segmento-btn" data-accion="nl-preset" data-valor="${n}" data-unidad="${u}">${t}</button>`).join('')}</div>`,
-        `Máximo para ${esc(g.nombre)}: ${formatoNumero(max)} días (${semanas(max)})`)
+        max >= 730 ? `Hasta ${formatoNumero(Math.round(max / 365))} años. Un mes cuenta como 30 días.` : `Máximo para ${esc(g.nombre)}: ${formatoNumero(max)} días (${semanas(max)})`)
       : campo('nl-fecha', 'Fecha de llegada', texto('nl-fecha', st.fecha, `type="date" max="${hoyLocal()}"`)) +
         campo('nl-edad-llegada', 'Edad al llegar (días)', Contador({ id: 'nl-edad-llegada', valor: st.edadLlegada, min: 0, paso: 1, etiqueta: 'Edad al llegar en días' }), 'Pon 0 o 1 si llegaron pollitos recién nacidos');
     return `<div class="cab-il">${Ilustracion('man-densidad', { tamano: 'mini' })}<h1>${esc(g.nombre)}</h1></div>

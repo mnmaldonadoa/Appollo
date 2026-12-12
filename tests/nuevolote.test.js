@@ -104,6 +104,18 @@ for (const [gid, aves, edad] of [['criolla', 15, 150], ['criolla', 200, 0], ['is
 assert.strictEqual(NuevoLote.planSugerido(ctx.GENETICAS.find(g => g.id === 'hyline-brown'), 0, 0, 100).length, 67, '100 aves de línea: plan completo');
 assert.ok(NuevoLote.esTraspatio(ctx.GENETICAS.find(g => g.id === 'criolla'), 500) && NuevoLote.esTraspatio(ctx.GENETICAS.find(g => g.id === 'isa-brown'), 49) && !NuevoLote.esTraspatio(ctx.GENETICAS.find(g => g.id === 'isa-brown'), 50));
 
+// 8c. Criollas y doble propósito viven años: hasta 5 años (1825 días) sin NaN; las de línea siguen en 99 semanas
+const G = id => ctx.GENETICAS.find(g => g.id === id);
+assert.strictEqual(NuevoLote.maxDias(G('criolla')), 1825); assert.strictEqual(NuevoLote.maxDias(G('rhode-island')), 1825);
+assert.strictEqual(NuevoLote.maxDias(G('hyline-brown')), 693);
+assert.ok(NuevoLote.validar({ genetica: 'criolla', avesInicio: 10, edadDias: 1500 }).lote, 'criolla de 4 años vale');
+assert.ok(NuevoLote.validar({ genetica: 'criolla', avesInicio: 10, edadDias: 1826 }).mensaje, 'más de 5 años no');
+for (const gid of ['criolla', 'rhode-island', 'plymouth-rock']) for (let d = 0; d <= 1825; d += 25) {
+  const e = ctx.estandarDia({ id: 'x', genetica: gid, avesInicio: 10, fechaLlegada: '2020-01-01', edadLlegadaDias: d, estado: 'activo' }, '2020-01-01', 2800, 10);
+  for (const k of ['huevos', 'alimentoKg', 'hdPct', 'mortEsperada']) assert.ok(Number.isFinite(e[k]), gid + ' día ' + d + ': ' + k + ' finito');
+}
+assert.ok(plan('criolla', 0).every(v => dias('2026-01-01', v.fechaPrevista) <= 1825), 'refuerzos solo hasta los 5 años');
+
 // 9. Lote que ya llegó (hace 40 días con 0 días): el plan no nace con labores atrasadas y las vacunas pasadas se preguntan
 module.exports = (async () => {
   const hoy = ctx.hoyLocal(), hace = n => { const d = new Date(); d.setDate(d.getDate() - n); return ctx.hoyLocal(d); };
