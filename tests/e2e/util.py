@@ -56,9 +56,12 @@ CONTRASTE_BAJO = r"""() => {
 CTX = dict(timezone_id="America/Guayaquil", locale="es-EC")
 
 
-def nuevo_contexto(br, **kw):
-    """br.new_context con zona horaria America/Guayaquil y locale es-EC fijos (se puede sobrescribir con kw)."""
-    return br.new_context(**{**CTX, **kw})
+def nuevo_contexto(br, guia=False, **kw):
+    """br.new_context con zona horaria America/Guayaquil y locale es-EC fijos (se puede sobrescribir con kw).
+    Sin guia=True la guía del primer uso se da por vista: su capa taparía los clics de las demás pruebas."""
+    ctx = br.new_context(**{**CTX, **kw})
+    if not guia: ctx.add_init_script("try{localStorage.setItem('appollo.v2.guiaVista','1')}catch(e){}")
+    return ctx
 
 
 def libre():

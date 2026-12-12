@@ -83,6 +83,8 @@ def main():
             pg.screenshot(path=str(RAIZ / ".superpowers/sdd/2026-11-03-appollo-gestion/t5-inicio.png"))
             boton.click()
             check("botón del Inicio lleva a #/nuevo-lote", cumple(lambda: pg.wait_for_function("location.hash === '#/nuevo-lote'")))
+            check("Nuevo lote va sin barra de abajo", cumple(lambda: pg.wait_for_selector("#nav", state="hidden", timeout=3000)))
+            pg.evaluate("location.hash = '#/inicio'"); pg.wait_for_selector("#nav", state="visible", timeout=3000)
             pg.click("#nav [data-nav=lotes]")
             pg.wait_for_selector("#view h1:has-text('Lotes')")
             check("barra navega a Lotes y lo resalta", pg.get_attribute("#nav [data-nav=lotes]", "aria-current") == "page"

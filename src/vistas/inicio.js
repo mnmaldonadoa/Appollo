@@ -196,6 +196,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     if (!raiz.isConnected) return;
     raiz.innerHTML = construir({ activos, sel, ms, a: agregado(ms), alertas, hoy, alt, sinPlan: loteSinPlan(elegidos, planTareas), rutina, sinRegistro });
     ultimo = raiz.innerHTML;
+    /* Primera vez con un lote: la guía de 4 globos (una sola vez; no tapa una hoja abierta). */
+    if (typeof Guia !== 'undefined' && !Guia.vista()) setTimeout(() => { if (raiz.isConnected && !App.hojaAbierta() && location.hash.startsWith('#/inicio')) Guia.iniciar(); }, 500);
     raiz.querySelectorAll('[data-t] .tarjeta-cifra[data-cifra]').forEach(el => {
       const t = el.closest('[data-t]').dataset.t, clave = sel + ':' + t, meta = Number(el.dataset.cifra);
       if (previo[clave] !== undefined && previo[clave] !== meta) { const c = el.closest('.tarjeta'); if (c && !reducirMovimiento()) c.classList.add('pop'); }

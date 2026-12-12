@@ -55,6 +55,10 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <p id="aj-precios-msg" role="alert" hidden></p>
     ${Boton({ texto: 'Guardar precios', icono: 'saco', variante: 'primario', accion: 'aj-guardar-precios', clase: 'btn-ancho' })}
   </div>
+  <div class="aj-seccion"><h2>Ayuda</h2>
+    <p class="aj-nota">Vuelve a ver los globos que explican el Inicio.</p>
+    ${Boton({ texto: 'Ver la guía otra vez', icono: 'info', variante: 'secundario', accion: 'aj-guia', clase: 'btn-ancho' })}
+  </div>
   <div class="aj-seccion"><h2>Tema</h2>
     <div class="segmento" role="group" aria-label="Tema">${TEMAS.map(([id, t]) =>
       `<button type="button" class="segmento-btn" data-accion="aj-tema" data-tema="${id}" aria-pressed="${id === tema}">${t}</button>`).join('')}</div>
@@ -131,6 +135,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       App.toast('Precios guardados');
     } catch (e) { msg('aj-precios-msg', 'No se pudo guardar. Intenta otra vez.'); }
   };
+
+  ACCIONES['aj-guia'] = () => { if (typeof Guia !== 'undefined') Guia.reiniciar(); App.ir('#/inicio'); };
 
   ACCIONES['aj-tema'] = async el => {
     const t = el.dataset.tema;

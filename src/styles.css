@@ -855,3 +855,25 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .btn-voz { flex: none; width: 56px; min-width: 56px; height: 56px; padding: 0; border-radius: 50%; margin-left: auto; }
 .btn-voz .ic { width: 26px; height: 26px; }
 .tarjeta-cab .btn-voz + .chip { margin-left: 8px; }
+/* Sin barra de abajo (Nuevo lote, bienvenida): menos relleno al final de la vista. */
+.sin-nav #nav { display: none; }
+.sin-nav .vista { padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+/* Guía del primer uso (driver.js con el estilo de Appollo): tarjeta crema plana, borde de 2 px, botones píldora de 56 px. */
+.driver-popover.guia { background: var(--superficie); color: var(--texto); border: 2px solid var(--texto); border-radius: var(--r);
+  box-shadow: none; padding: 20px; min-width: 260px; max-width: min(340px, calc(100vw - 24px)); }
+.driver-popover.guia * { font-family: var(--f-texto); }
+.driver-popover.guia .driver-popover-title { font-family: var(--f-titulo, var(--f-texto)); font-size: 1.25rem; font-weight: 800; color: var(--texto); padding-right: 72px; }
+.driver-popover.guia .driver-popover-description { font-size: 1.05rem; line-height: 1.5; color: var(--texto); margin-top: 6px; }
+.driver-popover.guia .driver-popover-progress-text { font-size: .95rem; font-weight: 700; color: var(--texto); }
+.driver-popover.guia .driver-popover-footer { margin-top: 16px; gap: 8px; flex-wrap: wrap; }
+.driver-popover.guia .driver-popover-footer button { min-height: 56px; padding: 12px 20px; border-radius: 999px; font: 700 1rem/1.2 var(--f-texto);
+  text-shadow: none; border: 2px solid var(--ok); background: var(--superficie); color: var(--ok); }
+.driver-popover.guia .driver-popover-footer .driver-popover-next-btn { background: var(--primario); color: var(--sobre-primario); border-color: var(--primario); }
+.driver-popover.guia .driver-popover-footer button:focus-visible, .driver-popover.guia .driver-popover-close-btn:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.driver-popover.guia .driver-popover-close-btn { top: 12px; right: 12px; width: auto; height: 48px; min-height: 48px; padding: 0 16px; border-radius: 999px;
+  font: 700 .95rem/48px var(--f-texto); color: var(--texto); background: var(--superficie-2); }
+.driver-popover.guia .driver-popover-arrow { border-color: var(--texto); }
+.driver-popover.guia .driver-popover-arrow-side-top { border-right-color: transparent; border-bottom-color: transparent; border-left-color: transparent; }
+.driver-popover.guia .driver-popover-arrow-side-bottom { border-left-color: transparent; border-top-color: transparent; border-right-color: transparent; }
+.driver-popover.guia .driver-popover-arrow-side-left { border-right-color: transparent; border-bottom-color: transparent; border-top-color: transparent; }
+.driver-popover.guia .driver-popover-arrow-side-right { border-left-color: transparent; border-bottom-color: transparent; border-top-color: transparent; }
