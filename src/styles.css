@@ -842,3 +842,10 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .nl-previas .nl-cat-botones { display: flex; gap: 8px; flex-wrap: wrap; }
 .nl-previas .nl-cat-botones .btn { flex: 1 1 0; }
 .gen-facil { display: block; color: var(--texto); }
+/* Registrar: unidad (kg, libras, quintales, sacos / gramos, libras, kilos) y muestra de pesos. */
+.reg-unidades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.reg-unidades-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reg-muestra { margin-top: 12px; }
+.reg-muestra-fila { display: flex; gap: 8px; align-items: stretch; }
+.reg-muestra-fila .reg-texto { flex: 1 1 auto; min-width: 0; }
+.reg-muestra-lista { margin: 8px 0; color: var(--texto); }

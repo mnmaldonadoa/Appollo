@@ -42,6 +42,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <div class="reg-campo"><p class="reg-etiqueta" id="aj-tipo-et">¿Qué aves crías?</p>
       <div class="segmento" role="group" aria-labelledby="aj-tipo-et">${TIPOS.map(([id, t]) =>
         `<button type="button" class="segmento-btn" data-accion="aj-tipo" data-tipo="${id}" aria-pressed="${id === tipoSel}">${t}</button>`).join('')}</div></div>
+    <div class="reg-campo"><label class="reg-etiqueta" for="aj-saco">¿Cuántos kilos trae tu saco de alimento?</label>
+      <input class="reg-texto" id="aj-saco" type="text" inputmode="decimal" autocomplete="off" placeholder="40" value="${esc(numTxt(g.kgPorSaco))}">
+      <p class="reg-ayuda">Para anotar el alimento en sacos. Si está vacío se usan 40 kg. Un quintal son 100 libras (45,4 kg).</p></div>
     <p id="aj-granja-msg" role="alert" hidden></p>
     ${Boton({ texto: 'Guardar granja', icono: 'escudo', variante: 'primario', accion: 'aj-guardar-granja', clase: 'btn-ancho' })}
   </div>
@@ -97,8 +100,13 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const inp = $v('#aj-nombre');
     inp.classList.toggle('aj-campo-error', !nombre);
     if (!nombre) { msg('aj-granja-msg', 'Escribe el nombre de tu granja'); inp.focus(); return; }
+    const sacoTxt = (($v('#aj-saco') || {}).value || '').trim().replace(',', '.');
+    const saco = sacoTxt === '' ? null : /^\d+(\.\d+)?$/.test(sacoTxt) ? Number(sacoTxt) : NaN;
+    if (saco !== null && !(saco > 0 && saco <= 200)) { msg('aj-granja-msg', 'El saco debe pesar entre 1 y 200 kg'); return; }
     try {
-      const g = await DB.guardar('granja', Object.assign({}, (await DB.obtener('granja', 'granja')) || App.estado.granja, { id: 'granja', nombre, tipo: tipoSel || '' }));
+      const g0 = Object.assign({}, (await DB.obtener('granja', 'granja')) || App.estado.granja, { id: 'granja', nombre, tipo: tipoSel || '' });
+      if (saco === null) delete g0.kgPorSaco; else g0.kgPorSaco = Math.round(saco * 100) / 100;
+      const g = await DB.guardar('granja', g0);
       App.estado.granja = g;
       msg('aj-granja-msg', 'Granja guardada', true);
       App.toast('Granja guardada');

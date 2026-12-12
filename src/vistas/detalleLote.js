@@ -21,9 +21,12 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const d = r.datos || {};
     switch (r.tipo) {
       case 'mortalidad': return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? 'ave' : 'aves'}${d.causa ? ' · ' + d.causa : ''}`;
-      case 'alimento': return `${n(d.kg)} kg`;
+      case 'alimento': {
+        const e = d.entrada, nom = e && (UNIDADES_ALIMENTO.find(x => x[0] === e.unidad) || [])[1];
+        return nom ? `${n(e.valor)} ${nom} (${n(Math.round(Number(d.kg) * 10) / 10)} kg)` : `${n(d.kg)} kg`;
+      }
       case 'huevos': return `${n(d.cantidad)} huevos${Number(d.rotos) > 0 ? ' · ' + n(d.rotos) + ' rotos' : ''}`;
-      case 'peso': return `${formatoPeso(d.gramos)} por ave`;
+      case 'peso': return `${formatoPeso(d.gramos)} por ave${Number(d.muestra) > 1 ? ` (promedio de ${n(d.muestra)})` : ''}`;
       case 'vacuna': return d.nombre || 'Vacuna';
       case 'plan': return d.titulo || 'Labor del plan';
       case 'sanidad': return [d.enfermedad, d.tratamiento].filter(Boolean).join(' · ') + (Number(d.retiroDias) > 0 ? ` · retiro ${n(d.retiroDias)} días` : '');

@@ -56,6 +56,16 @@ const Registrar = (function () {
       : `<p class="reg-lote">${dentro}</p>`;
   }
 
+  /* Unidades recordadas en el teléfono. */
+  const K_UA = 'appollo.v2.unidadAlimento', K_UP = 'appollo.v2.unidadPeso';
+  const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
+  const unidadAli = () => { const u = lsGet(K_UA); return UNIDADES_ALIMENTO.some(x => x[0] === u) ? u : 'kg'; };
+  const unidadPeso = () => { const u = lsGet(K_UP); return UNIDADES_PESO.some(x => x[0] === u) ? u : 'g'; };
+  const kgSaco = () => { const k = Number(App.estado.granja && App.estado.granja.kgPorSaco); return k > 0 ? k : 40; };
+  const segUnidad = (accion, lista, actual) => `<div class="segmento reg-unidades reg-unidades-${lista.length}" role="group">${lista.map(([id, nombre]) =>
+    `<button type="button" class="segmento-btn" data-accion="${accion}" data-unidad="${id}" aria-pressed="${id === actual}">${nombre}</button>`).join('')}</div>`;
+
   /* Contador en 0 y el estándar como sugerencia (ver sugerenciaRegistro en calc.js). */
   function predeterminado(tipo) {
     return sugerenciaRegistro(tipo, lote(), st.registros, hoyLocal(), App.estado.granja && App.estado.granja.altitud);
@@ -76,13 +86,29 @@ const Registrar = (function () {
         `<div class="reg-campo"><label class="reg-etiqueta" for="reg-causa">Causa (opcional)</label>
   <select class="reg-select" id="reg-causa"><option value="">Sin indicar</option>${CAUSAS.map(c => `<option>${c}</option>`).join('')}</select></div>`;
     } else if (t === 'alimento') {
-      campos = campo('Alimento del día (kg)', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: pasoPara(p.sugerido || 0), etiqueta: 'Alimento en kilos' })) + sugerencia(p, 'kg');
+      /* Unidad elegida (kg, libras, quintales o sacos) y recordada; se guarda siempre en kg. */
+      const u = unidadAli(), nom = (UNIDADES_ALIMENTO.find(x => x[0] === u) || [])[1] || 'kg';
+      const sug = p.sugerido === null ? p : { valor: 0, sugerido: redondear(deKg(p.sugerido, u, kgSaco()), u === 'kg' ? 1 : u === 'lb' ? 0 : 1) };
+      if (sug.sugerido === 0) sug.sugerido = null;
+      campos = `<div class="reg-campo"><p class="reg-etiqueta">¿En qué lo mides?</p>${segUnidad('reg-unidad-ali', UNIDADES_ALIMENTO, u)}</div>` +
+        campo(`Alimento del día (${nom})`, Contador({ id: 'reg-valor', valor: 0, min: 0, paso: u === 'kg' ? pasoPara(p.sugerido || 0) : u === 'lb' ? 1 : 0.5, etiqueta: 'Alimento en ' + nom }),
+          u === 'saco' ? `Saco de ${formatoNumero(kgSaco())} kg (cámbialo en Ajustes)` : '') + sugerencia(sug, nom);
     } else if (t === 'huevos') {
       campos = campo('Huevos recogidos hoy', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: 1, etiqueta: 'Huevos recogidos' })) + sugerencia(p, 'huevos') +
         campo('Rotos o sucios', Contador({ id: 'reg-rotos', valor: 0, min: 0, paso: 1, etiqueta: 'Huevos rotos' }));
     } else if (t === 'peso') {
-      campos = campo('Peso promedio por ave (g)', Contador({ id: 'reg-valor', valor: p.valor, min: 0, paso: 10, etiqueta: 'Peso promedio en gramos' }),
-        p.ultimo ? 'Último peso registrado' : 'Pesa una muestra de aves y anota el promedio') + sugerencia(p, 'g');
+      /* Peso en gramos, libras o kilos; «Pesar varias aves» saca el promedio de la muestra. Se guarda en gramos. */
+      const u = unidadPeso(), nom = (UNIDADES_PESO.find(x => x[0] === u) || [])[1] || 'gramos', dec = u === 'g' ? 0 : 2;
+      const conv = x => (x === null || x === undefined ? x : redondear(deGramos(x, u), dec));
+      campos = `<div class="reg-campo"><p class="reg-etiqueta">¿En qué pesas?</p>${segUnidad('reg-unidad-peso', UNIDADES_PESO, u)}</div>` +
+        campo(`Peso promedio por ave (${nom})`, Contador({ id: 'reg-valor', valor: conv(p.valor) || 0, min: 0, paso: u === 'g' ? 10 : 0.1, etiqueta: 'Peso promedio en ' + nom }),
+          p.ultimo ? 'Último peso registrado' : '') + sugerencia({ sugerido: conv(p.sugerido) }, nom) +
+        `<details class="plegable reg-muestra"${st.muestra.length ? ' open' : ''}><summary>Pesar varias aves</summary>
+  <p class="reg-ayuda">Pesa una por una y toca «Añadir». Appollo saca el promedio.</p>
+  <div class="reg-muestra-fila"><input class="reg-texto" id="reg-ave" type="text" inputmode="decimal" autocomplete="off" aria-label="Peso de un ave en ${nom}" placeholder="Peso en ${nom}">
+  ${Boton({ texto: 'Añadir', icono: 'mas', variante: 'secundario', accion: 'reg-ave-anadir' })}</div>
+  <p class="reg-muestra-lista" aria-live="polite">${st.muestra.length ? `${formatoNumero(st.muestra.length)} ${st.muestra.length === 1 ? 'ave' : 'aves'}: ${st.muestra.map(x => formatoNumero(x)).join(' · ')}` : 'Aún no hay aves pesadas'}</p>
+  ${st.muestra.length ? Boton({ texto: 'Empezar de nuevo', variante: 'secundario', accion: 'reg-ave-limpiar', clase: 'btn-ancho' }) : ''}</details>`;
     } else if (t === 'vacuna') {
       if (st.vacunas.length) {
         if (!st.vacunas.some(v => v.id === st.vacunaId)) st.vacunaId = st.vacunas[0].id;
@@ -123,7 +149,7 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
     if (!activos.length) { st = null; App.abrirHoja({ titulo: 'Registrar', contenido: htmlSinLotes() }); return; }
     const pref = App.estado.loteActivoId;
     st = { lotes: activos, loteId: activos.some(l => l.id === pref) ? pref : activos[0].id, tipo: null,
-      registros: [], vacunas: [], vacunaId: null, guardando: false, existente: null };
+      registros: [], vacunas: [], vacunaId: null, guardando: false, existente: null, muestra: [] };
     App.abrirHoja({ titulo: '¿Qué registras?', contenido: htmlTipos() });
     if (tipo && TIPOS.some(t => t.id === tipo)) await elegirTipo(tipo);
   }
@@ -136,7 +162,7 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
 
   async function elegirTipo(tipo) {
     if (!st) return;
-    st.tipo = tipo; st.existente = null;
+    st.tipo = tipo; st.existente = null; st.muestra = [];
     try { await cargarLote(); } catch (e) { st.registros = []; st.vacunas = []; }
     if (!App.hojaAbierta()) return;
     poner(TIPOS.find(t => t.id === tipo).texto, htmlValor());
@@ -156,9 +182,17 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
   function leerDatos() {
     switch (st.tipo) {
       case 'mortalidad': { const d = { cantidad: num('reg-valor') }; const c = txt('reg-causa'); if (c) d.causa = c; return d; }
-      case 'alimento': return { kg: num('reg-valor') };
+      case 'alimento': {
+        const u = unidadAli(), v = num('reg-valor');
+        return u === 'kg' ? { kg: v } : { kg: aKg(v, u, kgSaco()), entrada: { valor: v, unidad: u } };
+      }
       case 'huevos': return { cantidad: num('reg-valor'), rotos: Number.isFinite(num('reg-rotos')) ? num('reg-rotos') : 0 };
-      case 'peso': return { gramos: num('reg-valor') };
+      case 'peso': {
+        const u = unidadPeso(), g = Math.round(aGramos(num('reg-valor'), u));
+        const d = { gramos: Number.isFinite(g) ? g : NaN };
+        if (st.muestra.length) d.muestra = st.muestra.length;
+        return d;
+      }
       case 'vacuna': {
         const v = st.vacunas.find(x => x.id === st.vacunaId);
         return v ? { nombre: v.nombre, via: v.via || '', planId: v.id } : { nombre: txt('reg-vacuna-nombre'), via: '' };
@@ -170,7 +204,7 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
 
   function sumarDatos(a, b) {
     const n = k => Number(a && a[k]) || 0, m = k => Number(b && b[k]) || 0;
-    if (st.tipo === 'alimento') return { kg: redondear(n('kg') + m('kg'), 3) };
+    if (st.tipo === 'alimento') return { kg: redondear(n('kg') + m('kg'), 3) }; // la unidad de entrada ya no aplica a la suma
     if (st.tipo === 'huevos') return { cantidad: n('cantidad') + m('cantidad'), rotos: n('rotos') + m('rotos') };
     const d = { cantidad: n('cantidad') + m('cantidad') }, causa = (b && b.causa) || (a && a.causa);
     if (causa) d.causa = causa;
@@ -292,6 +326,29 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
   /* ------------------------------ Acciones ------------------------------ */
   ACCIONES['reg-tipo'] = el => elegirTipo(el.dataset.tipo);
   ACCIONES['reg-guardar'] = () => guardar();
+  /* Cambiar de unidad convierte lo que ya estaba escrito. */
+  const cambiarUnidad = (clave, nueva, aBase, deBase) => {
+    const i = $h('#reg-valor'), v = i && i.value !== '' ? Number(i.value) : 0, viejo = lsGet(clave);
+    lsSet(clave, nueva);
+    if (!st || !App.hojaAbierta()) return;
+    poner(TIPOS.find(t => t.id === st.tipo).texto, htmlValor());
+    const j = $h('#reg-valor');
+    if (j && v > 0) j.value = String(redondear(deBase(aBase(v, viejo), nueva), 2));
+  };
+  ACCIONES['reg-unidad-ali'] = el => cambiarUnidad(K_UA, el.dataset.unidad, (v, u) => aKg(v, u || 'kg', kgSaco()), (k, u) => deKg(k, u, kgSaco()));
+  ACCIONES['reg-unidad-peso'] = el => { const prev = st.muestra.length ? unidadPeso() : null;
+    if (prev) st.muestra = st.muestra.map(x => redondear(deGramos(aGramos(x, prev), el.dataset.unidad), 2));
+    cambiarUnidad(K_UP, el.dataset.unidad, (v, u) => aGramos(v, u || 'g'), deGramos); };
+  ACCIONES['reg-ave-anadir'] = () => {
+    const i = $h('#reg-ave'), v = i ? Number(String(i.value).trim().replace(',', '.')) : NaN;
+    if (!(Number.isFinite(v) && v > 0)) { mostrarError('Escribe el peso del ave con números'); if (i) i.focus(); return; }
+    st.muestra.push(v);
+    const prom = promedioPesos(st.muestra, unidadPeso());
+    poner('Peso', htmlValor());
+    const j = $h('#reg-valor'); if (j) j.value = String(redondear(deGramos(prom, unidadPeso()), unidadPeso() === 'g' ? 0 : 2));
+    const k = $h('#reg-ave'); if (k) try { k.focus({ preventScroll: true }); } catch (e) { /* sin foco */ }
+  };
+  ACCIONES['reg-ave-limpiar'] = () => { st.muestra = []; poner('Peso', htmlValor()); };
   ACCIONES['reg-usar'] = el => {
     const i = $h('#reg-valor');
     if (!i) return;

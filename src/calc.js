@@ -533,3 +533,26 @@ function sugerenciaRegistro(tipo, lote, registros, hoy, altitud) {
 function fechaCorta(f) {
   return typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f) ? f.slice(8, 10) + '/' + f.slice(5, 7) : String(f || '');
 }
+
+/* ------------------------------ Unidades ------------------------------
+   Todo se guarda en kg (alimento) y en gramos (peso de las aves); la unidad elegida solo cambia lo que se anota.
+   Quintal = 100 lb. El saco no tiene tamaño fijo: se pasa kgSaco (Ajustes, 40 kg por defecto). */
+const UNIDADES_ALIMENTO = [['kg', 'kg', 1], ['lb', 'libras', 0.45359237], ['qq', 'quintales', 45.359237], ['saco', 'sacos', null]];
+const UNIDADES_PESO = [['g', 'gramos', 1], ['lb', 'libras', 453.59237], ['kg', 'kilos', 1000]];
+const _factorAlimento = (u, kgSaco) => {
+  const x = UNIDADES_ALIMENTO.find(z => z[0] === u);
+  if (!x) return NaN;
+  if (x[2] !== null) return x[2];
+  const s = Number(kgSaco);
+  return Number.isFinite(s) && s > 0 ? s : NaN;
+};
+const _num2 = v => (typeof v === 'number' ? v : typeof v === 'string' && v.trim() !== '' ? Number(v.trim().replace(',', '.')) : NaN);
+function aKg(valor, unidad, kgSaco) { return Math.round(_num2(valor) * _factorAlimento(unidad, kgSaco) * 1000) / 1000; }
+function deKg(kg, unidad, kgSaco) { return Number(kg) / _factorAlimento(unidad, kgSaco); }
+function aGramos(valor, unidad) { const x = UNIDADES_PESO.find(z => z[0] === unidad); return x ? _num2(valor) * x[2] : NaN; }
+function deGramos(g, unidad) { const x = UNIDADES_PESO.find(z => z[0] === unidad); return x ? Number(g) / x[2] : NaN; }
+/* Promedio en gramos de una muestra de pesos anotados en `unidad` (ignora vacíos, texto y no positivos); null si no hay ninguno. */
+function promedioPesos(lista, unidad) {
+  const gs = (lista || []).map(v => aGramos(v, unidad)).filter(g => Number.isFinite(g) && g > 0);
+  return gs.length ? gs.reduce((a, b) => a + b, 0) / gs.length : null;
+}
