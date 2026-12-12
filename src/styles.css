@@ -460,7 +460,7 @@ button { cursor: pointer; }
 .cab-il { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .cab-il h1 { min-width: 0; overflow-wrap: anywhere; }
 .nl-cat-nombre { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.gen-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gen-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
 .gen-nombre { font-family: var(--f-titulo); font-size: 1.25rem; line-height: 1.2; }
 .gen-tipo { flex: none; padding: 2px 10px; border-radius: 999px; font-size: 1rem; font-weight: 700; color: var(--texto); background: var(--superficie-2); }
 .gen-tipo-postura { background: var(--huevo-suave); }
@@ -895,3 +895,6 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .plan-cmp-tabla tbody th { text-align: left; font-weight: 600; color: var(--texto); }
 .plan-cmp-mejor { font-weight: 800; color: var(--ok); }
 .plan-cmp-marca { display: block; font-size: 1rem; font-weight: 700; color: var(--ok); }
+/* Pantallas angostas (320 px): el título de la tarjeta no se aprieta; la píldora de estado baja de línea. */
+.ini-ancha .tarjeta-cab { flex-wrap: wrap; row-gap: 8px; }
+.ini-ancha .tarjeta-cab .tarjeta-titulo { flex: 1 1 6em; }

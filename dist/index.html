@@ -485,7 +485,7 @@ button { cursor: pointer; }
 .cab-il { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .cab-il h1 { min-width: 0; overflow-wrap: anywhere; }
 .nl-cat-nombre { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.gen-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gen-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
 .gen-nombre { font-family: var(--f-titulo); font-size: 1.25rem; line-height: 1.2; }
 .gen-tipo { flex: none; padding: 2px 10px; border-radius: 999px; font-size: 1rem; font-weight: 700; color: var(--texto); background: var(--superficie-2); }
 .gen-tipo-postura { background: var(--huevo-suave); }
@@ -920,6 +920,9 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .plan-cmp-tabla tbody th { text-align: left; font-weight: 600; color: var(--texto); }
 .plan-cmp-mejor { font-weight: 800; color: var(--ok); }
 .plan-cmp-marca { display: block; font-size: 1rem; font-weight: 700; color: var(--ok); }
+/* Pantallas angostas (320 px): el título de la tarjeta no se aprieta; la píldora de estado baja de línea. */
+.ini-ancha .tarjeta-cab { flex-wrap: wrap; row-gap: 8px; }
+.ini-ancha .tarjeta-cab .tarjeta-titulo { flex: 1 1 6em; }
 
 </style>
 </head>
@@ -5750,6 +5753,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     /* Para hoy: estado del lote y, como mucho, los 3 avisos más urgentes. El resto, en Alertas. */
     const est = a.estado || (alertas.length ? (rojas ? 'rojo' : 'ambar') : 'verde');
     const top = alertas.slice(0, 3);
+    /* Sin avisos a la vista el ámbar solo puede venir de días sin anotar (estadoSanitario): se dice eso y no «Todo en orden». */
+    const vacio = est === 'verde' ? 'Todo en orden. Solo anota lo de hoy.' : 'No hay datos de los últimos días. Anota lo de hoy.';
     /* Con un solo lote a la vista, el nombre del lote en cada aviso sobra: se quita para leer menos. */
     const corto = (t, x) => {
       const n = uno && uno.l.nombre;
@@ -5761,8 +5766,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     };
     const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto, x))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
     const pendientes = `<div class="ini-celda ini-ancha" data-t="sanitario" data-estado="${a.estado || ''}"><article class="tarjeta tarjeta-${est} ini-hoy">
-    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2>${BotonVoz('Para hoy. ' + (top.length ? top.map(x => corto(x.texto, x)).join('. ') : 'Todo en orden. Solo anota lo de hoy.'), 'Escuchar lo de hoy')}<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
-    ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">Todo en orden. Solo anota lo de hoy.</p>`}
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2>${BotonVoz('Para hoy. ' + (top.length ? top.map(x => corto(x.texto, x)).join('. ') : vacio), 'Escuchar lo de hoy')}<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
+    ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">${esc(vacio)}</p>`}
     ${alertas.length > top.length ? `<a class="btn btn-secundario btn-ancho ini-ver-alertas" data-t="alertas" data-cifra="${alertas.length}" href="#/alertas"><span class="btn-texto">Ver los ${formatoNumero(alertas.length)} avisos</span></a>` : ''}
   </article></div>`;
     return `<section class="pantalla inicio">
