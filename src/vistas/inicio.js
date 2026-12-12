@@ -125,16 +125,17 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const est = a.estado || (alertas.length ? (rojas ? 'rojo' : 'ambar') : 'verde');
     const top = alertas.slice(0, 3);
     /* Con un solo lote a la vista, el nombre del lote en cada aviso sobra: se quita para leer menos. */
-    const corto = t => {
+    const corto = (t, x) => {
       const n = uno && uno.l.nombre;
-      if (!n) return t;
+      if (!n || (x && x.loteId && x.loteId !== uno.l.id)) return t;
       for (const pre of ['Labor · ' + n + ': ', n + ': ']) if (t.startsWith(pre)) { t = t.slice(pre.length); break; }
       if (t.endsWith(' · ' + n)) t = t.slice(0, -(' · ' + n).length);
+      t = t.split(' · ' + n + ':').join(':'); // «Vacuna Marek · Lote: es hoy» -> «Vacuna Marek: es hoy»
       return t.charAt(0).toUpperCase() + t.slice(1);
     };
-    const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
+    const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto, x))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
     const pendientes = `<div class="ini-celda ini-ancha" data-t="sanitario" data-estado="${a.estado || ''}"><article class="tarjeta tarjeta-${est} ini-hoy">
-    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2>${BotonVoz('Para hoy. ' + (top.length ? top.map(x => corto(x.texto)).join('. ') : 'Todo en orden. Solo anota lo de hoy.'), 'Escuchar lo de hoy')}<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2>${BotonVoz('Para hoy. ' + (top.length ? top.map(x => corto(x.texto, x)).join('. ') : 'Todo en orden. Solo anota lo de hoy.'), 'Escuchar lo de hoy')}<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
     ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">Todo en orden. Solo anota lo de hoy.</p>`}
     ${alertas.length > top.length ? `<a class="btn btn-secundario btn-ancho ini-ver-alertas" data-t="alertas" data-cifra="${alertas.length}" href="#/alertas"><span class="btn-texto">Ver los ${formatoNumero(alertas.length)} avisos</span></a>` : ''}
   </article></div>`;

@@ -10,7 +10,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 const NuevoLote = (function () {
   'use strict';
   const K_ALT = 'appollo.v2.altitud', REPITE_CADA = 63, MAX_AVES = 1000000;
-  const ALTITUDES = [[0, 'Costa'], [500, 'Amazonía'], [1500, 'Valle'], [2800, 'Sierra'], [3500, 'Páramo']];
+  const ALTITUDES = ZONAS_ALTITUD;
   /* La criolla (o «no sé») va primero para quien cría gallinas: es lo que tiene la mayoría en el patio. */
   const ORDEN = { postura: ['criolla', 'postura', 'doble', 'carne'], carne: ['carne', 'doble', 'criolla', 'postura'] };
   const genDe = id => GENETICAS.find(g => g.id === id);
@@ -61,6 +61,15 @@ const NuevoLote = (function () {
   const planSugerido = (g, edad, edadLlegada, aves) => tareasVisibles(g, edad, edadLlegada)
     .filter(t => !noSirve(t, g) && (!esTraspatio(g, aves) || t.traspatio)).map(t => t.id);
 
+  /* Nombre por defecto: «Cobb 500 · diciembre» (mes de llegada) o «Cobb 500 · G1» (galpón); si ya existe, « 2», « 3»… */
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function nombrePorDefecto(g, fechaLlegada, galpon, existentes) {
+    const mes = fechaValida(fechaLlegada) ? MESES[Number(fechaLlegada.slice(5, 7)) - 1] : 'lote';
+    const base = `${corta(g)} · ${String(galpon || '').trim() || mes}`, usados = new Set((existentes || []).map(l => l && l.nombre));
+    if (!usados.has(base)) return base;
+    for (let i = 2; ; i++) if (!usados.has(base + ' ' + i)) return base + ' ' + i;
+  }
+
   /* -> {mensaje} si algo no vale, o {lote} listo para guardar (sin id). */
   function validar(o) {
     const no = mensaje => ({ mensaje }), hoy = hoyLocal();
@@ -98,11 +107,12 @@ const NuevoLote = (function () {
       if (!Number.isFinite(alt) || alt < 0 || alt > 6000) return no('La altitud debe estar entre 0 y 6000 m');
     }
     const galpon = String(o.galpon || '').trim().slice(0, 40);
-    const nombre = String(o.nombre || '').trim().slice(0, 60) || `${corta(g)} · ${galpon || 'Lote'}`;
+    const nombre = String(o.nombre || '').trim().slice(0, 60) || nombrePorDefecto(g, fecha, galpon, o.existentes);
     return { lote: Object.assign(lote, { nombre, galpon, altitud: alt, creado: new Date().toISOString() }) };
   }
 
   async function crear(o) {
+    if (!String((o && o.nombre) || '').trim()) { try { o = Object.assign({}, o, { existentes: await DB.listar('lotes') }); } catch (e) { /* sin lista: nombre sin número */ } }
     const v = validar(o);
     if (v.mensaje) throw new Error(v.mensaje);
     const g = genDe(v.lote.genetica), hechos = [];
@@ -264,7 +274,7 @@ const NuevoLote = (function () {
   }
 
   function paso4() {
-    const g = genDe(st.gid), v = validar(datos()), def = v.lote ? `${corta(g)} · ${String(st.galpon || '').trim() || 'Lote'}` : '';
+    const v = validar(datos()), def = v.lote ? v.lote.nombre : '';
     return `<div class="cab-il">${Ilustracion('man-temperatura', { tamano: 'mini' })}<h1>¿Dónde están?</h1></div>
   <div class="reg-campo"><label class="reg-etiqueta" for="nl-altitud">Altitud de la granja (metros)</label>
     <div class="nl-alturas">${ALTITUDES.map(([m, t]) => `<button type="button" class="segmento-btn nl-altura" data-accion="nl-altitud" data-valor="${m}" aria-pressed="${String(st.altitud) === String(m)}"><b>${formatoNumero(m)} m</b><span>${t}</span></button>`).join('')}</div>
@@ -348,5 +358,5 @@ const NuevoLote = (function () {
     App.actualizarAlertas();
   };
 
-  return { crear, validar, maxDias, planVacunas, planSugerido, tareasVisibles, vacunasPasadas, esTraspatio };
+  return { crear, validar, maxDias, planVacunas, planSugerido, tareasVisibles, vacunasPasadas, esTraspatio, nombrePorDefecto };
 })();

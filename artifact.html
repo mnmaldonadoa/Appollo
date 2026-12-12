@@ -890,6 +890,15 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .driver-popover.guia .driver-popover-arrow-side-bottom { border-left-color: transparent; border-top-color: transparent; border-right-color: transparent; }
 .driver-popover.guia .driver-popover-arrow-side-left { border-right-color: transparent; border-bottom-color: transparent; border-top-color: transparent; }
 .driver-popover.guia .driver-popover-arrow-side-right { border-left-color: transparent; border-bottom-color: transparent; border-top-color: transparent; }
+/* Guardar PDF / imprimir: solo el contenido, en claro, sin barra, botones ni avisos; las tarjetas no se parten. */
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff !important; color: #2D3142 !important; }
+  #nav, #toast, #franjas, #capas, .btn, .segmento, select, .plan-pasos, .plan-cab button, .skip { display: none !important; }
+  .vista { padding: 0 !important; min-height: 0 !important; }
+  .tarjeta, .rep-tarjeta, .al-card, section > table { break-inside: avoid; }
+  * { box-shadow: none !important; animation: none !important; transition: none !important; }
+}
 
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -996,6 +1005,9 @@ this.driver=this.driver||{};this.driver.js=function(F){"use strict";let z={},q;f
    Valores de referencia tomados de las guías de manejo de cada genética.
    Para actualizar una genética, edita solo este archivo.
    ========================================================================= */
+
+/* Zonas de altitud de Ecuador (metros): las mismas en Nuevo lote y en Planificar. */
+const ZONAS_ALTITUD = [[0, 'Costa'], [500, 'Amazonía'], [1500, 'Valle'], [2800, 'Sierra'], [3500, 'Páramo']];
 
 const GENETICAS = [
   /* ----------------------------- POSTURA ----------------------------- */
@@ -4417,6 +4429,15 @@ function Esqueleto(n) {
   return `<div class="esqueleto" role="status"><span class="solo-lector">Cargando…</span>${b}</div>`;
 }
 
+/* «Guardar PDF»: el diálogo de impresión del navegador permite guardar en PDF. En el APK (Capacitor) no existe: sin botón. */
+function puedeImprimir() {
+  return typeof window !== 'undefined' && typeof window.print === 'function' && !window.Capacitor;
+}
+function BotonPDF() {
+  return puedeImprimir() ? Boton({ texto: 'Guardar PDF', variante: 'secundario', accion: 'imprimir', clase: 'btn-ancho' }) : '';
+}
+if (typeof window !== 'undefined') (window.ACCIONES || (window.ACCIONES = {})).imprimir = () => { try { window.print(); } catch (e) { /* sin impresión */ } };
+
 </script>
 <script>
 /* Appollo · Biblioteca de ilustraciones (estilo plano minimalista, pastel, sin contornos).
@@ -5655,16 +5676,17 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const est = a.estado || (alertas.length ? (rojas ? 'rojo' : 'ambar') : 'verde');
     const top = alertas.slice(0, 3);
     /* Con un solo lote a la vista, el nombre del lote en cada aviso sobra: se quita para leer menos. */
-    const corto = t => {
+    const corto = (t, x) => {
       const n = uno && uno.l.nombre;
-      if (!n) return t;
+      if (!n || (x && x.loteId && x.loteId !== uno.l.id)) return t;
       for (const pre of ['Labor · ' + n + ': ', n + ': ']) if (t.startsWith(pre)) { t = t.slice(pre.length); break; }
       if (t.endsWith(' · ' + n)) t = t.slice(0, -(' · ' + n).length);
+      t = t.split(' · ' + n + ':').join(':'); // «Vacuna Marek · Lote: es hoy» -> «Vacuna Marek: es hoy»
       return t.charAt(0).toUpperCase() + t.slice(1);
     };
-    const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
+    const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto, x))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
     const pendientes = `<div class="ini-celda ini-ancha" data-t="sanitario" data-estado="${a.estado || ''}"><article class="tarjeta tarjeta-${est} ini-hoy">
-    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2>${BotonVoz('Para hoy. ' + (top.length ? top.map(x => corto(x.texto)).join('. ') : 'Todo en orden. Solo anota lo de hoy.'), 'Escuchar lo de hoy')}<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2>${BotonVoz('Para hoy. ' + (top.length ? top.map(x => corto(x.texto, x)).join('. ') : 'Todo en orden. Solo anota lo de hoy.'), 'Escuchar lo de hoy')}<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
     ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">Todo en orden. Solo anota lo de hoy.</p>`}
     ${alertas.length > top.length ? `<a class="btn btn-secundario btn-ancho ini-ver-alertas" data-t="alertas" data-cifra="${alertas.length}" href="#/alertas"><span class="btn-texto">Ver los ${formatoNumero(alertas.length)} avisos</span></a>` : ''}
   </article></div>`;
@@ -6026,7 +6048,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 const NuevoLote = (function () {
   'use strict';
   const K_ALT = 'appollo.v2.altitud', REPITE_CADA = 63, MAX_AVES = 1000000;
-  const ALTITUDES = [[0, 'Costa'], [500, 'Amazonía'], [1500, 'Valle'], [2800, 'Sierra'], [3500, 'Páramo']];
+  const ALTITUDES = ZONAS_ALTITUD;
   /* La criolla (o «no sé») va primero para quien cría gallinas: es lo que tiene la mayoría en el patio. */
   const ORDEN = { postura: ['criolla', 'postura', 'doble', 'carne'], carne: ['carne', 'doble', 'criolla', 'postura'] };
   const genDe = id => GENETICAS.find(g => g.id === id);
@@ -6077,6 +6099,15 @@ const NuevoLote = (function () {
   const planSugerido = (g, edad, edadLlegada, aves) => tareasVisibles(g, edad, edadLlegada)
     .filter(t => !noSirve(t, g) && (!esTraspatio(g, aves) || t.traspatio)).map(t => t.id);
 
+  /* Nombre por defecto: «Cobb 500 · diciembre» (mes de llegada) o «Cobb 500 · G1» (galpón); si ya existe, « 2», « 3»… */
+  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+  function nombrePorDefecto(g, fechaLlegada, galpon, existentes) {
+    const mes = fechaValida(fechaLlegada) ? MESES[Number(fechaLlegada.slice(5, 7)) - 1] : 'lote';
+    const base = `${corta(g)} · ${String(galpon || '').trim() || mes}`, usados = new Set((existentes || []).map(l => l && l.nombre));
+    if (!usados.has(base)) return base;
+    for (let i = 2; ; i++) if (!usados.has(base + ' ' + i)) return base + ' ' + i;
+  }
+
   /* -> {mensaje} si algo no vale, o {lote} listo para guardar (sin id). */
   function validar(o) {
     const no = mensaje => ({ mensaje }), hoy = hoyLocal();
@@ -6114,11 +6145,12 @@ const NuevoLote = (function () {
       if (!Number.isFinite(alt) || alt < 0 || alt > 6000) return no('La altitud debe estar entre 0 y 6000 m');
     }
     const galpon = String(o.galpon || '').trim().slice(0, 40);
-    const nombre = String(o.nombre || '').trim().slice(0, 60) || `${corta(g)} · ${galpon || 'Lote'}`;
+    const nombre = String(o.nombre || '').trim().slice(0, 60) || nombrePorDefecto(g, fecha, galpon, o.existentes);
     return { lote: Object.assign(lote, { nombre, galpon, altitud: alt, creado: new Date().toISOString() }) };
   }
 
   async function crear(o) {
+    if (!String((o && o.nombre) || '').trim()) { try { o = Object.assign({}, o, { existentes: await DB.listar('lotes') }); } catch (e) { /* sin lista: nombre sin número */ } }
     const v = validar(o);
     if (v.mensaje) throw new Error(v.mensaje);
     const g = genDe(v.lote.genetica), hechos = [];
@@ -6280,7 +6312,7 @@ const NuevoLote = (function () {
   }
 
   function paso4() {
-    const g = genDe(st.gid), v = validar(datos()), def = v.lote ? `${corta(g)} · ${String(st.galpon || '').trim() || 'Lote'}` : '';
+    const v = validar(datos()), def = v.lote ? v.lote.nombre : '';
     return `<div class="cab-il">${Ilustracion('man-temperatura', { tamano: 'mini' })}<h1>¿Dónde están?</h1></div>
   <div class="reg-campo"><label class="reg-etiqueta" for="nl-altitud">Altitud de la granja (metros)</label>
     <div class="nl-alturas">${ALTITUDES.map(([m, t]) => `<button type="button" class="segmento-btn nl-altura" data-accion="nl-altitud" data-valor="${m}" aria-pressed="${String(st.altitud) === String(m)}"><b>${formatoNumero(m)} m</b><span>${t}</span></button>`).join('')}</div>
@@ -6364,7 +6396,7 @@ const NuevoLote = (function () {
     App.actualizarAlertas();
   };
 
-  return { crear, validar, maxDias, planVacunas, planSugerido, tareasVisibles, vacunasPasadas, esTraspatio };
+  return { crear, validar, maxDias, planVacunas, planSugerido, tareasVisibles, vacunasPasadas, esTraspatio, nombrePorDefecto };
 })();
 
 </script>
@@ -6939,7 +6971,7 @@ const PlanEstado = (function () {
   function escribir(campo, valor) {
     if (campo === 'edad') { S.edad = valor === '' ? null : Number(valor); S.fin = null; }
     else if (campo === 'aves') S.aves = valor === '' ? NaN : Math.round(Number(valor));
-    else if (campo === 'alt') S.alt = Math.max(0, Math.min(4500, Number(valor) || 0));
+    else if (campo === 'alt') S.alt = Math.max(0, Math.min(6000, Number(valor) || 0));
     else if (campo === 'real') S.real = valor === '' ? null : Number(valor);
     guardar();
   }
@@ -7273,6 +7305,7 @@ const PlanProyeccion = (function () {
     </ul></details>
   <div class="rep-acciones plan-acciones plan-final">
     ${Boton({ texto: 'Copiar resumen', icono: 'copiar', variante: 'secundario', accion: 'plan-copiar', clase: 'btn-ancho' })}
+    ${BotonPDF()}
     <div class="rep-copia plan-copia" hidden><label class="reg-etiqueta" for="plan-copia-texto">Selecciona y copia el resumen</label><textarea class="reg-texto rep-texto" id="plan-copia-texto" rows="7" readonly></textarea></div>
     ${Boton({ texto: 'Crear lote con este plan', icono: 'mas', variante: 'primario', accion: 'plan-crear-lote', clase: 'btn-ancho btn-grande' })}
     ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'plan-ir', datos: { paso: 'manejo' }, clase: 'btn-ancho' })}
@@ -7382,7 +7415,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <button type="button" class="contador-btn contador-mas" data-accion="plan-mas" data-c="${c}" aria-label="Sumar"><span aria-hidden="true">+</span></button></div>`;
   function pasoLote() {
     const g = P.gen(), dual = g.tipo === 'doble' || g.tipo === 'criolla';
-    const alts = [[100, 'Costa'], [400, 'Amazonía'], [1800, 'Valle'], [2800, 'Sierra']];
+    const alts = ZONAS_ALTITUD;
     const seg = (accion, actual, ops, etiqueta) => `<div class="segmento" role="group" aria-label="${etiqueta}">${ops.map(([v, t]) =>
       `<button type="button" class="segmento-btn" data-accion="${accion}" data-v="${v}" aria-pressed="${actual === v}">${t}</button>`).join('')}</div>`;
     return `<div class="cab-il">${Ilustracion('man-densidad', { tamano: 'mini' })}<h1>Datos del lote</h1></div>
@@ -7401,7 +7434,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     ${pasador('aves', Number.isFinite(S.aves) ? S.aves : '', 'Número de aves vivas', 'numeric')}
     <p class="reg-error plan-error" id="plan-err-aves" role="alert"></p></div>
   <div class="reg-campo"><label class="reg-etiqueta" for="plan-alt">Altitud de la granja (msnm)</label>
-    <input class="reg-texto num" id="plan-alt" type="number" inputmode="numeric" min="0" max="4500" step="50" value="${esc(S.alt)}">
+    <input class="reg-texto num" id="plan-alt" type="number" inputmode="numeric" min="0" max="6000" step="50" value="${esc(S.alt)}">
     <div class="nl-presets" role="group" aria-label="Zonas">${alts.map(a =>
       `<button type="button" class="segmento-btn" data-accion="plan-alt" data-v="${a[0]}" aria-pressed="${Number(S.alt) === a[0]}">${a[1]} · ${fmt(a[0])} m</button>`).join('')}</div>
     <p class="reg-ayuda" id="plan-ayuda-alt"></p></div>
@@ -7438,6 +7471,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
   /* ============================== Vista ============================== */
   VISTAS.planificar = async function (params) {
+    // Sin altitud elegida aquí, se parte de la altitud guardada de la granja.
+    const ga = App.estado.granja && Number(App.estado.granja.altitud);
+    if (!S.altMano && App.estado.granja && App.estado.granja.altitud !== null && Number.isFinite(ga)) S.alt = ga;
     const pedido = (params && params.paso) || 'genetica', paso = P.pasoPermitido(pedido);
     if (paso !== pedido || location.hash !== '#/plan/' + paso) history.replaceState(null, '', '#/plan/' + paso);
     const cuerpo = paso === 'genetica' ? pasoGenetica() : paso === 'lote' ? pasoLote() : paso === 'manejo' ? PlanManejo.html() : PlanProyeccion.html();
@@ -7450,6 +7486,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       vivoLote();
       raiz.addEventListener('input', e => {
         const id = e.target.id;
+        if (id === 'plan-alt') S.altMano = true;
         if (id === 'plan-edad' || id === 'plan-aves' || id === 'plan-alt' || id === 'plan-real') { P.escribir(id.slice(5), e.target.value); if (id !== 'plan-real') vivoLote(); }
       });
     } else if (paso === 'manejo') PlanManejo.montar(raiz);
@@ -7463,7 +7500,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   ACCIONES['plan-obj'] = el => { if (P.elegirObjetivo(el.dataset.v)) P.refrescar(el); };
   ACCIONES['plan-unidad'] = el => { if (P.elegirUnidad(el.dataset.v)) P.refrescar(el); };
   ACCIONES['plan-preset'] = el => { S.edad = Number(el.dataset.v); S.unidad = el.dataset.u; S.fin = null; P.guardar(); P.refrescar(el); };
-  ACCIONES['plan-alt'] = el => { S.alt = Number(el.dataset.v); P.guardar(); const i = $v('#plan-alt'); if (i) i.value = S.alt; vivoLote(); };
+  ACCIONES['plan-alt'] = el => { S.alt = Number(el.dataset.v); S.altMano = true; P.guardar(); const i = $v('#plan-alt'); if (i) i.value = S.alt; vivoLote(); };
   const pasoBtn = (el, signo) => { const v = P.paso(el.dataset.c, signo); const i = $v('#plan-' + el.dataset.c); if (i) i.value = v; vivoLote(); };
   ACCIONES['plan-mas'] = el => pasoBtn(el, 1);
   ACCIONES['plan-menos'] = el => pasoBtn(el, -1);
@@ -7971,7 +8008,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   ${sinPrecios ? `<div class="rep-aviso"><p>Escribe tus precios para ver el costo, el ingreso y el margen.</p>${Boton({ texto: 'Poner precios', icono: 'ajustes', variante: 'secundario', accion: 'ir', datos: { ruta: '#/ajustes' }, clase: 'btn-ancho' })}</div>` : ''}
   ${grafica(l, regs, s, g)}
   <div class="rep-acciones">${Boton({ texto: 'Copiar reporte', icono: 'copiar', variante: 'primario', accion: 'rep-copiar', clase: 'btn-ancho btn-grande' })}${
-    comp ? Boton({ texto: 'Compartir', icono: 'sig', variante: 'secundario', accion: 'rep-compartir', clase: 'btn-ancho btn-grande' }) : ''}</div>
+    comp ? Boton({ texto: 'Compartir', icono: 'sig', variante: 'secundario', accion: 'rep-compartir', clase: 'btn-ancho btn-grande' }) : ''}${BotonPDF()}</div>
   <div class="rep-copia" hidden><label class="reg-etiqueta" for="rep-texto">Selecciona y copia el reporte</label><textarea class="reg-texto rep-texto" id="rep-texto" rows="8" readonly></textarea></div>
 </section>`;
   };

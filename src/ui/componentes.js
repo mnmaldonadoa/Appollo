@@ -98,3 +98,12 @@ function Esqueleto(n) {
   for (let i = 0; i < k; i++) b += `<div class="esqueleto-bloque" aria-hidden="true"></div>`;
   return `<div class="esqueleto" role="status"><span class="solo-lector">Cargando…</span>${b}</div>`;
 }
+
+/* «Guardar PDF»: el diálogo de impresión del navegador permite guardar en PDF. En el APK (Capacitor) no existe: sin botón. */
+function puedeImprimir() {
+  return typeof window !== 'undefined' && typeof window.print === 'function' && !window.Capacitor;
+}
+function BotonPDF() {
+  return puedeImprimir() ? Boton({ texto: 'Guardar PDF', variante: 'secundario', accion: 'imprimir', clase: 'btn-ancho' }) : '';
+}
+if (typeof window !== 'undefined') (window.ACCIONES || (window.ACCIONES = {})).imprimir = () => { try { window.print(); } catch (e) { /* sin impresión */ } };

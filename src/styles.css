@@ -877,3 +877,12 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .driver-popover.guia .driver-popover-arrow-side-bottom { border-left-color: transparent; border-top-color: transparent; border-right-color: transparent; }
 .driver-popover.guia .driver-popover-arrow-side-left { border-right-color: transparent; border-bottom-color: transparent; border-top-color: transparent; }
 .driver-popover.guia .driver-popover-arrow-side-right { border-left-color: transparent; border-bottom-color: transparent; border-top-color: transparent; }
+/* Guardar PDF / imprimir: solo el contenido, en claro, sin barra, botones ni avisos; las tarjetas no se parten. */
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff !important; color: #2D3142 !important; }
+  #nav, #toast, #franjas, #capas, .btn, .segmento, select, .plan-pasos, .plan-cab button, .skip { display: none !important; }
+  .vista { padding: 0 !important; min-height: 0 !important; }
+  .tarjeta, .rep-tarjeta, .al-card, section > table { break-inside: avoid; }
+  * { box-shadow: none !important; animation: none !important; transition: none !important; }
+}

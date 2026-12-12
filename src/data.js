@@ -4,6 +4,9 @@
    Para actualizar una genética, edita solo este archivo.
    ========================================================================= */
 
+/* Zonas de altitud de Ecuador (metros): las mismas en Nuevo lote y en Planificar. */
+const ZONAS_ALTITUD = [[0, 'Costa'], [500, 'Amazonía'], [1500, 'Valle'], [2800, 'Sierra'], [3500, 'Páramo']];
+
 const GENETICAS = [
   /* ----------------------------- POSTURA ----------------------------- */
   {

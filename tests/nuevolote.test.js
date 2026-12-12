@@ -116,6 +116,13 @@ for (const gid of ['criolla', 'rhode-island', 'plymouth-rock']) for (let d = 0; 
 }
 assert.ok(plan('criolla', 0).every(v => dias('2026-01-01', v.fechaPrevista) <= 1825), 'refuerzos solo hasta los 5 años');
 
+// 8d. Nombre por defecto: genética + mes de llegada (o galpón), sin repetir
+const gC = ctx.GENETICAS.find(g => g.id === 'cobb500');
+assert.strictEqual(NuevoLote.nombrePorDefecto(gC, '2026-12-03', '', []), 'Cobb 500 · diciembre');
+assert.strictEqual(NuevoLote.nombrePorDefecto(gC, '2026-12-03', 'G1', []), 'Cobb 500 · G1');
+assert.strictEqual(NuevoLote.nombrePorDefecto(gC, '2026-12-03', '', [{ nombre: 'Cobb 500 · diciembre' }]), 'Cobb 500 · diciembre 2');
+assert.strictEqual(NuevoLote.nombrePorDefecto(gC, '2026-12-03', '', [{ nombre: 'Cobb 500 · diciembre' }, { nombre: 'Cobb 500 · diciembre 2' }]), 'Cobb 500 · diciembre 3');
+
 // 9. Lote que ya llegó (hace 40 días con 0 días): el plan no nace con labores atrasadas y las vacunas pasadas se preguntan
 module.exports = (async () => {
   const hoy = ctx.hoyLocal(), hace = n => { const d = new Date(); d.setDate(d.getDate() - n); return ctx.hoyLocal(d); };

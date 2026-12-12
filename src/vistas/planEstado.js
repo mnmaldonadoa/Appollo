@@ -117,7 +117,7 @@ const PlanEstado = (function () {
   function escribir(campo, valor) {
     if (campo === 'edad') { S.edad = valor === '' ? null : Number(valor); S.fin = null; }
     else if (campo === 'aves') S.aves = valor === '' ? NaN : Math.round(Number(valor));
-    else if (campo === 'alt') S.alt = Math.max(0, Math.min(4500, Number(valor) || 0));
+    else if (campo === 'alt') S.alt = Math.max(0, Math.min(6000, Number(valor) || 0));
     else if (campo === 'real') S.real = valor === '' ? null : Number(valor);
     guardar();
   }
