@@ -185,7 +185,7 @@ function _masDias(fecha, n) {
 
 function estadoSanitario(lote, registros, vacunasPlan, fecha) {
   const regs = (registros || []).filter(r => r && r.loteId === lote.id);
-  const vacs = (vacunasPlan || []).filter(v => v && v.loteId === lote.id && !v.fechaAplicada && v.fechaPrevista);
+  const vacs = (vacunasPlan || []).filter(v => v && v.loteId === lote.id && !v.fechaAplicada && !v.sinDato && v.fechaPrevista);
   const activo = lote.estado === 'activo', manana = _masDias(fecha, 1);
   let ambar = false;
 
@@ -527,4 +527,9 @@ function sugerenciaRegistro(tipo, lote, registros, hoy, altitud) {
     return { valor: 0, sugerido: g && modoDe(g) === 'carne' && e && ok(e.pesoG) ? Math.round(e.pesoG) : null };
   }
   return { valor: 0, sugerido: null };
+}
+
+/* 'YYYY-MM-DD' -> 'DD/MM' (fechas cortas, como se dicen). Lo que no es fecha se devuelve tal cual. */
+function fechaCorta(f) {
+  return typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f) ? f.slice(8, 10) + '/' + f.slice(5, 7) : String(f || '');
 }

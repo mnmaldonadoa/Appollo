@@ -835,3 +835,9 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .ini-recordatorio .btn { margin-top: 12px; }
 .reg-sugerencia { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 .reg-sugerencia .reg-ayuda { margin: 0; }
+/* Nuevo lote, paso 3: vacunas que ya pasaron (lote que había llegado). */
+.nl-previas { display: grid; gap: 12px; margin-bottom: 16px; }
+.nl-previas-titulo { font-size: 1.15rem; margin: 0; }
+.nl-previas .plan-items { display: grid; gap: 8px; }
+.nl-previas .nl-cat-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.nl-previas .nl-cat-botones .btn { flex: 1 1 0; }

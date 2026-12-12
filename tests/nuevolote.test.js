@@ -92,4 +92,32 @@ assert.ok(sugL('isa-brown', 30).includes('qui-roedores') && sugL('isa-brown', 30
 assert.ok(sug('isa-brown', 0).includes('lle-precalentar') && sugL('isa-brown', 0).includes('lle-precalentar'), 'llegada a 0 días: las de antes de la llegada se quedan');
 assert.ok(sug('isa-brown', 20).includes('amb-perchas'), 'llegó con 0 días y tiene 20: la única del día 21 sigue (corte solo por hastaDia)');
 assert.deepStrictEqual([sugL('isa-brown', 0).length, sugL('isa-brown', 30).length, sugL('isa-brown', 120).length], [61, 30, 21], 'cantidades fijas de la sugerencia ISA Brown');
-console.log('ok   nuevolote.test.js');
+
+// 9. Lote que ya llegó (hace 40 días con 0 días): el plan no nace con labores atrasadas y las vacunas pasadas se preguntan
+module.exports = (async () => {
+  const hoy = ctx.hoyLocal(), hace = n => { const d = new Date(); d.setDate(d.getDate() - n); return ctx.hoyLocal(d); };
+  ctx.App = { estado: { granja: { id: 'granja' } } };
+  const J = x => JSON.parse(JSON.stringify(x));
+  for (const gid of ['isa-brown', 'criolla', 'cobb500']) {
+    const g = ctx.GENETICAS.find(x => x.id === gid);
+    const todo = NuevoLote.planSugerido(g, 30, 30); // lo que marca el paso 3: edad de hoy como corte de las únicas
+    const l = await NuevoLote.crear({ genetica: gid, avesInicio: 100, fechaLlegada: hace(30), edadLlegadaDias: 0, altitud: null, plan: todo });
+    const fs = J(await ctx.Plan.listar(l.id));
+    assert.strictEqual(fs.filter(f => ctx.estadoTarea(f, hoy) === 'atrasada').length, 0, gid + ': 0 labores atrasadas al crear un lote que llegó hace 30 días');
+  }
+  // vacunas pasadas: las marcadas quedan aplicadas (en su fecha); las no marcadas, «sin dato», nunca rojas
+  const g = ctx.GENETICAS.find(x => x.id === 'cobb500');
+  const pas = NuevoLote.vacunasPasadas(g, { fechaLlegada: hace(20), edadLlegadaDias: 1 });
+  assert.ok(pas.length >= 2 && pas.every(v => v.fechaPrevista < hoy && v.clave), 'vacunas pasadas con clave');
+  const l2 = await NuevoLote.crear({ genetica: 'cobb500', avesInicio: 100, fechaLlegada: hace(20), edadLlegadaDias: 1, altitud: null,
+    vacunasPrevias: [pas[0].clave] });
+  const vs = J(await ctx.DB.listar('vacunasPlan', { loteId: l2.id }));
+  const v0 = vs.find(v => v.vacunaId + '|' + v.fechaPrevista === pas[0].clave);
+  assert.strictEqual(v0.fechaAplicada, v0.fechaPrevista); assert.strictEqual(v0.aplicadaAntes, true);
+  assert.strictEqual(vs.filter(v => v.fechaPrevista < hoy && !v.fechaAplicada).every(v => v.sinDato === true), true, 'no marcadas: sinDato');
+  assert.notStrictEqual(ctx.estadoSanitario(J(await ctx.DB.obtener('lotes', l2.id)), [], vs.filter(v => v.fechaPrevista < hoy), hoy), 'rojo', 'sin dato no pone el lote en rojo');
+  // sin vacunasPrevias: como antes (vencidas)
+  const l3 = await NuevoLote.crear({ genetica: 'cobb500', avesInicio: 100, fechaLlegada: hace(20), edadLlegadaDias: 1, altitud: null });
+  assert.ok(J(await ctx.DB.listar('vacunasPlan', { loteId: l3.id })).every(v => !v.sinDato && !v.aplicadaAntes));
+  console.log('ok   nuevolote.test.js');
+})();

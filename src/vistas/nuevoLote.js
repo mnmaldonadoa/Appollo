@@ -37,6 +37,12 @@ const NuevoLote = (function () {
     return out.sort((a, b) => (a.fechaPrevista < b.fechaPrevista ? -1 : 1));
   }
 
+  /* Vacunas del plan con fecha anterior a hoy (lote que ya había llegado): se preguntan al crear. clave = vacunaId|fecha. */
+  function vacunasPasadas(g, lote) {
+    const hoy = hoyLocal();
+    return planVacunas(g, Object.assign({ id: '' }, lote)).filter(v => v.fechaPrevista < hoy).map(v => Object.assign(v, { clave: v.vacunaId + '|' + v.fechaPrevista }));
+  }
+
   /* Tareas del catálogo que se muestran: las de la genética y el modo que aún no pasaron por edad (hastaDia >= edad).
      Sin edad válida (null) se muestran todas. */
   const noSirve = (t, g) => bloqueadaEnModo(t, modoDe(g));
@@ -98,7 +104,16 @@ const NuevoLote = (function () {
     let lote;
     try {
       lote = await DB.guardar('lotes', v.lote);
-      for (const p of planVacunas(g, lote)) hechos.push((await DB.guardar('vacunasPlan', p)).id);
+      /* o.vacunasPrevias (claves vacunaId|fecha aplicadas): las pasadas marcadas quedan aplicadas en su fecha, el resto «sin dato».
+         Sin o.vacunasPrevias todo queda como antes. */
+      const previas = Array.isArray(o.vacunasPrevias) ? new Set(o.vacunasPrevias) : null, hoy = hoyLocal();
+      for (const p of planVacunas(g, lote)) {
+        if (previas && p.fechaPrevista < hoy) {
+          if (previas.has(p.vacunaId + '|' + p.fechaPrevista)) Object.assign(p, { fechaAplicada: p.fechaPrevista, aplicadaAntes: true });
+          else p.sinDato = true;
+        }
+        hechos.push((await DB.guardar('vacunasPlan', p)).id);
+      }
       if (Array.isArray(o.plan) && o.plan.length) {
         const r = await Plan.crearInicial(lote, g, modoDe(g), o.plan);
         if (!Array.isArray(r)) throw new Error('plan');
@@ -124,7 +139,7 @@ const NuevoLote = (function () {
     const ls = numero(lsGet(K_ALT)), gr = App.estado.granja && App.estado.granja.altitud;
     return Number.isFinite(ls) ? ls : Number.isFinite(gr) ? gr : '';
   };
-  const nuevo = () => ({ paso: 1, gid: null, aves: 100, modo: 'edad', edad: 1, unidad: 'dias', fecha: hoyLocal(), edadLlegada: 0, altitud: altGuardada(), galpon: '', nombre: '', plan: new Set(), planClave: null, abiertas: new Set() });
+  const nuevo = () => ({ previas: null, previasClave: null, paso: 1, gid: null, aves: 100, modo: 'edad', edad: 1, unidad: 'dias', fecha: hoyLocal(), edadLlegada: 0, altitud: altGuardada(), galpon: '', nombre: '', plan: new Set(), planClave: null, abiertas: new Set() });
   let st = null;
   const $v = s => document.querySelector('#view ' + s);
   const val = id => { const el = $v('#' + id); return el ? el.value : undefined; };
@@ -143,6 +158,7 @@ const NuevoLote = (function () {
   }
   const datos = () => {
     const o = { genetica: st.gid, avesInicio: st.aves, altitud: st.altitud, galpon: st.galpon, nombre: st.nombre, plan: Array.from(st.plan) };
+    if (st.previas) o.vacunasPrevias = Array.from(st.previas);
     if (st.modo === 'fecha') { o.fechaLlegada = st.fecha || ' '; o.edadLlegadaDias = st.edadLlegada; }
     else { const n = numero(st.edad); o.edadDias = st.unidad === 'semanas' && Number.isFinite(n) ? Math.round(n * 7) : st.edad; }
     return o;
@@ -182,8 +198,10 @@ const NuevoLote = (function () {
   const edadLlegada = () => { const v = validar(Object.assign(datos(), { altitud: null })); return v.lote ? Number(v.lote.edadLlegadaDias) || 0 : null; };
   /* La selección se reinicia solo si cambia lo que se sugiere (genética o edad actual). */
   function prepararPlan() {
-    const g = genDe(st.gid), edad = edadActual(), llegada = edadLlegada(), clave = st.gid + '|' + edad + '|' + llegada;
-    if (st.planClave !== clave) { st.planClave = clave; st.plan = new Set(planSugerido(g, edad, llegada)); st.abiertas = new Set(); }
+    /* Lote que ya había llegado: las labores únicas de días ya pasados no se ofrecen (nacerían atrasadas): el corte es la edad de hoy. */
+    const g = genDe(st.gid), edad = edadActual(), llegada = edadLlegada(), corte = edad === null ? llegada : Math.max(llegada, edad);
+    const clave = st.gid + '|' + edad + '|' + llegada;
+    if (st.planClave !== clave) { st.planClave = clave; st.plan = new Set(planSugerido(g, edad, corte)); st.abiertas = new Set(); }
   }
   function tareaHTML(t, g) {
     const bloq = noSirve(t, g), marcada = !bloq && st.plan.has(t.id), q = t.quimico;
@@ -196,9 +214,29 @@ const NuevoLote = (function () {
       <span class="plan-caja" aria-hidden="true"></span>
       <span class="plan-item-texto"><span class="plan-item-t">${esc(t.titulo)}</span><span class="plan-item-d nl-detalle">${esc(t.detalle)}</span>${quim}${nota}</span></label>`;
   }
+  /* Vacunas con fecha anterior a hoy (el lote ya había llegado): «¿Ya las aplicaste?», todas marcadas al empezar. */
+  function pasadasAhora() {
+    const v = validar(Object.assign(datos(), { altitud: null }));
+    return v.lote ? vacunasPasadas(genDe(st.gid), v.lote) : [];
+  }
+  function bloquePrevias() {
+    const pas = pasadasAhora(), clave = st.gid + '|' + pas.map(v => v.clave).join();
+    if (!pas.length) { st.previas = null; st.previasClave = null; return ''; }
+    if (st.previasClave !== clave) { st.previasClave = clave; st.previas = new Set(pas.map(v => v.clave)); }
+    return `<section class="nl-previas tarjeta">
+    <div class="cab-il">${Ilustracion(ilustracionDe('registro', 'vacuna'), { tamano: 'mini' })}<h2 class="nl-previas-titulo">¿Ya aplicaste estas vacunas?</h2></div>
+    <p class="reg-ayuda">Tus aves ya pasaron la edad de estas vacunas. Marca las que se aplicaron (en la incubadora o donde las compraste). Las que no marques quedan «sin dato», no como vencidas.</p>
+    <div class="nl-cat-botones">${Boton({ texto: 'Sí, todas', variante: 'secundario', accion: 'nl-previas-todas' })}${Boton({ texto: 'Ninguna o no sé', variante: 'secundario', accion: 'nl-previas-ninguna' })}</div>
+    <div class="plan-items">${pas.map(v => `<label class="plan-item"><input type="checkbox" data-accion="nl-previa" data-id="${esc(v.clave)}" ${st.previas.has(v.clave) ? 'checked' : ''}>
+      <span class="plan-caja" aria-hidden="true"></span><span class="plan-item-texto"><span class="plan-item-t">${esc(v.nombre)}</span><span class="plan-item-d">${esc(fechaCorta(v.fechaPrevista))} · ${esc(v.via)}</span></span></label>`).join('')}</div>
+  </section>`;
+  }
+
   function paso3() {
     prepararPlan();
-    const g = genDe(st.gid), todas = tareasVisibles(g, edadActual(), edadLlegada());
+    const previas = bloquePrevias();
+    const e0 = edadActual(), l0 = edadLlegada();
+    const g = genDe(st.gid), todas = tareasVisibles(g, e0, e0 === null ? l0 : Math.max(l0, e0));
     const elegidas = todas.filter(t => st.plan.has(t.id) && !noSirve(t, g)).length;
     const cats = CATEGORIAS_PLAN.map(c => {
       const ts = todas.filter(t => t.categoria === c.id);
@@ -211,6 +249,7 @@ const NuevoLote = (function () {
     }).join('');
     /* Un toque: el plan recomendado ya viene marcado. Revisar tarea por tarea es opcional (grupos plegados). */
     return `<div class="cab-il">${Ilustracion(ilustracionDe('categoriaPlan', 'vacuna'), { tamano: 'mini' })}<h1>Plan recomendado</h1></div>
+  ${previas}
   <p class="nl-contador" role="status" aria-live="polite">Appollo te recordará <b>${elegidas}</b> ${elegidas === 1 ? 'tarea' : 'tareas'} para estas aves.</p>
   <div class="reg-acciones">${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'nl-atras' })}${Boton({ texto: 'Usar este plan', icono: 'sig', variante: 'primario', accion: 'nl-plan-siguiente' })}</div>
   <p class="reg-ayuda">Si quieres, revisa o cambia las tareas por grupo. También puedes hacerlo después en el plan del lote.</p>
@@ -280,11 +319,14 @@ const NuevoLote = (function () {
     const el = $v(`[data-accion="${accion}"][data-id="${id}"]`);
     if (el) { try { el.focus({ preventScroll: true }); } catch (e) { /* sin foco */ } }
   };
-  const idsDe = cat => tareasVisibles(genDe(st.gid), edadActual(), edadLlegada()).filter(t => t.categoria === cat && !noSirve(t, genDe(st.gid))).map(t => t.id);
+  const idsDe = cat => tareasVisibles(genDe(st.gid), edadActual(), Math.max(edadLlegada() || 0, edadActual() || 0)).filter(t => t.categoria === cat && !noSirve(t, genDe(st.gid))).map(t => t.id);
   ACCIONES['nl-plan-tarea'] = el => conservar(() => { const id = el.dataset.id; if (st.plan.has(id)) st.plan.delete(id); else st.plan.add(id); }, 'nl-plan-tarea', el.dataset.id);
   ACCIONES['nl-plan-todo'] = el => conservar(() => idsDe(el.dataset.id).forEach(id => st.plan.add(id)), 'nl-plan-todo', el.dataset.id);
   ACCIONES['nl-plan-ninguno'] = el => conservar(() => idsDe(el.dataset.id).forEach(id => st.plan.delete(id)), 'nl-plan-ninguno', el.dataset.id);
   ACCIONES['nl-plan-abrir'] = el => conservar(() => { const id = el.dataset.id; if (st.abiertas.has(id)) st.abiertas.delete(id); else st.abiertas.add(id); }, 'nl-plan-abrir', el.dataset.id);
+  ACCIONES['nl-previa'] = el => conservar(() => { const k = el.dataset.id; if (st.previas.has(k)) st.previas.delete(k); else st.previas.add(k); }, 'nl-previa', el.dataset.id);
+  ACCIONES['nl-previas-todas'] = () => conservar(() => pasadasAhora().forEach(v => st.previas.add(v.clave)), 'nl-previas-todas', '');
+  ACCIONES['nl-previas-ninguna'] = () => conservar(() => st.previas.clear(), 'nl-previas-ninguna', '');
   ACCIONES['nl-plan-siguiente'] = () => { st.paso = 4; pintar(true); };
   ACCIONES['nl-crear'] = async el => {
     leer();
@@ -299,5 +341,5 @@ const NuevoLote = (function () {
     App.actualizarAlertas();
   };
 
-  return { crear, validar, maxDias, planVacunas, planSugerido, tareasVisibles };
+  return { crear, validar, maxDias, planVacunas, planSugerido, tareasVisibles, vacunasPasadas };
 })();

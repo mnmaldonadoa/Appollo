@@ -16,10 +16,12 @@ const _activos = lotes => lotes.filter(l => l.estado === 'activo');
 
 function alertaVacunas(datos, hoy) {
   const out = [], manana = _sumaDias(hoy, 1);
-  const activos = new Map(_activos(datos.lotes).map(l => [l.id, l]));
+  const activos = new Map(_activos(datos.lotes).map(l => [l.id, l])), sinDato = new Map();
   for (const v of datos.vacunasPlan || []) {
     const l = activos.get(v.loteId);
     if (!l || v.fechaAplicada) continue;
+    // Lote que ya había llegado: las vacunas pasadas que el usuario no marcó no son «vencidas» (no sabemos): un aviso por lote.
+    if (v.sinDato && v.fechaPrevista < hoy) { sinDato.set(l.id, (sinDato.get(l.id) || 0) + 1); continue; }
     let gravedad = null, cuando = '';
     if (v.fechaPrevista < hoy) { gravedad = 'rojo'; cuando = 'vencida (' + v.fechaPrevista + ')'; }
     else if (v.fechaPrevista === hoy) { gravedad = 'ambar'; cuando = 'es hoy'; }
@@ -27,6 +29,12 @@ function alertaVacunas(datos, hoy) {
     if (!gravedad) continue;
     out.push({ id: 'vacuna-' + v.id, tipo: 'vacuna', gravedad, loteId: l.id,
       texto: 'Vacuna ' + v.nombre + ' · ' + l.nombre + ': ' + cuando,
+      accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) } });
+  }
+  for (const [id, n] of sinDato) {
+    const l = activos.get(id);
+    out.push({ id: 'vacunas-sin-dato-' + id, tipo: 'vacuna', gravedad: 'ambar', loteId: id,
+      texto: n + (n === 1 ? ' vacuna sin dato · ' : ' vacunas sin dato · ') + l.nombre,
       accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) } });
   }
   return out;

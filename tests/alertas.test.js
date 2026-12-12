@@ -194,4 +194,8 @@ assert.strictEqual(c.rutinaDeHoy(base(), HOY).length, 0, 'sin planTareas');
 // la rutina marcada (registro tipo plan) no cuenta como «ya anotaste hoy»
 as = c.generarAlertas(base({ registros: [reg('plan', HOY, { tareaId: 'ru1', titulo: 'x' })] }), dia(19));
 assert.strictEqual(de(as, 'sin-registro').length, 1);
+// Vacunas «sin dato» (lote que ya llegó, sin marcar): un solo aviso ámbar por lote, ninguna roja
+as = gen({ vacunasPlan: ['a', 'b', 'c'].map(k => ({ id: 's' + k, loteId: 'L1', nombre: 'N' + k, fechaPrevista: '2026-10-2' + 'abc'.indexOf(k), via: 'x', sinDato: true })) });
+assert.strictEqual(de(as, 'vacuna').length, 1); assert.strictEqual(de(as, 'vacuna')[0].gravedad, 'ambar');
+assert.strictEqual(de(as, 'vacuna')[0].id, 'vacunas-sin-dato-L1'); assert.strictEqual(de(as, 'vacuna')[0].texto, '3 vacunas sin dato · A');
 console.log('alertas.test.js OK');
