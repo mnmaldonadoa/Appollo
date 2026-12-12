@@ -851,3 +851,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .reg-muestra-lista { margin: 8px 0; color: var(--texto); }
 .reg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .reg-chip { flex: 0 1 auto; font-weight: 700; }
+/* Botón de parlante (leer en voz alta): cuadrado de 56 px, junto al título. */
+.btn-voz { flex: none; width: 56px; min-width: 56px; height: 56px; padding: 0; border-radius: 50%; margin-left: auto; }
+.btn-voz .ic { width: 26px; height: 26px; }
+.tarjeta-cab .btn-voz + .chip { margin-left: 8px; }

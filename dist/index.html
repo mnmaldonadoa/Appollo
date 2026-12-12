@@ -873,6 +873,10 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .reg-muestra-lista { margin: 8px 0; color: var(--texto); }
 .reg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .reg-chip { flex: 0 1 auto; font-weight: 700; }
+/* Botón de parlante (leer en voz alta): cuadrado de 56 px, junto al título. */
+.btn-voz { flex: none; width: 56px; min-width: 56px; height: 56px; padding: 0; border-radius: 50%; margin-left: auto; }
+.btn-voz .ic { width: 26px; height: 26px; }
+.tarjeta-cab .btn-voz + .chip { margin-left: 8px; }
 
 </style>
 </head>
@@ -883,6 +887,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
     <symbol id="i-huevo" viewBox="0 0 24 24"><path d="M12 2.8c-3.6 0-6.6 5.8-6.6 10.6 0 4.2 2.9 7.8 6.6 7.8s6.6-3.6 6.6-7.8C18.6 8.6 15.6 2.8 12 2.8z"/><path d="M9 14.5a3.2 3.2 0 0 0 2.6 3"/></symbol>
     <symbol id="i-saco" viewBox="0 0 24 24"><path d="M7.6 8.5c-2 2.4-3.1 5.4-3.1 8.2 0 2.7 1.6 4.3 4.3 4.3h6.4c2.7 0 4.3-1.6 4.3-4.3 0-2.8-1.1-5.8-3.1-8.2"/><path d="M7.6 8.5h8.8"/><path d="M8.2 8.5L6.6 4.2c2 .9 3.6.8 5.4-.6 1.8 1.4 3.4 1.5 5.4.6l-1.6 4.3"/><path d="M12 12.5v5.5"/><path d="M12 15c-1.2-.2-2-1-2.1-2.2 1.2.1 2 1 2.1 2.2z"/><path d="M12 15c1.2-.2 2-1 2.1-2.2-1.2.1-2 1-2.1 2.2z"/></symbol>
     <symbol id="i-balanza" viewBox="0 0 24 24"><path d="M4 4.5h16"/><path d="M12 4.5v3.5"/><path d="M6.8 8h10.4a2 2 0 0 1 2 1.7l1.4 9a2 2 0 0 1-2 2.3H5.4a2 2 0 0 1-2-2.3l1.4-9A2 2 0 0 1 6.8 8z"/><circle cx="12" cy="14.5" r="3.2"/><path d="M12 14.5l1.7-1.7"/></symbol>
+    <symbol id="i-voz" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
     <symbol id="i-cruz" viewBox="0 0 24 24"><path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/></symbol>
     <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 10.8L12 3.5l9 7.3"/><path d="M5.5 9v10.5A1.5 1.5 0 0 0 7 21h3.2v-5.5h3.6V21H17a1.5 1.5 0 0 0 1.5-1.5V9"/></symbol>
     <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
@@ -4702,6 +4707,49 @@ function vibrar(ms) {
 </script>
 <script>
 /* =========================================================================
+   APPOLLO · Voz: lee en voz alta avisos y tareas para quien lee poco. Usa la voz del teléfono (speechSynthesis),
+   que funciona sin internet cuando el teléfono trae una voz en español. Sin API, los botones no se muestran.
+   Voz.disponible() -> bool · Voz.decir(texto) -> bool (false si no hay voz) · BotonVoz(texto) -> HTML ('' sin API)
+   ========================================================================= */
+var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
+
+const Voz = (function () {
+  'use strict';
+  const api = () => (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function' ? window.speechSynthesis : null);
+  const disponible = () => !!api();
+  /* La mejor voz en español: primero la de Ecuador o Latinoamérica, luego cualquier «es». */
+  function vozEs() {
+    const s = api(); if (!s) return null;
+    const vs = (s.getVoices && s.getVoices()) || [];
+    const de = re => vs.find(v => re.test(String(v.lang || '').replace('_', '-')));
+    return de(/^es-EC/i) || de(/^es-(419|MX|CO|PE|US|AR|CL)/i) || de(/^es/i) || null;
+  }
+  /* Quita lo que suena mal leído: el nombre del lote tras « · », signos y comillas. */
+  const limpiar = t => String(t || '').replace(/[«»"()]/g, '').replace(/\s·\s/g, '. ').replace(/\s+/g, ' ').trim();
+  function decir(texto) {
+    const s = api(); if (!s) return false;
+    const u = new window.SpeechSynthesisUtterance(limpiar(texto));
+    const v = vozEs();
+    u.lang = v ? v.lang : 'es-EC';
+    if (v) u.voice = v;
+    u.rate = 0.9; // un poco más despacio que lo normal
+    try { s.cancel(); s.speak(u); } catch (e) { return false; }
+    return true;
+  }
+  return { disponible, decir, limpiar };
+})();
+
+/* Botón de parlante de 56 px con el texto a leer en data-texto. */
+function BotonVoz(texto, etiqueta) {
+  if (!Voz.disponible()) return '';
+  return `<button type="button" class="btn btn-secundario btn-voz" data-accion="hablar" data-texto="${esc(texto)}" aria-label="${esc(etiqueta || 'Escuchar')}">${icono('voz')}</button>`;
+}
+
+ACCIONES.hablar = el => { if (!Voz.decir(el.dataset.texto)) App.toast('Tu teléfono no tiene voz para leer en voz alta'); };
+
+</script>
+<script>
+/* =========================================================================
    APPOLLO · Ajustes: granja, precios, tema y respaldo de datos (exportar / importar .json).
    Granja y precios viven en el registro único del almacén 'granja' (precios: {cubeta, kgAlimento, kgPeso}).
    ========================================================================= */
@@ -4961,7 +5009,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const hecha = a.tipo === 'vacuna' && String(a.id).startsWith('vacuna-');
     const labor = a.tipo === 'plan' && a.tareaId; // la alerta agrupada de atrasadas no lleva Hecho
     return `<li class="al-card al-${esc(a.gravedad)}" data-alerta="${esc(a.id)}">
-  <div class="al-cab"><span class="al-il">${Ilustracion(ilustracionDe('alerta', a.tipo), { tamano: 'mini' })}</span><span class="${g.clase}">${a.gravedad === 'info' ? '' : '<span class="chip-punto" aria-hidden="true"></span>'}${g.chip}</span></div>
+  <div class="al-cab"><span class="al-il">${Ilustracion(ilustracionDe('alerta', a.tipo), { tamano: 'mini' })}</span><span class="${g.clase}">${a.gravedad === 'info' ? '' : '<span class="chip-punto" aria-hidden="true"></span>'}${g.chip}</span>${BotonVoz(a.texto, 'Escuchar este aviso')}</div>
   <p class="al-texto">${esc(a.texto)}</p>
   <div class="al-botones">
     ${Boton({ texto: a.accion && a.accion.etiqueta || 'Ver', variante: 'primario', accion: 'ir', datos: { ruta: a.accion && a.accion.ruta }, clase: 'btn-ancho' })}
@@ -5529,7 +5577,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const nomLote = id => { const l = activos.find(x => x.id === id); return l ? l.nombre || 'Lote' : 'Lote'; };
     const hechas = rutina.filter(r => r.hecha).length;
     const rutinaHTML = rutina.length ? `<div class="ini-celda ini-ancha" data-t="rutina"><article class="tarjeta ini-rutina">
-    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion('man-registros', { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Rutina de hoy</h2><span class="chip${hechas === rutina.length ? ' chip-verde' : ''}">${formatoNumero(hechas)} de ${formatoNumero(rutina.length)}</span></header>
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion('man-registros', { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Rutina de hoy</h2>${BotonVoz('Rutina de hoy. ' + rutina.filter(r => !r.hecha).map(r => tituloRutina(r.titulo)).join('. '), 'Escuchar la rutina')}<span class="chip${hechas === rutina.length ? ' chip-verde' : ''}">${formatoNumero(hechas)} de ${formatoNumero(rutina.length)}</span></header>
     <div class="plan-items">${rutina.map(r => `<label class="plan-item ini-rutina-item"><input type="checkbox" data-accion="ini-rutina" data-id="${esc(r.tareaId)}" ${r.hecha ? 'checked' : ''}>
       <span class="plan-caja" aria-hidden="true"></span><span class="plan-item-texto"><span class="plan-item-t">${esc(tituloRutina(r.titulo))}</span>${sel === 'todos' && activos.length > 1 ? `<span class="plan-item-d">${esc(nomLote(r.loteId))}</span>` : ''}</span></label>`).join('')}</div>
   </article></div>` : '';
@@ -5551,7 +5599,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     };
     const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
     const pendientes = `<div class="ini-celda ini-ancha" data-t="sanitario" data-estado="${a.estado || ''}"><article class="tarjeta tarjeta-${est} ini-hoy">
-    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2><span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2>${BotonVoz('Para hoy. ' + (top.length ? top.map(x => corto(x.texto)).join('. ') : 'Todo en orden. Solo anota lo de hoy.'), 'Escuchar lo de hoy')}<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
     ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">Todo en orden. Solo anota lo de hoy.</p>`}
     ${alertas.length > top.length ? `<a class="btn btn-secundario btn-ancho ini-ver-alertas" data-t="alertas" data-cifra="${alertas.length}" href="#/alertas"><span class="btn-texto">Ver los ${formatoNumero(alertas.length)} avisos</span></a>` : ''}
   </article></div>`;

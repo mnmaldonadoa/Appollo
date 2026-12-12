@@ -112,7 +112,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const nomLote = id => { const l = activos.find(x => x.id === id); return l ? l.nombre || 'Lote' : 'Lote'; };
     const hechas = rutina.filter(r => r.hecha).length;
     const rutinaHTML = rutina.length ? `<div class="ini-celda ini-ancha" data-t="rutina"><article class="tarjeta ini-rutina">
-    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion('man-registros', { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Rutina de hoy</h2><span class="chip${hechas === rutina.length ? ' chip-verde' : ''}">${formatoNumero(hechas)} de ${formatoNumero(rutina.length)}</span></header>
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion('man-registros', { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Rutina de hoy</h2>${BotonVoz('Rutina de hoy. ' + rutina.filter(r => !r.hecha).map(r => tituloRutina(r.titulo)).join('. '), 'Escuchar la rutina')}<span class="chip${hechas === rutina.length ? ' chip-verde' : ''}">${formatoNumero(hechas)} de ${formatoNumero(rutina.length)}</span></header>
     <div class="plan-items">${rutina.map(r => `<label class="plan-item ini-rutina-item"><input type="checkbox" data-accion="ini-rutina" data-id="${esc(r.tareaId)}" ${r.hecha ? 'checked' : ''}>
       <span class="plan-caja" aria-hidden="true"></span><span class="plan-item-texto"><span class="plan-item-t">${esc(tituloRutina(r.titulo))}</span>${sel === 'todos' && activos.length > 1 ? `<span class="plan-item-d">${esc(nomLote(r.loteId))}</span>` : ''}</span></label>`).join('')}</div>
   </article></div>` : '';
@@ -134,7 +134,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     };
     const fila = x => `<li><a class="ini-pend al-${esc(x.gravedad)}" href="${esc((x.accion && x.accion.ruta) || '#/alertas')}"><span class="ini-pend-il">${Ilustracion(ilustracionDe('alerta', x.tipo), { tamano: 'mini' })}</span><span class="ini-pend-texto">${esc(corto(x.texto))}</span><span class="ini-pend-ir" aria-hidden="true">›</span></a></li>`;
     const pendientes = `<div class="ini-celda ini-ancha" data-t="sanitario" data-estado="${a.estado || ''}"><article class="tarjeta tarjeta-${est} ini-hoy">
-    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2><span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
+    <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(top.length ? 'reg-sanidad' : ilustracionDe('estado', 'sin-alertas'), { tamano: 'mini' })}</span><h2 class="tarjeta-titulo">Para hoy</h2>${BotonVoz('Para hoy. ' + (top.length ? top.map(x => corto(x.texto)).join('. ') : 'Todo en orden. Solo anota lo de hoy.'), 'Escuchar lo de hoy')}<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[est]}</span></header>
     ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">Todo en orden. Solo anota lo de hoy.</p>`}
     ${alertas.length > top.length ? `<a class="btn btn-secundario btn-ancho ini-ver-alertas" data-t="alertas" data-cifra="${alertas.length}" href="#/alertas"><span class="btn-texto">Ver los ${formatoNumero(alertas.length)} avisos</span></a>` : ''}
   </article></div>`;
