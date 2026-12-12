@@ -420,7 +420,7 @@ def main():
             check("a las 19:00 Inicio pide «Anota lo de hoy» con un botón que abre el registro",
                   "Anota lo de hoy" in p2.inner_text("#view [data-t=recordatorio]"))
             p2.click("#view [data-accion=ini-anotar]"); p2.wait_for_selector(".hoja [data-accion=reg-tipo]", timeout=3000)
-            check("«Anotar ahora» abre ¿Qué registras?", p2.locator(".hoja [data-accion=reg-tipo]").count() == 6)
+            check("«Anotar ahora» abre ¿Qué registras?", p2.locator(".hoja [data-accion=reg-tipo]").count() == 7, "6 tipos y la venta")
             ctx2.close()
             check("sin errores de consola", not errores, errores[:5])
             ctx.close(); br.close()
