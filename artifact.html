@@ -900,6 +900,14 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
   * { box-shadow: none !important; animation: none !important; transition: none !important; }
 }
 .reg-venta-btn { margin-top: 12px; }
+/* Comparar dos genéticas (Planificar · Proyección) */
+.plan-comparar { display: grid; gap: 12px; }
+.plan-cmp-tabla { width: 100%; border-collapse: collapse; font-size: var(--t-cuerpo, 1rem); }
+.plan-cmp-tabla th, .plan-cmp-tabla td { padding: 10px 6px; border-top: 2px solid var(--linea); text-align: right; vertical-align: top; }
+.plan-cmp-tabla thead th { border-top: 0; font-family: var(--f-titulo); font-weight: 800; color: var(--texto); }
+.plan-cmp-tabla tbody th { text-align: left; font-weight: 600; color: var(--texto); }
+.plan-cmp-mejor { font-weight: 800; color: var(--ok); }
+.plan-cmp-marca { display: block; font-size: 1rem; font-weight: 700; color: var(--ok); }
 
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1783,13 +1791,42 @@ function brechas(st, manejo, sel, base) {
   return out.sort((a, b) => b.gana - a.gana);
 }
 
+/* ------------------------- Comparar dos genéticas ------------------------- */
+/* Otras genéticas que producen lo mismo y que aún sirven a la edad del lote. */
+function geneticasComparables(st) {
+  return GENETICAS.filter(g => g.id !== st.g.id && modoDe(g, st.modo) === st.modo &&
+    (st.modo === 'huevos' ? !!g.postura && st.dias <= 693 : !!g.carne && st.dias < g.carne.rango[1]));
+}
+
+/* El mismo lote (edad, aves, altitud, manejo marcado) con otra genética.
+   filas: [{id, n, a, b, dec, mejor: 'a'|'b'|null}]; null si gid2 no es comparable. */
+function compararGeneticas(st, sel, gid2) {
+  const g2 = geneticasComparables(st).find(g => g.id === gid2);
+  if (!g2) return null;
+  let dFinB = st.dFin;
+  if (st.modo === 'carne') dFinB = Math.max(g2.carne.rango[0], Math.min(g2.carne.rango[1], st.dFin), st.dias + 1);
+  const st2 = Object.assign({}, st, { g: g2, dFin: dFinB, real: null });
+  const ra = proyectar(st, construirManejo(st), sel), rb = proyectar(st2, construirManejo(st2), sel);
+  const fila = (id, n, k, dec, menosEsMejor) => {
+    const a = ra[k], b = rb[k], ga = menosEsMejor ? b - a : a - b;
+    return { id, n, a, b, dec, mejor: Math.abs(ga) < 1e-9 ? null : ga > 0 ? 'a' : 'b' };
+  };
+  const filas = st.modo === 'huevos'
+    ? [fila('huevos', 'Huevos del lote', 'huevos', 0), fila('cubetas', 'Cubetas de 30', 'cubetas', 0), fila('pico', 'Pico de postura (%)', 'pico', 1),
+      fila('conversion', 'Conversión (kg/kg)', 'conversion', 2, true), fila('viab', 'Aves que viven (%)', 'viab', 1)]
+    : [fila('peso', 'Peso por ave (kg)', 'pesoFin', 2), fila('kgVivo', 'Kilos en pie', 'kgVivo', 0),
+      fila('conversion', 'Conversión', 'caAcum', 2, true), fila('viab', 'Aves que viven (%)', 'viab', 1)];
+  if (st.modo === 'carne') { filas[0].a /= 1000; filas[0].b /= 1000; }
+  return { a: { id: st.g.id, nombre: st.g.nombre }, b: { id: g2.id, nombre: g2.nombre }, dFinB, filas };
+}
+
 /* ------------------------------ Formato ------------------------------ */
 function fmt(x, dec = 0) {
   if (!isFinite(x)) return '—';
   return x.toLocaleString('es-EC', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 }
 
-if (typeof module !== 'undefined') module.exports = { hdStd, ewStd, consumoPostura, pesoStd, caStd, construirManejo, factores, proyectar, brechas, simHuevos, simCarne, modoDe, fase, fmt };
+if (typeof module !== 'undefined') module.exports = { hdStd, ewStd, consumoPostura, pesoStd, caStd, construirManejo, factores, proyectar, brechas, simHuevos, simCarne, modoDe, fase, fmt, geneticasComparables, compararGeneticas };
 
 </script>
 <script>
@@ -7251,6 +7288,25 @@ const PlanProyeccion = (function () {
       <div class="plan-eco-total"><span>Margen sobre alimento</span><span class="num${isFinite(mar) ? (mar >= 0 ? ' plan-pos' : ' plan-neg') : ''}">${usd(mar)}</span></div>`;
   }
 
+  /* El mismo lote y el mismo manejo con otra genética del mismo tipo, lado a lado. */
+  function comparacionHTML(st) {
+    const otras = geneticasComparables(st);
+    if (!otras.length) return '';
+    const gid = otras.some(g => g.id === P.S.cmp) ? P.S.cmp : '';
+    const cmp = gid ? compararGeneticas(st, P.selSet(), gid) : null;
+    const celda = (f, k) => `<td class="num${f.mejor === k ? ' plan-cmp-mejor' : ''}">${fmt(f[k], f.dec)}${f.mejor === k ? '<span class="plan-cmp-marca">mejor</span>' : ''}</td>`;
+    return `<article class="tarjeta plan-comparar">
+    <header class="tarjeta-cab"><h2 class="tarjeta-titulo">Comparar con otra genética</h2></header>
+    <div class="reg-campo"><label class="reg-etiqueta" for="plan-cmp">Con el mismo lote y el mismo manejo</label>
+      <select id="plan-cmp" class="reg-select"><option value="">Elige una genética</option>${otras.map(g =>
+        `<option value="${esc(g.id)}"${g.id === gid ? ' selected' : ''}>${esc(g.nombreElegir || g.nombre)}</option>`).join('')}</select></div>
+    ${cmp ? `<table class="plan-cmp-tabla"><thead><tr><th scope="col"><span class="solo-lector">Cifra</span></th><th scope="col">${esc(cmp.a.nombre)}</th><th scope="col">${esc(cmp.b.nombre)}</th></tr></thead>
+      <tbody>${cmp.filas.map(f => `<tr><th scope="row">${esc(f.n)}</th>${celda(f, 'a')}${celda(f, 'b')}</tr>`).join('')}</tbody></table>
+      ${st.modo === 'carne' && cmp.dFinB !== st.dFin ? `<p class="reg-ayuda">${esc(cmp.b.nombre)} se calcula a los ${cmp.dFinB} días, su edad de venta más cercana.</p>` : ''}
+      <p class="reg-ayuda">Es una estimación con los estándares de cada casa genética. Precio del pollito, clima y mercado también cuentan.</p>` : ''}
+  </article>`;
+  }
+
   function html() {
     const { st, r, ref, br } = P.calcular();
     const h = r.tipo === 'huevos';
@@ -7309,6 +7365,7 @@ const PlanProyeccion = (function () {
       <ul class="plan-brechas">${br.slice(0, 5).map(b => `<li><span class="plan-brecha-texto"><span class="plan-brecha-n">${esc(b.n)}</span><span class="plan-brecha-c">${esc(b.cat)}</span></span><span class="plan-brecha-g num">+${fmt(b.gana, 0)} ${unidadGana}</span></li>`).join('')}</ul>`
       : `<p class="reg-ayuda">Aplicas todas las prácticas recomendadas para esta fase.</p>`}
   </article>
+  ${comparacionHTML(st)}
   ${avisos.length ? `<div class="plan-aviso plan-aviso-suave">${icono('info')}<span>${avisos.map(esc).join('<br>')}</span></div>` : ''}
   <article class="tarjeta plan-precios">
     <header class="tarjeta-cab"><h2 class="tarjeta-titulo">Ingresos y margen</h2></header>
@@ -7337,6 +7394,10 @@ const PlanProyeccion = (function () {
   }
 
   function montar(raiz) {
+    raiz.addEventListener('change', e => {
+      if (e.target.id !== 'plan-cmp') return;
+      P.S.cmp = e.target.value || null; P.guardar(); P.refrescar(e.target);
+    });
     raiz.addEventListener('input', e => {
       const t = e.target, k = { 'plan-p-cubeta': 'cubeta', 'plan-p-kg': 'kgVivo', 'plan-p-alim': 'kgAlim' }[t.id];
       if (!k) return;

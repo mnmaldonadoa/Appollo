@@ -221,6 +221,16 @@ def main():
             medir(pg, "proyección")
             pg.evaluate("scrollTo(0, 0)"); pg.screenshot(path=str(SDD / "t9-proyeccion.png"))
             pg.evaluate("scrollTo(0, 0)"); pg.screenshot(path=str(SDD / "t9-proyeccion-completa.png"), full_page=True)
+            opciones = pg.eval_on_selector_all("#plan-cmp option", "os => os.map(o => o.value)")
+            check("comparar: solo genéticas de huevos, sin la elegida", "lohmann-brown" in opciones and "cobb500" not in opciones and "hyline-brown" not in opciones, opciones)
+            heroe_antes = pg.inner_text("#view .plan-heroe-num")
+            pg.select_option("#plan-cmp", "lohmann-brown")
+            pg.wait_for_selector("#view .plan-cmp-tabla")
+            check("comparar: tabla de 5 filas con las dos genéticas", pg.locator("#view .plan-cmp-tabla tbody tr").count() == 5
+                  and "Lohmann" in pg.inner_text("#view .plan-cmp-tabla thead"))
+            check("comparar: no cambia la proyección propia", pg.inner_text("#view .plan-heroe-num") == heroe_antes)
+            check("comparar: el foco sigue en el selector", pg.evaluate("document.activeElement && document.activeElement.id") == "plan-cmp")
+            medir(pg, "comparar")
             pg.click("#view .plan-volver"); paso(pg, "manejo")
             check("Atrás en proyección vuelve a manejo", pg.evaluate("location.hash") == "#/plan/manejo")
 

@@ -431,10 +431,39 @@ function brechas(st, manejo, sel, base) {
   return out.sort((a, b) => b.gana - a.gana);
 }
 
+/* ------------------------- Comparar dos genéticas ------------------------- */
+/* Otras genéticas que producen lo mismo y que aún sirven a la edad del lote. */
+function geneticasComparables(st) {
+  return GENETICAS.filter(g => g.id !== st.g.id && modoDe(g, st.modo) === st.modo &&
+    (st.modo === 'huevos' ? !!g.postura && st.dias <= 693 : !!g.carne && st.dias < g.carne.rango[1]));
+}
+
+/* El mismo lote (edad, aves, altitud, manejo marcado) con otra genética.
+   filas: [{id, n, a, b, dec, mejor: 'a'|'b'|null}]; null si gid2 no es comparable. */
+function compararGeneticas(st, sel, gid2) {
+  const g2 = geneticasComparables(st).find(g => g.id === gid2);
+  if (!g2) return null;
+  let dFinB = st.dFin;
+  if (st.modo === 'carne') dFinB = Math.max(g2.carne.rango[0], Math.min(g2.carne.rango[1], st.dFin), st.dias + 1);
+  const st2 = Object.assign({}, st, { g: g2, dFin: dFinB, real: null });
+  const ra = proyectar(st, construirManejo(st), sel), rb = proyectar(st2, construirManejo(st2), sel);
+  const fila = (id, n, k, dec, menosEsMejor) => {
+    const a = ra[k], b = rb[k], ga = menosEsMejor ? b - a : a - b;
+    return { id, n, a, b, dec, mejor: Math.abs(ga) < 1e-9 ? null : ga > 0 ? 'a' : 'b' };
+  };
+  const filas = st.modo === 'huevos'
+    ? [fila('huevos', 'Huevos del lote', 'huevos', 0), fila('cubetas', 'Cubetas de 30', 'cubetas', 0), fila('pico', 'Pico de postura (%)', 'pico', 1),
+      fila('conversion', 'Conversión (kg/kg)', 'conversion', 2, true), fila('viab', 'Aves que viven (%)', 'viab', 1)]
+    : [fila('peso', 'Peso por ave (kg)', 'pesoFin', 2), fila('kgVivo', 'Kilos en pie', 'kgVivo', 0),
+      fila('conversion', 'Conversión', 'caAcum', 2, true), fila('viab', 'Aves que viven (%)', 'viab', 1)];
+  if (st.modo === 'carne') { filas[0].a /= 1000; filas[0].b /= 1000; }
+  return { a: { id: st.g.id, nombre: st.g.nombre }, b: { id: g2.id, nombre: g2.nombre }, dFinB, filas };
+}
+
 /* ------------------------------ Formato ------------------------------ */
 function fmt(x, dec = 0) {
   if (!isFinite(x)) return '—';
   return x.toLocaleString('es-EC', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 }
 
-if (typeof module !== 'undefined') module.exports = { hdStd, ewStd, consumoPostura, pesoStd, caStd, construirManejo, factores, proyectar, brechas, simHuevos, simCarne, modoDe, fase, fmt };
+if (typeof module !== 'undefined') module.exports = { hdStd, ewStd, consumoPostura, pesoStd, caStd, construirManejo, factores, proyectar, brechas, simHuevos, simCarne, modoDe, fase, fmt, geneticasComparables, compararGeneticas };
