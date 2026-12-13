@@ -52,3 +52,26 @@ function Grafico({ serieReal, serieEstandar, etiquetas, leyendaReal, leyendaEsta
   <figcaption class="grafico-leyenda"><span class="ley ley-real">${esc(leyendaReal || 'Real')}</span><span class="ley ley-estandar">${esc(leyendaEstandar || 'Estándar')}</span></figcaption>
 </figure>`;
 }
+
+/* Sparkline del Bento: línea de tendencia sin ejes (real continua, estándar discontinua). Decorativa: la tarjeta
+   ya dice la cifra en texto. Sin al menos 2 puntos reales devuelve ''. */
+function Sparkline({ serieReal, serieEstandar } = {}) {
+  const W = 240, H = 48, P = 4;
+  const lista = s => (Array.isArray(s) ? s.map(v => (v === null || v === '' || v === undefined ? NaN : Number(v))) : []);
+  const real = lista(serieReal), est = lista(serieEstandar);
+  if (real.filter(Number.isFinite).length < 2) return '';
+  const n = Math.max(real.length, est.length), vals = real.concat(est).filter(Number.isFinite);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+  const f = v => (Math.round(v * 10) / 10).toString();
+  const x = i => P + (i * (W - 2 * P)) / Math.max(1, n - 1), y = v => P + ((hi - v) * (H - 2 * P)) / (hi - lo);
+  const linea = (serie, clase, extra) => {
+    const tramos = []; let t = [];
+    serie.forEach((v, i) => { if (Number.isFinite(v)) t.push(f(x(i)) + ',' + f(y(v))); else { if (t.length > 1) tramos.push(t); t = []; } });
+    if (t.length > 1) tramos.push(t);
+    return tramos.map(p => `<polyline class="${clase}" points="${p.join(' ')}" fill="none" vector-effect="non-scaling-stroke"${extra}/>`).join('');
+  };
+  let ult = '';
+  for (let i = real.length - 1; i >= 0; i--) if (Number.isFinite(real[i])) { ult = `<circle class="spark-ultimo" cx="${f(x(i))}" cy="${f(y(real[i]))}" r="4"/>`; break; }
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">${linea(est, 'spark-estandar', ' stroke-dasharray="4 4"')}${linea(real, 'spark-real', '')}${ult}</svg>`;
+}

@@ -43,8 +43,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const ya = lista.filter(a => a.gravedad !== 'info'), luego = lista.filter(a => a.gravedad === 'info');
     const plegado = luego.length ? `<details class="plegable al-luego"${ya.length ? '' : ' open'}><summary>Más adelante <span class="num">${formatoNumero(luego.length)}</span></summary>
   <ul class="al-lista">${luego.map(tarjeta).join('')}</ul></details>` : '';
-    return `<section class="pantalla"><h1>Alertas</h1>
-  <p class="pantalla-texto">${ya.length ? `${formatoNumero(ya.length)} para hoy, primero lo más urgente.` : 'Nada urgente hoy.'}</p>
+    return `<section class="pantalla con-escena">${CabeceraEscena({ titulo: 'Alertas', sub: ya.length ? `${formatoNumero(ya.length)} para hoy, primero lo más urgente.` : 'Nada urgente hoy.' })}
   ${ya.length ? `<ul class="al-lista">${ya.map(tarjeta).join('')}</ul>` : ''}
   ${plegado}</section>`;
   };

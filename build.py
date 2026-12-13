@@ -20,11 +20,11 @@ SRC, DIST = RAIZ / "src", RAIZ / "dist"
 FUENTES = [
     ("Atkinson Hyperlegible", 400, "atkinson-hyperlegible-latin-400-normal.woff2"),
     ("Atkinson Hyperlegible", 700, "atkinson-hyperlegible-latin-700-normal.woff2"),
-    ("Nunito", 700, "nunito-latin-700-normal.woff2"),
-    ("Nunito", 800, "nunito-latin-800-normal.woff2"),
+    ("Plus Jakarta Sans", 700, "plus-jakarta-sans-latin-700-normal.woff2"),
+    ("Plus Jakarta Sans", 800, "plus-jakarta-sans-latin-800-normal.woff2"),
 ]
 SCRIPTS = ("vendor/driver.js.iife.js", "data.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "db.js", "plan.js",
-           "ui/componentes.js", "ui/ilustraciones.js", "ui/grafico.js", "ui/animar.js", "ui/voz.js", "ui/guia.js")
+           "ui/componentes.js", "ui/ilustraciones.js", "ui/escenas.js", "ui/grafico.js", "ui/animar.js", "ui/voz.js", "ui/guia.js")
 
 
 def scripts_app():
@@ -35,7 +35,9 @@ def scripts_app():
 
 
 # Tema guardado, aplicado en <head> antes del primer dibujo (evita el parpadeo claro -> oscuro).
-TEMA_BOOT = """<script>try{var t=localStorage.getItem('appollo.v2.tema');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>"""
+# Animaciones del paisaje: preferencia guardada o, sin ella, apagadas en teléfonos de 2 núcleos o 2 GB o menos.
+TEMA_BOOT = """<script>try{var t=localStorage.getItem('appollo.v2.tema');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}""" \
+    """var a='';try{a=localStorage.getItem('appollo.v2.animar')}catch(e){}if(a!=='si'&&a!=='no')a=((navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2)?'no':'si';document.documentElement.setAttribute('data-animar',a)</script>"""
 
 
 def fuentes_css(incrustar=False):

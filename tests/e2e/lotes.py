@@ -184,7 +184,7 @@ def main():
             check("Todos suma las aves (97 + 50)", cifra(pg, "aves", "147"), pg.evaluate(CIFRA, "aves"))
             pg.click(f"#view [data-accion=ini-lote][data-id='{lid2}']")
             check("elegir un lote muestra solo sus aves", cifra(pg, "aves", "50"), pg.evaluate(CIFRA, "aves"))
-            check("lote de carne: producción es peso promedio", "Peso" in pg.inner_text("#view [data-t=produccion]"))
+            check("lote de carne: producción es peso promedio", "peso" in pg.inner_text("#view [data-t=produccion]").lower())
             quieto(pg)
             medir(pg, "inicio")
 
@@ -261,6 +261,8 @@ def main():
             pg.reload(); pg.wait_for_selector("#view [data-t=aves]")
             check("lote de postura: aves 999", cifra(pg, "aves", "999"), pg.evaluate(CIFRA, "aves"))
             check("gráfica de 14 días con línea real", pg.locator("#view [data-t=grafica] .grafico-real").count() == 1)
+            check("Hero con tendencia de 14 días (sparkline) e insignia frente al estándar", pg.locator("#view [data-t=produccion] .spark .spark-real").count() >= 1
+                  and pg.locator("#view [data-t=produccion] .chip").count() == 1, pg.inner_text("#view [data-t=produccion]"))
             check("producción muestra huevos de hoy y % postura", "postura" in pg.inner_text("#view [data-t=produccion]").lower())
             quieto(pg)
             medir(pg, "inicio con datos")

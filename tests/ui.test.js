@@ -80,6 +80,15 @@ assert.ok(g.includes('stroke-dasharray'), 'estándar es discontinua');
 assert.ok(!g.includes('<1>'));
 assert.ok(/Real/.test(g) && /Estándar/.test(g), 'leyenda con texto');
 
+// Sparkline (Bento): sin 2 puntos reales no dibuja nada; con nulos corta la línea; nunca NaN
+assert.strictEqual(c.Sparkline({}), '');
+assert.strictEqual(c.Sparkline({ serieReal: [null, 5, null] }), '');
+for (const args of [{ serieReal: [3, 3, 3], serieEstandar: [3, 3, 3] }, { serieReal: [80, null, 82, 85], serieEstandar: [90, 90, null, 89] }]) {
+  const sp = c.Sparkline(args); sinNaN(sp);
+  assert.ok(sp.startsWith('<svg class="spark"') && sp.includes('aria-hidden="true"') && sp.includes('spark-ultimo'));
+}
+assert.strictEqual((c.Sparkline({ serieReal: [1, 2, null, 3, 4] }).match(/spark-real/g) || []).length, 2, 'un nulo parte la línea en dos tramos');
+
 // formatoPeso: gramos hasta 999, kilos con una cifra decimal desde 1000
 { const c2 = require('./cargar').cargar();
   assert.strictEqual(c2.formatoPeso(950), '950 g'); assert.strictEqual(c2.formatoPeso(1116), '1,1 kg'); assert.strictEqual(c2.formatoPeso(2000), '2 kg');

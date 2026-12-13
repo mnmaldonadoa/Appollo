@@ -99,9 +99,20 @@ def recorrido(br, url, ancho):
     lote = pg.evaluate("DB.listar('lotes').then(l => l[0].id)")
     ir(f"#/lote/{lote}"); medir("detalle del lote con ventas")
     ir("#/reportes"); pg.wait_for_selector("#view .rep-cifras")
-    check(f"[{ancho}px] reportes muestran Ventas", "Ventas" in pg.inner_text("#view .rep-cifras"))
+    check(f"[{ancho}px] reportes muestran Ventas", "ventas" in pg.inner_text("#view .rep-cifras").lower())
     medir("reportes con ventas")
     ir("#/ajustes"); medir("ajustes")
+    # Animaciones del paisaje: el interruptor de Ajustes las apaga y enciende (y se recuerda)
+    corriendo = "() => document.getAnimations().some(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity)"
+    pg.click("#view [data-accion=aj-animar][data-valor=no]")
+    check(f"[{ancho}px] Ajustes: animaciones apagadas", pg.evaluate("document.documentElement.dataset.animar") == "no"
+          and pg.evaluate("localStorage.getItem('appollo.v2.animar')") == "no")
+    ir("#/inicio"); pg.wait_for_selector("#view .ini-escena .paisaje")
+    check(f"[{ancho}px] paisaje quieto con animaciones apagadas", not pg.evaluate(corriendo))
+    ir("#/ajustes"); pg.click("#view [data-accion=aj-animar][data-valor=si]")
+    ir("#/inicio"); pg.wait_for_selector("#view .ini-escena .paisaje")
+    check(f"[{ancho}px] paisaje en movimiento con animaciones encendidas", pg.evaluate(corriendo))
+    ir("#/ajustes")
 
     # Planificar: proyección y comparar
     ir("#/plan/genetica"); pg.click("#view [data-accion=plan-genetica][data-id=hyline-brown]")

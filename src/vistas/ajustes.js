@@ -34,8 +34,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const puedeCompartir = typeof navigator.canShare === 'function' && typeof File === 'function' && (() => {
       try { return navigator.canShare({ files: [new File(['{}'], 'a.json', { type: 'application/json' })] }); } catch (e) { return false; }
     })();
-    return `<section class="pantalla ajustes">
-  <h1>Ajustes</h1>
+    return `<section class="pantalla ajustes con-escena">
+  ${CabeceraEscena({ titulo: 'Ajustes', sub: 'Tu granja, precios, tema y respaldo' })}
   <div class="aj-seccion"><h2>Mi granja</h2>
     <div class="reg-campo"><label class="reg-etiqueta" for="aj-nombre">Nombre de la granja</label>
       <input class="reg-texto" id="aj-nombre" type="text" maxlength="60" autocomplete="off" value="${esc(g.nombre || '')}" aria-describedby="aj-granja-msg"></div>
@@ -62,6 +62,11 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   <div class="aj-seccion"><h2>Tema</h2>
     <div class="segmento" role="group" aria-label="Tema">${TEMAS.map(([id, t]) =>
       `<button type="button" class="segmento-btn" data-accion="aj-tema" data-tema="${id}" aria-pressed="${id === tema}">${t}</button>`).join('')}</div>
+  </div>
+  <div class="aj-seccion"><h2>Animaciones del paisaje</h2>
+    <p class="aj-nota">Nubes, olas y aves que se mueven en los dibujos. Si tu teléfono va lento, apágalas.</p>
+    <div class="segmento" role="group" aria-label="Animaciones del paisaje">${[['si', 'Encendidas'], ['no', 'Apagadas']].map(([id, t]) =>
+      `<button type="button" class="segmento-btn" data-accion="aj-animar" data-valor="${id}" aria-pressed="${(id === 'si') === animacionesActivas()}">${t}</button>`).join('')}</div>
   </div>
   <div class="aj-seccion"><h2>Respaldo de datos</h2>
     <p class="aj-nota">Guarda una copia de todos tus lotes y registros (en un archivo, o copiándola como texto), o recupérala en otro teléfono.</p>
@@ -144,6 +149,13 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     aplicarTema(t);
     document.querySelectorAll('#view [data-accion=aj-tema]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === t)));
     try { App.estado.granja = await DB.guardar('granja', Object.assign({}, (await DB.obtener('granja', 'granja')) || App.estado.granja, { id: 'granja', tema: t })); } catch (e) { /* el tema ya quedó aplicado */ }
+  };
+
+  ACCIONES['aj-animar'] = el => {
+    const si = el.dataset.valor === 'si';
+    fijarAnimaciones(si);
+    document.querySelectorAll('#view [data-accion=aj-animar]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.valor === 'si') === si)));
+    App.toast(si ? 'Animaciones encendidas' : 'Animaciones apagadas');
   };
 
   const nombreArchivo = () => `appollo-respaldo-${hoyLocal()}.json`;
