@@ -48,7 +48,7 @@ src/
   app.js         Rutas (#/inicio, #/lotes, #/lote/ID, #/alertas, #/mas, #/inventario, #/reportes, #/ajustes, #/plan/...), hojas, toasts
   ui/            Componentes, gráficos, animaciones e ilustraciones (ilustraciones.js); voz.js (leer en voz alta), guia.js (guía del primer uso); kit.js/kit.css es el muestrario visual
   vendor/        driver.js 1.3.6 (MIT, Kamran Ahmed) para la guía, incluido en el archivo: no se pide nada a internet
-  vistas/        Una pantalla por archivo (inicio, lotes, nuevoLote, detalleLote, registrar, alertas, inventario, reportes, ajustes, planificar*)
+  vistas/        Una pantalla por archivo (inicio, lotes, nuevoLote, detalleLote, registrar, alertas, inventario, reportes, planificar*); Ajustes ya está en web/vistas/Ajustes.jsx
   styles.css     Sistema visual: tokens de color, espacio y radios, tema claro y oscuro
   body.html      Íconos (sprite SVG) y contenedores de la app
   fonts/         Tipografías incluidas (Atkinson Hyperlegible, Plus Jakarta Sans): no se pide nada a internet
