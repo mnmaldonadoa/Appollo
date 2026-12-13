@@ -31,7 +31,7 @@ const App = (function () {
   // Primer segmento del hash -> nombre de vista. Lo demás va en params.
   const ALIAS = { 'nuevo-lote': 'nuevoLote', lote: 'detalleLote', plan: 'planificar' };
   const NAV = { inicio: 'inicio', bienvenida: 'inicio', lotes: 'lotes', nuevoLote: 'lotes', detalleLote: 'lotes', alertas: 'alertas',
-    mas: 'mas', inventario: 'mas', reportes: 'mas', ajustes: 'mas', planificar: 'mas' };
+    mas: 'mas', inventario: 'mas', reportes: 'mas', ajustes: 'mas', planificar: 'mas', fuentes: 'mas' };
   const CONOCIDAS = ['inicio', 'lotes', 'nuevoLote', 'detalleLote', 'alertas', 'mas', 'inventario', 'reportes', 'ajustes', 'planificar'];
 
   function resolver(hash) {

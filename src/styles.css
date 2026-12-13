@@ -1059,3 +1059,26 @@ h2.ini-titulo-sec { margin-bottom: 8px; }
 .al-rojo { border-color: var(--alerta-viva); }
 .al-ambar { border-color: var(--precaucion-viva); }
 .mas-btn { min-height: 140px; }
+
+/* ---------- Fuentes y referencias (fuentes.js, web/vistas/Fuentes.jsx) ---------- */
+.fuente-btn { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 56px; margin-top: 8px; padding: 8px 12px;
+  border: 1px dashed var(--linea-fuerte); border-radius: var(--r-s); background: transparent; color: var(--secundario);
+  font: inherit; font-size: 1rem; text-align: left; cursor: pointer; }
+.fuente-btn .ic { flex: none; width: 22px; height: 22px; }
+.fuente-btn-texto { min-width: 0; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+.fuente-btn:active { background: var(--superficie-2); }
+.fuente-btn:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.fuente-hoja { display: grid; gap: 12px; }
+.fuente-tema { font-weight: 700; }
+.fuente-lista { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+.fuente-consulta { display: block; color: var(--secundario); }
+.fuente-aviso { color: var(--secundario); }
+.mas-fuentes { grid-column: 1 / -1; min-height: 72px; flex-direction: row; background: var(--superficie); }
+.mas-fuentes .mas-ic .ic { width: 28px; height: 28px; }
+.fr-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.fr-item { display: grid; gap: 2px; padding-top: 12px; border-top: 1px solid var(--linea); }
+.fr-item:first-child { padding-top: 0; border-top: 0; }
+.fr-org { font-weight: 700; }
+.fr-meta { color: var(--secundario); }
+.fr-url { color: var(--secundario); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+.fr-url-et { font-weight: 700; }

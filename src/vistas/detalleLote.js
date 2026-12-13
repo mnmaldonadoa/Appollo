@@ -110,8 +110,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     ${dato('Registros', formatoNumero(regs.length))}
   </div>
   ${l.resumen ? `<p class="pantalla-texto">${esc(l.resumen)}</p>` : ''}
-  <article class="tarjeta" data-t="grafica"><header class="tarjeta-cab"><h2 class="tarjeta-titulo">${carne ? 'Peso (g)' : '% de postura'}: real vs proyectado</h2></header>${grafica(l, regs, res, hasta, alt)}</article>
+  <article class="tarjeta" data-t="grafica"><header class="tarjeta-cab"><h2 class="tarjeta-titulo">${carne ? 'Peso (g)' : '% de postura'}: real vs proyectado</h2></header>${grafica(l, regs, res, hasta, alt)}${res.g ? BotonFuente(FUENTES_GENETICA[res.g.id], 'la curva de ' + res.g.nombre) : ''}</article>
   <h2 class="seccion-titulo">Próxima vacuna</h2>
+  ${res.g && vacs.length ? BotonFuente(fuentesVacunasPara(res.g, modoDe(res.g)), 'el calendario de vacunas') : ''}
   ${vacs.length ? `${pend.length ? `<ul class="dl-lista">${pend.slice(0, 1).map(v => vacunaHtml(v, hoy, activo)).join('')}</ul>` : '<p class="pantalla-texto">No quedan vacunas pendientes.</p>'}
   ${pend.length > 1 ? `<details class="dl-hechas plegable"><summary>Siguientes vacunas (${formatoNumero(pend.length - 1)})</summary><ul class="dl-lista">${pend.slice(1).map(v => vacunaHtml(v, hoy, activo)).join('')}</ul></details>` : ''}
   ${hechas.length ? `<details class="dl-hechas plegable"><summary>Aplicadas (${formatoNumero(hechas.length)})</summary><ul class="dl-lista">${hechas.map(v => vacunaHtml(v, hoy, activo)).join('')}</ul></details>` : ''}`

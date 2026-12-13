@@ -121,12 +121,13 @@ const PlanCiclo = (function () {
   <div class="pc-menu" id="${mid}" hidden>${menu}</div>`;
       }
     }
+    const cat = t.catalogoId ? CATALOGO.find(x => x.id === t.catalogoId) : null, fte = cat ? fuentesDeTexto(cat.fuente) : [];
     return `<li class="pc-item pc-${esc(it.estado)}${t.quimico ? ' pc-quimico' : ''}" data-item="${esc(id)}" tabindex="-1">
   <div class="pc-item-cab">${Ilustracion(ilustracionDe('categoriaPlan', t.categoria), { tamano: 'mini' })}
     <div class="dl-fila-texto"><b>${esc(t.titulo)}</b><span>${t.origen === 'propia' ? 'Propia · ' : ''}${esc(c.nombre)} · ${esc(cuandoTarea(it))}</span>${chip(it.estado)}</div></div>
-  ${t.detalle || t.quimico ? `<details class="plegable pc-info"><summary>${t.quimico ? 'Producto y retiro' : 'Cómo hacerlo'}</summary>
+  ${t.detalle || t.quimico || fte.length ? `<details class="plegable pc-info"><summary>${t.quimico ? 'Producto y retiro' : 'Cómo hacerlo'}</summary>
   ${t.detalle ? `<p class="pc-detalle">${esc(t.detalle)}</p>` : ''}
-  ${t.quimico ? quimicoHtml(t.quimico) : ''}</details>` : ''}
+  ${t.quimico ? quimicoHtml(t.quimico) : ''}${BotonFuente(fte, 'esta labor')}</details>` : ''}
   ${ret.length ? `<p class="pc-retiro-tarea">${icono('aviso')}<span>${ret.map(esc).join(' · ')}</span></p>` : ''}
   ${etq.map(a => `<p class="pc-etiqueta-tarea">${icono('aviso')}<span>${esc(a.texto)}</span></p>`).join('')}
   ${hechasHtml(t)}

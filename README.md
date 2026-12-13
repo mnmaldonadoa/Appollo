@@ -40,7 +40,8 @@ Cada lote nuevo puede llevar un plan de labores para todo su ciclo, tomado de un
 
 ```
 src/
-  data.js        Base técnica: genéticas, vacunas, enfermedades y remedios (editar aquí)
+  data.js        Base técnica: genéticas, vacunas, enfermedades y remedios (editar aquí). También APP_VERSION y la fecha de revisión de los datos
+  fuentes.js     Lista única de fuentes (organización, título, año, versión, fecha de consulta, enlace) y de qué dato sale cada una; botón «Fuente»
   model.js       Fases, recomendaciones por edad y modelo de proyección
   calc.js        Cálculos puros del lote: edad, aves vivas, % de postura, mortalidad, validación de registros, reportes
   alertas.js     Reglas de las alertas (puro)
@@ -169,3 +170,7 @@ Las pantallas pasan una por una de JS puro a Preact. Mientras tanto conviven: `w
 - Compilar todo: `npm ci` y luego `npm run build` (Vite + build.py). Solo la parte Preact: `npm run build:ui`.
 - `src/gen/appollo-ui.js` se sube al repo; la compilación del APK falla si no está al día.
 - Prueba del puente: `python3 tests/e2e/preact.py`.
+
+## Fuentes y referencias
+
+Cada curva, calendario de vacunas, remedio y labor del plan cita su fuente. La lista está en `src/fuentes.js` y se ve sin internet en **Más → Fuentes y referencias**; junto a la curva del lote, las vacunas, cada labor del plan y las recomendaciones de Planificar hay un botón **Fuente: …** que abre la cita completa. `tests/fuentes.test.js` falla si un dato queda sin fuente, si una fuente citada no está en la lista o si un producto químico vuelve a dar dosis (Appollo no da dosis: etiqueta y veterinario). Al revisar los datos, actualiza `DATOS_REVISADOS` en `data.js`.

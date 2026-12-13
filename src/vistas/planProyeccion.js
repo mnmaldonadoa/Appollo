@@ -131,7 +131,7 @@ const PlanProyeccion = (function () {
   </article>
   <details class="plan-metodo"><summary>¿Cómo se calcula?</summary>
     <ul>
-      <li>La curva parte del estándar publicado: ${esc(st.g.fuente)}.</li>
+      <li>La curva parte del estándar publicado: ${esc(st.g.fuente)}. ${BotonFuente(FUENTES_GENETICA[st.g.id], 'la curva de ' + st.g.nombre)}</li>
       <li>Se aplica un ajuste de campo del ${fmt((st.g.campo || 1) * 100)} % por la diferencia entre las condiciones de prueba de la casa genética y una granja típica.</li>
       <li>Cada práctica que no marcas descuenta producción y suma mortalidad según su importancia. Son coeficientes de referencia de la literatura técnica, no mediciones de tu granja.</li>
       <li>La altitud reduce el crecimiento del pollo de engorde y desde los 2.000 m suma riesgo de ascitis.</li>
