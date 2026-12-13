@@ -120,7 +120,8 @@ def main():
                   for t in ("mortalidad", "alimento", "huevos", "peso", "vacuna", "sanidad")))
             check("foco entra en la hoja al abrir", pg.evaluate("!!document.activeElement.closest('.hoja')"))
             medir(pg, "hoja tipos")
-            pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running')", timeout=3000)
+            # Las animaciones infinitas del paisaje (nubes, olas, aves) no cuentan: solo las de entrada y salida.
+            pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)", timeout=3000)
             pg.screenshot(path=str(RAIZ / ".superpowers/sdd/2026-11-03-appollo-gestion/t5-hoja.png"))
             toque(".hoja [data-tipo=mortalidad]")
             pg.wait_for_selector("#reg-valor")

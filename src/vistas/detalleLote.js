@@ -90,7 +90,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const avance = cicloDias > 0 && semana !== null ? Math.max(0, Math.min(100, Math.round(100 * res.edad / cicloDias))) : null;
     const momento = momentoDelDia();
     return `<section class="pantalla detalle-lote">
-  <div class="dl-escena esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica })}
+  <div class="dl-escena esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica, altitud: l.altitud !== null && l.altitud !== undefined && l.altitud !== '' ? l.altitud : alt, edadDias: activo ? res.edad : null })}
     ${Boton({ texto: 'Lotes', icono: 'atras', variante: 'secundario', accion: 'ir', datos: { ruta: '#/lotes' }, clase: 'dl-volver' })}</div>
   <header class="dl-cab dl-tarjeta">
     <p class="eyebrow">${activo ? 'Lote activo' : 'Lote cerrado' + (l.fechaCierre ? ' el ' + esc(fechaTxt(l.fechaCierre)) : '')}</p>

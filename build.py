@@ -35,7 +35,9 @@ def scripts_app():
 
 
 # Tema guardado, aplicado en <head> antes del primer dibujo (evita el parpadeo claro -> oscuro).
-TEMA_BOOT = """<script>try{var t=localStorage.getItem('appollo.v2.tema');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>"""
+# Animaciones del paisaje: preferencia guardada o, sin ella, apagadas en teléfonos de 2 núcleos o 2 GB o menos.
+TEMA_BOOT = """<script>try{var t=localStorage.getItem('appollo.v2.tema');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}""" \
+    """var a='';try{a=localStorage.getItem('appollo.v2.animar')}catch(e){}if(a!=='si'&&a!=='no')a=((navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2)?'no':'si';document.documentElement.setAttribute('data-animar',a)</script>"""
 
 
 def fuentes_css(incrustar=False):

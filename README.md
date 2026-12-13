@@ -68,6 +68,7 @@ docs/superpowers/  Especificación y plan de esta versión
 - **Tokens** en `src/styles.css`, en claro y oscuro. Los pasteles puros (`--p-*`, `--ave-*`, `--il-fondo-*`) nunca llevan texto. Donde hay texto se usan los tintes `--t-*` con texto `--texto`. Los acentos profundos (`--alerta`, `--ok`, `--precaucion`) van solo como texto, borde o botón de acción. `tests/paleta.test.js` calcula el contraste de cada par.
 - **Tipografías:** Plus Jakarta Sans en títulos y cifras (cifras tabulares); Atkinson Hyperlegible en el cuerpo.
 - **Íconos:** Lucide (SVG, ISC) en el sprite de `body.html`; la gallina es propia.
+- **Paisajes:** `src/ui/escenas.js` dibuja la cabecera según la altitud (costa < 500 m con mar, valle, sierra ≥ 2200 m con páramo), la hora y las genéticas de los lotes (pollitos si el lote tiene menos de 4 semanas). Nubes, olas y aves se mueven; se apagan en Ajustes, solas en teléfonos de 2 núcleos o 2 GB, y con movimiento reducido.
 - **Ilustraciones:**
   - Las piezas `p-*` viven una sola vez en el sprite de `src/body.html`. Se generan con `python3 tools/piezas_ilustracion.py src/body.html`.
   - `src/ui/ilustraciones.js` arma las 53 escenas: `Ilustracion(clave, { tamano: 'mini'|'media'|'grande' })`.

@@ -63,6 +63,11 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <div class="segmento" role="group" aria-label="Tema">${TEMAS.map(([id, t]) =>
       `<button type="button" class="segmento-btn" data-accion="aj-tema" data-tema="${id}" aria-pressed="${id === tema}">${t}</button>`).join('')}</div>
   </div>
+  <div class="aj-seccion"><h2>Animaciones del paisaje</h2>
+    <p class="aj-nota">Nubes, olas y aves que se mueven en los dibujos. Si tu teléfono va lento, apágalas.</p>
+    <div class="segmento" role="group" aria-label="Animaciones del paisaje">${[['si', 'Encendidas'], ['no', 'Apagadas']].map(([id, t]) =>
+      `<button type="button" class="segmento-btn" data-accion="aj-animar" data-valor="${id}" aria-pressed="${(id === 'si') === animacionesActivas()}">${t}</button>`).join('')}</div>
+  </div>
   <div class="aj-seccion"><h2>Respaldo de datos</h2>
     <p class="aj-nota">Guarda una copia de todos tus lotes y registros (en un archivo, o copiándola como texto), o recupérala en otro teléfono.</p>
     ${Boton({ texto: 'Exportar respaldo', icono: 'sig', variante: 'primario', accion: 'aj-exportar', clase: 'btn-ancho' })}
@@ -144,6 +149,13 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     aplicarTema(t);
     document.querySelectorAll('#view [data-accion=aj-tema]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === t)));
     try { App.estado.granja = await DB.guardar('granja', Object.assign({}, (await DB.obtener('granja', 'granja')) || App.estado.granja, { id: 'granja', tema: t })); } catch (e) { /* el tema ya quedó aplicado */ }
+  };
+
+  ACCIONES['aj-animar'] = el => {
+    const si = el.dataset.valor === 'si';
+    fijarAnimaciones(si);
+    document.querySelectorAll('#view [data-accion=aj-animar]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.valor === 'si') === si)));
+    App.toast(si ? 'Animaciones encendidas' : 'Animaciones apagadas');
   };
 
   const nombreArchivo = () => `appollo-respaldo-${hoyLocal()}.json`;

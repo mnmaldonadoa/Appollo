@@ -927,13 +927,16 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 /* ---------- Paisajes ilustrados (ui/escenas.js) ----------
    Colores por momento del día; el contenedor pinta su fondo con el cielo para que el texto encima tenga
    un fondo real (contraste >= 7:1 con --esc-texto). */
-.esc-manana { --esc-cielo: #CFE8F7; --esc-sol: #FCD34D; --esc-nube: #FFFFFF; --esc-lejos: #A9C7B5; --esc-nieve: #FFFFFF; --esc-loma: #86B98F;
+.esc-manana { --esc-mar: #7CC3E0; --esc-ola: #E8F6FC; --esc-arena: #F2DDB0; --esc-palma: #5E9C6A; --esc-paramo: #B8B27A; --esc-paramo-2: #C9C188; --esc-paja: #D9C77E;
+  --esc-cielo: #CFE8F7; --esc-sol: #FCD34D; --esc-nube: #FFFFFF; --esc-lejos: #A9C7B5; --esc-nieve: #FFFFFF; --esc-loma: #86B98F;
   --esc-pasto: #A6D184; --esc-camino: #EBD7B4; --esc-arbol: #5E9C6A; --esc-tronco: #9C6B45; --esc-cerca: #C9A27A;
   --esc-techo: #E0796F; --esc-pared: #FAF6EC; --esc-ventana: #CFE8F7; --esc-texto: #0F172A; }
-.esc-tarde { --esc-cielo: #FCE3C2; --esc-sol: #F59E0B; --esc-nube: #FFF7EC; --esc-lejos: #C9B79A; --esc-nieve: #FFF7EC; --esc-loma: #9DB77E;
+.esc-tarde { --esc-mar: #6FB0C9; --esc-ola: #FFF3E0; --esc-arena: #EFCF98; --esc-palma: #6E9A5A; --esc-paramo: #B9A56E; --esc-paramo-2: #CDB97C; --esc-paja: #E0C27A;
+  --esc-cielo: #FCE3C2; --esc-sol: #F59E0B; --esc-nube: #FFF7EC; --esc-lejos: #C9B79A; --esc-nieve: #FFF7EC; --esc-loma: #9DB77E;
   --esc-pasto: #BFD27F; --esc-camino: #EBCB9C; --esc-arbol: #6E9A5A; --esc-tronco: #8E5E3B; --esc-cerca: #B98A5E;
   --esc-techo: #D9674F; --esc-pared: #FFF4E2; --esc-ventana: #FCE3C2; --esc-texto: #0F172A; }
-.esc-noche { --esc-cielo: #22304F; --esc-sol: #F1F5F3; --esc-nube: #3A4A6B; --esc-lejos: #33465F; --esc-nieve: #CBD5E1; --esc-loma: #2F4F45;
+.esc-noche { --esc-mar: #1F4766; --esc-ola: #5B7FA0; --esc-arena: #6E6450; --esc-palma: #23443A; --esc-paramo: #4E4C36; --esc-paramo-2: #5A5840; --esc-paja: #6E6A48;
+  --esc-cielo: #22304F; --esc-sol: #F1F5F3; --esc-nube: #3A4A6B; --esc-lejos: #33465F; --esc-nieve: #CBD5E1; --esc-loma: #2F4F45;
   --esc-pasto: #3B5E45; --esc-camino: #6B5B45; --esc-arbol: #23443A; --esc-tronco: #5B4330; --esc-cerca: #5B4A3A;
   --esc-techo: #8E4A42; --esc-pared: #CBC3B4; --esc-ventana: #FCD34D; --esc-texto: #F1F5F3; }
 .paisaje { display: block; width: 100%; height: 100%; }
@@ -1012,3 +1015,15 @@ h2.ini-titulo-sec { margin-bottom: 8px; }
 .bv-escena { height: 300px; overflow: hidden; background: var(--esc-cielo); border-radius: 0 0 32px 32px;
   margin: 0 calc(-1 * max(var(--e4), env(safe-area-inset-right))) var(--e2) calc(-1 * max(var(--e4), env(safe-area-inset-left))); }
 .bienvenida h1 { font-size: 2.25rem; }
+
+/* ---------- Paisaje en movimiento (apagable en Ajustes; nada con movimiento reducido) ---------- */
+.pz-ave, .pz-pollito { transform-box: fill-box; transform-origin: 50% 100%; }
+:root:not([data-animar="no"]) .pz-nube { animation: pz-nube 36s ease-in-out infinite alternate; }
+:root:not([data-animar="no"]) .pz-ola { animation: pz-ola 3.2s linear infinite; }
+:root:not([data-animar="no"]) .pz-ola-2 { animation-duration: 4.4s; animation-direction: reverse; }
+:root:not([data-animar="no"]) .pz-ave { animation: pz-picotear 5s ease-in-out infinite; }
+:root:not([data-animar="no"]) .pz-pollito { animation: pz-saltito 1.8s ease-in-out infinite; }
+@keyframes pz-nube { from { transform: translateX(0); } to { transform: translateX(36px); } }
+@keyframes pz-ola { from { transform: translateX(0); } to { transform: translateX(-40px); } }
+@keyframes pz-picotear { 0%, 64%, 100% { transform: rotate(0); } 72% { transform: rotate(9deg); } 78% { transform: rotate(2deg); } 84% { transform: rotate(8deg); } 90% { transform: rotate(0); } }
+@keyframes pz-saltito { 0%, 60%, 100% { transform: translateY(0); } 75% { transform: translateY(-5px); } }

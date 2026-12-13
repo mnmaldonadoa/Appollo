@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<script>try{var t=localStorage.getItem('appollo.v2.tema');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem('appollo.v2.tema');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}var a='';try{a=localStorage.getItem('appollo.v2.animar')}catch(e){}if(a!=='si'&&a!=='no')a=((navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2)?'no':'si';document.documentElement.setAttribute('data-animar',a)</script>
 <style>
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
@@ -952,13 +952,16 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 /* ---------- Paisajes ilustrados (ui/escenas.js) ----------
    Colores por momento del día; el contenedor pinta su fondo con el cielo para que el texto encima tenga
    un fondo real (contraste >= 7:1 con --esc-texto). */
-.esc-manana { --esc-cielo: #CFE8F7; --esc-sol: #FCD34D; --esc-nube: #FFFFFF; --esc-lejos: #A9C7B5; --esc-nieve: #FFFFFF; --esc-loma: #86B98F;
+.esc-manana { --esc-mar: #7CC3E0; --esc-ola: #E8F6FC; --esc-arena: #F2DDB0; --esc-palma: #5E9C6A; --esc-paramo: #B8B27A; --esc-paramo-2: #C9C188; --esc-paja: #D9C77E;
+  --esc-cielo: #CFE8F7; --esc-sol: #FCD34D; --esc-nube: #FFFFFF; --esc-lejos: #A9C7B5; --esc-nieve: #FFFFFF; --esc-loma: #86B98F;
   --esc-pasto: #A6D184; --esc-camino: #EBD7B4; --esc-arbol: #5E9C6A; --esc-tronco: #9C6B45; --esc-cerca: #C9A27A;
   --esc-techo: #E0796F; --esc-pared: #FAF6EC; --esc-ventana: #CFE8F7; --esc-texto: #0F172A; }
-.esc-tarde { --esc-cielo: #FCE3C2; --esc-sol: #F59E0B; --esc-nube: #FFF7EC; --esc-lejos: #C9B79A; --esc-nieve: #FFF7EC; --esc-loma: #9DB77E;
+.esc-tarde { --esc-mar: #6FB0C9; --esc-ola: #FFF3E0; --esc-arena: #EFCF98; --esc-palma: #6E9A5A; --esc-paramo: #B9A56E; --esc-paramo-2: #CDB97C; --esc-paja: #E0C27A;
+  --esc-cielo: #FCE3C2; --esc-sol: #F59E0B; --esc-nube: #FFF7EC; --esc-lejos: #C9B79A; --esc-nieve: #FFF7EC; --esc-loma: #9DB77E;
   --esc-pasto: #BFD27F; --esc-camino: #EBCB9C; --esc-arbol: #6E9A5A; --esc-tronco: #8E5E3B; --esc-cerca: #B98A5E;
   --esc-techo: #D9674F; --esc-pared: #FFF4E2; --esc-ventana: #FCE3C2; --esc-texto: #0F172A; }
-.esc-noche { --esc-cielo: #22304F; --esc-sol: #F1F5F3; --esc-nube: #3A4A6B; --esc-lejos: #33465F; --esc-nieve: #CBD5E1; --esc-loma: #2F4F45;
+.esc-noche { --esc-mar: #1F4766; --esc-ola: #5B7FA0; --esc-arena: #6E6450; --esc-palma: #23443A; --esc-paramo: #4E4C36; --esc-paramo-2: #5A5840; --esc-paja: #6E6A48;
+  --esc-cielo: #22304F; --esc-sol: #F1F5F3; --esc-nube: #3A4A6B; --esc-lejos: #33465F; --esc-nieve: #CBD5E1; --esc-loma: #2F4F45;
   --esc-pasto: #3B5E45; --esc-camino: #6B5B45; --esc-arbol: #23443A; --esc-tronco: #5B4330; --esc-cerca: #5B4A3A;
   --esc-techo: #8E4A42; --esc-pared: #CBC3B4; --esc-ventana: #FCD34D; --esc-texto: #F1F5F3; }
 .paisaje { display: block; width: 100%; height: 100%; }
@@ -1037,6 +1040,18 @@ h2.ini-titulo-sec { margin-bottom: 8px; }
 .bv-escena { height: 300px; overflow: hidden; background: var(--esc-cielo); border-radius: 0 0 32px 32px;
   margin: 0 calc(-1 * max(var(--e4), env(safe-area-inset-right))) var(--e2) calc(-1 * max(var(--e4), env(safe-area-inset-left))); }
 .bienvenida h1 { font-size: 2.25rem; }
+
+/* ---------- Paisaje en movimiento (apagable en Ajustes; nada con movimiento reducido) ---------- */
+.pz-ave, .pz-pollito { transform-box: fill-box; transform-origin: 50% 100%; }
+:root:not([data-animar="no"]) .pz-nube { animation: pz-nube 36s ease-in-out infinite alternate; }
+:root:not([data-animar="no"]) .pz-ola { animation: pz-ola 3.2s linear infinite; }
+:root:not([data-animar="no"]) .pz-ola-2 { animation-duration: 4.4s; animation-direction: reverse; }
+:root:not([data-animar="no"]) .pz-ave { animation: pz-picotear 5s ease-in-out infinite; }
+:root:not([data-animar="no"]) .pz-pollito { animation: pz-saltito 1.8s ease-in-out infinite; }
+@keyframes pz-nube { from { transform: translateX(0); } to { transform: translateX(36px); } }
+@keyframes pz-ola { from { transform: translateX(0); } to { transform: translateX(-40px); } }
+@keyframes pz-picotear { 0%, 64%, 100% { transform: rotate(0); } 72% { transform: rotate(9deg); } 78% { transform: rotate(2deg); } 84% { transform: rotate(8deg); } 90% { transform: rotate(0); } }
+@keyframes pz-saltito { 0%, 60%, 100% { transform: translateY(0); } 75% { transform: translateY(-5px); } }
 
 </style>
 </head>
@@ -4832,11 +4847,14 @@ function tieneIlustracion(contexto, id) {
 </script>
 <script>
 /* Appollo · Paisajes de cabecera (estilo plano, sin contornos, dibujo propio).
-   Paisaje({ tipo, momento, genetica }) -> '<svg …>' ancho (400×220) que llena su caja (slice, anclado abajo).
-   Capas: cielo, sol o luna, nubes, cordillera con volcán nevado, lomas, potrero, camino, cerca, árboles,
-   el galpón o la casa y las aves (piezas del sprite y _ave de ilustraciones.js, con su color por genética).
-   Los colores salen de variables --esc-* que pone la clase .esc-<momento> (styles.css): sin ids, sin texto.
-   tipo: 'postura' | 'carne' | 'traspatio'. momento: 'manana' | 'tarde' | 'noche' (por omisión, según la hora). */
+   Paisaje({ tipo, momento, genetica, geneticas, altitud, edadDias }) -> '<svg …>' ancho (400×220) que llena su caja.
+   El paisaje sigue a la granja:
+   - altitud (m): costa (< 500, con mar y palmeras), valle (500–2199, lomas y árboles) o sierra (>= 2200, cordillera
+     nevada, páramo y pajonal). Sin altitud, valle.
+   - aves: las genéticas de los lotes que se ven (hasta 3 distintas), con su color; lote joven (< 4 semanas) = pollitos.
+   - tipo: galpón (postura, carne) o casa (traspatio). momento: cielo de mañana, tarde o noche (por omisión, la hora).
+   Las piezas que se mueven llevan clases pz-* (nubes, olas, aves, pollitos); styles.css las anima solo si
+   <html data-animar> no es "no" y el sistema no pide movimiento reducido. Colores por variables --esc-*. Sin ids. */
 
 function momentoDelDia(fecha) {
   const h = (fecha && typeof fecha.getHours === 'function' ? fecha : new Date()).getHours();
@@ -4852,12 +4870,39 @@ function tipoEscena(genetica) {
   return 'postura';
 }
 
-function Paisaje({ tipo = 'postura', momento, genetica = null, clase = '' } = {}) {
+/* Zona por altitud en metros: 'costa' | 'valle' | 'sierra'. Sin dato válido: 'valle'. */
+function zonaPorAltitud(altitud) {
+  const a = altitud === null || altitud === undefined || altitud === '' ? NaN : Number(altitud);
+  if (!Number.isFinite(a)) return 'valle';
+  return a < 500 ? 'costa' : a < 2200 ? 'valle' : 'sierra';
+}
+
+/* Animaciones del paisaje: preferencia guardada ('si' | 'no'); sin preferencia, se apagan en teléfonos modestos
+   (2 núcleos o menos, o 2 GB de memoria o menos). */
+const K_ANIMAR = 'appollo.v2.animar';
+function animacionesActivas() {
+  try { const v = localStorage.getItem(K_ANIMAR); if (v === 'si' || v === 'no') return v === 'si'; } catch (e) { /* sin almacenamiento */ }
+  const nav = typeof navigator !== 'undefined' ? navigator : {};
+  return !((nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) || (nav.deviceMemory && nav.deviceMemory <= 2));
+}
+function fijarAnimaciones(si) {
+  try { localStorage.setItem(K_ANIMAR, si ? 'si' : 'no'); } catch (e) { /* queda solo en esta sesión */ }
+  if (typeof document !== 'undefined') document.documentElement.setAttribute('data-animar', si ? 'si' : 'no');
+}
+
+function Paisaje({ tipo = 'postura', momento, genetica = null, geneticas = null, altitud = null, edadDias = null, clase = '' } = {}) {
   const m = ['manana', 'tarde', 'noche'].includes(momento) ? momento : momentoDelDia();
   const t = ['postura', 'carne', 'traspatio'].includes(tipo) ? tipo : 'postura';
+  const zona = zonaPorAltitud(altitud);
   const f = v => `style="fill:var(--esc-${v})"`;
-  const nube = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" ${f('nube')}><circle cx="0" cy="8" r="10"/><circle cx="14" cy="2" r="13"/><circle cx="30" cy="8" r="10"/><rect x="0" y="8" width="30" height="10" rx="5"/></g>`;
+  const mov = (cls, html, retraso) => `<g class="${cls}"${retraso ? ` style="animation-delay:${retraso}s"` : ''}>${html}</g>`;
+  const nube = (x, y, s, r) => mov('pz-nube', `<g transform="translate(${x} ${y}) scale(${s})" ${f('nube')}><circle cx="0" cy="8" r="10"/><circle cx="14" cy="2" r="13"/><circle cx="30" cy="8" r="10"/><rect x="0" y="8" width="30" height="10" rx="5"/></g>`, r);
   const arbol = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="0" width="6" height="18" rx="3" ${f('tronco')}/><circle cx="0" cy="-8" r="16" ${f('arbol')}/><circle cx="-10" cy="2" r="10" ${f('arbol')}/><circle cx="10" cy="2" r="10" ${f('arbol')}/></g>`;
+  const palma = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2 24 Q2 2 -4 -22 L2 -22 Q8 2 4 24Z" ${f('tronco')}/>`
+    + ['M0 -22 Q-22 -34 -34 -18 Q-18 -26 0 -20Z', 'M0 -22 Q22 -34 34 -18 Q18 -26 0 -20Z', 'M0 -22 Q-10 -42 -26 -40 Q-10 -34 0 -21Z', 'M0 -22 Q10 -42 26 -40 Q10 -34 0 -21Z']
+      .map(d => `<path d="${d}" ${f('palma')}/>`).join('') + `</g>`;
+  const eucalipto = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2.5" y="-6" width="5" height="26" rx="2.5" ${f('tronco')}/><ellipse cx="0" cy="-22" rx="9" ry="22" ${f('arbol')}/></g>`;
+  const paja = (x, y) => `<path d="M${x - 8} ${y} Q${x - 6} ${y - 10} ${x - 9} ${y - 16} Q${x - 2} ${y - 8} ${x} ${y - 18} Q${x + 2} ${y - 8} ${x + 9} ${y - 16} Q${x + 6} ${y - 10} ${x + 8} ${y}Z" ${f('paja')}/>`;
   const cerca = (x0, x1, y) => {
     let p = '';
     for (let x = x0; x <= x1; x += 18) p += `<rect x="${x}" y="${y - 14}" width="4" height="16" rx="2"/>`;
@@ -4867,34 +4912,59 @@ function Paisaje({ tipo = 'postura', momento, genetica = null, clase = '' } = {}
   const astro = m === 'noche'
     ? `<circle cx="330" cy="46" r="18" ${f('sol')}/><circle cx="338" cy="40" r="15" ${f('cielo')}/>`
     : `<circle cx="${m === 'tarde' ? 350 : 322}" cy="${m === 'tarde' ? 70 : 44}" r="22" ${f('sol')}/>`;
+  const olaD = y => 'M-40 ' + y + ' q10 -5 20 0' + ' t20 0'.repeat(23);
 
-  // Aves: estilo por genética (si se conoce) o el de cada tipo. Usa _ave() de ilustraciones.js.
-  const est = typeof ESTILO_GENETICA !== 'undefined' ? (ESTILO_GENETICA[genetica] || null) : null;
-  const def = { postura: 'hyline-brown', carne: 'cobb500', traspatio: 'criolla' }[t];
-  const ave = (x, y, s, otra) => (typeof _ave === 'function' ? _ave(otra ? ESTILO_GENETICA[otra] : (est || ESTILO_GENETICA[def]), x, y, s) : '');
-  const pieza = (id, x, y, s) => (typeof _pieza === 'function' ? _pieza(id, x, y, s) : '');
-
-  let granja;
-  if (t === 'carne') {
-    granja = pieza('p-galpon', 300, 132, 0.62) + pieza('p-galpon', 236, 140, 0.44)
-      + ave(110, 170, 0.3) + ave(152, 178, 0.26) + ave(70, 180, 0.24);
-  } else if (t === 'traspatio') {
-    granja = `<g transform="translate(262 112)"><path d="M-6 30 L38 0 L82 30Z" ${f('techo')}/><rect x="4" y="28" width="68" height="44" rx="4" ${f('pared')}/><rect x="30" y="44" width="18" height="28" rx="3" ${f('tronco')}/><rect x="12" y="38" width="12" height="11" rx="2" ${f('ventana')}/><rect x="54" y="38" width="12" height="11" rx="2" ${f('ventana')}/></g>`
-      + ave(118, 170, 0.3) + ave(176, 178, 0.24, 'rhode-island') + pieza('p-pollito', 150, 186, 0.12) + pieza('p-pollito', 90, 188, 0.11);
+  /* Relieve según la zona: fondo (cordillera o mar), lomas y vegetación. */
+  let fondo, lomas, plantas;
+  if (zona === 'costa') {
+    fondo = `<rect x="0" y="118" width="400" height="102" ${f('mar')}/>`
+      + mov('pz-ola', `<path d="${olaD(132)}" fill="none" style="stroke:var(--esc-ola)" stroke-width="3" stroke-linecap="round"/>`)
+      + mov('pz-ola pz-ola-2', `<path d="${olaD(146)}" fill="none" style="stroke:var(--esc-ola)" stroke-width="3" stroke-linecap="round"/>`);
+    lomas = `<path d="M0 158 Q100 146 200 156 T400 150 V220 H0Z" ${f('arena')}/>`;
+    plantas = palma(36, 142, 1) + palma(372, 136, 0.9);
+  } else if (zona === 'sierra') {
+    fondo = `<path d="M0 128 L40 92 L84 116 L150 46 L214 112 L262 40 L326 110 L368 84 L400 104 V220 H0Z" ${f('lejos')}/>`
+      + `<path d="M136 62 L150 46 L164 62 L156 68 L150 60 L143 68Z" ${f('nieve')}/><path d="M246 58 L262 40 L278 58 L270 64 L262 56 L254 64Z" ${f('nieve')}/>`;
+    lomas = `<path d="M0 148 Q90 120 180 140 T400 132 V220 H0Z" ${f('paramo')}/>`;
+    plantas = eucalipto(30, 140, 1) + eucalipto(48, 146, 0.8) + eucalipto(378, 134, 0.9) + paja(210, 160) + paja(360, 158) + paja(120, 154);
   } else {
-    granja = pieza('p-galpon', 292, 128, 0.7)
-      + ave(112, 170, 0.3) + ave(162, 178, 0.26, 'lohmann-lsl') + pieza('p-nido', 212, 186, 0.22);
+    fondo = `<path d="M0 132 L52 96 L96 120 L150 84 L196 118 L262 54 L330 118 L366 98 L400 112 V220 H0Z" ${f('lejos')}/>`
+      + `<path d="M248 70 L262 54 L276 70 L268 75 L262 68 L255 75Z" ${f('nieve')}/>`;
+    lomas = `<path d="M0 150 Q90 118 180 142 T400 134 V220 H0Z" ${f('loma')}/>`;
+    plantas = arbol(34, 146, 1) + arbol(372, 138, 0.9);
   }
 
-  return `<svg class="paisaje${clase ? ' ' + esc(clase) : ''}" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">`
-    + `<rect width="400" height="220" ${f('cielo')}/>${estrellas}${astro}${nube(40, 40, 1)}${nube(196, 58, 0.8)}`
-    + `<path d="M0 132 L52 96 L96 120 L150 84 L196 118 L262 54 L330 118 L366 98 L400 112 V220 H0Z" ${f('lejos')}/>`
-    + `<path d="M248 70 L262 54 L276 70 L268 75 L262 68 L255 75Z" ${f('nieve')}/>`
-    + `<path d="M0 150 Q90 118 180 142 T400 134 V220 H0Z" ${f('loma')}/>`
-    + arbol(34, 146, 1) + arbol(372, 138, 0.9)
-    + `<path d="M0 176 Q120 156 240 170 T400 162 V220 H0Z" ${f('pasto')}/>`
+  /* Aves: las genéticas que se manejan (hasta 3), cada una con su color. Lote joven: pollitos. */
+  const EST = typeof ESTILO_GENETICA !== 'undefined' ? ESTILO_GENETICA : {};
+  const def = { postura: 'hyline-brown', carne: 'cobb500', traspatio: 'criolla' }[t];
+  const lista = (Array.isArray(geneticas) && geneticas.length ? geneticas : [genetica || def]).filter((g, i, a) => g && a.indexOf(g) === i).slice(0, 3);
+  const estilo = g => EST[g] || EST[def];
+  const ave = (g, x, y, s, r) => (typeof _ave === 'function' ? mov('pz-ave', _ave(estilo(g), x, y, s), r) : '');
+  const pieza = (id, x, y, s) => (typeof _pieza === 'function' ? _pieza(id, x, y, s) : '');
+  const pollitos = edadDias !== null && edadDias !== undefined && Number(edadDias) < 28;
+  const puestos = [[112, 170, 0.3], [162, 178, 0.26], [70, 180, 0.24]];
+  let aves;
+  if (pollitos) {
+    aves = [[96, 184], [124, 188], [150, 182], [176, 190]].map(([x, y], i) => mov('pz-pollito', pieza('p-pollito', x, y, 0.13), i * 0.35)).join('');
+  } else {
+    const quien = lista.length ? (lista.length === 1 ? [lista[0], lista[0], lista[0]] : lista.concat(lista).slice(0, 3)) : [def, def, def];
+    aves = puestos.map(([x, y, s], i) => ave(quien[i], x, y, s, i * 0.6)).join('');
+  }
+
+  let granja;
+  const ventana = zona === 'costa' ? 'mar' : 'ventana';
+  if (t === 'carne') granja = pieza('p-galpon', 300, 132, 0.62) + pieza('p-galpon', 236, 140, 0.44);
+  else if (t === 'traspatio') {
+    granja = `<g transform="translate(262 112)"><path d="M-6 30 L38 0 L82 30Z" ${f('techo')}/><rect x="4" y="28" width="68" height="44" rx="4" ${f('pared')}/><rect x="30" y="44" width="18" height="28" rx="3" ${f('tronco')}/><rect x="12" y="38" width="12" height="11" rx="2" ${f(ventana)}/><rect x="54" y="38" width="12" height="11" rx="2" ${f(ventana)}/></g>`;
+  } else granja = pieza('p-galpon', 292, 128, 0.7);
+  const nido = !pollitos && t !== 'carne' ? pieza('p-nido', 212, 186, 0.22) : '';
+
+  return `<svg class="paisaje paisaje-${zona}${clase ? ' ' + esc(clase) : ''}" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" data-zona="${zona}">`
+    + `<rect width="400" height="220" ${f('cielo')}/>${estrellas}${astro}${nube(40, 40, 1)}${nube(196, 58, 0.8, -6)}`
+    + fondo + lomas + plantas
+    + `<path d="M0 176 Q120 156 240 170 T400 162 V220 H0Z" ${f(zona === 'costa' ? 'arena' : zona === 'sierra' ? 'paramo-2' : 'pasto')}/>`
     + `<path d="M150 220 Q184 192 234 178 Q252 173 264 170 L276 172 Q252 184 228 198 Q210 210 206 220Z" ${f('camino')}/>`
-    + cerca(8, 134, 170) + granja + `</svg>`;
+    + cerca(8, 134, 170) + granja + nido + aves + `</svg>`;
 }
 
 </script>
@@ -5183,6 +5253,11 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <div class="segmento" role="group" aria-label="Tema">${TEMAS.map(([id, t]) =>
       `<button type="button" class="segmento-btn" data-accion="aj-tema" data-tema="${id}" aria-pressed="${id === tema}">${t}</button>`).join('')}</div>
   </div>
+  <div class="aj-seccion"><h2>Animaciones del paisaje</h2>
+    <p class="aj-nota">Nubes, olas y aves que se mueven en los dibujos. Si tu teléfono va lento, apágalas.</p>
+    <div class="segmento" role="group" aria-label="Animaciones del paisaje">${[['si', 'Encendidas'], ['no', 'Apagadas']].map(([id, t]) =>
+      `<button type="button" class="segmento-btn" data-accion="aj-animar" data-valor="${id}" aria-pressed="${(id === 'si') === animacionesActivas()}">${t}</button>`).join('')}</div>
+  </div>
   <div class="aj-seccion"><h2>Respaldo de datos</h2>
     <p class="aj-nota">Guarda una copia de todos tus lotes y registros (en un archivo, o copiándola como texto), o recupérala en otro teléfono.</p>
     ${Boton({ texto: 'Exportar respaldo', icono: 'sig', variante: 'primario', accion: 'aj-exportar', clase: 'btn-ancho' })}
@@ -5264,6 +5339,13 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     aplicarTema(t);
     document.querySelectorAll('#view [data-accion=aj-tema]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === t)));
     try { App.estado.granja = await DB.guardar('granja', Object.assign({}, (await DB.obtener('granja', 'granja')) || App.estado.granja, { id: 'granja', tema: t })); } catch (e) { /* el tema ya quedó aplicado */ }
+  };
+
+  ACCIONES['aj-animar'] = el => {
+    const si = el.dataset.valor === 'si';
+    fijarAnimaciones(si);
+    document.querySelectorAll('#view [data-accion=aj-animar]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.valor === 'si') === si)));
+    App.toast(si ? 'Animaciones encendidas' : 'Animaciones apagadas');
   };
 
   const nombreArchivo = () => `appollo-respaldo-${hoyLocal()}.json`;
@@ -5654,7 +5736,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const avance = cicloDias > 0 && semana !== null ? Math.max(0, Math.min(100, Math.round(100 * res.edad / cicloDias))) : null;
     const momento = momentoDelDia();
     return `<section class="pantalla detalle-lote">
-  <div class="dl-escena esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica })}
+  <div class="dl-escena esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica, altitud: l.altitud !== null && l.altitud !== undefined && l.altitud !== '' ? l.altitud : alt, edadDias: activo ? res.edad : null })}
     ${Boton({ texto: 'Lotes', icono: 'atras', variante: 'secundario', accion: 'ir', datos: { ruta: '#/lotes' }, clase: 'dl-volver' })}</div>
   <header class="dl-cab dl-tarjeta">
     <p class="eyebrow">${activo ? 'Lote activo' : 'Lote cerrado' + (l.fechaCierre ? ' el ' + esc(fechaTxt(l.fechaCierre)) : '')}</p>
@@ -6005,7 +6087,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   </article></div>`;
     /* Cabecera ilustrada: paisaje propio según el tipo de lote y la hora; saludo y campana de avisos encima. */
     const momento = momentoDelDia(), base = uno ? uno.l : activos[0];
-    const escena = `<header class="ini-escena esc-${momento}" data-t="escena">${Paisaje({ tipo: tipoEscena(base && base.genetica), momento, genetica: uno ? uno.l.genetica : null })}
+    const altDe = l => (l && l.altitud !== null && l.altitud !== undefined && l.altitud !== '' ? l.altitud : alt); // la del lote, o la de la granja
+    const escena = `<header class="ini-escena esc-${momento}" data-t="escena">${Paisaje({ tipo: tipoEscena(base && base.genetica), momento, geneticas: (uno ? [uno.l] : activos).map(l => l.genetica), altitud: altDe(base), edadDias: uno ? uno.res.edad : null })}
     <div class="ini-escena-barra"><span class="ini-avatar">${Ilustracion(ilustracionDe('genetica', uno ? uno.l.genetica : null), { tamano: 'mini' })}</span>
       <div class="ini-hola"><p>${{ manana: 'Buenos días', tarde: 'Buenas tardes', noche: 'Buenas noches' }[momento]}</p><h1>${esc(g.nombre || 'Inicio')}</h1></div>
       <a class="ini-campana" href="#/alertas" aria-label="${alertas.length ? formatoNumero(alertas.length) + (alertas.length === 1 ? ' aviso' : ' avisos') : 'Avisos'}">${icono('campana')}${alertas.length ? `<span class="ini-campana-n num" aria-hidden="true">${formatoNumero(alertas.length)}</span>` : ''}</a></div></header>`;
@@ -6018,7 +6101,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     /* Tus lotes: tarjetas ilustradas que se deslizan; cada una lleva a su lote. */
     const carrusel = activos.length ? `<div class="ini-celda ini-ancha" data-t="lotes-carrusel"><h2 class="ini-titulo-sec">Tus lotes</h2><div class="ini-lotes">${activos.map(l => {
       const m = d.todas.find(x => x.l.id === l.id), e = m && m.res.estado;
-      return `<a class="ini-lote" href="#/lote/${esc(encodeURIComponent(l.id))}"><span class="ini-lote-esc esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica })}${e ? `<span class="chip chip-${e} ini-lote-chip"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[e]}</span>` : ''}</span>
+      return `<a class="ini-lote" href="#/lote/${esc(encodeURIComponent(l.id))}"><span class="ini-lote-esc esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica, altitud: altDe(l), edadDias: m ? m.res.edad : null })}${e ? `<span class="chip chip-${e} ini-lote-chip"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[e]}</span>` : ''}</span>
         <span class="ini-lote-texto"><b>${esc(l.nombre || 'Lote')}</b><span>${m ? esc(textoEdad(m.res.edad).split(' · ')[0]) + ' · ' + formatoNumero(m.res.vivas || 0) + ' aves' : ''}</span></span></a>`;
     }).join('')}</div></div>` : '';
     return `<section class="pantalla inicio">

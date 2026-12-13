@@ -154,7 +154,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   </article></div>`;
     /* Cabecera ilustrada: paisaje propio según el tipo de lote y la hora; saludo y campana de avisos encima. */
     const momento = momentoDelDia(), base = uno ? uno.l : activos[0];
-    const escena = `<header class="ini-escena esc-${momento}" data-t="escena">${Paisaje({ tipo: tipoEscena(base && base.genetica), momento, genetica: uno ? uno.l.genetica : null })}
+    const altDe = l => (l && l.altitud !== null && l.altitud !== undefined && l.altitud !== '' ? l.altitud : alt); // la del lote, o la de la granja
+    const escena = `<header class="ini-escena esc-${momento}" data-t="escena">${Paisaje({ tipo: tipoEscena(base && base.genetica), momento, geneticas: (uno ? [uno.l] : activos).map(l => l.genetica), altitud: altDe(base), edadDias: uno ? uno.res.edad : null })}
     <div class="ini-escena-barra"><span class="ini-avatar">${Ilustracion(ilustracionDe('genetica', uno ? uno.l.genetica : null), { tamano: 'mini' })}</span>
       <div class="ini-hola"><p>${{ manana: 'Buenos días', tarde: 'Buenas tardes', noche: 'Buenas noches' }[momento]}</p><h1>${esc(g.nombre || 'Inicio')}</h1></div>
       <a class="ini-campana" href="#/alertas" aria-label="${alertas.length ? formatoNumero(alertas.length) + (alertas.length === 1 ? ' aviso' : ' avisos') : 'Avisos'}">${icono('campana')}${alertas.length ? `<span class="ini-campana-n num" aria-hidden="true">${formatoNumero(alertas.length)}</span>` : ''}</a></div></header>`;
@@ -167,7 +168,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     /* Tus lotes: tarjetas ilustradas que se deslizan; cada una lleva a su lote. */
     const carrusel = activos.length ? `<div class="ini-celda ini-ancha" data-t="lotes-carrusel"><h2 class="ini-titulo-sec">Tus lotes</h2><div class="ini-lotes">${activos.map(l => {
       const m = d.todas.find(x => x.l.id === l.id), e = m && m.res.estado;
-      return `<a class="ini-lote" href="#/lote/${esc(encodeURIComponent(l.id))}"><span class="ini-lote-esc esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica })}${e ? `<span class="chip chip-${e} ini-lote-chip"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[e]}</span>` : ''}</span>
+      return `<a class="ini-lote" href="#/lote/${esc(encodeURIComponent(l.id))}"><span class="ini-lote-esc esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica, altitud: altDe(l), edadDias: m ? m.res.edad : null })}${e ? `<span class="chip chip-${e} ini-lote-chip"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[e]}</span>` : ''}</span>
         <span class="ini-lote-texto"><b>${esc(l.nombre || 'Lote')}</b><span>${m ? esc(textoEdad(m.res.edad).split(' · ')[0]) + ' · ' + formatoNumero(m.res.vivas || 0) + ' aves' : ''}</span></span></a>`;
     }).join('')}</div></div>` : '';
     return `<section class="pantalla inicio">

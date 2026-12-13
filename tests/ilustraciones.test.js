@@ -139,10 +139,31 @@ for (const [f, e] of Object.entries(VACIOS)) assert.ok(src('vistas/' + f).includ
 // Paisajes de cabecera (ui/escenas.js): 3 tipos × 3 momentos, decorativos, sin ids, sin NaN, con aves y galpón o casa
 for (const tipo of ['postura', 'carne', 'traspatio']) for (const momento of ['manana', 'tarde', 'noche']) {
   const sv = c.Paisaje({ tipo, momento, genetica: 'hyline-brown' });
-  assert.ok(sv.startsWith('<svg class="paisaje"') && sv.includes('aria-hidden="true"'), 'paisaje decorativo ' + tipo);
+  assert.ok(sv.startsWith('<svg class="paisaje ') && sv.includes('aria-hidden="true"'), 'paisaje decorativo ' + tipo);
   assert.ok(!/NaN|undefined|\sid=/.test(sv), 'paisaje sin NaN ni ids: ' + tipo + ' ' + momento);
   assert.ok(sv.includes('--il-c1') && sv.includes('var(--esc-cielo)'), 'paisaje con aves y cielo: ' + tipo);
   assert.ok(tipo === 'traspatio' ? sv.includes('var(--esc-techo)') : sv.includes('#p-galpon'), 'galpón o casa: ' + tipo);
+}
+// El paisaje sigue a la granja: altitud, genéticas que se manejan y edad del lote
+assert.deepStrictEqual([null, '', 'x', 0, 499, 500, 2199, 2200, 3400].map(c.zonaPorAltitud), ['valle', 'valle', 'valle', 'costa', 'costa', 'valle', 'valle', 'sierra', 'sierra']);
+{
+  const costa = c.Paisaje({ altitud: 0 }), sierra = c.Paisaje({ altitud: 3000 }), valle = c.Paisaje({ altitud: 1500 });
+  assert.ok(costa.includes('data-zona="costa"') && costa.includes('var(--esc-mar)') && costa.includes('pz-ola') && !costa.includes('var(--esc-nieve)'), 'costa: mar con olas, sin nieve');
+  assert.ok(sierra.includes('data-zona="sierra"') && sierra.includes('var(--esc-paramo)') && sierra.includes('var(--esc-nieve)') && !sierra.includes('var(--esc-mar)'), 'sierra: páramo y nieve');
+  assert.ok(valle.includes('data-zona="valle"') && valle.includes('var(--esc-loma)'), 'valle: lomas');
+  const mezcla = c.Paisaje({ geneticas: ['lohmann-lsl', 'rhode-island'] });
+  assert.ok(mezcla.includes('--il-c1:var(--ave-hueso)') && mezcla.includes('--il-c1:var(--ave-caoba)'), 'aves con el color de cada genética que se maneja');
+  assert.strictEqual((c.Paisaje({ geneticas: ['a', 'b', 'c', 'd'] }).match(/class="pz-ave"/g) || []).length, 3, 'como mucho 3 aves');
+  const joven = c.Paisaje({ genetica: 'cobb500', tipo: 'carne', edadDias: 10 });
+  assert.ok(joven.includes('pz-pollito') && !joven.includes('pz-ave'), 'lote de menos de 4 semanas: pollitos');
+  assert.ok(c.Paisaje({ edadDias: 40 }).includes('pz-ave'), 'lote mayor: aves adultas');
+}
+// Animaciones: interruptor en Ajustes, arranque en build.py y CSS que respeta data-animar="no"
+assert.ok(src('vistas/ajustes.js').includes("data-accion=\"aj-animar\"") && src('vistas/ajustes.js').includes('fijarAnimaciones(si)'), 'Ajustes: interruptor de animaciones');
+{
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');
+  for (const k of ['pz-nube', 'pz-ola', 'pz-ave', 'pz-pollito']) assert.ok(css.includes(':root:not([data-animar="no"]) .' + k + ' {'), 'animación apagable: ' + k);
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8').includes("setAttribute('data-animar',a)"), 'build.py fija data-animar antes del primer dibujo');
 }
 assert.strictEqual(c.tipoEscena('cobb500'), 'carne'); assert.strictEqual(c.tipoEscena('criolla'), 'traspatio');
 assert.strictEqual(c.tipoEscena('hyline-brown'), 'postura'); assert.strictEqual(c.tipoEscena('no-existe'), 'postura');
@@ -156,7 +177,7 @@ for (const f of ['inicio.js', 'detalleLote.js', 'bienvenida.js']) assert.ok(src(
   for (const m of ['manana', 'tarde', 'noche']) {
     const b = css.slice(css.indexOf('.esc-' + m + ' {')); const blq = b.slice(0, b.indexOf('}'));
     const tok = k => (blq.match(new RegExp('--esc-' + k + ':\\s*(#[0-9A-Fa-f]{6})')) || [])[1];
-    for (const k of ['cielo', 'sol', 'nube', 'lejos', 'nieve', 'loma', 'pasto', 'camino', 'arbol', 'tronco', 'cerca', 'techo', 'pared', 'ventana', 'texto']) assert.ok(tok(k), `.esc-${m} define --esc-${k}`);
+    for (const k of ['cielo', 'sol', 'nube', 'lejos', 'nieve', 'loma', 'pasto', 'camino', 'arbol', 'tronco', 'cerca', 'techo', 'pared', 'ventana', 'texto', 'mar', 'ola', 'arena', 'palma', 'paramo', 'paramo-2', 'paja']) assert.ok(tok(k), `.esc-${m} define --esc-${k}`);
     const [x, y] = [lum(tok('texto')), lum(tok('cielo'))];
     assert.ok((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) >= 7, 'texto sobre el cielo >= 7:1 (' + m + ')');
   }
@@ -190,7 +211,7 @@ for (const k of ["ilustracionDe('registro', r.tipo)", 'reg-huevos', 'reg-sanidad
 for (const k of ["icono: 'huevo'", "icono: 'balanza'", "icono: 'gallina'", "icono: 'pulso'", "icono: 'saco'"]) assert.ok(src('vistas/inicio.js').includes(k), 'Inicio, tarjeta de datos con ícono: ' + k);
 assert.ok(c.Tarjeta({ titulo: 'x', icono: 'huevo', ilustracion: 'reg-huevos' }).includes('tarjeta-icono'), 'Tarjeta con ícono e ilustración: manda el ícono');
 assert.ok(src('vistas/lotes.js').includes("ilustracionDe('genetica'"), 'Lotes: ave por lote');
-assert.ok(src('vistas/detalleLote.js').includes('Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica })') && src('vistas/detalleLote.js').includes("ilustracionDe('registro'"), 'Detalle: paisaje con las aves de su genética e historial');
+assert.ok(src('vistas/detalleLote.js').includes('Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica, altitud:') && src('vistas/detalleLote.js').includes("ilustracionDe('registro'"), 'Detalle: paisaje con las aves de su genética e historial');
 
 // Hoja Registrar y avisos
 assert.ok(src('vistas/registrar.js').includes("ilustracionDe('registro', t.id)"), 'Registrar: mini por tipo');
