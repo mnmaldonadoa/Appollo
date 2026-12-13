@@ -365,10 +365,11 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
     const btn = $h('.reg-guardar');
     if (btn) { btn.classList.add('guardado'); btn.setAttribute('aria-label', 'Guardado'); palomita(btn); }
     vibrar(30);
-    const capa = App.hojaAbierta();
+    const capa = App.hojaAbierta(), tipoGuardado = st.tipo;
     const fin = () => {
       if (App.hojaAbierta() === capa) { st = null; App.cerrarHoja(); }
       App.refrescar(); App.toast('Guardado', { deshacer });
+      if (typeof Celebrar !== 'undefined') Celebrar.revisar(tipoGuardado, l);
     };
     if (reducirMovimiento()) fin(); else setTimeout(fin, 700);
   }

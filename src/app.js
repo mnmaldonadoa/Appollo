@@ -76,6 +76,8 @@ const App = (function () {
     // Nuevo lote y bienvenida van sin barra de abajo: tapaba los botones y distraía a mitad de los pasos.
     document.body.classList.toggle('sin-nav', r.nombre === 'nuevoLote' || r.nombre === 'bienvenida');
     let html, montar = null;
+    // Si la vista tarda (teléfono lento, muchos registros), siluetas grises en lugar de la pantalla anterior.
+    const espera = setTimeout(() => { if (mio === turno && typeof Esqueleto === 'function') vista.innerHTML = `<div class="cargando-vista">${Esqueleto(3)}</div>`; }, 250);
     try {
       const fn = VISTAS[r.nombre];
       html = typeof fn === 'function' ? await fn(r.params) : pendiente(r.nombre.charAt(0).toUpperCase() + r.nombre.slice(1));
@@ -86,8 +88,13 @@ const App = (function () {
       console.warn('Error de vista', r.nombre, e);
       html = fallo();
     }
+    clearTimeout(espera);
     if (mio !== turno) return; // llegó otra navegación mientras esperábamos
-    vista.innerHTML = `<div class="vista-raiz${animar && !reducirMovimiento() ? ' pantalla-entra' : ''}">${html}</div>`;
+    // Dirección: más adentro (lote, inventario, pasos siguientes) entra desde la derecha; volver, desde la izquierda;
+    // entre pestañas de la barra, un fundido. Sin movimiento si el interruptor o el teléfono lo piden.
+    const nv = nivel(r), dir = nivelPrevio === null || nv === nivelPrevio ? 'pantalla-funde' : nv > nivelPrevio ? 'pantalla-entra' : 'pantalla-vuelve';
+    nivelPrevio = nv;
+    vista.innerHTML = `<div class="vista-raiz${animar && !reducirMovimiento() ? ' ' + dir : ''}">${html}</div>`;
     if (montar) {
       try { await montar(vista.firstElementChild, r.params); } catch (e) {
         if (mio !== turno) return;
@@ -99,6 +106,15 @@ const App = (function () {
       window.scrollTo(0, 0);
       try { vista.focus({ preventScroll: true }); } catch (e) { /* sin foco */ }
     }
+  }
+
+  const PESTANAS = ['inicio', 'bienvenida', 'lotes', 'alertas', 'mas'];
+  const PASOS_PLAN = ['genetica', 'lote', 'manejo', 'proyeccion'];
+  let nivelPrevio = null;
+  function nivel(r) {
+    if (PESTANAS.includes(r.nombre)) return 0;
+    if (r.nombre === 'planificar') return 1 + Math.max(0, PASOS_PLAN.indexOf(r.params.paso)) / 10;
+    return 1;
   }
 
   function marcarNav(clave) {
