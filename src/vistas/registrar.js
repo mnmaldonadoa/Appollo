@@ -252,14 +252,7 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
     return {};
   }
 
-  function sumarDatos(a, b) {
-    const n = k => Number(a && a[k]) || 0, m = k => Number(b && b[k]) || 0;
-    if (st.tipo === 'alimento') return { kg: redondear(n('kg') + m('kg'), 3) }; // la unidad de entrada ya no aplica a la suma
-    if (st.tipo === 'huevos') return { cantidad: n('cantidad') + m('cantidad'), rotos: n('rotos') + m('rotos') };
-    const d = { cantidad: n('cantidad') + m('cantidad') }, causa = (b && b.causa) || (a && a.causa);
-    if (causa) d.causa = causa;
-    return d;
-  }
+  const sumarDatos = (a, b) => RegistroDia.sumar(st.tipo, a, b);
 
   function preguntar(existente) {
     st.existente = existente;
@@ -281,35 +274,10 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
     if (b) try { b.focus({ preventScroll: true }); } catch (e) { /* sin foco */ }
   }
 
-  /* Aplica kg al inventario vinculado; devuelve los kg realmente aplicados (0 si no hay ítem o falla). */
-  async function inventario(kg) {
-    if (!(Number.isFinite(kg) && kg !== 0)) return 0;
-    if (typeof Inventario !== 'undefined' && Inventario && typeof Inventario.descontarAlimento === 'function') {
-      try { const r = await Inventario.descontarAlimento(kg); return Number(r && r.aplicadoKg) || 0; } catch (e) { /* el registro vale aunque falle el inventario */ }
-    }
-    return 0;
-  }
-  const descontado = r => Number(r && r.datos && r.datos.descontadoKg) || 0;
-  const conDescontado = (datos, kg) => { const d = Object.assign({}, datos); if (kg) d.descontadoKg = kg; else delete d.descontadoKg; return d; };
-
-  /* Escribe el cambio y devuelve la función que lo revierte exactamente (el inventario se revierte con
-     los kg realmente descontados, guardados en datos.descontadoKg). */
+  /* Los 4 tipos diarios se escriben en RegistroDia; vacuna, sanidad y venta, aquí (la vacuna también actualiza vacunasPlan). */
   async function escribir(modo, datos) {
-    const l = lote(), hoy = hoyLocal(), ahora = new Date().toISOString(), ali = st.tipo === 'alimento';
-    if (modo === 'sumar' || modo === 'reemplazar') {
-      const previo = JSON.parse(JSON.stringify(st.existente)), prevDesc = descontado(previo);
-      const final = modo === 'sumar' ? sumarDatos(previo.datos, datos) : datos;
-      const guardarReg = d => DB.guardar('registros', Object.assign({}, previo, { datos: d, editado: ahora }));
-      await guardarReg(final);
-      let neto = 0;
-      if (ali) {
-        if (modo === 'sumar') neto = await inventario((Number(final.kg) || 0) - (Number(previo.datos && previo.datos.kg) || 0));
-        else { await inventario(-prevDesc); neto = await inventario(Number(final.kg) || 0) - prevDesc; }
-        const nuevoDesc = prevDesc + neto;
-        if (nuevoDesc !== descontado({ datos: final }) || (nuevoDesc && !final.descontadoKg)) await guardarReg(conDescontado(final, nuevoDesc));
-      }
-      return async () => { await DB.guardar('registros', previo); if (ali) await inventario(-neto); };
-    }
+    const l = lote(), hoy = hoyLocal(), ahora = new Date().toISOString();
+    if (DIARIOS.includes(st.tipo)) return RegistroDia.guardar({ lote: l, tipo: st.tipo, datos, modo: modo || 'nuevo', existente: st.existente });
     let planPrevio = null;
     if (st.tipo === 'vacuna' && datos.planId) {
       const plan = st.vacunas.find(v => v.id === datos.planId);
@@ -317,15 +285,9 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
       await DB.guardar('vacunasPlan', Object.assign({}, plan, { fechaAplicada: hoy }));
     }
     const nuevo = await DB.guardar('registros', { loteId: l.id, fecha: hoy, tipo: st.tipo, datos, creado: ahora });
-    let desc = 0;
-    if (ali) {
-      desc = await inventario(Number(datos.kg) || 0);
-      if (desc) await DB.guardar('registros', Object.assign({}, nuevo, { datos: conDescontado(datos, desc) }));
-    }
     return async () => {
       await DB.borrar('registros', nuevo.id);
       if (planPrevio) await DB.guardar('vacunasPlan', planPrevio);
-      if (desc) await inventario(-desc);
     };
   }
 
