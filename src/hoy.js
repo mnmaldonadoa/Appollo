@@ -89,11 +89,11 @@ function tareasDeHoy(datos, ahora) {
   }
   // Labores del plan (no rutina) hechas hoy y que ya no salen como alerta: van tachadas, nunca de protagonista.
   for (const t of datos.planTareas || []) {
-    if (vistas.has(t.id) || !activos.has(t.loteId) || !(t.hechas || []).some(h => h.fecha === hoy)) continue;
+    if (vistas.has(t.id) || !activos.has(t.loteId) || t.estado !== 'activa' || !(t.hechas || []).some(h => h.fecha === hoy)) continue;
     vistas.add(t.id);
     const l = activos.get(t.loteId);
     items.push({ momento: momentoDeTarea(t), tarea: { id: 'plan-hecha-' + t.id, tipo: 'plan', loteId: t.loteId, titulo: t.titulo, detalle: l.nombre,
-      hecha: true, gravedad: null, accion: { etiqueta: 'Ver plan', ruta: '#/lote/' + l.id + '/plan' }, tareaId: t.id } });
+      hecha: true, gravedad: null, accion: { etiqueta: 'Ver plan', ruta: '#/lote/' + l.id + '/tiempo' }, tareaId: t.id } });
   }
   // Registros del día.
   for (const x of _registrosDeHoy(datos, hoy, tareasPeso)) items.push(x);

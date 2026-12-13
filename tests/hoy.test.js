@@ -108,10 +108,13 @@ assert.strictEqual(lh[0].gravedad, null);
 assert.strictEqual(lh[0].titulo, 'Desinfecta');
 assert.strictEqual(lh[0].detalle, 'Galpón 1');
 assert.strictEqual(lh[0].accion.etiqueta, 'Ver plan');
-assert.strictEqual(lh[0].accion.ruta, '#/lote/L1/plan');
+assert.strictEqual(lh[0].accion.ruta, '#/lote/L1/tiempo');
 assert.ok(!r.protagonista || r.protagonista.tareaId !== 'T4');
 r = c.tareasDeHoy(base({ lotes: [cerrado], planTareas: [Object.assign({}, hechaHoy, { loteId: 'L2' })] }), a(7));
 assert.ok(todas(r).every(t => t.tareaId !== 'T4')); // lote cerrado: nada
+// Labor quitada que tiene una hecha de hoy: no sale
+r = c.tareasDeHoy(base({ planTareas: [Object.assign({}, hechaHoy, { estado: 'quitada' })] }), a(7));
+assert.ok(todas(r).every(t => t.tareaId !== 'T4'));
 
 // Una alerta de retiro es protagonista aun con tareas pendientes antes
 const retiroReg = { id: 'rt1', loteId: 'L1', fecha: HOY, tipo: 'sanidad', datos: { retiroDias: 5, tratamiento: 'x' } };
