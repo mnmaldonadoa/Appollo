@@ -165,6 +165,7 @@ const App = (function () {
   /* ------------------------------ Hojas ------------------------------ */
   let hoja = null; // {capa, previo}
   function abrirHoja({ titulo, contenido }) {
+    if (typeof AppolloUI !== 'undefined' && AppolloUI.cerrarAvisito) AppolloUI.cerrarAvisito();
     cerrarHoja(true);
     const caja = $('#capas');
     caja.innerHTML = Hoja({ titulo, contenido });
@@ -198,6 +199,7 @@ const App = (function () {
   /* ------------------------------ Toast ------------------------------ */
   let toastT = 0;
   function toast(msg, opciones) {
+    if (typeof AppolloUI !== 'undefined' && AppolloUI.cerrarAvisito) AppolloUI.cerrarAvisito(); // un solo aviso con Deshacer a la vez
     const t = $('#toast'), deshacer = opciones && typeof opciones.deshacer === 'function' ? opciones.deshacer : null;
     const ms = deshacer ? 5000 : 2600;
     clearTimeout(toastT);

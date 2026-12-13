@@ -11,7 +11,9 @@ const cerrado = Object.assign({}, lote, { id: 'L2', nombre: 'Viejo', estado: 'ce
 const rutina = { id: 'T1', loteId: 'L1', estado: 'activa', categoria: 'alimento', titulo: 'Revisa el agua', cadaDias: 1, fechaBase: HOY, desdeDia: 0, hechas: [] };
 const base = (o = {}) => ({ lotes: [lote], registros: [], vacunasPlan: [], inventario: [], planTareas: [rutina], ...o });
 const vacunaVencida = { id: 'v1', loteId: 'L1', nombre: 'Newcastle', fechaPrevista: '2026-12-10', via: 'ocular' };
-const todas = r => r.momentos.reduce((s, m) => s.concat(m.tareas), []);
+const enFilas = r => r.momentos.reduce((s, m) => s.concat(m.tareas), []);
+// Todas las tareas del día: las filas más el protagonista (que ya no se repite como fila).
+const todas = r => (r.protagonista ? [r.protagonista] : []).concat(enFilas(r));
 
 // momentoDeHora
 assert.strictEqual(c.momentoDeHora(a(7)), 'manana');
@@ -33,12 +35,13 @@ assert.strictEqual(c.momentoDeTarea({ categoria: 'sanidad' }), 'manana');
 let r = c.tareasDeHoy(base({ vacunasPlan: [vacunaVencida] }), a(7));
 assert.strictEqual(r.protagonista.tipo, 'alerta');
 assert.strictEqual(r.protagonista.gravedad, 'rojo');
-assert.ok(r.momentos.some(m => m.id === 'manana' && m.desde === '6:00' && m.hasta === '11:00'));
+assert.ok(r.momentos.some(m => m.id === 'manana' && m.desde === '5:00' && m.hasta === '11:00'));
 
 // Sin rojas a las 07:00: primera tarea no hecha de Mañana
 r = c.tareasDeHoy(base(), a(7));
 const man = r.momentos.find(m => m.id === 'manana');
-assert.strictEqual(r.protagonista.id, man.tareas.find(t => !t.hecha).id);
+assert.ok(!man.tareas.some(t => t.id === r.protagonista.id), 'el protagonista no se repite como fila');
+assert.ok(!r.protagonista.hecha);
 assert.ok(r.momentos.every(m => ['Mañana', 'Mediodía', 'Tarde'].includes(m.titulo)));
 assert.deepStrictEqual(Array.from(r.momentos, m => m.id), ['manana', 'tarde']); // los momentos vacíos se omiten
 
@@ -52,7 +55,7 @@ assert.strictEqual(todas(r).find(t => t.tipo === 'rutina').hecha, true);
 
 // De noche sin rojas: protagonista del momento Mañana y nada se vuelve rojo por la hora
 r = c.tareasDeHoy(base(), a(20));
-assert.strictEqual(r.protagonista.id, r.momentos.find(m => m.id === 'manana').tareas.find(t => !t.hecha).id);
+assert.ok(r.protagonista && !r.protagonista.hecha && r.protagonista.gravedad !== 'rojo');
 assert.ok(todas(r).every(t => t.gravedad !== 'rojo'));
 
 // Lote cerrado: nada en Hoy
@@ -63,6 +66,7 @@ assert.ok(todas(r).length > 0 && todas(r).every(t => t.loteId !== 'L2'));
 
 // Huevos: registro a las 08:00 cierra la mañana, no la tarde
 const hue = (n, h) => ({ id: 'h' + n, loteId: 'L1', fecha: HOY, tipo: 'huevos', datos: { cantidad: 50 }, creado: new Date(2026, 11, 13, h).toISOString() });
+const hechasHuevos = rr => ['reg-huevos-manana-L1', 'reg-huevos-tarde-L1'].map(id => todas(rr).find(t => t.id === id).hecha);
 const huevos = rr => todas(rr).filter(t => t.registro === 'huevos');
 r = c.tareasDeHoy(base({ registros: [hue(1, 8)] }), a(9));
 assert.deepStrictEqual([r.momentos.find(m => m.id === 'manana'), r.momentos.find(m => m.id === 'tarde')].map(m => m.tareas.find(t => t.registro === 'huevos').hecha), [true, false]);
@@ -70,7 +74,12 @@ assert.deepStrictEqual([r.momentos.find(m => m.id === 'manana'), r.momentos.find
 r = c.tareasDeHoy(base({ registros: [hue(1, 15)] }), a(16));
 assert.ok(huevos(r).every(t => t.hecha));
 r = c.tareasDeHoy(base({ registros: [hue(1, 8), hue(2, 9)] }), a(16));
-assert.ok(huevos(r).every(t => t.hecha));
+assert.deepStrictEqual(hechasHuevos(r), [true, false]); // dos de la mañana no cierran la tarde
+// Un registro creado a las 08:00 y editado (Sumar/Reemplazar) a las 16:00 cierra también la tarde
+r = c.tareasDeHoy(base({ registros: [Object.assign(hue(1, 8), { editado: new Date(2026, 11, 13, 16).toISOString() })] }), a(17));
+assert.deepStrictEqual(hechasHuevos(r), [true, true]);
+r = c.tareasDeHoy(base({ registros: [Object.assign(hue(1, 8), { editado: new Date(2026, 11, 13, 9).toISOString() })] }), a(17));
+assert.deepStrictEqual(hechasHuevos(r), [true, false]);
 
 // Muertes y alimento (tarde), con su registro
 r = c.tareasDeHoy(base({ registros: [{ id: 'm1', loteId: 'L1', fecha: HOY, tipo: 'mortalidad', datos: { cantidad: 0 } }] }), a(16));
@@ -139,6 +148,7 @@ assert.strictEqual(r.todoHecho, false);
 // Todo hecho
 const regs = [hue(1, 8), hue(2, 15), { id: 'm', loteId: 'L1', fecha: HOY, tipo: 'mortalidad', datos: { cantidad: 0 } }, { id: 'al', loteId: 'L1', fecha: HOY, tipo: 'alimento', datos: { kg: 1 } }];
 r = c.tareasDeHoy(base({ registros: regs, planTareas: [Object.assign({}, rutina, { hechas: [{ fecha: HOY }] })] }), a(16));
+assert.strictEqual(r.momentos.length > 0, true);
 assert.strictEqual(r.todoHecho, true);
 assert.strictEqual(r.protagonista, null);
 
@@ -171,9 +181,43 @@ assert.strictEqual(el.accion.etiqueta, 'Elegir');
 assert.strictEqual(el.accion.ruta, '#/lote/L1/tiempo');
 assert.strictEqual(el.avisoPlan, true);
 assert.notStrictEqual(r.protagonista && r.protagonista.id, 'elegir-plan-L1'); // ámbar no gana
-assert.strictEqual(r.momentos.find(m => m.tareas.includes(el)).id, 'manana');
+assert.ok(r.momentos.find(m => m.tareas.includes(el)).id === 'manana');
 // descartado: no sale; con filas de plan: no sale; lote cerrado: no sale
 assert.ok(!todas(c.tareasDeHoy(sinPlan({ planAvisados: ['L1'] }), a(7))).some(t => t.id === 'elegir-plan-L1'));
 assert.ok(!todas(c.tareasDeHoy(base(), a(7))).some(t => t.id === 'elegir-plan-L1'));
 assert.ok(!todas(c.tareasDeHoy(sinPlan({ lotes: [cerrado] }), a(7))).some(t => /^elegir-plan/.test(t.id)));
+
+// Item 1: protagonista cae al primer pendiente de otros momentos
+const regsTarde = [{ id: 'm', loteId: 'L1', fecha: HOY, tipo: 'mortalidad', datos: { cantidad: 0 } }, { id: 'al', loteId: 'L1', fecha: HOY, tipo: 'alimento', datos: { kg: 1 } }];
+r = c.tareasDeHoy(base(), a(12)); // sin Mediodía: cae a lo atrasado de la mañana
+assert.ok(r.protagonista && !r.protagonista.hecha, '12:00 sin protagonista');
+assert.ok(r.protagonista.titulo !== 'Anotar muertes' && r.protagonista.titulo !== 'Anotar alimento'); // antes que lo de la tarde
+r = c.tareasDeHoy(base({ registros: [hue(1, 8), hue(2, 15)].concat(regsTarde), planTareas: [] }), a(15)); // Tarde hecha; la Mañana tiene el aviso del plan, que no es protagonista
+assert.strictEqual(r.protagonista, null);
+r = c.tareasDeHoy(base({ registros: [hue(1, 8), hue(2, 15)].concat(regsTarde), planTareas: [Object.assign({}, labor, { id: 'T9', momento: 'manana' })] }), a(15));
+assert.strictEqual(r.protagonista && r.protagonista.tareaId, 'T9'); // Mañana pendiente, Tarde hecha
+r = c.tareasDeHoy(base({ registros: [hue(1, 8)], planTareas: [Object.assign({}, rutina, { hechas: [{ fecha: HOY }] })] }), a(20)); // Tarde pendiente a las 20:00
+assert.ok(r.protagonista && !r.protagonista.hecha && r.protagonista.titulo !== 'Elegir las tareas del ciclo');
+assert.strictEqual(r.todoHecho, false);
+
+// Item 6: «Elegir las tareas del ciclo» nunca es protagonista
+r = c.tareasDeHoy(sinPlan(), a(7));
+assert.ok(r.protagonista && r.protagonista.id !== 'elegir-plan-L1');
+r = c.tareasDeHoy(sinPlan({ registros: [hue(1, 8), hue(2, 15)].concat(regsTarde) }), a(16));
+assert.strictEqual(r.protagonista, null);
+
+// Item 4: la alerta protagonista no se repite como fila
+r = c.tareasDeHoy(base({ vacunasPlan: [vacunaVencida] }), a(7));
+assert.strictEqual(r.protagonista.id, 'vacuna-v1');
+assert.ok(enFilas(r).every(t => t.id !== 'vacuna-v1'));
+
+// Item 5: el título de la alerta no repite el lote (queda en detalle)
+const vt = c.tareasDeHoy(base({ vacunasPlan: [vacunaVencida] }), a(7)).protagonista;
+assert.ok(!/Galpón 1/.test(vt.titulo), vt.titulo);
+assert.ok(/^Vacuna Newcastle: vencida/.test(vt.titulo), vt.titulo);
+assert.strictEqual(vt.detalle, 'Galpón 1');
+
+// Item 7: los encabezados coinciden con los límites de momentoDeHora
+r = c.tareasDeHoy(base(), a(7));
+assert.deepStrictEqual(Array.from(r.momentos, m => m.desde + '-' + m.hasta), ['5:00-11:00', '14:00-19:00']);
 console.log('hoy.test.js OK');

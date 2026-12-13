@@ -37,7 +37,7 @@ export async function pdfDeTexto({ titulo, texto, nombre }: { titulo: string; te
   return guardarArchivo({ nombre: nombre || 'appollo.pdf', contenido: pdfDesdeTexto({ titulo, texto }), tipo: 'application/pdf', titulo });
 }
 export { h, render };
-export { avisar } from './ui/Avisito';
+export { avisar, cerrarAvisito } from './ui/Avisito';
 
 /* Pantallas ya migradas (se registran en VISTAS al cargar). */
 import './vistas/Ajustes.jsx';

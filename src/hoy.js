@@ -6,9 +6,9 @@
    ========================================================================= */
 
 const MOMENTOS_HOY = [
-  { id: 'manana', titulo: 'Mañana', desde: '6:00', hasta: '11:00' },
+  { id: 'manana', titulo: 'Mañana', desde: '5:00', hasta: '11:00' },
   { id: 'mediodia', titulo: 'Mediodía', desde: '11:00', hasta: '14:00' },
-  { id: 'tarde', titulo: 'Tarde', desde: '14:00', hasta: '18:00' }
+  { id: 'tarde', titulo: 'Tarde', desde: '14:00', hasta: '19:00' }
 ];
 
 /* Momento según la hora LOCAL: 5:00-10:59 mañana, 11:00-13:59 mediodía, 14:00-18:59 tarde, el resto noche. */
@@ -28,9 +28,10 @@ function momentoDeTarea(t) {
 /* ¿La tarea del plan es el pesaje del lote? (ej. «ali-peso-carne»; «ali-peso-postura» no entra: el lote de carne no la lleva). */
 const _esPeso = t => String(t.catalogoId || '').indexOf('ali-peso') === 0;
 
-/* Hora local (0-23) del registro según su sello `creado` (ISO); null si no hay o no es válido. */
+/* Hora local (0-23) del registro según su último sello: `editado` (Sumar/Reemplazar) o, si no hay, `creado` (ISO); null si no hay o no es válido. */
 function _horaDeRegistro(r) {
-  const d = r && r.creado ? new Date(r.creado) : null;
+  const sello = r && (r.editado || r.creado);
+  const d = sello ? new Date(sello) : null;
   return d && !isNaN(d.getTime()) ? d.getHours() : null;
 }
 
@@ -46,7 +47,8 @@ function _registrosDeHoy(datos, hoy, tareasPeso) {
       titulo, detalle: l.nombre, hecha, gravedad: null, accion: null, registro } });
     if (modo === 'huevos') {
       const hu = hoyL('huevos');
-      const tardia = hu.length >= 2 || hu.some(r => { const h = _horaDeRegistro(r); return h !== null && h >= 14; });
+      // Registrar guarda un solo registro por lote/día/tipo: una segunda entrada lo edita, así que la tarde se ve por la hora del último sello.
+      const tardia = hu.some(r => { const h = _horaDeRegistro(r); return h !== null && h >= 14; });
       out.push(mk('reg-huevos-manana', 'manana', 'Recoger huevos', 'huevos', hu.length > 0));
       out.push(mk('reg-huevos-tarde', 'tarde', 'Recoger huevos', 'huevos', tardia));
     }
@@ -77,7 +79,7 @@ function tareasDeHoy(datos, ahora) {
     const t = a.tareaId ? plan.get(a.tareaId) : null;
     if (a.tareaId) { if (vistas.has(a.tareaId)) continue; vistas.add(a.tareaId); }
     items.push({ momento: t ? momentoDeTarea(t) : 'manana', tarea: { id: a.id, tipo: t ? 'plan' : 'alerta', loteId: a.loteId || '',
-      titulo: t ? t.titulo : a.texto, detalle: a.loteId ? activos.get(a.loteId).nombre : '', hecha: false, gravedad: a.gravedad, accion: a.accion || null,
+      titulo: t ? t.titulo : (a.loteId ? a.texto.split(' · ' + activos.get(a.loteId).nombre).join('') : a.texto), detalle: a.loteId ? activos.get(a.loteId).nombre : '', hecha: false, gravedad: a.gravedad, accion: a.accion || null,
       ...(a.tareaId ? { tareaId: a.tareaId } : {}), ...(t && t.quimico ? { quimico: true } : {}),
       ...(a.tipo === 'vacuna' && String(a.id).indexOf('vacuna-') === 0 ? { vacunaId: String(a.id).slice(7) } : {}),
       ...(a.tipo === 'retiro' ? { retiro: true } : {}) } });
@@ -112,13 +114,22 @@ function tareasDeHoy(datos, ahora) {
     tareas: items.filter(x => x.momento === m.id).map(x => { const t = Object.assign({}, x.tarea); delete t.retiro; return t; }) })).filter(m => m.tareas.length);
 
   const todas = momentos.reduce((a, m) => a.concat(m.tareas), []);
-  // Protagonista: la primera alerta roja o de retiro; si no, la primera pendiente del momento actual (de noche, Mañana).
+  // Protagonista: la primera alerta roja o de retiro; si no, la primera pendiente del momento actual (de noche, Mañana);
+  // si ahí no queda nada, la primera pendiente de los momentos anteriores (lo atrasado) y luego de los siguientes.
+  // «Elegir las tareas del ciclo» nunca es protagonista.
   const urgente = items.find(x => x.tarea.tipo === 'alerta' && (x.tarea.gravedad === 'rojo' || x.tarea.retiro));
   let protagonista = null;
-  if (urgente) protagonista = momentos.reduce((a, m) => a.concat(m.tareas), []).find(t => t.id === urgente.tarea.id) || null;
+  if (urgente) protagonista = todas.find(t => t.id === urgente.tarea.id) || null;
   else {
-    const ahoraId = momentoDeHora(ahora), m = momentos.find(x => x.id === (ahoraId === 'noche' ? 'manana' : ahoraId));
-    protagonista = (m && m.tareas.find(t => !t.hecha)) || null;
+    const ahoraId = momentoDeHora(ahora), actual = MOMENTOS_HOY.findIndex(m => m.id === (ahoraId === 'noche' ? 'manana' : ahoraId));
+    const orden = MOMENTOS_HOY.map((m, i) => i).sort((x, y) => (x === actual ? -1 : y === actual ? 1 : (x < actual) === (y < actual) ? x - y : x < actual ? -1 : 1));
+    for (const i of orden) {
+      const m = momentos.find(x => x.id === MOMENTOS_HOY[i].id);
+      protagonista = (m && m.tareas.find(t => !t.hecha && !t.avisoPlan)) || null;
+      if (protagonista) break;
+    }
   }
-  return { protagonista, momentos, todoHecho: todas.length > 0 && todas.every(t => t.hecha) };
+  // El protagonista se muestra arriba: no se repite como fila de su momento.
+  const lista = protagonista ? momentos.map(m => Object.assign({}, m, { tareas: m.tareas.filter(t => t.id !== protagonista.id) })).filter(m => m.tareas.length) : momentos;
+  return { protagonista, momentos: lista, todoHecho: todas.length > 0 && todas.every(t => t.hecha) };
 }
