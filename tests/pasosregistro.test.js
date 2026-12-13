@@ -17,6 +17,15 @@ assert.deepStrictEqual(tipos(c.pasosRegistro(carne)), ['peso', 'mortalidad', 'al
 assert.deepStrictEqual(tipos(c.pasosRegistro(carnePeq)), ['peso', 'mortalidad', 'alimento']); // carne manda sobre traspatio
 assert.deepStrictEqual(tipos(c.pasosRegistro(criolla)), ['huevos', 'mortalidad']);
 assert.deepStrictEqual(tipos(c.pasosRegistro(desconocida)), ['huevos', 'mortalidad', 'alimento']);
+// Traspatio: postura con menos de 50 aves -> huevos y mortalidad; sin avesInicio (o no numérico) -> secuencia de postura
+assert.deepStrictEqual(tipos(c.pasosRegistro({ id: 'L7', genetica: 'hyline-brown', avesInicio: 30 })), ['huevos', 'mortalidad']);
+assert.deepStrictEqual(tipos(c.pasosRegistro({ id: 'L8', genetica: 'hyline-brown', avesInicio: 49 })), ['huevos', 'mortalidad']);
+assert.deepStrictEqual(tipos(c.pasosRegistro({ id: 'L9', genetica: 'hyline-brown', avesInicio: 50 })), ['huevos', 'mortalidad', 'alimento']);
+for (const sin of [undefined, null, NaN, '', 'muchas']) {
+  assert.deepStrictEqual(tipos(c.pasosRegistro({ id: 'L10', genetica: 'hyline-brown', avesInicio: sin })), ['huevos', 'mortalidad', 'alimento'], 'avesInicio ' + String(sin));
+}
+assert.deepStrictEqual(tipos(c.pasosRegistro({ id: 'L11', genetica: 'hyline-brown' })), ['huevos', 'mortalidad', 'alimento']); // sin la propiedad
+assert.deepStrictEqual(tipos(c.pasosRegistro({ id: 'L12', genetica: 'cobb500' })), ['peso', 'mortalidad', 'alimento']);
 
 // Con tipo: solo ese paso
 const solo = c.pasosRegistro(postura, 'alimento');

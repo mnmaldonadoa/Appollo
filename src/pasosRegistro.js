@@ -17,7 +17,8 @@ function pasosRegistro(lote, tipo) {
   if (tipo) return _PASOS_REGISTRO[tipo] ? [copia(tipo)] : [];
   const g = GENETICAS.find(x => x.id === (lote && lote.genetica));
   if (g && modoDe(g) === 'carne') return ['peso', 'mortalidad', 'alimento'].map(copia);
-  if (Number(lote && lote.avesInicio) < 50) return ['huevos', 'mortalidad'].map(copia);
+  const aves = lote && lote.avesInicio;
+  if (typeof aves === 'number' && Number.isFinite(aves) && aves < 50) return ['huevos', 'mortalidad'].map(copia); // sin avesInicio válido no es traspatio
   return ['huevos', 'mortalidad', 'alimento'].map(copia);
 }
 
