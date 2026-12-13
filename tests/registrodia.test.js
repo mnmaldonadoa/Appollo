@@ -92,6 +92,18 @@ module.exports = (async () => {
   assert.deepStrictEqual(await estado(c), antes);
   assert.strictEqual((await c.DB.listar('inventario'))[0].cantidad, 100);
 
+  // descuento recortado por falta de existencias: deshacer devuelve lo descontado (descontadoKg), no lo anotado (kg)
+  c = nuevo(); const K = c.RegistroDia;
+  await c.DB.guardar('inventario', { nombre: 'Poco', unidad: 'kg', cantidad: 10, vinculoAlimento: true });
+  antes = await estado(c);
+  und = await K.guardar({ lote, tipo: 'alimento', datos: { kg: 25 }, modo: 'nuevo' });
+  const recortado = (await c.DB.listar('registros'))[0];
+  assert.strictEqual(recortado.datos.kg, 25); assert.strictEqual(recortado.datos.descontadoKg, 10);
+  assert.strictEqual((await c.DB.listar('inventario'))[0].cantidad, 0);
+  await und();
+  assert.strictEqual((await c.DB.listar('inventario'))[0].cantidad, 10, 'deshacer devuelve descontadoKg (10), no kg (25)');
+  assert.deepStrictEqual(await estado(c), antes);
+
   // guardarVarios: éxito y deshacer en bloque
   c = nuevo(); const V = c.RegistroDia;
   await c.DB.guardar('inventario', { nombre: 'B', unidad: 'kg', cantidad: 50, vinculoAlimento: true });

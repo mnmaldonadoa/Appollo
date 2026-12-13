@@ -85,14 +85,29 @@ function devolverFocoAlAbridor() {
 }
 
 let saliendo = false; // un segundo toque mientras se sale no debe hacer un segundo history.back()
-function salir(luego?: () => void) {
+/* `luego` corre ya en la pantalla nueva. Si no hay pantalla anterior de la app (se abrió directo o se volvió a la primera
+   entrada), se reemplaza por Hoy en vez de history.back(), que no haría nada o sacaría de la app. Si aun así la pantalla no
+   cambia, `alFallar` la deja usable y `luego` corre igual (el Avisito con Deshacer no se pierde). */
+function salir(luego?: () => void, alFallar?: () => void) {
   if (saliendo) return;
   saliendo = true;
-  const soltar = () => { saliendo = false; };
-  window.addEventListener('hashchange', soltar, { once: true });
-  window.setTimeout(soltar, 800);
-  window.addEventListener('hashchange', () => window.setTimeout(() => { devolverFocoAlAbridor(); if (luego) luego(); }, 0), { once: true });
-  if (App.puedeVolver()) history.back(); else App.ir('#/hoy');
+  let navego = false;
+  const alNavegar = () => { navego = true; saliendo = false; window.setTimeout(() => { devolverFocoAlAbridor(); if (luego) luego(); }, 0); };
+  window.addEventListener('hashchange', alNavegar, { once: true });
+  const esRegistrar = () => /^#\/registrar/.test(location.hash);
+  window.setTimeout(() => {
+    if (navego) return;
+    saliendo = false;
+    if (!esRegistrar()) { window.removeEventListener('hashchange', alNavegar); return; }
+    App.reemplazar('#/hoy'); // la primera salida no cambió la pantalla: por la vía que no depende del historial
+    window.setTimeout(() => {
+      if (navego) return;
+      window.removeEventListener('hashchange', alNavegar);
+      if (alFallar) alFallar();
+      if (luego) luego();
+    }, 400);
+  }, 800);
+  if (App.puedeVolver()) history.back(); else App.reemplazar('#/hoy');
 }
 
 function Barra({ texto, resto, saltar, ocupado, onCerrar, onSaltar }: { texto: string; resto?: string; saltar: boolean; ocupado?: boolean; onCerrar: () => void; onSaltar: () => void }) {
@@ -264,8 +279,9 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
   }
 
   async function guardarTodo(lista: Array<{ tipo: Tipo; datos: any; modo: string; existente: any }>) {
-    if (ocupado.current) return; // un doble toque no guarda dos veces ni sale dos veces
-    if (!lista.length) { ocupado.current = true; setGuardando(true); salir(); return; }
+    if (ocupado.current || saliendo) return; // un doble toque no guarda dos veces ni sale dos veces; ni se guarda ya saliendo
+    const soltarPantalla = () => { ocupado.current = false; setGuardando(false); };
+    if (!lista.length) { ocupado.current = true; setGuardando(true); salir(undefined, soltarPantalla); return; }
     ocupado.current = true; setGuardando(true); setError('');
     let deshacer: () => Promise<void>;
     try {
@@ -283,7 +299,7 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
       avisar('Guardado: ' + unir(nombres), async () => { await deshacer(); await App.refrescar(); });
       if (typeof Celebrar !== 'undefined') lista.forEach(i => Celebrar.revisar(i.tipo, lote));
       App.actualizarAlertas();
-    });
+    }, soltarPantalla);
   }
 
   /* Junta lo ya validado de los pasos anteriores con el de este (si hay dato) y guarda. */

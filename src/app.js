@@ -52,14 +52,32 @@ const App = (function () {
     if (nombre === 'registrar') { params.loteId = partes[1]; params.tipo = partes[2]; } // #/registrar[/:loteId[/:tipo]]
     // #/lote/X/plan ahora se llama «tiempo»; el detalle acepta los dos hasta G4.
     if (nombre === 'detalleLote' && partes[2] === 'plan' && partes.length === 3) {
-      try { history.replaceState(null, '', '#/lote/' + encodeURIComponent(partes[1]) + '/tiempo'); } catch (e) { /* sin historial */ }
+      try { history.replaceState(history.state, '', '#/lote/' + encodeURIComponent(partes[1]) + '/tiempo'); } catch (e) { /* sin historial */ }
     }
     return { nombre, params };
   }
 
-  /* ¿Hay una pantalla anterior de la app a la que volver con history.back()? (si se abrió directo en una ruta, no) */
-  let cambiosDeRuta = 0;
-  const puedeVolver = () => cambiosDeRuta > 0;
+  /* ¿Hay una pantalla anterior de la app a la que volver con history.back()? Cada entrada del historial lleva su
+     profundidad en history.state ({ap}): 0 = la primera que abrió la app. Atrás y adelante no la cambian (la entrada ya
+     la trae); una navegación nueva suma 1; una que reemplaza (App.reemplazar) conserva la de la entrada que sustituye. */
+  let profundidad = 0, reemplazando = false;
+  const profundidadDe = st => (st && typeof st.ap === 'number' ? st.ap : null);
+  function marcarProfundidad(inicial) {
+    const propia = profundidadDe(history.state);
+    if (propia !== null) { profundidad = propia; reemplazando = false; return; }
+    profundidad = inicial || reemplazando ? profundidad : profundidad + 1;
+    reemplazando = false;
+    try { history.replaceState({ ap: profundidad }, '', location.href); } catch (e) { /* sin historial */ }
+  }
+  const puedeVolver = () => (profundidadDe(history.state) || 0) > 0;
+  /* Cambia de pantalla sin añadir una entrada al historial (salir de una pantalla abierta directo, sin nada atrás). */
+  function reemplazar(ruta) {
+    cerrarHoja(true);
+    const r = String(ruta || '#/hoy');
+    if (location.hash === r) { render({ animar: true }); return; }
+    reemplazando = true;
+    location.replace(r);
+  }
 
   function ir(ruta) {
     cerrarHoja(true);
@@ -81,7 +99,7 @@ const App = (function () {
   async function render({ animar } = {}) {
     if (!listo) return;
     const r = resolver(location.hash);
-    if (!r) { history.replaceState(null, '', '#/hoy'); return render({ animar }); }
+    if (!r) { history.replaceState(history.state, '', '#/hoy'); return render({ animar }); }
     // Primera vez (granja sin nombre): Hoy es la bienvenida.
     if (r.nombre === 'hoy' && estado.granja && !estado.granja.nombre && typeof VISTAS.bienvenida === 'function') r.nombre = 'bienvenida';
     const mio = ++turno, vista = $('#view');
@@ -246,7 +264,7 @@ const App = (function () {
       if (typeof fn === 'function') { e.preventDefault(); fn(el, e); }
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && hoja) { e.preventDefault(); cerrarHoja(); } });
-    window.addEventListener('hashchange', () => { cambiosDeRuta++; cerrarHoja(true); render({ animar: true }); });
+    window.addEventListener('hashchange', () => { marcarProfundidad(); cerrarHoja(true); render({ animar: true }); });
     window.addEventListener('online', franjaRed);
     window.addEventListener('offline', franjaRed);
     franjaRed();
@@ -265,12 +283,13 @@ const App = (function () {
     } catch (e) { estado.loteActivoId = null; }
 
     listo = true;
-    if (!resolver(location.hash)) history.replaceState(null, '', '#/hoy');
+    marcarProfundidad(true);
+    if (!resolver(location.hash)) history.replaceState(history.state, '', '#/hoy');
     await render({ animar: true });
     actualizarAlertas();
   }
 
-  return { ir, puedeVolver, estado, refrescar, toast, ocultarToast, actualizarAlertas, abrirHoja, cerrarHoja, hojaAbierta, fijarLote, arrancar };
+  return { ir, reemplazar, puedeVolver, estado, refrescar, toast, ocultarToast, actualizarAlertas, abrirHoja, cerrarHoja, hojaAbierta, fijarLote, arrancar };
 })();
 
 App.arrancar();

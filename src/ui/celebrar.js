@@ -17,7 +17,7 @@ function celebracionPara(tipo, lote, registros, hoy, hechas) {
   if (tipo === 'huevos') {
     const conHuevos = regs.filter(r => r.tipo === 'huevos' && Number(r.datos && r.datos.cantidad) > 0);
     const id = 'primer-huevo-' + lote.id;
-    if (conHuevos.length === 1 && !ya(id)) return { id, texto: '¡Primeros huevos del lote! Desde ahora Appollo sigue la postura frente a la curva.' };
+    if (conHuevos.length === 1 && !ya(id)) return { id, texto: 'Primeros huevos del lote. Desde ahora Appollo sigue la postura frente a la curva.' };
   }
   if (!lote.fechaLlegada || _diasEntre(lote.fechaLlegada, hoy) < 7) return null;
   // Semana sin muertes: los 7 últimos días con algún registro y ninguna muerte anotada.

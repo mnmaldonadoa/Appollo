@@ -231,7 +231,16 @@ def main():
         m0 = pg.evaluate(REGS, ["L1", "mortalidad"])
         check("muertes 0 + Guardar guarda {cantidad: 0} sin causa", len(m0) == 1 and m0[0]["datos"] == {"cantidad": 0}, m0)
         check("la fila «Anotar muertes» de Hoy queda hecha con el 0", pg.locator("#view button[aria-label='Anotar muertes: anotar']").count() == 0 and pg.locator("#view .hoy-lista", has_text="Anotar muertes").count() == 1)
-        check("un 0 no genera alerta de mortalidad", pg.evaluate("async () => (App.estado.alertas || []).filter(a => a.tipo === 'mortalidad').length") == 0)
+        ALERTAS_MORT = """async (extra) => {
+          const datos = {};
+          for (const s of DB.STORES) datos[s] = await DB.listar(s);
+          datos.granja = App.estado.granja;
+          if (extra) datos.registros = datos.registros.concat([extra]);
+          return generarAlertas(datos, new Date()).filter(a => a.tipo === 'mortalidad').length;
+        }"""
+        check("un 0 no genera alerta de mortalidad (generarAlertas sobre los datos reales)", pg.evaluate(ALERTAS_MORT) == 0)
+        # control positivo: la misma función sí alerta con 10 muertes en 100 aves (si no, la prueba de arriba no probaría nada)
+        check("control: 10 muertes hoy en 100 aves sí generan la alerta", pg.evaluate(ALERTAS_MORT, {"id": "ctl", "loteId": "L1", "tipo": "mortalidad", "fecha": HOY, "datos": {"cantidad": 10}}) == 1)
         ir_registrar(pg, "#/registrar/L1/peso")
         teclear(pg, "0"); pg.click("#view .reg-principal")
         esperar(pg, "!!document.querySelector('#view .reg-error:not([hidden])')", 2000)
@@ -353,10 +362,10 @@ def main():
 
         # ---------- 9. Carne: peso → muertes → alimento; peso se puede saltar ----------
         ctx, pg = nueva(br, url, errores=errores, externas=externas, carne=True, sembrar=True)
-        pg.evaluate("localStorage.setItem('appollo.v2.loteActivo', 'L2')")
+        pg.evaluate("localStorage.setItem('appollo.v2.loteActivo', 'L1')")  # el primero: L2 (el último) es el de reserva, no probaría nada
         ir_registrar(pg, "#/registrar")
         check("con 2 lotes el primer paso es elegir lote", pg.locator("#view [data-lote]").count() == 2 and pg.locator("#view .reg-tecla").count() == 0)
-        check("el lote recordado viene preseleccionado", pg.get_attribute("#view [data-lote='L2']", "aria-pressed") == "true", pg.evaluate("localStorage.getItem('appollo.v2.loteActivo')"))
+        check("el lote recordado viene preseleccionado", pg.get_attribute("#view [data-lote='L1']", "aria-pressed") == "true" and pg.get_attribute("#view [data-lote='L2']", "aria-pressed") == "false", pg.evaluate("localStorage.getItem('appollo.v2.loteActivo')"))
         check("las opciones de lote miden 48 px o más", not pg.evaluate(PEQUENOS), pg.evaluate(PEQUENOS))
         pg.click("#view [data-lote='L2']"); pg.click("#view .reg-principal")
         esperar(pg, "!!document.querySelector('#view .reg-tecla')", 3000)
@@ -391,6 +400,38 @@ def main():
         esperar(pg, "!!document.querySelector('.hoja [data-tipo=vacuna]')", 3000)
         check("«Otros registros» abre la hoja de vacuna, sanidad y venta (sin lo diario)", pg.locator(".hoja [data-tipo=sanidad]").count() == 1 and pg.locator(".hoja .reg-venta-btn").count() == 1
               and pg.locator(".hoja [data-tipo=mortalidad], .hoja [data-tipo=huevos], .hoja [data-tipo=alimento], .hoja [data-tipo=peso]").count() == 0)
+        ctx.close()
+
+        # ---------- 10b. Arranque en frío en #/registrar: sin pantalla anterior de la app ----------
+        ctx, pg0 = nueva(br, url, errores=errores, externas=externas)
+        pg = ctx.new_page()
+        pg.goto(url + "#/registrar/L1/huevos")
+        esperar(pg, "!!document.querySelector('#view .reg-asistente')", 5000)
+        largo = pg.evaluate("history.length")
+        pg.click("#view button[aria-label=Cerrar]")
+        esperar_hoy(pg); pg.wait_for_timeout(300)
+        check("arranque en frío: Cerrar va a Hoy sin añadir historial (reemplaza)", pg.evaluate("history.length") == largo and pg.evaluate("location.hash") == "#/hoy", pg.evaluate("[history.length, location.hash]"))
+        pg.close()
+        # El caso del hallazgo: frío en Registrar, se empuja Hoy, atrás vuelve a Registrar (cuenta de hashchange = 2)
+        pg = ctx.new_page()
+        pg.goto(url + "#/registrar/L1/huevos")
+        esperar(pg, "!!document.querySelector('#view .reg-asistente')", 5000)
+        pg.evaluate("() => { location.hash = '#/hoy'; }"); esperar_hoy(pg)
+        pg.evaluate("history.back()")
+        esperar(pg, "!!document.querySelector('#view .reg-asistente')", 5000)
+        teclear(pg, "42"); pg.click("#view .reg-principal")
+        esperar_hoy(pg)
+        pg.wait_for_selector(".avisito button:has-text('Deshacer')", timeout=3000)
+        check("frío + atrás + Guardar: llega a Hoy con «Guardado» y Deshacer", "Guardado" in pg.inner_text(".avisito") and pg.evaluate("location.hash") == "#/hoy", pg.inner_text(".avisito"))
+        r = pg.evaluate(REGS, ["L1", "huevos"])
+        check("frío + atrás + Guardar: un solo registro de 42", len(r) == 1 and r[0]["datos"]["cantidad"] == 42, r)
+        pg.click(".avisito button:has-text('Deshacer')"); pg.wait_for_timeout(400)
+        check("frío + atrás + Guardar: Deshacer lo revierte", len(pg.evaluate(REGS, ["L1", "huevos"])) == 0)
+        # Cerrar y Guardar en el mismo instante: guarda una sola vez y aun así avisa con Deshacer
+        ir_registrar(pg, "#/registrar/L1/huevos"); teclear(pg, "9")
+        pg.evaluate("() => { document.querySelector('#view .reg-cerrar').click(); document.querySelector('#view .reg-principal').click(); }")
+        esperar_hoy(pg); pg.wait_for_timeout(500)
+        check("Cerrar y Guardar en el mismo instante: sale sin guardar (no queda a medias)", len(pg.evaluate(REGS, ["L1", "huevos"])) == 0 and pg.locator(".avisito").count() == 0, pg.evaluate(REGS, ["L1", "huevos"]))
         ctx.close()
 
         # ---------- 11. Sin lotes ----------
