@@ -254,6 +254,45 @@ def hoy_pantalla(br, url):
     ctx.close()
 
 
+def hoy_detalles(br, url):
+    """Task 4 (G3): pendientes de G2 en Hoy, a 320 px."""
+    ctx = nuevo_contexto(br, viewport={"width": 320, "height": 640})
+    ctx.clock.set_fixed_time("2026-12-13T07:00:00-05:00")
+    pg = ctx.new_page()
+    pg.goto(url + "#/hoy")
+    esperar(pg, "document.querySelector('#view') && document.querySelector('#view').children.length > 0", 5000)
+    pg.evaluate("""async () => { const g = await DB.obtener('granja', 'granja'); g.nombre = 'Granja Dos'; await DB.guardar('granja', g); App.estado.granja = g; }""")
+    pg.evaluate("""async () => { await DB.guardar('lotes', { id: 'L-D', nombre: 'Galpón 1', genetica: 'hyline-brown', avesInicio: 100, fechaLlegada: '2026-10-01', edadLlegadaDias: 0, galpon: 'G1', estado: 'activo', creado: new Date().toISOString() }); }""")
+    pg.evaluate("""async () => { for (const [t, d] of [['huevos', { cantidad: 80, rotos: 0 }], ['mortalidad', { cantidad: 0 }], ['alimento', { kg: 10 }], ['peso', { gramos: 1500 }]])
+      await DB.guardar('registros', { id: 'R-D-' + t, loteId: 'L-D', fecha: '2026-12-13', tipo: t, datos: d, creado: '2026-12-13T15:30:00-05:00' }); }""")
+    pg.evaluate("() => { location.hash = '#/lotes'; }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => { location.hash = '#/hoy'; }")
+    esperar(pg, "document.querySelector('#view').textContent.includes('Elegir las tareas del ciclo')", 4000)
+    prota = pg.inner_text(".hoy-protagonista")
+    check("solo «Elegir las tareas del ciclo» pendiente: «Nada urgente por ahora»", "Nada urgente por ahora" in prota and "No hay tareas por ahora" not in prota, prota)
+    # Muchas tareas: la última fila queda sobre el botón flotante al bajar del todo
+    pg.evaluate("""async () => { for (let i = 0; i < 12; i++) await DB.guardar('planTareas', { id: 'T-' + i, loteId: 'L-D', origen: 'propia', categoria: 'agua', titulo: 'Labor número ' + i, detalle: '', momento: 'tarde',
+        cadaDias: 1, desdeDia: 0, fechaBase: '2026-12-13', estado: 'activa', hechas: [], creado: '2026-01-0' + (i % 9 + 1) + 'T00:00:00.000Z' }); App.refrescar(); }""")
+    esperar(pg, "document.querySelectorAll('#view .hoy-fila').length >= 10", 4000)
+    pg.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)"); pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { const f = document.querySelector('.hoy-fab').getBoundingClientRect(), u = [...document.querySelectorAll('#view .hoy-fila')].pop().getBoundingClientRect();
+      return [Math.round(u.bottom), Math.round(f.top)]; }""")
+    check("a 320 px la última fila queda por encima del botón flotante al bajar del todo", r[0] <= r[1], r)
+    # Aviso de dos líneas: ni se toca con el botón flotante ni se corta
+    pg.evaluate("() => AppolloUI.avisar('Revisar el agua del galpón quedó hecha por hoy', () => {})")
+    esperar(pg, "!!document.querySelector('.avisito')", 3000); pg.wait_for_timeout(300)
+    d = pg.evaluate("""() => { const f = document.querySelector('.hoy-fab').getBoundingClientRect(), a = document.querySelector('.avisito').getBoundingClientRect();
+      return { alto: Math.round(a.height), solapan: !(f.right <= a.left || f.left >= a.right || f.bottom <= a.top || f.top >= a.bottom), vacio: Math.round(a.top - f.bottom),
+               v: getComputedStyle(document.documentElement).getPropertyValue('--alto-avisito').trim() }; }""")
+    check("el aviso mide más de una línea a 320 px", d["alto"] > 56, d)
+    check("con un aviso de dos líneas el botón flotante y el aviso no se tocan", not d["solapan"] and d["vacio"] >= 0, d)
+    check("--alto-avisito sigue el alto del aviso", abs(float(d["v"][:-2] or -99) - d["alto"]) <= 1, d)
+    pg.evaluate("() => AppolloUI.cerrarAvisito()"); pg.wait_for_timeout(300)
+    v = pg.evaluate("() => getComputedStyle(document.documentElement).getPropertyValue('--alto-avisito').trim()")
+    check("al cerrar el aviso --alto-avisito vuelve a 0", v in ("", "0", "0px"), v)
+    ctx.close()
+
+
 def main():
     with servidor() as url, sync_playwright() as pw:
         br = pw.chromium.launch()
@@ -267,6 +306,7 @@ def main():
         barra_y_rutas(pg, url)
         check("sin errores de JavaScript", not errores, errores)
         hoy_pantalla(br, url)
+        hoy_detalles(br, url)
         br.close()
     print("OK" if not fallos else f"{fallos} fallo(s)")
     sys.exit(1 if fallos else 0)

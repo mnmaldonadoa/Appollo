@@ -1165,10 +1165,10 @@ div.hoy-tarea { cursor: default; }
   background: var(--primario); color: var(--sobre-primario); font: inherit; font-size: 1.0625rem; font-weight: 500; touch-action: manipulation; cursor: pointer; }
 .hoy-fab .ic { width: 24px; height: 24px; }
 .hoy-fab:active { opacity: .88; }
-/* Con el avisito abierto (48 px + 16 de aire) la casilla flotante sube para no quedar tapada. */
-body.con-avisito .hoy-fab { bottom: calc(var(--alto-nav) + var(--e4) + 64px + env(safe-area-inset-bottom, 0px)); }
+/* Con el avisito abierto la casilla flotante sube su alto real (--alto-avisito, medido en Avisito.tsx) más 16 px de aire. */
+body.con-avisito .hoy-fab { bottom: calc(var(--alto-nav) + var(--e4) + var(--alto-avisito, 48px) + 16px + env(safe-area-inset-bottom, 0px)); }
 body.sin-nav .hoy-fab { bottom: calc(var(--e4) + env(safe-area-inset-bottom, 0px)); }
-body.sin-nav.con-avisito .hoy-fab { bottom: calc(var(--e4) + 64px + env(safe-area-inset-bottom, 0px)); }
+body.sin-nav.con-avisito .hoy-fab { bottom: calc(var(--e4) + var(--alto-avisito, 48px) + 16px + env(safe-area-inset-bottom, 0px)); }
 .hoy-vacia { justify-items: center; text-align: center; }
 .hoy-vacia .hoy-cabecera { justify-self: stretch; text-align: left; }
 .hoy-escena { width: 100%; height: 200px; overflow: hidden; border-radius: var(--r-l); background: var(--esc-cielo); }

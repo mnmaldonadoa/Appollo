@@ -161,7 +161,7 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
     return (
       <section class="hoy-protagonista hoy-listo" aria-label="Lo más importante ahora">
         <span class="hoy-listo-ic" aria-hidden="true"><Icono nombre="check" /></span>
-        <h2 class="hoy-prota-titulo">{r.todoHecho ? 'Listo por hoy' : 'No hay tareas por ahora'}</h2>
+        <h2 class="hoy-prota-titulo">{r.todoHecho ? 'Listo por hoy' : 'Nada urgente por ahora'}</h2>
         {sig ? <p class="hoy-prota-detalle">Mañana: {sig}</p> : null}
       </section>
     );

@@ -3,8 +3,6 @@
    sin llamar a deshacer. Un contenedor propio en document.body, montado una sola vez. */
 import { h, render } from 'preact';
 
-declare const App: any;
-
 export const DURACION_MS = 5000;
 
 type Deshacer = () => Promise<void> | void;
@@ -34,10 +32,19 @@ function pintar() {
     contenedor.className = 'avisito-raiz';
     document.body.appendChild(contenedor);
     window.addEventListener('hashchange', () => cerrar());
+    window.addEventListener('resize', medir);
   }
   const a = actual;
   document.body.classList.toggle('con-avisito', !!a); // la casilla flotante de Hoy se sube mientras hay aviso
   render(a ? <Avisito key={a.n} texto={a.texto} deshacer={a.deshacer} onDeshacer={() => usarDeshacer(a)} /> : null, contenedor);
+  medir();
+}
+
+/* Alto del aviso visible (puede ser de dos líneas) en --alto-avisito: la casilla flotante de Hoy sube lo justo. */
+function medir() {
+  const el = contenedor && contenedor.firstElementChild as HTMLElement | null;
+  const alto = actual && el ? Math.ceil(el.getBoundingClientRect().height) : 0;
+  document.documentElement.style.setProperty('--alto-avisito', alto + 'px');
 }
 
 /* Cierra el aviso sin deshacer nada (la hoja o el toast de la app toman su lugar). */
