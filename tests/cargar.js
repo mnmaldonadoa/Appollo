@@ -7,7 +7,7 @@ function cargar() {
   const localStorage = { getItem: k => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => { mem.set(k, String(v)); }, removeItem: k => { mem.delete(k); } };
   const ctx = vm.createContext({ console, localStorage });
   const dir = path.join(__dirname, '..', 'src');
-  for (const f of ['data.js', 'fuentes.js', 'model.js', 'calc.js', 'catalogo.js', 'alertas.js', 'hoy.js', 'db.js', 'plan.js', 'registroDia.js', 'ui/componentes.js', 'ui/ilustraciones.js', 'ui/escenas.js', 'ui/grafico.js', 'ui/celebrar.js']) {
+  for (const f of ['data.js', 'fuentes.js', 'model.js', 'calc.js', 'catalogo.js', 'alertas.js', 'hoy.js', 'db.js', 'plan.js', 'registroDia.js', 'pasosRegistro.js', 'ui/componentes.js', 'ui/ilustraciones.js', 'ui/escenas.js', 'ui/grafico.js', 'ui/celebrar.js']) {
     const p = path.join(dir, f);
     if (!fs.existsSync(p)) {
       if (f === "alertas.js" || f === "db.js") continue;

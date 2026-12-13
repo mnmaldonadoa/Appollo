@@ -1,5 +1,5 @@
 /* Appollo · Globales de src/ (scripts sin módulos) que usa la web. Tipos laxos a propósito. */
-import type { HoyResultado } from './tipos';
+import type { HoyResultado, PasoRegistro, Registro } from './tipos';
 
 declare global {
   const DB: any;
@@ -14,6 +14,8 @@ declare global {
   function proximaFecha(...args: any[]): string | null;
   function tipoEscena(...args: any[]): string;
   function generarAlertas(...args: any[]): any[];
+  function pasosRegistro(lote: any, tipo?: PasoRegistro['tipo']): PasoRegistro[];
+  function valorAyer(registros: Registro[], loteId: string, tipo: PasoRegistro['tipo'], hoy: string): number | null;
   function hoyLocal(...args: any[]): string;
   function estadoTarea(...args: any[]): any;
   /* Se implementa en src/hoy.js (Task 5). */
