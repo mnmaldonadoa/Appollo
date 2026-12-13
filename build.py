@@ -19,10 +19,8 @@ SRC, DIST = RAIZ / "src", RAIZ / "dist"
 
 # Tipografías empaquetadas (subconjunto latino de @fontsource): (familia, peso, archivo)
 FUENTES = [
-    ("Atkinson Hyperlegible", 400, "atkinson-hyperlegible-latin-400-normal.woff2"),
-    ("Atkinson Hyperlegible", 700, "atkinson-hyperlegible-latin-700-normal.woff2"),
-    ("Plus Jakarta Sans", 700, "plus-jakarta-sans-latin-700-normal.woff2"),
-    ("Plus Jakarta Sans", 800, "plus-jakarta-sans-latin-800-normal.woff2"),
+    ("Roboto", 400, "roboto-latin-400-normal.woff2"),
+    ("Roboto", 500, "roboto-latin-500-normal.woff2"),
 ]
 SCRIPTS = ("ui/fallas.js", "vendor/driver.js.iife.js", "gen/appollo-ui.js", "data.js", "fuentes.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "db.js", "plan.js",
            "ui/componentes.js", "ui/ilustraciones.js", "ui/escenas.js", "ui/grafico.js", "ui/lote-comun.js", "ui/animar.js", "ui/celebrar.js", "ui/voz.js", "ui/guia.js")
