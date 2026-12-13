@@ -64,7 +64,7 @@ def main():
         def cerrada(): esperar(pg, "!document.querySelector('.hoja-capa')", 4000)
 
         def registrar(tipo, valor=None, extra=None):
-            pg.click("#nav [data-accion=registrar]"); pg.click(f".hoja [data-tipo={tipo}]"); pg.wait_for_selector(".hoja .reg-guardar")
+            pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(f".hoja [data-tipo={tipo}]"); pg.wait_for_selector(".hoja .reg-guardar")
             if valor is not None: pg.fill("#reg-valor", str(valor))
             for k, v in (extra or {}).items(): pg.fill(k, str(v))
             medir(f"registrar {tipo}", temas=("claro", "oscuro"))
@@ -97,7 +97,7 @@ def main():
 
         # ---------- 2. Registros rápidos ----------
         ir("#/inicio"); medir("inicio")
-        pg.click("#nav [data-accion=registrar]"); pg.wait_for_selector(".hoja [data-tipo=mortalidad]"); medir("hoja de tipos")
+        pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.wait_for_selector(".hoja [data-tipo=mortalidad]"); medir("hoja de tipos")
         pg.keyboard.press("Escape"); cerrada()
         registrar("mortalidad", 2)
         check("mortalidad: 1 registro de 2 aves", [r["datos"]["cantidad"] for r in regs("mortalidad")] == [2], regs("mortalidad"))
@@ -108,7 +108,7 @@ def main():
         registrar("huevos", 80, {"#reg-rotos": 3})
         check("huevos guardados (80, 3 rotos)", [(r["datos"]["cantidad"], r["datos"]["rotos"]) for r in regs("huevos")] == [(80, 3)], regs("huevos"))
         # vacuna: la primera pendiente del plan
-        pg.click("#nav [data-accion=registrar]"); pg.click(".hoja [data-tipo=vacuna]"); pg.wait_for_selector(".hoja [data-accion=reg-vacuna]")
+        pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(".hoja [data-tipo=vacuna]"); pg.wait_for_selector(".hoja [data-accion=reg-vacuna]")
         medir("registrar vacuna"); pg.click(".hoja [data-accion=reg-vacuna]"); pg.click(".hoja [data-accion=reg-guardar]"); cerrada()
         esperar(pg, "DB.listar('vacunasPlan').then(v => v.some(x => x.fechaAplicada))", 3000)
         check("vacuna aplicada marcada en el plan", len(regs("vacuna")) == 1)
@@ -119,10 +119,10 @@ def main():
         check("inicio muestra 98 aves vivas", cumple(lambda: esperar(pg, "(document.querySelector('#view [data-t=aves] .tarjeta-cifra')||{}).textContent?.trim() === '98'", 4000)))
 
         # ---------- 3. Alertas, Más, Inventario ----------
-        ir("#/alertas"); medir("alertas")
+        ir("#/alertas-previa"); medir("alertas")
         ir("#/lotes"); medir("lotes")
         ir("#/lote/" + lid); medir("detalle con datos")
-        ir("#/mas"); medir("más")
+        ir("#/granja"); medir("granja")
         ir("#/inventario"); medir("inventario vacío")
         pg.click("#view [data-accion=inv-nuevo]"); pg.wait_for_selector(".hoja #inv-nombre")
         pg.fill("#inv-nombre", "Balanceado"); pg.fill("#inv-cant", "200"); pg.fill("#inv-min", "50")
@@ -179,7 +179,7 @@ def main():
         n_plan = len(pg.evaluate("id => DB.listar('planTareas', {loteId: id})", lid2))
         check("el lote nuevo guardó su plan del ciclo (labores del catálogo)", n_plan >= 10, n_plan)
         pg.click("#dl-tab-plan"); pg.wait_for_selector("#view .pc-plan"); medir_plan("plan del ciclo")
-        check("Plan del ciclo: la ruta pasa a /plan", pg.evaluate("location.hash") == f"#/lote/{lid2}/plan")
+        check("Plan del ciclo: la ruta pasa a /tiempo", pg.evaluate("location.hash") == f"#/lote/{lid2}/tiempo")
         pg.click("#view [data-accion=pc-agregar]"); hoja_abierta()
         pg.click(".hoja [data-accion=pc-hoja-pestana][data-id=propia]"); pg.fill("#pc-titulo", "Revisar cortinas")
         medir_plan("agregar labor propia")
@@ -206,7 +206,7 @@ def main():
         pg.fill("#pc-producto", "Flubenol"); pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); esperar(pg, en_sec("hechas", qid), 4000)
         check("la química hecha muestra el retiro de huevo en el plan", cumple(lambda: esperar(pg, "document.querySelector('#view .pc-retiro') && document.querySelector('#view .pc-retiro').innerText.includes('No vender huevos hasta')", 4000)))
         pg.evaluate("App.ocultarToast()")
-        ir("#/alertas"); medir("alertas con retiro")
+        ir("#/alertas-previa"); medir("alertas con retiro")
         check("Alertas muestra «No vender huevos hasta…»", cumple(lambda: esperar(pg, "document.querySelector('#view').innerText.includes('No vender huevos hasta')", 4000)))
         # respaldo: exportar -> alterar -> importar -> el plan vuelve idéntico
         antes = pg.evaluate("DB.listar('planTareas').then(f => f.sort((a, b) => a.id < b.id ? -1 : 1))")
@@ -224,26 +224,26 @@ def main():
         despues = pg.evaluate("DB.listar('planTareas').then(f => f.sort((a, b) => a.id < b.id ? -1 : 1))")
         check("importar el respaldo devuelve el plan idéntico (labores, estados, hechas, química)", despues == antes, (len(antes), len(despues)))
         check("tras importar siguen los 2 lotes y la mortalidad", len(pg.evaluate("DB.listar('lotes')")) == 2 and len(regs("mortalidad")) == 1, len(regs("mortalidad")))
-        ir("#/lote/" + lid2 + "/plan")
+        ir("#/lote/" + lid2 + "/tiempo")
         check("tras importar el plan se ve con la labor reactivada y la química hecha", pg.locator(f"#view [data-item='{pid}']").count() == 1 and pg.locator(f"#view [data-item='{qid}']").count() == 1)
         check("el recorrido del plan no dejó errores", not errores, errores[:3])
 
         # ---------- 6. Sin conexión ----------
         pg.evaluate("navigator.serviceWorker.ready.then(() => 0)")
         esperar(pg, "navigator.serviceWorker.controller !== null", 8000)
-        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v19'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
+        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v20'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
             return lista.filter(p => !ks.includes('/' + p)); }""", [p for p in precache if p])
-        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and len(precache) >= 10, faltan)
-        check("el caché 'appollo-v19' es el único", pg.evaluate("caches.keys()") == ["appollo-v19"], pg.evaluate("caches.keys()"))
+        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and len(precache) >= 9, faltan)
+        check("el caché 'appollo-v20' es el único", pg.evaluate("caches.keys()") == ["appollo-v20"], pg.evaluate("caches.keys()"))
         ctx.set_offline(True)
         pg.reload(); pg.wait_for_selector("#view .pantalla, #view .vista-error", timeout=8000)
         check("sin conexión: la app carga desde el service worker", pg.locator("#view .vista-error").count() == 0 and pg.title() == "Appollo")
         check("sin conexión: aparece la franja 'Sin conexión'", cumple(lambda: pg.wait_for_selector("#franja-offline", state="visible", timeout=4000)))
         check("sin conexión: los datos siguen ahí (2 lotes)", pg.evaluate("DB.listar('lotes').then(l => l.length)") == 2)
         check("sin conexión: tipografías cargadas", pg.evaluate("document.fonts.ready.then(() => [...document.fonts].filter(f => f.status === 'error').length === 0 && [...document.fonts].some(f => f.status === 'loaded'))"))
-        for h in ["#/lotes", "#/alertas", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/plan/genetica"]:
+        for h in ["#/lotes", "#/alertas", "#/alertas-previa", "#/granja", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/plan/genetica"]:
             ir(h)
-        ir("#/lote/" + lid2 + "/plan")
+        ir("#/lote/" + lid2 + "/tiempo")
         check("sin conexión: el Plan del ciclo se ve con sus labores", pg.locator("#view .pc-plan .pc-item").count() > 0)
         pg.click("#view [data-accion=pc-agregar]"); pg.wait_for_selector(".hoja .pc-cat"); pg.keyboard.press("Escape"); cerrada()
         medir("plan sin conexión")

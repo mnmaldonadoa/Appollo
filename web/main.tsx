@@ -42,5 +42,5 @@ export { avisar } from './ui/Avisito';
 /* Pantallas ya migradas (se registran en VISTAS al cargar). */
 import './vistas/Ajustes.jsx';
 import './vistas/Fuentes.jsx';
-import './vistas/Mas.jsx';
+import './vistas/Granja.tsx';
 import './vistas/Lotes.jsx';

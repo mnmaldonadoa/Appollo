@@ -73,7 +73,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   <h1>Este lote no existe</h1><p class="pantalla-texto">Quizá fue borrado o el enlace está mal.</p>
   ${Boton({ texto: 'Ver mis lotes', icono: 'lotes', variante: 'primario', accion: 'ir', datos: { ruta: '#/lotes' }, clase: 'btn-ancho' })}</section>`;
     }
-    const pestana = params.partes && params.partes[1] === 'plan' ? 'plan' : 'resumen';
+    const pestana = params.partes && params.partes[1] && (params.partes[1] === 'plan' || params.partes[1] === 'tiempo') ? 'plan' : 'resumen';
     const [regs, vacs, tareas] = await Promise.all([DB.listar('registros', { loteId: l.id }), DB.listar('vacunasPlan', { loteId: l.id }), Plan.listar(l.id)]);
     const hoy = hoyLocal(), activo = l.estado === 'activo', hasta = activo ? hoy : (l.fechaCierre || hoy);
     const alt = App.estado.granja && App.estado.granja.altitud;
@@ -143,9 +143,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   /* Tras cada dibujo: el foco vuelve al control que se tocó (ver PlanCiclo.montar). */
   VISTAS.detalleLote.montar = raiz => PlanCiclo.montar(raiz);
 
-  /* Pestañas Resumen | Plan del ciclo: la elegida vive en la ruta (#/lote/id o #/lote/id/plan) sin sumar historial. */
+  /* Pestañas Resumen | Plan del ciclo: la elegida vive en la ruta (#/lote/id o #/lote/id/tiempo; #/lote/id/plan sigue valiendo y se reescribe) sin sumar historial. */
   ACCIONES['dl-pestana'] = el => {
-    const ruta = '#/lote/' + encodeURIComponent(el.dataset.lote) + (el.dataset.id === 'plan' ? '/plan' : '');
+    const ruta = '#/lote/' + encodeURIComponent(el.dataset.lote) + (el.dataset.id === 'plan' ? '/tiempo' : '');
     if (location.hash === ruta) return;
     history.replaceState(null, '', ruta);
     App.refrescar();

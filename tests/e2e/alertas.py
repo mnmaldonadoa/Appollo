@@ -19,6 +19,8 @@ CHICOS = """() => [...document.querySelectorAll('button, a, [role=button], selec
 DESBORDE = "document.documentElement.scrollWidth > document.documentElement.clientWidth"
 SIN_NAN = "!/NaN|Infinity|undefined/.test(document.body.innerText)"
 REGS = "t => DB.listar('registros').then(r => r.filter(x => x.tipo === t))"
+URGENTES = """async () => { const d = {}; for (const st of DB.STORES) d[st] = await DB.listar(st); d.granja = await DB.obtener('granja', 'granja');
+  return generarAlertas(d, new Date()).filter(a => a.gravedad !== 'info').length; }"""
 INV = "id => DB.obtener('inventario', id)"
 HOY = lambda d=0: f"(() => {{ const d = new Date(); d.setDate(d.getDate() + ({d})); return hoyLocal(d); }})()"
 
@@ -83,9 +85,9 @@ def main():
             pg.reload(); pg.wait_for_selector("#view .pantalla")
 
             # ---------- 1. Alerta roja y contador ----------
-            pg.wait_for_function("!document.querySelector('#nav-insignia').hidden", timeout=4000)
-            check("la barra muestra el contador de alertas (1+)", int(pg.inner_text("#nav-insignia").split()[0]) >= 1, pg.inner_text("#nav-insignia"))
-            ir("#/alertas"); quieto()
+            # La insignia de la barra se fue con la pestaña Alertas: el mismo conteo (rojas y ámbar) se lee de generarAlertas.
+            check("hay 1 o más alertas urgentes (rojas o ámbar) y la barra ya no lleva insignia", pg.evaluate(URGENTES) >= 1 and pg.locator("#nav-insignia").count() == 0, pg.evaluate(URGENTES))
+            ir("#/alertas-previa"); quieto()
             check("hay una alerta roja de vacuna con chip 'Urgente'",
                   pg.locator("#view .al-rojo").count() >= 1 and "Urgente" in pg.inner_text("#view .al-rojo")
                   and "Newcastle" in pg.inner_text("#view .al-rojo"), pg.inner_text("#view"))
@@ -93,7 +95,7 @@ def main():
             medir("alertas")
             pg.screenshot(path=str(SDD / "t7-alertas.png"))
             pg.click("#view .al-rojo [data-accion=ir]"); pg.wait_for_function("location.hash === '#/lote/%s'" % lid)
-            ir("#/alertas")
+            ir("#/alertas-previa")
 
             # ---------- 2. Marcar hecha / Deshacer ----------
             pg.click("#view .al-rojo [data-accion=al-hecha]")
@@ -103,8 +105,8 @@ def main():
             regs = pg.evaluate(REGS, "vacuna")
             check("Marcar hecha fija fechaAplicada y crea registro de vacuna",
                   vp.get("fechaAplicada") == pg.evaluate(HOY()) and len(regs) == 1 and regs[0]["datos"]["planId"] == "vp1", (vp, regs))
-            check("la alerta desaparece y el contador baja", pg.locator("#view .al-rojo").count() == 0
-                  and pg.evaluate("document.querySelector('#nav-insignia').hidden"))
+            check("la alerta desaparece y el conteo de urgentes baja a cero", pg.locator("#view .al-rojo").count() == 0
+                  and pg.evaluate(URGENTES) == 0)
             pg.click("#toast [data-accion=deshacer]")
             pg.wait_for_function("document.querySelectorAll('#view .al-rojo').length === 1")
             check("Deshacer restaura la alerta, quita fechaAplicada y borra el registro",
@@ -113,7 +115,7 @@ def main():
 
             # estado vacío
             pg.evaluate("DB.borrar('vacunasPlan', 'vp1')"); pg.evaluate("location.reload()"); pg.wait_for_selector("#view .pantalla")
-            ir("#/inicio"); ir("#/alertas")
+            ir("#/inicio"); ir("#/alertas-previa")
             check("sin alertas: 'Todo en orden'", "Todo en orden" in pg.inner_text("#view") and pg.locator("#view .vacia-ilustracion").count() == 1, pg.inner_text("#view"))
             medir("alertas vacío")
 
@@ -145,7 +147,7 @@ def main():
 
             # ---------- 4. Registrar 50 kg descuenta; Deshacer devuelve ----------
             def registrar_kg(kg):
-                pg.click("#nav [data-accion=registrar]"); pg.click(".hoja [data-tipo=alimento]")
+                pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(".hoja [data-tipo=alimento]")
                 pg.wait_for_selector("#reg-valor"); pg.fill("#reg-valor", str(kg))
                 pg.click(".hoja [data-accion=reg-guardar]")
                 pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
@@ -188,7 +190,7 @@ def main():
             check("ítem bajo el mínimo: chip 'Bajo' y resalte", pg.locator("#view .inv-bajo .chip", has_text="Bajo").count() == 1)
             n_amb = pg.evaluate("generarAlertas({lotes: [], registros: [], inventario: [%s], vacunasPlan: []}, new Date()).length" % __import__("json").dumps(next(i for i in items if i["id"] == mid)))
             check("genera una alerta ámbar de inventario", n_amb == 1)
-            ir("#/alertas")
+            ir("#/alertas-previa")
             check("la alerta ámbar muestra 'Atención' y decimales con coma", "Atención" in pg.inner_text("#view .al-ambar") and "Maíz" in pg.inner_text("#view .al-ambar"), pg.inner_text("#view"))
             pg.click("#view .al-ambar [data-accion=ir]"); pg.wait_for_function("location.hash === '#/inventario'")
             pg.wait_for_selector("#view .inv-fila")
@@ -199,9 +201,9 @@ def main():
                   and pg.locator(f"#view [data-item='{mid}'] .chip").count() == 0)
             pg.evaluate("DB.guardar('inventario', {id:'dec', nombre:'Vitamina', categoria:'medicamento', unidad:'litros', cantidad:1.25, minimo:2.5, costo:3})")
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
-            ir("#/alertas"); ir("#/inventario"); quieto()
+            ir("#/alertas-previa"); ir("#/inventario"); quieto()
             check("decimales con coma en inventario y alertas", "1,25 litros" in pg.inner_text("#view"))
-            ir("#/alertas"); check("alerta de inventario con coma", "1,25" in pg.inner_text("#view .al-ambar") and "." not in pg.inner_text("#view .al-ambar").split("mínimo")[0].replace("Maíz", ""), pg.inner_text("#view .al-ambar"))
+            ir("#/alertas-previa"); check("alerta de inventario con coma", "1,25" in pg.inner_text("#view .al-ambar") and "." not in pg.inner_text("#view .al-ambar").split("mínimo")[0].replace("Maíz", ""), pg.inner_text("#view .al-ambar"))
             ir("#/inventario"); quieto(); medir("inventario"); pg.screenshot(path=str(SDD / "t7-inventario.png"))
 
             # ---------- 7. Eliminar + Deshacer ----------
@@ -256,7 +258,7 @@ def main():
             registrar_kg(10)
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 10)")
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
-            pg.click("#nav [data-accion=registrar]"); pg.click(".hoja [data-tipo=alimento]"); pg.wait_for_selector("#reg-valor")
+            pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(".hoja [data-tipo=alimento]"); pg.wait_for_selector("#reg-valor")
             pg.fill("#reg-valor", "30"); pg.click(".hoja [data-accion=reg-guardar]")
             pg.wait_for_selector(".hoja [data-accion=reg-sumar]"); pg.click(".hoja [data-accion=reg-sumar]")
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 0)")
@@ -321,7 +323,7 @@ def main():
             inicio_listo()
             check("Inicio muestra la labor en «Para hoy»", "Desparasitar <b>x</b>" in pg.inner_text("#view [data-t=sanitario] .ini-pend-lista"), pg.inner_text("#view [data-t=sanitario]"))
             pg.screenshot(path=str(CAP / "inicio-plan.png"))
-            ir("#/alertas"); quieto()
+            ir("#/alertas-previa"); quieto()
             card = pg.locator("#view [data-alerta=plan-pt1]")
             check("labor de hoy: alerta ámbar 'Atención' con texto escapado y botones Ver plan / Hecho",
                   card.count() == 1 and "al-ambar" in card.get_attribute("class") and "Atención" in card.inner_text() and "Desparasitar <b>x</b>" in card.inner_text()
@@ -362,7 +364,8 @@ def main():
                   and pg.locator("#view [data-alerta=plan-pa1], #view [data-alerta=plan-pa2], #view [data-alerta=plan-pa3]").count() == 0, g.inner_text() if g.count() else pg.inner_text("#view"))
             orden = pg.evaluate("[...document.querySelectorAll('#view .al-card')].map(c => c.classList.contains('al-rojo') ? 0 : c.classList.contains('al-ambar') ? 1 : 2)")
             check("ninguna ámbar o info antes de una roja", orden == sorted(orden), orden)
-            check("la insignia de urgentes no cuenta las labores", pg.evaluate("document.querySelector('#nav-insignia').hidden || !/2 labores/.test(document.querySelector('#nav-insignia').textContent)"))
+            check("el conteo de urgentes coincide con las tarjetas rojas y ámbar que se ven (las labores atrasadas son una sola)",
+                  pg.evaluate(URGENTES) == pg.locator("#view .al-rojo, #view .al-ambar").count(), (pg.evaluate(URGENTES), pg.locator("#view .al-rojo, #view .al-ambar").count()))
 
             # químico de hoy: Hecho desde Alertas NO guarda en un toque; abre la hoja con «Último día de tratamiento»
             pg.evaluate("""lid => DB.guardar('planTareas', {id:'pq1', loteId: lid, origen:'catalogo', catalogoId:'qui-cocci-amprolio', categoria:'quimico',
@@ -411,11 +414,11 @@ def main():
             p2.evaluate("NuevoLote.crear({genetica:'hyline-brown', avesInicio:100, altitud:2800, galpon:'G1', edadDias:30})")
             p2.evaluate("DB.listar('vacunasPlan').then(vs => Promise.all(vs.map(v => DB.borrar('vacunasPlan', v.id))))")
             p2.reload(); p2.wait_for_selector("#view .pantalla")
-            p2.evaluate("location.hash = '#/alertas'"); p2.wait_for_selector("#view .al-card")
+            p2.evaluate("location.hash = '#/alertas-previa'"); p2.wait_for_selector("#view .al-card")
             card = p2.locator("#view .al-card")
             check("a las 19:00 aparece el aviso 'sin registro' etiquetado 'Aviso'",
                   card.count() == 1 and "Aviso" in card.inner_text() and "aún no hay registros" in card.inner_text(), p2.inner_text("#view"))
-            check("el aviso informativo no cuenta en la insignia", p2.evaluate("document.querySelector('#nav-insignia').hidden"))
+            check("el aviso informativo no cuenta entre las urgentes", p2.evaluate(URGENTES) == 0)
             p2.evaluate("location.hash = '#/inicio'"); p2.wait_for_selector("#view [data-t=recordatorio]", timeout=5000)
             check("a las 19:00 Inicio pide «Anota lo de hoy» con un botón que abre el registro",
                   "Anota lo de hoy" in p2.inner_text("#view [data-t=recordatorio]"))

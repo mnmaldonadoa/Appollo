@@ -167,7 +167,7 @@ def main():
             pg.set_input_files("#aj-archivo", str(bueno)); pg.wait_for_selector(".hoja"); pg.screenshot(path=str(SDD / "t8-importar.png"))
             chicos = pg.evaluate("() => [...document.querySelectorAll('.hoja button')].map(b => b.getBoundingClientRect().height).filter(h => h < 56)")
             check("[hoja] botones >= 56 px", not chicos, chicos)
-            pg.click(".hoja [data-accion=aj-reemplazar]"); pg.wait_for_function("location.hash === '#/inicio'")
+            pg.click(".hoja [data-accion=aj-reemplazar]"); pg.wait_for_function("location.hash === '#/hoy'")
             check("importar válido reemplaza los datos y va a Inicio", pg.evaluate("DB.listar('lotes')")[0]["nombre"] == "Lote importado" and len(pg.evaluate("DB.listar('registros')")) == 0)
             check("toast Respaldo importado", "Respaldo importado" in pg.inner_text("#toast"))
 
@@ -206,7 +206,7 @@ def main():
             def sano(donde):
                 txt = pg.inner_text("#view")
                 check(f"[{donde}] sin 'Algo salió mal' ni NaN/undefined/Infinity", "Algo salió mal" not in txt and pg.evaluate(SIN_NAN), txt[:200])
-            for h in ("#/inicio", "#/lotes", "#/lote/h1", "#/lote/h2", "#/lote/h3", "#/alertas", "#/reportes"):
+            for h in ("#/inicio", "#/lotes", "#/lote/h1", "#/lote/h2", "#/lote/h3", "#/alertas", "#/alertas-previa", "#/granja", "#/reportes"):
                 ir(h); pg.wait_for_timeout(300); sano(h)
             for lote in ("h1", "h2", "h3"):
                 for per in ("semana", "mes", "ciclo"):

@@ -52,7 +52,7 @@ def recorrido(br, url, ancho):
     pg.reload(); esperar(pg, "!!navigator.serviceWorker.controller", 5000)
     ctx.set_offline(True)
 
-    ir("#/mas")
+    ir("#/granja")
     check(f"[{ancho}px] Más tiene «Fuentes y referencias»", pg.locator("#view [data-ruta='#/fuentes']").count() == 1)
     medir("más")
     ir("#/fuentes")

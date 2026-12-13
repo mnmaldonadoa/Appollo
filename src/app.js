@@ -29,10 +29,15 @@ const App = (function () {
 
   /* ------------------------------ Rutas ------------------------------ */
   // Primer segmento del hash -> nombre de vista. Lo demás va en params.
-  const ALIAS = { 'nuevo-lote': 'nuevoLote', lote: 'detalleLote', plan: 'planificar' };
-  const NAV = { inicio: 'inicio', bienvenida: 'inicio', lotes: 'lotes', nuevoLote: 'lotes', detalleLote: 'lotes', alertas: 'alertas',
-    mas: 'mas', inventario: 'mas', reportes: 'mas', ajustes: 'mas', planificar: 'mas', fuentes: 'mas' };
-  const CONOCIDAS = ['inicio', 'lotes', 'nuevoLote', 'detalleLote', 'alertas', 'mas', 'inventario', 'reportes', 'ajustes', 'planificar'];
+  // Enlaces viejos: #/inicio y #/alertas abren Hoy; #/mas abre Granja.
+  const ALIAS = { 'nuevo-lote': 'nuevoLote', lote: 'detalleLote', plan: 'planificar', inicio: 'hoy', alertas: 'hoy', mas: 'granja',
+    // Temporal hasta la Task 6: la pantalla de Alertas de antes, solo para las pruebas (no hay enlace a ella).
+    'alertas-previa': 'alertas' };
+  const NAV = { hoy: 'hoy', bienvenida: 'hoy', lotes: 'lotes', nuevoLote: 'lotes', detalleLote: 'lotes',
+    granja: 'granja', inventario: 'granja', reportes: 'granja', ajustes: 'granja', planificar: 'granja', fuentes: 'granja' };
+  const CONOCIDAS = ['hoy', 'lotes', 'nuevoLote', 'detalleLote', 'granja', 'inventario', 'reportes', 'ajustes', 'planificar'];
+  // Hasta que Hoy exista (Task 6), usa la pantalla de Inicio.
+  if (typeof VISTAS.hoy !== 'function' && typeof VISTAS.inicio === 'function') VISTAS.hoy = VISTAS.inicio;
 
   function resolver(hash) {
     const partes = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean).map(p => {
@@ -45,12 +50,16 @@ const App = (function () {
     const params = { partes: partes.slice(1) };
     if (nombre === 'detalleLote') params.id = partes[1];
     if (nombre === 'planificar') params.paso = partes[1] || 'genetica';
+    // #/lote/X/plan ahora se llama «tiempo»; el detalle acepta los dos hasta G4.
+    if (nombre === 'detalleLote' && partes[2] === 'plan' && partes.length === 3) {
+      try { history.replaceState(null, '', '#/lote/' + encodeURIComponent(partes[1]) + '/tiempo'); } catch (e) { /* sin historial */ }
+    }
     return { nombre, params };
   }
 
   function ir(ruta) {
     cerrarHoja(true);
-    const r = String(ruta || '#/inicio');
+    const r = String(ruta || '#/hoy');
     if (location.hash === r) render({ animar: true });
     else location.hash = r;
   }
@@ -62,15 +71,15 @@ const App = (function () {
   <div class="vista-error-icono">${icono('aviso')}</div>
   <h1>Algo salió mal</h1>
   <p>Esta pantalla no se pudo mostrar. Tus datos siguen guardados.</p>
-  ${Boton({ texto: 'Volver al inicio', icono: 'inicio', variante: 'primario', accion: 'ir', datos: { ruta: '#/inicio' }, clase: 'btn-ancho' })}
+  ${Boton({ texto: 'Volver al inicio', icono: 'inicio', variante: 'primario', accion: 'ir', datos: { ruta: '#/hoy' }, clase: 'btn-ancho' })}
 </section>`;
 
   async function render({ animar } = {}) {
     if (!listo) return;
     const r = resolver(location.hash);
-    if (!r) { history.replaceState(null, '', '#/inicio'); return render({ animar }); }
-    // Primera vez (granja sin nombre): el Inicio es la bienvenida.
-    if (r.nombre === 'inicio' && estado.granja && !estado.granja.nombre && typeof VISTAS.bienvenida === 'function') r.nombre = 'bienvenida';
+    if (!r) { history.replaceState(null, '', '#/hoy'); return render({ animar }); }
+    // Primera vez (granja sin nombre): Hoy es la bienvenida.
+    if (r.nombre === 'hoy' && estado.granja && !estado.granja.nombre && typeof VISTAS.bienvenida === 'function') r.nombre = 'bienvenida';
     const mio = ++turno, vista = $('#view');
     marcarNav(NAV[r.nombre] || null);
     // Nuevo lote y bienvenida van sin barra de abajo: tapaba los botones y distraía a mitad de los pasos.
@@ -110,7 +119,7 @@ const App = (function () {
     }
   }
 
-  const PESTANAS = ['inicio', 'bienvenida', 'lotes', 'alertas', 'mas'];
+  const PESTANAS = ['hoy', 'bienvenida', 'lotes', 'granja'];
   const PASOS_PLAN = ['genetica', 'lote', 'manejo', 'proyeccion'];
   let nivelPrevio = null;
   function nivel(r) {
@@ -210,7 +219,7 @@ const App = (function () {
     try { await fn(); toast('Se deshizo el cambio', { ilustracion: 'est-deshacer' }); } catch (e) { toast('No se pudo deshacer'); }
     refrescar();
   };
-  ACCIONES.ir = el => ir(el.dataset.ruta || '#/inicio');
+  ACCIONES.ir = el => ir(el.dataset.ruta || '#/hoy');
   ACCIONES['nuevo-lote'] = () => ir('#/nuevo-lote');
   ACCIONES['cerrar-hoja'] = () => cerrarHoja();
   ACCIONES['contador-mas'] = el => ajustarContador(el.dataset.para, 1);
@@ -250,7 +259,7 @@ const App = (function () {
     } catch (e) { estado.loteActivoId = null; }
 
     listo = true;
-    if (!resolver(location.hash)) history.replaceState(null, '', '#/inicio');
+    if (!resolver(location.hash)) history.replaceState(null, '', '#/hoy');
     await render({ animar: true });
     actualizarAlertas();
   }

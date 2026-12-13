@@ -191,10 +191,10 @@ def main():
             pg.wait_for_selector("#view [data-accion=plan-filtro][data-v=todas][aria-pressed=true]")
             medir(pg, "genética")
             pg.evaluate("scrollTo(0, 0)"); pg.screenshot(path=str(SDD / "t9-genetica.png"))
-            pg.click("#view .plan-volver"); pg.wait_for_function("location.hash === '#/mas'")
-            try: pg.wait_for_selector("#view .mas-lista", timeout=3000); en_mas = True
+            pg.click("#view .plan-volver"); pg.wait_for_function("location.hash === '#/granja'")
+            try: pg.wait_for_selector("#view .granja-lista", timeout=3000); en_mas = True
             except Exception: en_mas = False
-            check("Atrás en genética vuelve a Más", en_mas and pg.evaluate("location.hash") == "#/mas")
+            check("Atrás en genética vuelve a Granja", en_mas and pg.evaluate("location.hash") == "#/granja")
             pg.goto(url + "#/plan/genetica"); paso(pg, "genetica")
             lote(pg, {"gen": "hyline-brown", "unidad": "semanas", "edad": 24, "aves": 500, "alt": 2800})
             check("paso actual marcado: Lote", "Lote" in pg.inner_text("#view .plan-paso[aria-current=step]"))

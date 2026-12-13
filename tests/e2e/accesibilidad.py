@@ -42,7 +42,7 @@ def main():
           await DB.guardar('vacunasPlan', {id: 'V1', loteId: 'LA', vacunaId: 'v_ref', nombre: 'Refuerzo de Newcastle', via: 'Agua', fechaPrevista: hoyLocal(), fechaAplicada: null});
           await DB.guardar('registros', {loteId: 'LA', fecha: '2026-11-20', tipo: 'huevos', datos: {cantidad: 80}}); }""")
         pg.reload(); pg.wait_for_selector("#view .pantalla")
-        for h in ["#/inicio", "#/lotes", "#/lote/LA", "#/alertas", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/fuentes",
+        for h in ["#/inicio", "#/lotes", "#/lote/LA", "#/alertas", "#/alertas-previa", "#/granja", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/fuentes",
                   "#/plan/genetica", "#/nuevo-lote"]:
             pg.evaluate(f"location.hash = '{h}'"); esperar(pg, f"location.hash === '{h}' && !!document.querySelector('#view .pantalla')", 5000)
             pg.wait_for_timeout(400)
@@ -50,7 +50,7 @@ def main():
         # Plan del ciclo (pestaña del lote) y hojas
         pg.evaluate("location.hash = '#/lote/LA'"); pg.wait_for_selector("#view [data-accion=dl-pestana][data-id=plan]")
         pg.click("#view [data-accion=dl-pestana][data-id=plan]"); pg.wait_for_timeout(400); revisar(pg, "plan del ciclo")
-        pg.click("#nav [data-accion=registrar]"); pg.wait_for_selector(".hoja"); pg.wait_for_timeout(300); revisar(pg, "hoja registrar")
+        pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.wait_for_selector(".hoja"); pg.wait_for_timeout(300); revisar(pg, "hoja registrar")
         pg.click(".hoja [data-tipo=huevos]"); pg.wait_for_selector(".hoja .reg-guardar"); revisar(pg, "hoja registrar huevos")
         br.close()
     print("TODO OK" if not fallos else f"{fallos} fallo(s)")

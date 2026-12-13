@@ -278,7 +278,7 @@ function Ajustes({ granja }) {
       <Seccion titulo="Ayuda">
         <p class="aj-nota">Vuelve a ver los globos que explican el Inicio.</p>
         <Boton texto="Ver la guía otra vez" icono="info" accion="aj-guia" clase="btn-ancho"
-          onClick={() => { if (typeof Guia !== 'undefined') Guia.reiniciar(); App.ir('#/inicio'); }} />
+          onClick={() => { if (typeof Guia !== 'undefined') Guia.reiniciar(); App.ir('#/hoy'); }} />
       </Seccion>
       <Apariencia />
       <Respaldo />
@@ -361,7 +361,7 @@ ACCIONES['aj-reemplazar'] = async () => {
   App.fijarLote(null);
   App.toast('Respaldo importado');
   App.actualizarAlertas();
-  App.ir('#/inicio');
+  App.ir('#/hoy');
 };
 
 async function recargarGranja() {
@@ -382,7 +382,7 @@ ACCIONES['aj-deshacer-si'] = async () => {
   App.fijarLote(null);
   App.toast('Se deshizo la restauración');
   App.actualizarAlertas();
-  App.ir('#/inicio');
+  App.ir('#/hoy');
 };
 
 registrarVista('ajustes', Ajustes, async () => ({ granja: await granjaGuardada() }));
