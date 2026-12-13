@@ -187,6 +187,22 @@ function alertaRetiroPlan(datos, hoy) {
   return out;
 }
 
+/* Recordatorio suave de respaldo: si hay registros de hace 7 días o más y el último respaldo (o ninguno) tiene
+   7 días o más. Informativo: no suma en la insignia. datos.ultimoRespaldo: 'AAAA-MM-DD' o null; si no viene,
+   se lee de localStorage (lo guarda Ajustes al exportar, compartir o copiar el respaldo). */
+const K_ULTIMO_RESPALDO = 'appollo.v2.ultimoRespaldo';
+function alertaRespaldo(datos, hoy) {
+  let ult = datos.ultimoRespaldo;
+  if (ult === undefined) { try { ult = localStorage.getItem(K_ULTIMO_RESPALDO); } catch (e) { ult = null; } }
+  const hace7 = _sumaDias(hoy, -7);
+  const viejos = (datos.registros || []).some(r => r.fecha && r.fecha <= hace7);
+  if (!viejos || (ult && ult > hace7)) return [];
+  return [{ id: 'respaldo', tipo: 'respaldo', gravedad: 'info',
+    texto: ult ? 'Tu último respaldo es del ' + ult.slice(8, 10) + '/' + ult.slice(5, 7) + '. Guarda uno nuevo por si se pierde el teléfono.'
+      : 'Aún no guardas un respaldo. Si se pierde el teléfono, se pierden tus datos.',
+    accion: { etiqueta: 'Guardar respaldo', ruta: '#/ajustes' } }];
+}
+
 function alertaSinRegistro(datos, hoy, ahora) {
   if (ahora.getHours() < 18) return [];
   return _activos(datos.lotes)
@@ -224,6 +240,6 @@ function generarAlertas(datos, ahora) {
   return [
     ...alertaVacunas(datos, hoy), ...alertaMortalidad(datos, hoy), ...alertaPostura(datos, hoy),
     ...alertaInventario(datos), ...alertaRetiro(datos, hoy), ...alertaRetiroPlan(datos, hoy), ...alertaEtiqueta(datos, hoy), ...alertaPlan(datos, hoy), ...alertaSinRegistro(datos, hoy, ahora),
-    ...alertaCambioAlimento(datos, hoy)
+    ...alertaCambioAlimento(datos, hoy), ...alertaRespaldo(datos, hoy)
   ].map((a, i) => [a, i]).sort((x, y) => orden[x[0].gravedad] - orden[y[0].gravedad] || primero(x[0]) - primero(y[0]) || x[1] - y[1]).map(x => x[0]);
 }

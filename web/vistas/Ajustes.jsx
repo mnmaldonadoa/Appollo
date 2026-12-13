@@ -19,6 +19,32 @@ const error = texto => ({ texto, ok: false });
 /* Estado que comparten la pantalla y las hojas (que viven fuera del árbol de Preact). */
 let textoRespaldo = null;
 let avisarRespaldo = () => {};
+let refrescarRespaldo = () => {};
+
+/* Fecha del último respaldo guardado (la usa también la alerta «Guarda un respaldo»). */
+const K_ULTIMO = 'appollo.v2.ultimoRespaldo';
+/* Copia de los datos de antes de la última restauración, para poder deshacerla. */
+const K_ANTES = 'appollo.v2.antesDeRestaurar';
+const marcarRespaldo = () => { lsSet(K_ULTIMO, hoyLocal()); refrescarRespaldo(); };
+const ddmmaaaa = f => (f ? f.slice(8, 10) + '/' + f.slice(5, 7) + '/' + f.slice(0, 4) : '');
+
+/* Qué trae un respaldo, para decirlo antes de reemplazar: «3 lotes y 412 registros, del 10/12/2026». */
+export function resumenRespaldo(texto) {
+  try {
+    const j = JSON.parse(texto), d = (j && j.datos) || {};
+    const n = k => (Array.isArray(d[k]) ? d[k].length : 0);
+    const pl = (x, uno, varios) => `${formatoNumero(x)} ${x === 1 ? uno : varios}`;
+    const fecha = typeof j.exportado === 'string' ? ddmmaaaa(j.exportado.slice(0, 10)) : '';
+    return `Trae ${pl(n('lotes'), 'lote', 'lotes')} y ${pl(n('registros'), 'registro', 'registros')}${fecha ? `, guardado el ${fecha}` : ''}.`;
+  } catch (e) { return ''; }
+}
+
+function textoUltimo() {
+  const u = lsGet(K_ULTIMO);
+  if (!u) return 'Aún no guardas un respaldo en este teléfono.';
+  const dias = Math.round((new Date(hoyLocal() + 'T12:00') - new Date(u + 'T12:00')) / 864e5);
+  return `Último respaldo: ${dias <= 0 ? 'hoy' : dias === 1 ? 'ayer' : `hace ${formatoNumero(dias)} días`} (${ddmmaaaa(u)}).`;
+}
 
 const esNativo = () => { try { return !!(window.Capacitor && typeof Capacitor.isNativePlatform === 'function' && Capacitor.isNativePlatform()); } catch (e) { return false; } };
 const nombreArchivo = () => `appollo-respaldo-${hoyLocal()}.json`;
@@ -141,21 +167,33 @@ function Apariencia() {
 
 function Respaldo() {
   const [m, setM] = useState(null);
+  const [, setVuelta] = useState(0);
   const archivo = useRef(null);
-  const compartir = puedeCompartirArchivos();
-  useEffect(() => { avisarRespaldo = setM; return () => { avisarRespaldo = () => {}; }; }, []);
+  const compartir = !esNativo() && puedeCompartirArchivos();
+  const hayAntes = !!lsGet(K_ANTES);
+  useEffect(() => {
+    avisarRespaldo = setM; refrescarRespaldo = () => setVuelta(x => x + 1);
+    return () => { avisarRespaldo = () => {}; refrescarRespaldo = () => {}; };
+  }, []);
 
   async function exportar() {
     let json;
     try { json = await DB.exportar(); } catch (e) { setM(error('No se pudo crear el respaldo.')); return; }
-    // En el WebView de Capacitor `a.download` con un blob no hace nada: ahí el respaldo se muestra para copiarlo.
-    if (esNativo()) { setM(null); hojaRespaldo(json); return; }
+    // App instalada: archivo + menú Compartir de Android. Si falla, la hoja para copiarlo como texto.
+    if (esNativo()) {
+      try {
+        const r = await AppolloUI.guardarArchivo({ nombre: nombreArchivo(), contenido: json, tipo: 'application/json', titulo: 'Respaldo de Appollo' });
+        if (r === 'compartido') { marcarRespaldo(); setM(ok('Respaldo listo. Guárdalo en Drive o envíatelo por WhatsApp o correo.')); }
+        return;
+      } catch (e) { setM(null); hojaRespaldo(json); return; }
+    }
     try {
       const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
       const a = document.createElement('a');
       a.href = url; a.download = nombreArchivo(); a.style.display = 'none';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
+      marcarRespaldo();
       setM(ok('Respaldo descargado'));
       App.toast('Respaldo descargado');
     } catch (e) { setM(error('No se pudo crear el respaldo.')); }
@@ -164,6 +202,7 @@ function Respaldo() {
     try {
       const f = new File([await DB.exportar()], nombreArchivo(), { type: 'application/json' });
       await navigator.share({ files: [f], title: 'Respaldo de Appollo' });
+      marcarRespaldo();
     } catch (e) { if (!e || e.name !== 'AbortError') setM(error('No se pudo compartir. Usa "Exportar respaldo".')); }
   }
   async function elegido() {
@@ -186,11 +225,13 @@ function Respaldo() {
   return (
     <Seccion titulo="Respaldo de datos">
       <p class="aj-nota">Guarda una copia de todos tus lotes y registros (en un archivo, o copiándola como texto), o recupérala en otro teléfono.</p>
+      <p class="aj-ultimo" id="aj-ultimo">{textoUltimo()}</p>
       <Boton texto="Exportar respaldo" icono="sig" variante="primario" accion="aj-exportar" clase="btn-ancho" onClick={exportar} />
       {compartir && <Boton texto="Compartir respaldo" icono="copiar" accion="aj-compartir-respaldo" clase="btn-ancho" onClick={compartirRespaldo} />}
       <Boton texto="Importar respaldo" icono="atras" accion="aj-importar" clase="btn-ancho" onClick={() => archivo.current && archivo.current.click()} />
       <Boton texto="Pegar respaldo" icono="copiar" accion="aj-pegar" clase="btn-ancho" onClick={pegar} />
       <input ref={archivo} class="aj-oculto" id="aj-archivo" type="file" accept=".json,application/json" tabIndex={-1} aria-label="Archivo de respaldo" onChange={elegido} />
+      {hayAntes && <Boton texto="Deshacer la última restauración" icono="atras" accion="aj-deshacer-restaurar" clase="btn-ancho" onClick={confirmarDeshacer} />}
       <Mensaje id="aj-respaldo-msg" m={m} />
     </Seccion>
   );
@@ -221,9 +262,17 @@ function Ajustes({ granja }) {
 
 /* ------------------------- Hojas (HTML + ACCIONES) ------------------------- */
 function confirmarImportar() {
+  const trae = resumenRespaldo(textoRespaldo);
   App.abrirHoja({ titulo: '¿Importar respaldo?', contenido: `<div class="aj-confirmar">
-  <p>Esto reemplaza todos los datos de este teléfono.</p>
+  ${trae ? `<p class="aj-trae"><b>${esc(trae)}</b></p>` : ''}
+  <p>Esto reemplaza todos los datos de este teléfono. Appollo guarda una copia de lo que hay ahora para que puedas deshacerlo.</p>
   <div class="reg-pregunta-botones">${window.Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'aj-cancelar-importar' })}${window.Boton({ texto: 'Reemplazar', variante: 'peligro', accion: 'aj-reemplazar' })}</div></div>` });
+}
+
+function confirmarDeshacer() {
+  App.abrirHoja({ titulo: '¿Deshacer la restauración?', contenido: `<div class="aj-confirmar">
+  <p>Vuelven los datos que había antes de la última restauración. ${esc(resumenRespaldo(lsGet(K_ANTES)))}</p>
+  <div class="reg-pregunta-botones">${window.Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'aj-cancelar-importar' })}${window.Boton({ texto: 'Deshacer', variante: 'peligro', accion: 'aj-deshacer-si' })}</div></div>` });
 }
 
 function hojaRespaldo(json) {
@@ -249,6 +298,7 @@ ACCIONES['aj-copiar-respaldo'] = async () => {
   const bien = await copiarTexto(ta);
   m.hidden = false;
   m.classList.toggle('aj-ok', bien); m.classList.toggle('reg-error', !bien);
+  if (bien) marcarRespaldo();
   m.textContent = bien ? 'Respaldo copiado. Pégalo en tus notas o envíatelo: sin esa copia, tus datos solo viven en este teléfono.'
     : 'No se pudo copiar solo. El texto quedó seleccionado: mantén pulsado y elige Copiar.';
   if (!bien) { try { ta.focus(); ta.select(); } catch (e) { /* sin foco */ } }
@@ -268,14 +318,36 @@ ACCIONES['aj-reemplazar'] = async () => {
   const texto = textoRespaldo;
   textoRespaldo = null;
   App.cerrarHoja();
+  // Copia de lo que hay ahora (si cabe en el almacenamiento) para poder deshacer la restauración.
+  let antes = null;
+  try { antes = await DB.exportar(); } catch (e) { antes = null; }
   const r = typeof texto === 'string' ? await DB.importar(texto) : { ok: false, error: 'No se pudo leer el archivo.' };
   if (!r.ok) { avisarRespaldo(error(r.error || 'El archivo no es un respaldo válido.')); return; }
+  if (antes) { try { localStorage.setItem(K_ANTES, antes); } catch (e) { /* no cabe: no se podrá deshacer */ } }
+  await recargarGranja();
+  App.fijarLote(null);
+  App.toast('Respaldo importado');
+  App.actualizarAlertas();
+  App.ir('#/inicio');
+};
+
+async function recargarGranja() {
   try {
     App.estado.granja = (await DB.obtener('granja', 'granja')) ||
       await DB.guardar('granja', { id: 'granja', nombre: '', tipo: '', altitud: null, tema: 'auto', creado: new Date().toISOString() });
   } catch (e) { App.estado.granja = { id: 'granja', nombre: '', tipo: '', altitud: null, tema: 'auto' }; }
+}
+
+ACCIONES['aj-deshacer-si'] = async () => {
+  const antes = lsGet(K_ANTES);
+  App.cerrarHoja();
+  if (!antes) return;
+  const r = await DB.importar(antes);
+  if (!r.ok) { avisarRespaldo(error('No se pudo deshacer: ' + (r.error || ''))); return; }
+  try { localStorage.removeItem(K_ANTES); } catch (e) { /* sin almacenamiento */ }
+  await recargarGranja();
   App.fijarLote(null);
-  App.toast('Respaldo importado');
+  App.toast('Se deshizo la restauración');
   App.actualizarAlertas();
   App.ir('#/inicio');
 };

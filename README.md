@@ -174,3 +174,9 @@ Las pantallas pasan una por una de JS puro a Preact. Mientras tanto conviven: `w
 ## Fuentes y referencias
 
 Cada curva, calendario de vacunas, remedio y labor del plan cita su fuente. La lista está en `src/fuentes.js` y se ve sin internet en **Más → Fuentes y referencias**; junto a la curva del lote, las vacunas, cada labor del plan y las recomendaciones de Planificar hay un botón **Fuente: …** que abre la cita completa. `tests/fuentes.test.js` falla si un dato queda sin fuente, si una fuente citada no está en la lista o si un producto químico vuelve a dar dosis (Appollo no da dosis: etiqueta y veterinario). Al revisar los datos, actualiza `DATOS_REVISADOS` en `data.js`.
+
+## PDF y respaldo en la app instalada
+
+- **Guardar PDF** (Reportes y Planificar) arma el PDF dentro de la app, sin internet ni librerías (`web/pdf.js`, Helvetica con tildes y ñ). En el APK se guarda en la caché y se abre el menú Compartir de Android (`@capacitor/filesystem` y `@capacitor/share`, `web/nativo.js`); en el navegador se descarga.
+- **Respaldo**: en el APK, «Exportar respaldo» comparte un archivo .json (si falla, la hoja para copiarlo como texto). Antes de reemplazar dice qué trae («Trae 3 lotes y 412 registros, guardado el …»), guarda lo que había y ofrece **Deshacer la última restauración**. Ajustes muestra la fecha del último respaldo y Alertas lo recuerda (informativo) si pasan 7 días.
+- Pruebas: `tests/pdf.test.js` y `tests/e2e/pdf_respaldo.py` (necesita `pip install pypdf`).

@@ -211,3 +211,20 @@ as = gen({ vacunasPlan: ['a', 'b', 'c'].map(k => ({ id: 's' + k, loteId: 'L1', n
 assert.strictEqual(de(as, 'vacuna').length, 1); assert.strictEqual(de(as, 'vacuna')[0].gravedad, 'ambar');
 assert.strictEqual(de(as, 'vacuna')[0].id, 'vacunas-sin-dato-L1'); assert.strictEqual(de(as, 'vacuna')[0].texto, '3 vacunas sin dato · A');
 console.log('alertas.test.js OK');
+
+/* Entrega C: recordatorio de respaldo (informativo, no suma en la insignia) */
+{
+  const { cargar } = require('./cargar');
+  const c2 = cargar();
+  const hoy = '2026-12-13', ahora = new Date(2026, 11, 13, 10);
+  const base = { lotes: [], vacunasPlan: [], inventario: [], planTareas: [] };
+  const viejo = [{ id: 'r1', loteId: 'x', fecha: '2026-12-01', tipo: 'huevos' }];
+  const de = (regs, ult) => c2.generarAlertas(Object.assign({}, base, { registros: regs, ultimoRespaldo: ult }), ahora).filter(a => a.tipo === 'respaldo');
+  assert.strictEqual(de([], null).length, 0, 'sin registros viejos no se pide respaldo');
+  const a = de(viejo, null);
+  assert.strictEqual(a.length, 1); assert.strictEqual(a[0].gravedad, 'info'); assert.ok(/Aún no guardas/.test(a[0].texto));
+  assert.strictEqual(de(viejo, '2026-12-10').length, 0, 'respaldo de hace 3 días: nada');
+  assert.ok(/del 05\/12/.test(de(viejo, '2026-12-05')[0].texto), 'respaldo de hace 8 días: recordatorio con la fecha');
+  assert.strictEqual(a[0].accion.ruta, '#/ajustes');
+  void hoy;
+}
