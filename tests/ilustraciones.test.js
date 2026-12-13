@@ -173,7 +173,7 @@ assert.strictEqual(c.tipoEscena('hyline-brown'), 'postura'); assert.strictEqual(
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 7)), 'manana'); assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 15)), 'tarde');
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 21)), 'noche');
 for (const f of ['inicio.js', 'detalleLote.js', 'bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaje('), f + ': cabecera con paisaje');
-for (const f of ['lotes.js', 'alertas.js', 'mas.js', 'ajustes.js', 'inventario.js', 'reportes.js']) assert.ok(src('vistas/' + f).includes('CabeceraEscena({'), f + ': cabecera con paisaje');
+for (const f of ['vistas/lotes.js', 'vistas/alertas.js', 'vistas/mas.js', '../web/vistas/Ajustes.jsx', 'vistas/inventario.js', 'vistas/reportes.js']) assert.ok(src(f).includes('CabeceraEscena({'), f + ': cabecera con paisaje');
 {
   const cab = c.CabeceraEscena({ titulo: 'Lotes <x>', sub: '2 activos', altitud: 0 });
   assert.ok(cab.startsWith('<header class="cab-escena esc-') && cab.includes('<h1>Lotes &lt;x&gt;</h1>') && cab.includes('data-zona="costa"'), 'CabeceraEscena: título escapado y paisaje de la zona');
