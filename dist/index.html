@@ -16,117 +16,121 @@
 <style>
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Atkinson Hyperlegible"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2"); }
-@font-face { font-family: "Nunito"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/nunito-latin-700-normal.woff2) format("woff2"); }
-@font-face { font-family: "Nunito"; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/nunito-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Plus Jakarta Sans"; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2"); }
 </style>
 <style>
 /*! driver.js 1.3.6 · MIT License · Copyright (c) Kamran Ahmed */
 .driver-active .driver-overlay,.driver-active *{pointer-events:none}.driver-active .driver-active-element,.driver-active .driver-active-element *,.driver-popover,.driver-popover *{pointer-events:auto}@keyframes animate-fade-in{0%{opacity:0}to{opacity:1}}.driver-fade .driver-overlay{animation:animate-fade-in .2s ease-in-out}.driver-fade .driver-popover{animation:animate-fade-in .2s}.driver-popover{all:unset;box-sizing:border-box;color:#2d2d2d;margin:0;padding:15px;border-radius:5px;min-width:250px;max-width:300px;box-shadow:0 1px 10px #0006;z-index:1000000000;position:fixed;top:0;right:0;background-color:#fff}.driver-popover *{font-family:Helvetica Neue,Inter,ui-sans-serif,"Apple Color Emoji",Helvetica,Arial,sans-serif}.driver-popover-title{font:19px/normal sans-serif;font-weight:700;display:block;position:relative;line-height:1.5;zoom:1;margin:0}.driver-popover-close-btn{all:unset;position:absolute;top:0;right:0;width:32px;height:28px;cursor:pointer;font-size:18px;font-weight:500;color:#d2d2d2;z-index:1;text-align:center;transition:color;transition-duration:.2s}.driver-popover-close-btn:hover,.driver-popover-close-btn:focus{color:#2d2d2d}.driver-popover-title[style*=block]+.driver-popover-description{margin-top:5px}.driver-popover-description{margin-bottom:0;font:14px/normal sans-serif;line-height:1.5;font-weight:400;zoom:1}.driver-popover-footer{margin-top:15px;text-align:right;zoom:1;display:flex;align-items:center;justify-content:space-between}.driver-popover-progress-text{font-size:13px;font-weight:400;color:#727272;zoom:1}.driver-popover-footer button{all:unset;display:inline-block;box-sizing:border-box;padding:3px 7px;text-decoration:none;text-shadow:1px 1px 0 #fff;background-color:#fff;color:#2d2d2d;font:12px/normal sans-serif;cursor:pointer;outline:0;zoom:1;line-height:1.3;border:1px solid #ccc;border-radius:3px}.driver-popover-footer .driver-popover-btn-disabled{opacity:.5;pointer-events:none}:not(body):has(>.driver-active-element){overflow:hidden!important}.driver-no-interaction,.driver-no-interaction *{pointer-events:none!important}.driver-popover-footer button:hover,.driver-popover-footer button:focus{background-color:#f7f7f7}.driver-popover-navigation-btns{display:flex;flex-grow:1;justify-content:flex-end}.driver-popover-navigation-btns button+button{margin-left:4px}.driver-popover-arrow{content:"";position:absolute;border:5px solid #fff}.driver-popover-arrow-side-over{display:none}.driver-popover-arrow-side-left{left:100%;border-right-color:transparent;border-bottom-color:transparent;border-top-color:transparent}.driver-popover-arrow-side-right{right:100%;border-left-color:transparent;border-bottom-color:transparent;border-top-color:transparent}.driver-popover-arrow-side-top{top:100%;border-right-color:transparent;border-bottom-color:transparent;border-left-color:transparent}.driver-popover-arrow-side-bottom{bottom:100%;border-left-color:transparent;border-top-color:transparent;border-right-color:transparent}.driver-popover-arrow-side-center{display:none}.driver-popover-arrow-side-left.driver-popover-arrow-align-start,.driver-popover-arrow-side-right.driver-popover-arrow-align-start{top:15px}.driver-popover-arrow-side-top.driver-popover-arrow-align-start,.driver-popover-arrow-side-bottom.driver-popover-arrow-align-start{left:15px}.driver-popover-arrow-align-end.driver-popover-arrow-side-left,.driver-popover-arrow-align-end.driver-popover-arrow-side-right{bottom:15px}.driver-popover-arrow-side-top.driver-popover-arrow-align-end,.driver-popover-arrow-side-bottom.driver-popover-arrow-align-end{right:15px}.driver-popover-arrow-side-left.driver-popover-arrow-align-center,.driver-popover-arrow-side-right.driver-popover-arrow-align-center{top:50%;margin-top:-5px}.driver-popover-arrow-side-top.driver-popover-arrow-align-center,.driver-popover-arrow-side-bottom.driver-popover-arrow-align-center{left:50%;margin-left:-5px}.driver-popover-arrow-none{display:none}
 
-/* Appollo 2 · Sistema visual
-   Campo andino: papel crema, verde de potrero, tierra, yema de huevo y cielo.
+/* Appollo 3 · Sistema visual «Bento Grid Técnico» (AgriTech)
+   Gris piedra, tarjetas blancas, verde bosque y estados semánticos; las ilustraciones conservan su pastel.
    Todo par de texto/fondo cumple WCAG >= 7:1 (claro y oscuro). Los tonos "-viva" son
    solo decoración (franjas, puntos, líneas) y nunca llevan texto encima salvo --huevo. */
 
 /* ---------- Tipografía (las @font-face las inserta build.py) ---------- */
 :root {
   --f-texto: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --f-titulo: "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --f-titulo: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
   --dur: 220ms;
   --curva: cubic-bezier(.2, .7, .2, 1);
   --rebote: cubic-bezier(.34, 1.4, .5, 1);
-  --r-s: 16px;
-  --r: 24px;
-  --r-l: 28px;
-  --r-xl: 32px;                 /* hoja inferior */
+  --r-s: 12px;
+  --r: 16px;
+  --r-l: 20px;
+  --r-xl: 24px;                 /* hoja inferior */
   /* escala de espacio (4/8) */
   --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px;
   --presion: .97;               /* escala al tocar; 1 con movimiento reducido */
   --t-toque: 120ms;
 }
 
-/* ---------- Tema claro (por defecto) ----------
-   Pastel mate: los pasteles puros (--p-*, --ave-*, --il-fondo-*) nunca llevan texto. Donde hay texto se usan los
-   tintes --t-* con texto carbón, y los acentos profundos (--alerta, --ok, --precaucion) solo como texto, borde o
-   botón de acción. tests/paleta.test.js valida cada par. */
+/* ---------- Tema claro (por defecto): Bento Grid Técnico ----------
+   Fondo gris piedra, tarjetas blancas con borde de 1 px, verde bosque como acción. Los tonos "-viva" (#10B981,
+   #F59E0B, #EF4444) son solo decoración (bordes, puntos, líneas) y nunca llevan texto. El texto de estado usa el
+   tono profundo (--ok, --precaucion, --alerta) sobre su fondo suave (--t-salvia, --t-durazno, --t-coral).
+   Las ilustraciones conservan su pastel (--p-*, --ave-*, --il-*). tests/paleta.test.js valida cada par (>= 7:1). */
 :root, [data-tema="claro"] {
-  --fondo: #F7F3E8;
-  --superficie: #FFFDF8;
-  --superficie-2: #EFE9DA;
-  --linea: #E4DCCB;
-  --linea-fuerte: #CFC4AE;
-  --texto: #2D3142;           /* carbón suave */
-  --secundario: #424A5C;      /* solo sobre crema o blanco */
-  --primario: #2D3142;        /* botón principal: carbón con texto crema */
-  --primario-suave: #E4EAE5;
-  --sobre-primario: #FFFDF8;
-  --huevo: #F6BD60;
-  --huevo-suave: #FBE6C2;
-  --sobre-huevo: #2D3142;
-  --cielo: #7E9CC4;
-  --alerta: #7A2F2A;          /* coral profundo */
-  --sobre-alerta: #FFFDF8;
-  --precaucion: #5E4210;      /* durazno profundo */
-  --ok: #344E47;              /* salvia profunda: selección, enlaces, "Bien" */
-  --alerta-viva: #F28482;
-  --precaucion-viva: #F6BD60;
-  --ok-viva: #84A59D;
+  --fondo: #F2F4F3;
+  --superficie: #FFFFFF;
+  --superficie-2: #EAEEEC;
+  --linea: #E2E8F0;
+  --linea-fuerte: #CBD5E1;
+  --texto: #0F172A;
+  --secundario: #334155;
+  --primario: #16423C;          /* verde bosque técnico: botón principal con texto blanco */
+  --primario-suave: #E3EFEA;
+  --sobre-primario: #FFFFFF;
+  --huevo: #F59E0B;
+  --huevo-suave: #FFFBEB;
+  --sobre-huevo: #0F172A;
+  --cielo: #64748B;
+  --alerta: #991B1B;
+  --sobre-alerta: #FFFFFF;
+  --precaucion: #78350F;
+  --ok: #064E3B;
+  --alerta-viva: #EF4444;
+  --precaucion-viva: #F59E0B;
+  --ok-viva: #10B981;
   /* tintes con texto */
-  --t-menta: #D8E2DC; --t-cielo: #D0E1F9; --t-lila: #E8DFF5; --t-coral: #F5C7BF; --t-salvia: #C9D4CA; --t-durazno: #F6BD60; --t-marron: #E9D3B9;
+  --t-menta: #E6F2EC; --t-cielo: #E7EEF6; --t-lila: #EEEBF5; --t-coral: #FEF2F2; --t-salvia: #ECFDF5; --t-durazno: #FFFBEB; --t-marron: #F4EEE6;
   /* pasteles puros (decoración) */
   --p-coral: #F28482; --p-salvia: #84A59D; --p-durazno: #F6BD60; --p-menta: #D8E2DC; --p-cielo: #D0E1F9; --p-lila: #E8DFF5; --p-crema: #F7F3E8;
   /* ilustración */
   --ave-hueso: #FAF9F6; --ave-pollito: #FCE181; --ave-marron: #D4A373; --ave-gris: #CCD5AE; --ave-hueso-2: #E6DFD0; --ave-marron-2: #B98A5E; --ave-caoba: #B4764E; --ave-cola: #2D3142;
   --il-trazo: #2D3142; --il-ojo: #2D3142;
   --il-fondo-crema: #EFE6D2; --il-fondo-menta: #D8E2DC; --il-fondo-cielo: #D0E1F9; --il-fondo-lila: #E8DFF5; --il-fondo-coral: #F5C7BF; --il-fondo-salvia: #C9D4CA; --il-fondo-durazno: #FBE3B8;
-  --foco: #2D3142;
-  --velo: rgba(45, 49, 66, .52);
-  --sombra-plana: 0 3px 0 0 #D9CFBC;
-  --sombra-boton: 0 3px 0 0 #151821;
-  --sombra-peligro: 0 3px 0 0 #521E1A;
-  --tinta: rgba(45, 49, 66, .10);
-  --brillo-esq: rgba(255, 253, 248, .75);
+  --foco: #16423C;
+  --velo: rgba(15, 23, 42, .52);
+  --vidrio: rgba(255, 255, 255, .86);
+  --sombra-plana: none;
+  --sombra-boton: none;
+  --sombra-peligro: none;
+  --tinta: rgba(15, 23, 42, .08);
+  --brillo-esq: rgba(255, 255, 255, .75);
   --il-sombra: rgba(45, 49, 66, .12);
   color-scheme: light;
 }
 
-/* ---------- Tema oscuro: noche en el galpón (base verde muy oscura, pasteles apagados, texto crema) ---------- */
+/* ---------- Tema oscuro: noche en el galpón (verde casi negro, acentos menta) ---------- */
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="claro"]) {
-    --fondo: #121A14; --superficie: #1B241D; --superficie-2: #26322A; --linea: #34413A; --linea-fuerte: #4E5C54;
-  --texto: #F3EBDD; --secundario: #DDD6CA;
-  --primario: #F3EBDD; --primario-suave: #29362F; --sobre-primario: #2D3142;
-  --huevo: #F6BD60; --huevo-suave: #36321F; --sobre-huevo: #2D3142; --cielo: #9DB8DC;
-  --alerta: #F5C7BF; --sobre-alerta: #2D3142; --precaucion: #F6BD60; --ok: #C9D4CA;
-  --alerta-viva: #F28482; --precaucion-viva: #F6BD60; --ok-viva: #84A59D;
-  --t-menta: #3A423C; --t-cielo: #384242; --t-lila: #3D4141; --t-coral: #3F2F2A; --t-salvia: #29362F; --t-durazno: #403B23; --t-marron: #393527;
+  --fondo: #0F1412; --superficie: #171F1C; --superficie-2: #212B27; --linea: #2A3531; --linea-fuerte: #42504A;
+  --texto: #F1F5F3; --secundario: #CBD5D1;
+  --primario: #A7F3D0; --primario-suave: #1B342D; --sobre-primario: #0F1412;
+  --huevo: #FCD34D; --huevo-suave: #33290F; --sobre-huevo: #0F1412; --cielo: #94A3B8;
+  --alerta: #FCA5A5; --sobre-alerta: #0F1412; --precaucion: #FCD34D; --ok: #6EE7B7;
+  --alerta-viva: #EF4444; --precaucion-viva: #F59E0B; --ok-viva: #10B981;
+  --t-menta: #1B2C26; --t-cielo: #1C2633; --t-lila: #262335; --t-coral: #3A1D1D; --t-salvia: #12302A; --t-durazno: #33290F; --t-marron: #2E261C;
   --p-coral: #F28482; --p-salvia: #84A59D; --p-durazno: #F6BD60; --p-menta: #D8E2DC; --p-cielo: #D0E1F9; --p-lila: #E8DFF5; --p-crema: #F7F3E8;
   --ave-hueso: #FAF9F6; --ave-pollito: #FCE181; --ave-marron: #D4A373; --ave-gris: #CCD5AE; --ave-hueso-2: #E6DFD0; --ave-marron-2: #B98A5E; --ave-caoba: #B4764E; --ave-cola: #D9A07A;
   --il-trazo: #F3EBDD; --il-ojo: #2D3142;
   --il-fondo-crema: #54574D; --il-fondo-menta: #4D5650; --il-fondo-cielo: #4B5659; --il-fondo-lila: #525558; --il-fondo-coral: #553A35; --il-fondo-salvia: #34443D; --il-fondo-durazno: #564B2B;
   --il-sombra: rgba(0, 0, 0, .28);
-  --velo: rgba(5, 9, 6, .66);
-  --sombra-plana: 0 3px 0 0 #0A100B; --sombra-boton: 0 3px 0 0 #A79E8E; --sombra-peligro: 0 3px 0 0 #C98F86;
-  --foco: #F3EBDD; --tinta: rgba(243, 235, 221, .10); --brillo-esq: rgba(243, 235, 221, .07);
+  --velo: rgba(3, 6, 5, .66);
+  --vidrio: rgba(23, 31, 28, .86);
+  --sombra-plana: none; --sombra-boton: none; --sombra-peligro: none;
+  --foco: #A7F3D0; --tinta: rgba(241, 245, 243, .10); --brillo-esq: rgba(241, 245, 243, .07);
   color-scheme: dark;
   }
 }
 [data-tema="oscuro"] {
-  --fondo: #121A14; --superficie: #1B241D; --superficie-2: #26322A; --linea: #34413A; --linea-fuerte: #4E5C54;
-  --texto: #F3EBDD; --secundario: #DDD6CA;
-  --primario: #F3EBDD; --primario-suave: #29362F; --sobre-primario: #2D3142;
-  --huevo: #F6BD60; --huevo-suave: #36321F; --sobre-huevo: #2D3142; --cielo: #9DB8DC;
-  --alerta: #F5C7BF; --sobre-alerta: #2D3142; --precaucion: #F6BD60; --ok: #C9D4CA;
-  --alerta-viva: #F28482; --precaucion-viva: #F6BD60; --ok-viva: #84A59D;
-  --t-menta: #3A423C; --t-cielo: #384242; --t-lila: #3D4141; --t-coral: #3F2F2A; --t-salvia: #29362F; --t-durazno: #403B23; --t-marron: #393527;
+  --fondo: #0F1412; --superficie: #171F1C; --superficie-2: #212B27; --linea: #2A3531; --linea-fuerte: #42504A;
+  --texto: #F1F5F3; --secundario: #CBD5D1;
+  --primario: #A7F3D0; --primario-suave: #1B342D; --sobre-primario: #0F1412;
+  --huevo: #FCD34D; --huevo-suave: #33290F; --sobre-huevo: #0F1412; --cielo: #94A3B8;
+  --alerta: #FCA5A5; --sobre-alerta: #0F1412; --precaucion: #FCD34D; --ok: #6EE7B7;
+  --alerta-viva: #EF4444; --precaucion-viva: #F59E0B; --ok-viva: #10B981;
+  --t-menta: #1B2C26; --t-cielo: #1C2633; --t-lila: #262335; --t-coral: #3A1D1D; --t-salvia: #12302A; --t-durazno: #33290F; --t-marron: #2E261C;
   --p-coral: #F28482; --p-salvia: #84A59D; --p-durazno: #F6BD60; --p-menta: #D8E2DC; --p-cielo: #D0E1F9; --p-lila: #E8DFF5; --p-crema: #F7F3E8;
   --ave-hueso: #FAF9F6; --ave-pollito: #FCE181; --ave-marron: #D4A373; --ave-gris: #CCD5AE; --ave-hueso-2: #E6DFD0; --ave-marron-2: #B98A5E; --ave-caoba: #B4764E; --ave-cola: #D9A07A;
   --il-trazo: #F3EBDD; --il-ojo: #2D3142;
   --il-fondo-crema: #54574D; --il-fondo-menta: #4D5650; --il-fondo-cielo: #4B5659; --il-fondo-lila: #525558; --il-fondo-coral: #553A35; --il-fondo-salvia: #34443D; --il-fondo-durazno: #564B2B;
   --il-sombra: rgba(0, 0, 0, .28);
-  --velo: rgba(5, 9, 6, .66);
-  --sombra-plana: 0 3px 0 0 #0A100B; --sombra-boton: 0 3px 0 0 #A79E8E; --sombra-peligro: 0 3px 0 0 #C98F86;
-  --foco: #F3EBDD; --tinta: rgba(243, 235, 221, .10); --brillo-esq: rgba(243, 235, 221, .07);
+  --velo: rgba(3, 6, 5, .66);
+  --vidrio: rgba(23, 31, 28, .86);
+  --sombra-plana: none; --sombra-boton: none; --sombra-peligro: none;
+  --foco: #A7F3D0; --tinta: rgba(241, 245, 243, .10); --brillo-esq: rgba(241, 245, 243, .07);
   color-scheme: dark;
 }
 
@@ -157,7 +161,7 @@ button { cursor: pointer; }
 /* ---------- Botón ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 56px; padding: 12px 24px; border-radius: 999px;
+  min-height: 56px; padding: 12px 22px; border-radius: 14px;
   font-family: var(--f-texto); font-size: 1rem; font-weight: 700; line-height: 1.2; text-align: center;
   border: 2px solid transparent; text-decoration: none; user-select: none; touch-action: manipulation;
   transition: transform var(--dur) var(--curva), box-shadow var(--dur) var(--curva), background-color var(--dur) var(--curva);
@@ -179,13 +183,13 @@ button { cursor: pointer; }
 /* ---------- Tarjeta ---------- */
 .tarjeta {
   position: relative; overflow: hidden;
-  background: var(--superficie); border: 2px solid var(--linea); border-radius: var(--r-l);
-  padding: 16px 18px 18px 22px;
+  background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-l);
+  padding: 16px;
 }
-.tarjeta::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--linea-fuerte); }
-.tarjeta-verde::before { background: var(--ok-viva); }
-.tarjeta-ambar::before { background: var(--precaucion-viva); }
-.tarjeta-rojo::before { background: var(--alerta-viva); }
+/* Estado: superficie con tinte semántico y borde de su color vivo (el color nunca va solo: el chip dice la palabra). */
+.tarjeta-verde { border-color: var(--ok-viva); }
+.tarjeta-ambar { border-color: var(--precaucion-viva); }
+.tarjeta-rojo { border-color: var(--alerta-viva); }
 .tarjeta-cab { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .tarjeta-il { flex: none; }
 /* Tarjetas con estado: superficie tintada; dentro, el texto secundario y los chips pasan a carbón (>= 7:1). */
@@ -199,21 +203,23 @@ button { cursor: pointer; }
 .cab-il-texto { display: grid; gap: 2px; min-width: 0; }
 .tarjeta-icono {
   display: grid; place-items: center; width: 40px; height: 40px; flex: none;
-  border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%; /* forma de huevo */
+  border-radius: 12px;
   background: var(--primario-suave); color: var(--ok);
 }
 .tarjeta-ambar .tarjeta-icono { background: var(--huevo-suave); color: var(--precaucion); }
-.tarjeta-rojo .tarjeta-icono { background: color-mix(in srgb, var(--alerta-viva) 16%, var(--superficie)); color: var(--alerta); }
+.tarjeta-rojo .tarjeta-icono { background: var(--t-coral); color: var(--alerta); }
 .tarjeta-titulo { flex: 1; min-width: 0; color: var(--secundario); font-size: 1rem; font-weight: 700; }
+/* Etiqueta técnica (mayúsculas, 16 px como todo texto) solo en tarjetas de dato; los títulos de aviso o acción se leen normal. */
+.tarjeta:has(.tarjeta-valor) .tarjeta-titulo { font-size: 1rem; line-height: 1.3; text-transform: uppercase; letter-spacing: .04em; }
 .tarjeta-valor { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; margin-top: 6px; }
-.tarjeta-cifra { font-family: var(--f-titulo); font-weight: 800; font-size: 2.5rem; line-height: 1.05; letter-spacing: -.02em; color: var(--texto); }
+.tarjeta-cifra { font-family: var(--f-titulo); font-weight: 800; font-size: 2.5rem; line-height: 1.05; letter-spacing: -.03em; color: var(--texto); font-variant-numeric: tabular-nums lining-nums; }
 .tarjeta-unidad { color: var(--secundario); font-size: 1rem; font-weight: 700; }
-.tarjeta-pie { margin-top: 8px; padding-top: 10px; border-top: 1px dashed var(--linea-fuerte); color: var(--secundario); font-size: 1rem; }
+.tarjeta-pie { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--linea); color: var(--secundario); font-size: 1rem; }
 .tarjeta.pop { animation: pop 420ms var(--rebote); }
 
 .chip {
   display: inline-flex; align-items: center; gap: 6px; flex: none;
-  padding: 2px 10px 2px 8px; border-radius: 999px; border: 2px solid currentColor;
+  padding: 2px 10px 2px 8px; border-radius: 999px; border: 1.5px solid currentColor;
   font-size: 1rem; font-weight: 700; line-height: 1.4; background: var(--superficie);
 }
 .chip-punto { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
@@ -318,7 +324,7 @@ button { cursor: pointer; }
 .pantalla-vacia { justify-items: center; text-align: center; padding-top: 48px; gap: 18px; }
 .vacia-ilustracion { display: grid; place-items: center; width: 160px; margin-bottom: var(--e1); color: var(--ok); }
 .pantalla-vacia .pantalla-texto { max-width: 30ch; }
-.btn-grande { min-height: 64px; font-size: 1.125rem; border-radius: 999px; }
+.btn-grande { min-height: 64px; font-size: 1.125rem; border-radius: 14px; }
 .mas-lista { display: grid; gap: 12px; }
 .btn-lista { justify-content: flex-start; min-height: 64px; padding-inline: 18px; color: var(--texto); border-color: var(--linea-fuerte); }
 .btn-lista .ic { color: var(--ok); }
@@ -339,7 +345,10 @@ button { cursor: pointer; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) 84px repeat(2, minmax(0, 1fr)); align-items: end; gap: 8px;
   padding: 6px max(2px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom, 0px)) max(2px, env(safe-area-inset-left));
-  background: var(--superficie); border-top: 2px solid var(--linea);
+  background: var(--superficie); border-top: 1px solid var(--linea);
+}
+@supports ((backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px))) {
+  .nav { background: var(--vidrio); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); }
 }
 .nav-item {
   position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px;
@@ -356,8 +365,8 @@ button { cursor: pointer; }
 .nav-item:active .nav-icono { transform: scale(.94); }
 .nav-registrar { color: var(--texto); }
 .nav-circulo {
-  display: grid; place-items: center; width: 64px; height: 64px; margin-top: -30px; border-radius: 50%;
-  background: var(--primario); color: var(--sobre-primario); border: 4px solid var(--superficie);
+  display: grid; place-items: center; width: 64px; height: 64px; margin-top: -30px; border-radius: 20px;
+  background: var(--primario); color: var(--sobre-primario); border: 4px solid var(--fondo);
   box-shadow: var(--sombra-boton);
   transition: transform var(--dur) var(--rebote);
 }
@@ -509,9 +518,10 @@ button { cursor: pointer; }
 .ini-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .ini-celda { min-width: 0; display: grid; }
 .ini-ancha { grid-column: 1 / -1; }
-.ini-celda:not(.ini-ancha) .tarjeta { padding: 14px 14px 16px 20px; }
+.ini-celda:not(.ini-ancha) .tarjeta { padding: 14px; }
 .ini-celda:not(.ini-ancha) .tarjeta-cifra { font-size: 2.25rem; }
-.ini-celda:not(.ini-ancha) .tarjeta-icono { display: none; }
+.ini-celda:not(.ini-ancha) .tarjeta-icono { width: 36px; height: 36px; border-radius: 10px; }
+.ini-celda:not(.ini-ancha) .tarjeta-icono .ic { width: 20px; height: 20px; }
 .ini-celda:not(.ini-ancha) .tarjeta-cab { flex-direction: column; align-items: flex-start; gap: 6px; }
 .ini-aviso-plan { display: grid; gap: 12px; }
 .ini-aviso-texto { margin: 0; overflow-wrap: anywhere; }
@@ -522,7 +532,7 @@ button { cursor: pointer; }
 
 .lotes-lista { display: grid; gap: 12px; }
 .lote-item { position: relative; display: grid; gap: 4px; width: 100%; min-height: 96px; padding: 14px 16px 14px 20px; text-align: left;
-  background: var(--superficie); color: var(--texto); border: 2px solid var(--linea); border-radius: var(--r-l); touch-action: manipulation; }
+  background: var(--superficie); color: var(--texto); border: 1px solid var(--linea); border-radius: var(--r-l); touch-action: manipulation; }
 .lote-item:active { background: var(--primario-suave); }
 .lote-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .lote-nombre { font-family: var(--f-titulo); font-size: 1.3rem; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
@@ -535,12 +545,12 @@ button { cursor: pointer; }
 .dl-cab > * { max-width: 100%; min-width: 0; }
 .dl-cab h1, .dl-cab .pantalla-texto { overflow-wrap: anywhere; }
 .dl-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.dl-dato { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--r); background: var(--superficie); border: 2px solid var(--linea); min-width: 0; }
+.dl-dato { display: grid; gap: 2px; padding: 12px 14px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); min-width: 0; }
 .dl-dato span { color: var(--secundario); font-size: 1rem; }
 .dl-dato b { font-family: var(--f-titulo); font-size: 1.3rem; overflow-wrap: anywhere; }
 .dl-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .dl-reg, .dl-vac { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 10px 10px 14px; border-radius: var(--r);
-  background: var(--superficie); border: 2px solid var(--linea); }
+  background: var(--superficie); border: 1px solid var(--linea); }
 .dl-fila-texto { display: grid; gap: 2px; flex: 1 1 140px; min-width: 0; }
 .dl-fila-texto b { overflow-wrap: anywhere; }
 .dl-fila-texto span { color: var(--secundario); font-size: 1rem; }
@@ -553,11 +563,11 @@ button { cursor: pointer; }
 .dl-borrar-lote-btn { color: var(--alerta); border-color: var(--alerta); }
 .dl-confirmar, .dl-confirmar-borrar { display: grid; gap: 12px; padding: 14px; border-radius: var(--r); background: var(--huevo-suave); color: var(--texto); }
 .dl-confirmar-borrar[hidden], .dl-borrar-lote-btn[hidden] { display: none; }
-h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 700; letter-spacing: 0; }
+h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weight: 800; letter-spacing: -.01em; text-transform: none; color: var(--texto); }
 
 /* ---- Alertas e inventario (tarea 7) ---- */
 .al-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.al-card { position: relative; display: grid; gap: 12px; padding: 14px 14px 14px 20px; border-radius: var(--r); background: var(--superficie); border: 2px solid var(--linea); overflow: hidden; }
+.al-card { position: relative; display: grid; gap: 12px; padding: 14px 14px 14px 20px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); overflow: hidden; }
 .al-card::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--linea-fuerte); }
 .al-rojo::before { background: var(--alerta-viva); }
 .al-ambar::before { background: var(--precaucion-viva); }
@@ -571,7 +581,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .al-luego[open] > .al-lista { margin-top: 4px; }
 .inv-grupo { display: grid; gap: 8px; }
 .inv-grupo .seccion-titulo { align-items: center; }
-.inv-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 12px 12px 14px; border-radius: var(--r); background: var(--superficie); border: 2px solid var(--linea); }
+.inv-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 12px 12px 14px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); }
 .inv-bajo { border-color: var(--precaucion-viva); background: var(--huevo-suave); }
 .inv-info { display: grid; gap: 2px; flex: 1 1 140px; min-width: 0; }
 .inv-nombre { overflow-wrap: anywhere; }
@@ -589,7 +599,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .rep-copia[hidden] { display: none; }
 .rep-texto { min-height: 160px; resize: vertical; font-size: 1rem; }
 .rep-grafica { min-width: 0; }
-.aj-seccion { display: grid; gap: 14px; padding: 16px; border-radius: var(--r); background: var(--superficie); border: 2px solid var(--linea); }
+.aj-seccion { display: grid; gap: 14px; padding: 16px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); }
 .aj-seccion > h2 { font-size: 1.25rem; }
 .aj-nota { color: var(--secundario); font-size: 1rem; }
 .aj-campo-error { border-color: var(--alerta-viva); }
@@ -680,7 +690,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .plan-heroe-sub { font-size: 1.125rem; }
 .plan-vs { justify-self: start; margin-top: 4px; padding: 4px 12px; border-radius: var(--r-s); background: var(--primario-suave); color: var(--texto); font-weight: 700; }
 .plan-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.plan-kpi { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 12px 14px; border-radius: var(--r); background: var(--superficie); border: 2px solid var(--linea); }
+.plan-kpi { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 12px 14px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); }
 .plan-kpi-v { font-family: var(--f-titulo); font-size: 1.6rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
 .plan-kpi-v small { margin-left: 4px; font-family: var(--f-texto); font-size: 1rem; color: var(--secundario); }
 .plan-kpi-l { color: var(--secundario); font-size: 1rem; line-height: 1.3; }
@@ -699,7 +709,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .plan-eco-total { font-weight: 700; }
 .plan-pos { color: var(--ok); }
 .plan-neg { color: var(--alerta); }
-.plan-metodo { padding: 0 16px; border-radius: var(--r); background: var(--superficie); border: 2px solid var(--linea); }
+.plan-metodo { padding: 0 16px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); }
 .plan-metodo summary { display: flex; align-items: center; min-height: 56px; font-weight: 700; color: var(--ok); cursor: pointer; }
 .plan-metodo ul { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--secundario); }
 .plan-final { margin-top: 8px; }
@@ -714,7 +724,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .plan-item:active, .plan-paso button:active {
   transform: scale(var(--presion)); background-color: var(--superficie-2);
 }
-.btn-primario:active, .contador-mas:active, .btn-peligro:active { background-color: var(--texto); }
+.btn-primario:active, .contador-mas:active, .btn-peligro:active { background-color: var(--primario); opacity: .88; }
 .btn-peligro:active { background-color: var(--alerta); opacity: .9; }
 .ini-enlace:active .tarjeta { transform: scale(var(--presion)); }
 .ini-enlace .tarjeta { transition: transform var(--t-toque) var(--curva); }
@@ -726,7 +736,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 /* Jerarquía de elevación: 0 fondo, 1 filas, 2 tarjetas/ítems elegibles, 3 barra/toast, 4 hoja */
 
 .lotes-cerrados .lote-item { box-shadow: none; }
-.hoja { border-radius: var(--r-xl) var(--r-xl) 0 0; border-top: 2px solid var(--linea); }
+.hoja { border-radius: var(--r-xl) var(--r-xl) 0 0; border-top: 1px solid var(--linea); }
 .reg-pregunta, .dl-confirmar, .rep-aviso { }
 /* Con franja visible ella ya reserva la zona segura superior: no se duplica. */
 .franjas:has(.franja:not([hidden])) ~ .vista { padding-top: 0; }
@@ -749,7 +759,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .pc-sec-titulo { margin: 4px 0 0; }
 .pc-sec-atrasadas .pc-sec-titulo { color: var(--alerta); }
 .pc-item { display: grid; gap: 10px; padding: 12px 12px 12px 14px; border-radius: var(--r); background: var(--superficie);
-  border: 2px solid var(--linea); min-width: 0; }
+  border: 1px solid var(--linea); min-width: 0; }
 .pc-item:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .pc-atrasada { border-left: 6px solid var(--alerta-viva); }
 .pc-hoy { border-left: 6px solid var(--precaucion-viva); }
@@ -791,7 +801,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .pc-cat summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 56px; padding: 8px 16px; font-weight: 700; cursor: pointer; }
 .pc-cat > .pc-cat-lista { padding: 0 10px 10px; }
 .pc-cat-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
-.pc-cat-item { display: grid; gap: 10px; padding: 12px 14px; border-radius: var(--r); background: var(--fondo); border: 2px solid var(--linea); min-width: 0; }
+.pc-cat-item { display: grid; gap: 10px; padding: 12px 14px; border-radius: var(--r); background: var(--fondo); border: 1px solid var(--linea); min-width: 0; }
 .pc-cat-item:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .pc-cat-item > .chip { justify-self: start; }
 .pc-cat-texto { display: grid; gap: 4px; min-width: 0; }
@@ -817,7 +827,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 /* Patrón tomado de las apps de granja mejor valoradas: lo diario a un toque en la primera pantalla, lo demás plegado. */
 .ini-sub { margin: 0 0 8px; font-family: var(--f-texto); font-size: 1rem; font-weight: 700; color: var(--secundario); letter-spacing: 0; }
 .ini-rapidos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.ini-rapido { flex-direction: column; gap: 6px; min-height: 112px; padding: 12px 6px; border-radius: var(--r); border: 0; color: var(--texto); }
+.ini-rapido { flex-direction: column; gap: 6px; min-height: 112px; padding: 12px 6px; border-radius: var(--r-l); border: 1px solid var(--linea); color: var(--texto); }
 .ini-rapido .btn-texto { font-size: 1.05rem; font-weight: 800; }
 .ini-rapido-mortalidad { background: var(--t-lila); }
 .ini-rapido-huevos { background: var(--t-durazno); }
@@ -825,7 +835,7 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .ini-rapido-alimento { background: var(--t-menta); }
 .ini-hoy { display: grid; gap: 12px; }
 .ini-pend-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.ini-pend { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius: var(--r); background: var(--superficie); color: var(--texto); text-decoration: none; }
+.ini-pend { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 12px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); color: var(--texto); text-decoration: none; }
 .ini-pend:active { transform: scale(var(--presion)); }
 .ini-pend:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .ini-pend-il { flex: none; }
@@ -847,9 +857,9 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 .dl-corregir[aria-pressed="true"] { border-color: var(--ok); background: var(--primario-suave); }
 .dl-historial:not(.dl-corrigiendo) .dl-borrar { display: none; }
 .mas-rejilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mas-btn { flex-direction: column; gap: 8px; min-height: 132px; border: 0; border-radius: var(--r); color: var(--texto); }
+.mas-btn { flex-direction: column; gap: 8px; min-height: 132px; border: 1px solid var(--linea); border-radius: var(--r-l); color: var(--texto); }
 .mas-btn .btn-texto { font-size: 1.1rem; font-weight: 800; }
-.mas-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r); background: var(--superficie); }
+.mas-ic { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r); background: var(--superficie); color: var(--ok); }
 .mas-ic .ic { width: 30px; height: 30px; }
 .mas-menta { background: var(--t-menta); } .mas-cielo { background: var(--t-cielo); } .mas-durazno { background: var(--t-durazno); } .mas-lila { background: var(--t-lila); }
 
@@ -923,39 +933,59 @@ h2.tarjeta-titulo { font-family: var(--f-texto); font-size: 1rem; font-weight: 7
 /* Pantallas angostas (320 px): el título de la tarjeta no se aprieta; la píldora de estado baja de línea. */
 .ini-ancha .tarjeta-cab { flex-wrap: wrap; row-gap: 8px; }
 .ini-ancha .tarjeta-cab .tarjeta-titulo { flex: 1 1 6em; }
+/* ---------- Bento Grid Técnico: Inicio ---------- */
+.inicio .ini-rejilla { gap: 12px; }
+.bento-hero { padding: 18px; }
+.bento-hero .tarjeta-cab { flex-wrap: wrap; row-gap: 8px; }
+.bento-hero .tarjeta-cifra { font-size: 3rem; }
+.hero-spark { display: grid; gap: 4px; margin-top: 10px; }
+.hero-spark-txt { color: var(--secundario); font-size: 1rem; font-weight: 700; }
+.spark { display: block; width: 100%; height: auto; overflow: visible; }
+.spark-real { stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.spark-estandar { stroke: var(--secundario); stroke-width: 1.5; opacity: .7; }
+.spark-ultimo { fill: var(--ok); stroke: var(--superficie); stroke-width: 2; }
+
+.ini-rapido .il { border-radius: 12px; }
+/* Muy angosto (< 340 px): una columna, para que las cifras grandes no se aprieten. */
+@media (max-width: 339px) { .ini-rejilla { grid-template-columns: minmax(0, 1fr); } }
 
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
+    <!-- Íconos: Lucide (lucide-static 1.91.0, ISC, ver vendor/LICENSE-lucide.txt), salvo i-gallina, que es propio. -->
     <symbol id="i-gallina" viewBox="0 0 24 24"><path d="M7.4 9.6C5.6 11 4.7 13 5 15.2c.5 3 3.1 4.8 6.2 4.8h1.6c3.8 0 6.7-2.9 6.7-6.7V7.4l-3.3 3c-1.6-1-3.6-1.3-5.4-.8"/><circle cx="8.6" cy="7.4" r="2.7"/><path d="M6 7.6l-2.4 1 2.6.6"/><path d="M7.2 4.6c-.1-1.1.7-1.9 1.7-1.7.4-.8 1.6-.9 2.2-.1"/><path d="M10 14c1.2 1.6 3.4 2.1 5.4 1.2"/><path d="M10.5 20v2"/><path d="M13.5 20v2"/></symbol>
-    <symbol id="i-huevo" viewBox="0 0 24 24"><path d="M12 2.8c-3.6 0-6.6 5.8-6.6 10.6 0 4.2 2.9 7.8 6.6 7.8s6.6-3.6 6.6-7.8C18.6 8.6 15.6 2.8 12 2.8z"/><path d="M9 14.5a3.2 3.2 0 0 0 2.6 3"/></symbol>
-    <symbol id="i-saco" viewBox="0 0 24 24"><path d="M7.6 8.5c-2 2.4-3.1 5.4-3.1 8.2 0 2.7 1.6 4.3 4.3 4.3h6.4c2.7 0 4.3-1.6 4.3-4.3 0-2.8-1.1-5.8-3.1-8.2"/><path d="M7.6 8.5h8.8"/><path d="M8.2 8.5L6.6 4.2c2 .9 3.6.8 5.4-.6 1.8 1.4 3.4 1.5 5.4.6l-1.6 4.3"/><path d="M12 12.5v5.5"/><path d="M12 15c-1.2-.2-2-1-2.1-2.2 1.2.1 2 1 2.1 2.2z"/><path d="M12 15c1.2-.2 2-1 2.1-2.2-1.2.1-2 1-2.1 2.2z"/></symbol>
-    <symbol id="i-balanza" viewBox="0 0 24 24"><path d="M4 4.5h16"/><path d="M12 4.5v3.5"/><path d="M6.8 8h10.4a2 2 0 0 1 2 1.7l1.4 9a2 2 0 0 1-2 2.3H5.4a2 2 0 0 1-2-2.3l1.4-9A2 2 0 0 1 6.8 8z"/><circle cx="12" cy="14.5" r="3.2"/><path d="M12 14.5l1.7-1.7"/></symbol>
-    <symbol id="i-voz" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12.5 5v14l-5-4.5H4z"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
-    <symbol id="i-cruz" viewBox="0 0 24 24"><path d="M9.5 3.5h5v6h6v5h-6v6h-5v-6h-6v-5h6z"/></symbol>
-    <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 10.8L12 3.5l9 7.3"/><path d="M5.5 9v10.5A1.5 1.5 0 0 0 7 21h3.2v-5.5h3.6V21H17a1.5 1.5 0 0 0 1.5-1.5V9"/></symbol>
-    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
-    <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/></symbol>
-    <symbol id="i-grano" viewBox="0 0 24 24"><path d="M12 22V9"/><path d="M12 9c-2.2-.8-3.4-2.8-3.4-5.4 2.2.6 3.4 2.6 3.4 5.4z"/><path d="M12 9c2.2-.8 3.4-2.8 3.4-5.4-2.2.6-3.4 2.6-3.4 5.4z"/><path d="M12 14c-2.4-.7-3.9-2.6-4-5.2 2.4.5 3.9 2.4 4 5.2z"/><path d="M12 14c2.4-.7 3.9-2.6 4-5.2-2.4.5-3.9 2.4-4 5.2z"/><path d="M12 19c-2.6-.6-4.3-2.5-4.5-5.1 2.6.4 4.3 2.3 4.5 5.1z"/><path d="M12 19c2.6-.6 4.3-2.5 4.5-5.1-2.6.4-4.3 2.3-4.5 5.1z"/></symbol>
-    <symbol id="i-termo" viewBox="0 0 24 24"><path d="M10 14.6V5a2 2 0 1 1 4 0v9.6a4 4 0 1 1-4 0z"/><path d="M12 9.5v7.5"/></symbol>
-    <symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 3s6 6.4 6 11a6 6 0 0 1-12 0c0-4.6 6-11 6-11z"/><path d="M9.5 15a2.6 2.6 0 0 0 2.5 2.5"/></symbol>
-    <symbol id="i-vaso" viewBox="0 0 24 24"><path d="M5.5 4h13l-1.6 15.2a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8z"/><path d="M6.4 11.5c2-.9 3.7-.9 5.6 0s3.6.9 5.6 0"/></symbol>
-    <symbol id="i-capsula" viewBox="0 0 24 24"><path d="M10.6 20.4a5 5 0 0 1-7-7l6.8-6.8a5 5 0 0 1 7 7z"/><path d="M7 10l7 7"/></symbol>
-    <symbol id="i-jeringa" viewBox="0 0 24 24"><path d="M18 2l4 4"/><path d="M17 7l3-3"/><path d="M19 9L8.7 19.3a1 1 0 0 1-1.4 0l-2.6-2.6a1 1 0 0 1 0-1.4L15 5"/><path d="M9 11l4 4"/><path d="M5 19l-3 3"/><path d="M14 4l6 6"/></symbol>
-    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l7 3v5.2c0 4.4-3 8.3-7 9.8-4-1.5-7-5.4-7-9.8V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
-    <symbol id="i-hoja" viewBox="0 0 24 24"><path d="M5 20c-.6-9.6 5.2-15 15-15 .3 9.4-5 15-14 15"/><path d="M5 20c2.6-4.6 6-7.6 10.5-9.6"/></symbol>
-    <symbol id="i-matraz" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 3v6.2L4.6 18.4A1.8 1.8 0 0 0 6.2 21h11.6a1.8 1.8 0 0 0 1.6-2.6L14 9.2V3"/><path d="M7.2 15h9.6"/></symbol>
-    <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
-    <symbol id="i-sig" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
-    <symbol id="i-lotes" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-3.8-5.5 3.8z"/></symbol>
-    <symbol id="i-aviso" viewBox="0 0 24 24"><path d="M12 3.5l9 16.5H3z"/><path d="M12 10v4.2"/><path d="M12 17.2v.1"/></symbol>
-    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.8v.1"/></symbol>
-    <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></symbol>
-    <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 4v15.5A.5.5 0 0 0 4.5 20H20"/><path d="M7.5 15.5l4-4.5 3 2.5 5-6"/></symbol>
-    <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></symbol>
-    <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V5.5a1.5 1.5 0 0 0-1.5-1.5H5.5A1.5 1.5 0 0 0 4 5.5V14a1.5 1.5 0 0 0 1.5 1.5h3"/></symbol>
+    <symbol id="i-huevo" viewBox="0 0 24 24"><path d="M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12"/></symbol>
+    <symbol id="i-saco" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></symbol>
+    <symbol id="i-balanza" viewBox="0 0 24 24"><path d="M12 3v18"/><path d="m19 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"/><path d="m5 8 3 8a5 5 0 0 1-6 0zV7"/><path d="M7 21h10"/></symbol>
+    <symbol id="i-voz" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></symbol>
+    <symbol id="i-cruz" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-campana" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+    <symbol id="i-grano" viewBox="0 0 24 24"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4"/><path d="M11.47 17.47 13 19l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L5 19l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M15.47 13.47 17 15l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L9 15l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/><path d="M19.47 9.47 21 11l-1.53 1.53a3.5 3.5 0 0 1-4.94 0L13 11l1.53-1.53a3.5 3.5 0 0 1 4.94 0"/></symbol>
+    <symbol id="i-termo" viewBox="0 0 24 24"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0"/></symbol>
+    <symbol id="i-gota" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"/></symbol>
+    <symbol id="i-vaso" viewBox="0 0 24 24"><path d="M5.116 4.104A1 1 0 0 1 6.11 3h11.78a1 1 0 0 1 .994 1.105L17.19 20.21A2 2 0 0 1 15.2 22H8.8a2 2 0 0 1-2-1.79z"/><path d="M6 12a5 5 0 0 1 6 0 5 5 0 0 0 6 0"/></symbol>
+    <symbol id="i-capsula" viewBox="0 0 24 24"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7"/><path d="m8.5 8.5 7 7"/></symbol>
+    <symbol id="i-jeringa" viewBox="0 0 24 24"><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-hoja" viewBox="0 0 24 24"><path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"/></symbol>
+    <symbol id="i-matraz" viewBox="0 0 24 24"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+    <symbol id="i-atras" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+    <symbol id="i-sig" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-lotes" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+    <symbol id="i-aviso" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+    <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></symbol>
+    <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-copiar" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+    <symbol id="i-pulso" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/><path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></symbol>
+    <symbol id="i-tendencia" viewBox="0 0 24 24"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></symbol>
+    <symbol id="i-calendario" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></symbol>
+    <symbol id="i-conversion" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
     <!-- piezas de ilustración -->
     <symbol id="p-cuerpo" viewBox="0 0 200 200"><path style="fill:var(--il-c1)" d="M100 40C131 40 146 66 146 102C146 139 127 160 100 160S54 139 54 102C54 66 69 40 100 40Z"/></symbol>
     <symbol id="p-cuerpo-robusto" viewBox="0 0 200 200"><path style="fill:var(--il-c1)" d="M100 50C139 50 160 77 160 110C160 143 135 163 100 163S40 143 40 110C40 77 61 50 100 50Z"/></symbol>
@@ -4444,13 +4474,18 @@ function Boton({ texto, icono: ic, variante, accion, datos, clase } = {}) {
 
 const _ESTADOS = { verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' };
 
-function Tarjeta({ titulo, cifra, unidad, estado, icono: ic, ilustracion: il, pie } = {}) {
-  const est = Object.prototype.hasOwnProperty.call(_ESTADOS, estado) ? estado : '';
+/* Tarjeta de dato (Bento). `insignia` opcional: {texto, estado} reemplaza la palabra del chip de estado
+   (p. ej. «Sobre el estándar»). `extra` es HTML ya armado (p. ej. una Sparkline) que va bajo la cifra.
+   `clase`: clases extra del <article>. Con ícono e ilustración a la vez, manda el ícono (las tarjetas de datos usan íconos). */
+function Tarjeta({ titulo, cifra, unidad, estado, icono: ic, ilustracion: il, pie, insignia, extra, clase } = {}) {
+  const ins = insignia && Object.prototype.hasOwnProperty.call(_ESTADOS, insignia.estado) ? insignia : null;
+  const est = ins ? ins.estado : Object.prototype.hasOwnProperty.call(_ESTADOS, estado) ? estado : '';
   const num = typeof cifra === 'number' && Number.isFinite(cifra);
   const valor = num ? formatoNumero(cifra) : esc(cifra === undefined || cifra === null ? '—' : cifra);
-  return `<article class="tarjeta${est ? ' tarjeta-' + est : ''}">
-  <header class="tarjeta-cab">${il && typeof Ilustracion === 'function' ? `<span class="tarjeta-il">${Ilustracion(il, { tamano: 'mini' })}</span>` : ic ? `<span class="tarjeta-icono">${icono(ic)}</span>` : ''}<h3 class="tarjeta-titulo">${esc(titulo)}</h3>${est ? `<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${_ESTADOS[est]}</span>` : ''}</header>
-  <p class="tarjeta-valor"><span class="tarjeta-cifra num"${num ? ` data-cifra="${cifra}"` : ''}>${valor}</span>${unidad ? ` <span class="tarjeta-unidad">${esc(unidad)}</span>` : ''}</p>${pie ? `
+  const cab = ic ? `<span class="tarjeta-icono">${icono(ic)}</span>` : il && typeof Ilustracion === 'function' ? `<span class="tarjeta-il">${Ilustracion(il, { tamano: 'mini' })}</span>` : '';
+  return `<article class="tarjeta${est && !ins ? ' tarjeta-' + est : ''}${clase ? ' ' + esc(clase) : ''}">
+  <header class="tarjeta-cab">${cab}<h3 class="tarjeta-titulo">${esc(titulo)}</h3>${est ? `<span class="chip chip-${est}"><span class="chip-punto" aria-hidden="true"></span>${esc(ins ? ins.texto : _ESTADOS[est])}</span>` : ''}</header>
+  <p class="tarjeta-valor"><span class="tarjeta-cifra num"${num ? ` data-cifra="${cifra}"` : ''}>${valor}</span>${unidad ? ` <span class="tarjeta-unidad">${esc(unidad)}</span>` : ''}</p>${extra || ''}${pie ? `
   <p class="tarjeta-pie">${esc(pie)}</p>` : ''}
 </article>`;
 }
@@ -4760,6 +4795,29 @@ function Grafico({ serieReal, serieEstandar, etiquetas, leyendaReal, leyendaEsta
   ${ejes}
   <figcaption class="grafico-leyenda"><span class="ley ley-real">${esc(leyendaReal || 'Real')}</span><span class="ley ley-estandar">${esc(leyendaEstandar || 'Estándar')}</span></figcaption>
 </figure>`;
+}
+
+/* Sparkline del Bento: línea de tendencia sin ejes (real continua, estándar discontinua). Decorativa: la tarjeta
+   ya dice la cifra en texto. Sin al menos 2 puntos reales devuelve ''. */
+function Sparkline({ serieReal, serieEstandar } = {}) {
+  const W = 240, H = 48, P = 4;
+  const lista = s => (Array.isArray(s) ? s.map(v => (v === null || v === '' || v === undefined ? NaN : Number(v))) : []);
+  const real = lista(serieReal), est = lista(serieEstandar);
+  if (real.filter(Number.isFinite).length < 2) return '';
+  const n = Math.max(real.length, est.length), vals = real.concat(est).filter(Number.isFinite);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
+  const f = v => (Math.round(v * 10) / 10).toString();
+  const x = i => P + (i * (W - 2 * P)) / Math.max(1, n - 1), y = v => P + ((hi - v) * (H - 2 * P)) / (hi - lo);
+  const linea = (serie, clase, extra) => {
+    const tramos = []; let t = [];
+    serie.forEach((v, i) => { if (Number.isFinite(v)) t.push(f(x(i)) + ',' + f(y(v))); else { if (t.length > 1) tramos.push(t); t = []; } });
+    if (t.length > 1) tramos.push(t);
+    return tramos.map(p => `<polyline class="${clase}" points="${p.join(' ')}" fill="none" vector-effect="non-scaling-stroke"${extra}/>`).join('');
+  };
+  let ult = '';
+  for (let i = real.length - 1; i >= 0; i--) if (Number.isFinite(real[i])) { ult = `<circle class="spark-ultimo" cx="${f(x(i))}" cy="${f(y(real[i]))}" r="4"/>`; break; }
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">${linea(est, 'spark-estandar', ' stroke-dasharray="4 4"')}${linea(real, 'spark-real', '')}${ult}</svg>`;
 }
 
 </script>
@@ -5628,8 +5686,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 </script>
 <script>
 /* =========================================================================
-   APPOLLO · Inicio «Hoy»: selector Todos / lote, registro rápido (muertes, huevos o peso, alimento),
-   «Para hoy» con el estado y hasta 3 avisos, 3 cifras clave y, plegado, alimento, rendimiento y gráfica de 14 días.
+   APPOLLO · Inicio «Hoy» en Bento Grid: selector Todos / lote; Hero (huevos de hoy o peso) con tendencia de 14 días
+   y «sobre/bajo el estándar»; registro rápido (muertes, huevos o peso, alimento); «Para hoy» con el estado y hasta
+   3 avisos; 2×2 con aves vivas, mortalidad, alimento y rendimiento (o conversión en carne); plegada, la gráfica.
    "Todos" suma los lotes activos. Lo que no se puede calcular se muestra "—", nunca NaN.
    ========================================================================= */
 var VISTAS = window.VISTAS || (window.VISTAS = {});
@@ -5664,7 +5723,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       inicio: Number(l.avesInicio) || 0, muertesTot: mortalidadTotal(l, propios, hoy), muertesHoy: sumaDatos(del('mortalidad'), 'cantidad'),
       kg: alim.length ? sumaDatos(alim, 'kg') : null, huevos: hue.length ? sumaDatos(hue, 'cantidad') : null,
       peso: ps.length ? Number(ps[ps.length - 1].datos.gramos) : null,
-      rend: res.ok ? fin(rendimiento(l, propios, hoy)) : null };
+      rend: res.ok ? fin(rendimiento(l, propios, hoy)) : null,
+      conv: res.ok && carne ? fin(conversion(l, propios, hoy)) : null };
   }
 
   /* Suma de varios lotes (o de uno solo). */
@@ -5722,17 +5782,23 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       `<button type="button" class="selector-btn" data-accion="ini-lote" data-id="${esc(l.id)}" aria-pressed="${sel === l.id}">${esc(l.nombre || 'Lote')}</button>`).join('')}</div>` : '';
     const sub = uno ? `${esc(uno.l.nombre || 'Lote')} · ${esc(textoEdad(uno.res.edad))}` : `${activos.length} lotes activos`;
     const rojas = alertas.filter(x => x.gravedad === 'rojo').length;
+    const s14 = a.postura || a.carneUnico ? serie14(ms, a, hoy, alt) : null;
+    const graf = Grafico(s14 && s14.serieReal.some(v => v !== null) ? s14 : {});
+    const spark = s14 && typeof Sparkline === 'function' ? Sparkline(s14) : '';
+    /* Insignia del Hero: arriba o abajo del estándar, con palabra (el color nunca va solo). Sin datos, sin insignia. */
+    const vsStd = (real, std) => (real === null || std === null || !(std > 0) ? null : real >= std ? { texto: 'Sobre el estándar', estado: 'verde' } : { texto: 'Bajo el estándar', estado: 'ambar' });
     let prod;
-    if (a.postura) prod = Tarjeta({ titulo: 'Huevos de hoy', ilustracion: 'reg-huevos', cifra: a.huevos, unidad: a.huevos === null ? '' : 'huevos',
+    if (a.postura) prod = Tarjeta({ titulo: 'Huevos de hoy', icono: 'huevo', clase: 'bento-hero', cifra: a.huevos, unidad: a.huevos === null ? '' : 'huevos',
+      insignia: vsStd(a.pct, a.pctStd), extra: spark ? `<div class="hero-spark">${spark}<span class="hero-spark-txt">${a.pct === null ? '' : '% de postura, '}últimos 14 días</span></div>` : '',
       pie: `Postura ${a.pct === null ? '—' : formatoNumero(r1(a.pct)) + ' %'} · estándar ${a.pctStd === null ? '—' : formatoNumero(r1(a.pctStd)) + ' %'}` });
     else {
       const m = a.carneUnico;
       const kgs = m && m.peso !== null && m.peso >= 1000; // 1.116 g se leía como 1 g: desde 1000 g, en kilos
-      prod = Tarjeta({ titulo: 'Peso promedio', ilustracion: 'reg-peso', cifra: m && m.peso !== null ? (kgs ? Math.round(m.peso / 100) / 10 : m.peso) : null, unidad: m && m.peso !== null ? (kgs ? 'kg' : 'g') : '',
-        pie: m ? `Estándar ${m.std && fin(m.std.pesoG) !== null ? formatoPeso(m.std.pesoG) : '—'}` : 'Elige un lote para ver su peso' });
+      const pStd = m && m.std ? fin(m.std.pesoG) : null;
+      prod = Tarjeta({ titulo: 'Peso promedio', icono: 'balanza', clase: 'bento-hero', cifra: m && m.peso !== null ? (kgs ? Math.round(m.peso / 100) / 10 : m.peso) : null, unidad: m && m.peso !== null ? (kgs ? 'kg' : 'g') : '',
+        insignia: m ? vsStd(m.peso, pStd) : null, extra: spark ? `<div class="hero-spark">${spark}<span class="hero-spark-txt">Peso, últimos 14 días</span></div>` : '',
+        pie: m ? `Estándar ${pStd !== null ? formatoPeso(pStd) : '—'}` : 'Elige un lote para ver su peso' });
     }
-    const s14 = a.postura || a.carneUnico ? serie14(ms, a, hoy, alt) : null;
-    const graf = Grafico(s14 && s14.serieReal.some(v => v !== null) ? s14 : {});
     /* Registro rápido: lo que se anota cada día, a un toque desde el Inicio (huevos en postura, peso en carne). */
     const rapidos = [{ tipo: 'mortalidad', texto: 'Muertes' }, a.postura ? { tipo: 'huevos', texto: 'Huevos' } : { tipo: 'peso', texto: 'Peso' }, { tipo: 'alimento', texto: 'Alimento' }];
     const registro = `<div class="ini-celda ini-ancha" data-t="registro"><h2 class="ini-sub">Anotar hoy</h2><div class="ini-rapidos">${rapidos.map(r =>
@@ -5780,16 +5846,19 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <div class="ini-aviso-botones">${Boton({ texto: 'Elegir tareas', icono: 'sig', variante: 'primario', accion: 'ini-elegir-plan', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}
     ${Boton({ texto: 'Ahora no', variante: 'secundario', accion: 'ini-plan-despues', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}</div></article></div>` : ''}
   ${recordatorio}
+  ${celda('produccion', prod, true)}
   ${registro}
   ${pendientes}
-  ${celda('aves', Tarjeta({ titulo: 'Aves vivas', ilustracion: ilustracionDe('genetica', uno ? uno.l.genetica : null), cifra: a.vivas, pie: `de ${formatoNumero(a.inicio)} al llegar` }))}
-  ${celda('mortalidad', Tarjeta({ titulo: 'Mortalidad', ilustracion: 'reg-mortalidad', cifra: r1(a.mortPct), unidad: a.mortPct === null ? '' : '%', pie: `Hoy: ${formatoNumero(a.muertesHoy)} ${a.muertesHoy === 1 ? 'ave' : 'aves'}` }))}
-  ${celda('produccion', prod, true)}
+  ${celda('aves', Tarjeta({ titulo: 'Aves vivas', icono: 'gallina', cifra: a.vivas, pie: `de ${formatoNumero(a.inicio)} al llegar` }))}
+  ${celda('mortalidad', Tarjeta({ titulo: 'Mortalidad', icono: 'pulso', cifra: r1(a.mortPct), unidad: a.mortPct === null ? '' : '%', pie: `Hoy: ${formatoNumero(a.muertesHoy)} ${a.muertesHoy === 1 ? 'ave' : 'aves'}` }))}
+  ${celda('alimento', Tarjeta({ titulo: 'Alimento hoy', icono: 'saco', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }))}
+  ${a.carneUnico && !a.postura
+    ? celda('conversion', Tarjeta({ titulo: 'Conversión', icono: 'conversion', cifra: a.carneUnico.conv === null ? null : Math.round(a.carneUnico.conv * 100) / 100, pie: 'kg de alimento por kg de ave' }))
+    : celda('rendimiento', Tarjeta({ titulo: 'Rendimiento', icono: 'tendencia', cifra: r1(a.rend), unidad: a.rend === null ? '' : '%',
+      pie: a.postura ? 'Postura real ÷ estándar' : 'Peso real ÷ estándar' }))}
   ${rutinaHTML}
-  <details class="ini-celda ini-ancha plegable ini-mas" data-t="mas-numeros"><summary>Ver más números</summary><div class="ini-rejilla">
-  ${celda('alimento', Tarjeta({ titulo: 'Alimento de hoy', ilustracion: 'reg-alimento', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }), true)}
-  ${celda('rendimiento', Tarjeta({ titulo: 'Rendimiento vs estándar', ilustracion: 'man-registros', cifra: r1(a.rend), unidad: a.rend === null ? '' : '%',
-    pie: a.postura ? 'Postura real ÷ estándar' : 'Peso real ÷ estándar' }), true)}
+  <details class="ini-celda ini-ancha plegable ini-mas" data-t="mas-numeros"><summary>Ver la gráfica de 14 días</summary><div class="ini-rejilla">
+  ${a.carneUnico && !a.postura ? celda('rendimiento', Tarjeta({ titulo: 'Rendimiento', icono: 'tendencia', cifra: r1(a.rend), unidad: a.rend === null ? '' : '%', pie: 'Peso real ÷ estándar' }), true) : ''}
   ${celda('grafica', `<article class="tarjeta"><header class="tarjeta-cab"><h3 class="tarjeta-titulo">Últimos 14 días · ${a.postura ? '% postura' : 'peso (g)'}</h3></header>${graf}</article>`, true)}
   </div></details>
   </div>

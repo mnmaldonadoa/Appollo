@@ -99,7 +99,7 @@ def recorrido(br, url, ancho):
     lote = pg.evaluate("DB.listar('lotes').then(l => l[0].id)")
     ir(f"#/lote/{lote}"); medir("detalle del lote con ventas")
     ir("#/reportes"); pg.wait_for_selector("#view .rep-cifras")
-    check(f"[{ancho}px] reportes muestran Ventas", "Ventas" in pg.inner_text("#view .rep-cifras"))
+    check(f"[{ancho}px] reportes muestran Ventas", "ventas" in pg.inner_text("#view .rep-cifras").lower())
     medir("reportes con ventas")
     ir("#/ajustes"); medir("ajustes")
 

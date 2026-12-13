@@ -1,6 +1,7 @@
 /* =========================================================================
-   APPOLLO · Inicio «Hoy»: selector Todos / lote, registro rápido (muertes, huevos o peso, alimento),
-   «Para hoy» con el estado y hasta 3 avisos, 3 cifras clave y, plegado, alimento, rendimiento y gráfica de 14 días.
+   APPOLLO · Inicio «Hoy» en Bento Grid: selector Todos / lote; Hero (huevos de hoy o peso) con tendencia de 14 días
+   y «sobre/bajo el estándar»; registro rápido (muertes, huevos o peso, alimento); «Para hoy» con el estado y hasta
+   3 avisos; 2×2 con aves vivas, mortalidad, alimento y rendimiento (o conversión en carne); plegada, la gráfica.
    "Todos" suma los lotes activos. Lo que no se puede calcular se muestra "—", nunca NaN.
    ========================================================================= */
 var VISTAS = window.VISTAS || (window.VISTAS = {});
@@ -35,7 +36,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       inicio: Number(l.avesInicio) || 0, muertesTot: mortalidadTotal(l, propios, hoy), muertesHoy: sumaDatos(del('mortalidad'), 'cantidad'),
       kg: alim.length ? sumaDatos(alim, 'kg') : null, huevos: hue.length ? sumaDatos(hue, 'cantidad') : null,
       peso: ps.length ? Number(ps[ps.length - 1].datos.gramos) : null,
-      rend: res.ok ? fin(rendimiento(l, propios, hoy)) : null };
+      rend: res.ok ? fin(rendimiento(l, propios, hoy)) : null,
+      conv: res.ok && carne ? fin(conversion(l, propios, hoy)) : null };
   }
 
   /* Suma de varios lotes (o de uno solo). */
@@ -93,17 +95,23 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       `<button type="button" class="selector-btn" data-accion="ini-lote" data-id="${esc(l.id)}" aria-pressed="${sel === l.id}">${esc(l.nombre || 'Lote')}</button>`).join('')}</div>` : '';
     const sub = uno ? `${esc(uno.l.nombre || 'Lote')} · ${esc(textoEdad(uno.res.edad))}` : `${activos.length} lotes activos`;
     const rojas = alertas.filter(x => x.gravedad === 'rojo').length;
+    const s14 = a.postura || a.carneUnico ? serie14(ms, a, hoy, alt) : null;
+    const graf = Grafico(s14 && s14.serieReal.some(v => v !== null) ? s14 : {});
+    const spark = s14 && typeof Sparkline === 'function' ? Sparkline(s14) : '';
+    /* Insignia del Hero: arriba o abajo del estándar, con palabra (el color nunca va solo). Sin datos, sin insignia. */
+    const vsStd = (real, std) => (real === null || std === null || !(std > 0) ? null : real >= std ? { texto: 'Sobre el estándar', estado: 'verde' } : { texto: 'Bajo el estándar', estado: 'ambar' });
     let prod;
-    if (a.postura) prod = Tarjeta({ titulo: 'Huevos de hoy', ilustracion: 'reg-huevos', cifra: a.huevos, unidad: a.huevos === null ? '' : 'huevos',
+    if (a.postura) prod = Tarjeta({ titulo: 'Huevos de hoy', icono: 'huevo', clase: 'bento-hero', cifra: a.huevos, unidad: a.huevos === null ? '' : 'huevos',
+      insignia: vsStd(a.pct, a.pctStd), extra: spark ? `<div class="hero-spark">${spark}<span class="hero-spark-txt">${a.pct === null ? '' : '% de postura, '}últimos 14 días</span></div>` : '',
       pie: `Postura ${a.pct === null ? '—' : formatoNumero(r1(a.pct)) + ' %'} · estándar ${a.pctStd === null ? '—' : formatoNumero(r1(a.pctStd)) + ' %'}` });
     else {
       const m = a.carneUnico;
       const kgs = m && m.peso !== null && m.peso >= 1000; // 1.116 g se leía como 1 g: desde 1000 g, en kilos
-      prod = Tarjeta({ titulo: 'Peso promedio', ilustracion: 'reg-peso', cifra: m && m.peso !== null ? (kgs ? Math.round(m.peso / 100) / 10 : m.peso) : null, unidad: m && m.peso !== null ? (kgs ? 'kg' : 'g') : '',
-        pie: m ? `Estándar ${m.std && fin(m.std.pesoG) !== null ? formatoPeso(m.std.pesoG) : '—'}` : 'Elige un lote para ver su peso' });
+      const pStd = m && m.std ? fin(m.std.pesoG) : null;
+      prod = Tarjeta({ titulo: 'Peso promedio', icono: 'balanza', clase: 'bento-hero', cifra: m && m.peso !== null ? (kgs ? Math.round(m.peso / 100) / 10 : m.peso) : null, unidad: m && m.peso !== null ? (kgs ? 'kg' : 'g') : '',
+        insignia: m ? vsStd(m.peso, pStd) : null, extra: spark ? `<div class="hero-spark">${spark}<span class="hero-spark-txt">Peso, últimos 14 días</span></div>` : '',
+        pie: m ? `Estándar ${pStd !== null ? formatoPeso(pStd) : '—'}` : 'Elige un lote para ver su peso' });
     }
-    const s14 = a.postura || a.carneUnico ? serie14(ms, a, hoy, alt) : null;
-    const graf = Grafico(s14 && s14.serieReal.some(v => v !== null) ? s14 : {});
     /* Registro rápido: lo que se anota cada día, a un toque desde el Inicio (huevos en postura, peso en carne). */
     const rapidos = [{ tipo: 'mortalidad', texto: 'Muertes' }, a.postura ? { tipo: 'huevos', texto: 'Huevos' } : { tipo: 'peso', texto: 'Peso' }, { tipo: 'alimento', texto: 'Alimento' }];
     const registro = `<div class="ini-celda ini-ancha" data-t="registro"><h2 class="ini-sub">Anotar hoy</h2><div class="ini-rapidos">${rapidos.map(r =>
@@ -151,16 +159,19 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <div class="ini-aviso-botones">${Boton({ texto: 'Elegir tareas', icono: 'sig', variante: 'primario', accion: 'ini-elegir-plan', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}
     ${Boton({ texto: 'Ahora no', variante: 'secundario', accion: 'ini-plan-despues', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}</div></article></div>` : ''}
   ${recordatorio}
+  ${celda('produccion', prod, true)}
   ${registro}
   ${pendientes}
-  ${celda('aves', Tarjeta({ titulo: 'Aves vivas', ilustracion: ilustracionDe('genetica', uno ? uno.l.genetica : null), cifra: a.vivas, pie: `de ${formatoNumero(a.inicio)} al llegar` }))}
-  ${celda('mortalidad', Tarjeta({ titulo: 'Mortalidad', ilustracion: 'reg-mortalidad', cifra: r1(a.mortPct), unidad: a.mortPct === null ? '' : '%', pie: `Hoy: ${formatoNumero(a.muertesHoy)} ${a.muertesHoy === 1 ? 'ave' : 'aves'}` }))}
-  ${celda('produccion', prod, true)}
+  ${celda('aves', Tarjeta({ titulo: 'Aves vivas', icono: 'gallina', cifra: a.vivas, pie: `de ${formatoNumero(a.inicio)} al llegar` }))}
+  ${celda('mortalidad', Tarjeta({ titulo: 'Mortalidad', icono: 'pulso', cifra: r1(a.mortPct), unidad: a.mortPct === null ? '' : '%', pie: `Hoy: ${formatoNumero(a.muertesHoy)} ${a.muertesHoy === 1 ? 'ave' : 'aves'}` }))}
+  ${celda('alimento', Tarjeta({ titulo: 'Alimento hoy', icono: 'saco', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }))}
+  ${a.carneUnico && !a.postura
+    ? celda('conversion', Tarjeta({ titulo: 'Conversión', icono: 'conversion', cifra: a.carneUnico.conv === null ? null : Math.round(a.carneUnico.conv * 100) / 100, pie: 'kg de alimento por kg de ave' }))
+    : celda('rendimiento', Tarjeta({ titulo: 'Rendimiento', icono: 'tendencia', cifra: r1(a.rend), unidad: a.rend === null ? '' : '%',
+      pie: a.postura ? 'Postura real ÷ estándar' : 'Peso real ÷ estándar' }))}
   ${rutinaHTML}
-  <details class="ini-celda ini-ancha plegable ini-mas" data-t="mas-numeros"><summary>Ver más números</summary><div class="ini-rejilla">
-  ${celda('alimento', Tarjeta({ titulo: 'Alimento de hoy', ilustracion: 'reg-alimento', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }), true)}
-  ${celda('rendimiento', Tarjeta({ titulo: 'Rendimiento vs estándar', ilustracion: 'man-registros', cifra: r1(a.rend), unidad: a.rend === null ? '' : '%',
-    pie: a.postura ? 'Postura real ÷ estándar' : 'Peso real ÷ estándar' }), true)}
+  <details class="ini-celda ini-ancha plegable ini-mas" data-t="mas-numeros"><summary>Ver la gráfica de 14 días</summary><div class="ini-rejilla">
+  ${a.carneUnico && !a.postura ? celda('rendimiento', Tarjeta({ titulo: 'Rendimiento', icono: 'tendencia', cifra: r1(a.rend), unidad: a.rend === null ? '' : '%', pie: 'Peso real ÷ estándar' }), true) : ''}
   ${celda('grafica', `<article class="tarjeta"><header class="tarjeta-cab"><h3 class="tarjeta-titulo">Últimos 14 días · ${a.postura ? '% postura' : 'peso (g)'}</h3></header>${graf}</article>`, true)}
   </div></details>
   </div>

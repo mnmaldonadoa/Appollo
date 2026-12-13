@@ -51,7 +51,7 @@ src/
   vistas/        Una pantalla por archivo (inicio, lotes, nuevoLote, detalleLote, registrar, alertas, inventario, reportes, ajustes, planificar*)
   styles.css     Sistema visual: tokens de color, espacio y radios, tema claro y oscuro
   body.html      Íconos (sprite SVG) y contenedores de la app
-  fonts/         Tipografías incluidas (Atkinson Hyperlegible, Nunito): no se pide nada a internet
+  fonts/         Tipografías incluidas (Atkinson Hyperlegible, Plus Jakarta Sans): no se pide nada a internet
   sw.js          Service worker: guarda la app para usarla sin conexión
 build.py         Une todo en dist/ y artifact.html
 tests/           Pruebas unitarias (Node) y de extremo a extremo (Python + Playwright)
@@ -63,10 +63,11 @@ docs/superpowers/  Especificación y plan de esta versión
 
 ## Estilo visual
 
-Plano y minimalista, en pastel mate, sin contornos ni sombras difusas (guía «Minimalist Flat Vector»; diseño en `docs/superpowers/specs/2026-11-24-estilo-visual-design.md`).
+«Bento Grid Técnico» (AgriTech): fondo gris piedra, tarjetas blancas con borde de 1 px y radio de 20 px, verde bosque como color de acción y estados semánticos (verde, ámbar, rojo) siempre con palabra además del color. Sin sombras difusas. Las ilustraciones conservan el estilo «Minimalist Flat Vector» pastel (bienvenida, genéticas, pantallas vacías); las tarjetas de datos usan íconos.
 
-- **Tokens** en `src/styles.css`, en claro y oscuro. Los pasteles puros (`--p-*`, `--ave-*`, `--il-fondo-*`) nunca llevan texto. Donde hay texto se usan los tintes `--t-*` con texto carbón `#2D3142`. Los acentos profundos (`--alerta`, `--ok`, `--precaucion`) van solo como texto, borde o botón de acción. `tests/paleta.test.js` calcula el contraste de cada par.
-- **Tipografías:** Nunito en títulos y cifras; Atkinson Hyperlegible en el cuerpo.
+- **Tokens** en `src/styles.css`, en claro y oscuro. Los pasteles puros (`--p-*`, `--ave-*`, `--il-fondo-*`) nunca llevan texto. Donde hay texto se usan los tintes `--t-*` con texto `--texto`. Los acentos profundos (`--alerta`, `--ok`, `--precaucion`) van solo como texto, borde o botón de acción. `tests/paleta.test.js` calcula el contraste de cada par.
+- **Tipografías:** Plus Jakarta Sans en títulos y cifras (cifras tabulares); Atkinson Hyperlegible en el cuerpo.
+- **Íconos:** Lucide (SVG, ISC) en el sprite de `body.html`; la gallina es propia.
 - **Ilustraciones:**
   - Las piezas `p-*` viven una sola vez en el sprite de `src/body.html`. Se generan con `python3 tools/piezas_ilustracion.py src/body.html`.
   - `src/ui/ilustraciones.js` arma las 53 escenas: `Ilustracion(clave, { tamano: 'mini'|'media'|'grande' })`.
@@ -93,7 +94,7 @@ Reglas que las pruebas vigilan: ningún botón o campo de menos de 56 px de alto
 ## PWA y uso sin conexión
 
 - La primera vez la app debe abrirse desde una dirección `https` (o `http://localhost`). El service worker guarda `index.html`, el manifest, los íconos y las cuatro tipografías en el caché `appollo-v8`; desde entonces abre sin internet y los datos se escriben en el teléfono.
-- **Sube el número de `CACHE` en `src/sw.js` en cada versión que publiques** (`appollo-v8` → `appollo-v9`…): sin eso los teléfonos que ya instalaron la app siguen con los archivos viejos. La instalación del service worker descarga los archivos con `cache: 'reload'`, así que nunca guarda copias viejas del caché HTTP.
+- **Sube el número de `CACHE` en `src/sw.js` en cada versión que publiques** (`appollo-v9` → `appollo-v10`…): sin eso los teléfonos que ya instalaron la app siguen con los archivos viejos. La instalación del service worker descarga los archivos con `cache: 'reload'`, así que nunca guarda copias viejas del caché HTTP.
 - La barra de estado y la pantalla de arranque usan el color crema de la app (`#F7F3E8`; `#121A14` en modo oscuro).
 - Si el navegador no deja guardar datos (modo privado), aparece un aviso y conviene exportar un respaldo desde **Ajustes**.
 

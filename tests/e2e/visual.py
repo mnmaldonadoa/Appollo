@@ -110,14 +110,14 @@ def main():
             check("body usa Atkinson Hyperlegible", fam.strip('"\' ').startswith("Atkinson"), fam)
             check("texto base 18 px", pg.evaluate("getComputedStyle(document.body).fontSize") == "18px")
             hfam = pg.evaluate("getComputedStyle(document.querySelector('h1, h2')).fontFamily")
-            check("títulos usan Nunito", hfam.strip('"\' ').startswith("Nunito"), hfam)
+            check("títulos usan Plus Jakarta Sans", hfam.strip('"\' ').startswith("Plus Jakarta Sans"), hfam)
             cifra = pg.evaluate("getComputedStyle(document.querySelector('.tarjeta-cifra')).fontFamily")
-            check("cifras usan Nunito", cifra.strip('"\' ').startswith("Nunito"), cifra)
+            check("cifras usan Plus Jakarta Sans", cifra.strip('"\' ').startswith("Plus Jakarta Sans"), cifra)
             cargadas = pg.evaluate("""() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, '') + ' ' + f.weight)""")
-            check("fuentes cargadas: Atkinson 400/700, Nunito 700/800",
-                  all(x in cargadas for x in ("Atkinson Hyperlegible 400", "Atkinson Hyperlegible 700", "Nunito 700", "Nunito 800")), cargadas)
-            check("document.fonts.check Atkinson y Nunito", pg.evaluate(
-                "document.fonts.check('18px \"Atkinson Hyperlegible\"') && document.fonts.check('800 32px \"Nunito\"')"))
+            check("fuentes cargadas: Atkinson 400/700, Plus Jakarta Sans 700/800",
+                  all(x in cargadas for x in ("Atkinson Hyperlegible 400", "Atkinson Hyperlegible 700", "Plus Jakarta Sans 700", "Plus Jakarta Sans 800")), cargadas)
+            check("document.fonts.check Atkinson y Plus Jakarta Sans", pg.evaluate(
+                "document.fonts.check('18px \"Atkinson Hyperlegible\"') && document.fonts.check('800 32px \"Plus Jakarta Sans\"')"))
             minimo = pg.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => __c.visible(e) &&
                 [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
               .map(e => [e.textContent.trim().slice(0, 20), parseFloat(getComputedStyle(e).fontSize)]).filter(x => x[1] < 16)""")

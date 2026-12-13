@@ -159,7 +159,10 @@ for (const [f, e] of Object.entries(VACIOS)) assert.ok(src('vistas/' + f).includ
 }
 // Pantallas de lote: ave de la genética y mini por tipo de registro
 assert.ok(src('vistas/inicio.js').includes("ilustracionDe('genetica'"), 'Inicio: ave de la genética en la cabecera');
-for (const k of ['reg-mortalidad', 'reg-alimento', 'reg-huevos', 'reg-peso', 'reg-sanidad', 'man-registros']) assert.ok(src('vistas/inicio.js').includes(k), 'Inicio: ' + k);
+// Bento: las ilustraciones quedan en el registro rápido, «Para hoy» y la rutina; las tarjetas de datos usan íconos.
+for (const k of ["ilustracionDe('registro', r.tipo)", 'reg-huevos', 'reg-sanidad', 'man-registros']) assert.ok(src('vistas/inicio.js').includes(k), 'Inicio: ' + k);
+for (const k of ["icono: 'huevo'", "icono: 'balanza'", "icono: 'gallina'", "icono: 'pulso'", "icono: 'saco'"]) assert.ok(src('vistas/inicio.js').includes(k), 'Inicio, tarjeta de datos con ícono: ' + k);
+assert.ok(c.Tarjeta({ titulo: 'x', icono: 'huevo', ilustracion: 'reg-huevos' }).includes('tarjeta-icono'), 'Tarjeta con ícono e ilustración: manda el ícono');
 assert.ok(src('vistas/lotes.js').includes("ilustracionDe('genetica'"), 'Lotes: ave por lote');
 assert.ok(src('vistas/detalleLote.js').includes("ilustracionDe('genetica'") && src('vistas/detalleLote.js').includes("ilustracionDe('registro'"), 'Detalle: cabecera e historial');
 
