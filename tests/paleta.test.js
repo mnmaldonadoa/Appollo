@@ -73,3 +73,13 @@ for (const f of ['styles.css', 'ui/kit.css']) {
   });
 }
 assert.deepStrictEqual(planas, [], 'estilo plano:\n' + planas.join('\n'));
+
+/* Casillas (plan-item): la palomita no puede depender de :has(), que los WebView de Android anteriores a
+   Chrome 105 ignoran. Debe salir con el hermano inmediato input:checked + .plan-caja. */
+assert.ok(!/:has\(input/.test(css), 'styles.css no usa :has(input…) para las casillas');
+assert.ok(css.includes('.plan-item input:checked + .plan-caja::after'), 'la palomita sale con input:checked + .plan-caja');
+for (const f of ['vistas/inicio.js', 'vistas/planManejo.js', 'vistas/nuevoLote.js']) {
+  const js = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
+  const n = (js.match(/type="checkbox"/g) || []).length, juntos = (js.match(/<input type="checkbox"[^>]*>\s*<span class="plan-caja"/g) || []).length;
+  assert.strictEqual(juntos, n, f + ': cada casilla va seguida de su .plan-caja');
+}
