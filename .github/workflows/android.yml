@@ -7,6 +7,9 @@ on:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      # Vacío si no se configuró la clave de firma: entonces solo se compila el APK de prueba.
+      KS_B64: ${{ secrets.APPOLLO_KEYSTORE_B64 }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -30,3 +33,31 @@ jobs:
         with:
           name: Appollo-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      # Sin clave configurada: comprueba igual que la versión final compila, con una clave temporal que se borra.
+      - name: Comprobar que la versión final compila (clave temporal, no se publica)
+        if: ${{ env.KS_B64 == '' }}
+        working-directory: android
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/temp.jks" -storepass temporal -keypass temporal -alias temp \
+            -keyalg RSA -keysize 2048 -validity 1 -dname "CN=Prueba" >/dev/null
+          APPOLLO_KEYSTORE_PATH="$RUNNER_TEMP/temp.jks" APPOLLO_KEYSTORE_PASSWORD=temporal APPOLLO_KEY_ALIAS=temp APPOLLO_KEY_PASSWORD=temporal \
+            ./gradlew assembleRelease --no-daemon
+          ls -la app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release.apk
+          rm -f "$RUNNER_TEMP/temp.jks" app/build/outputs/apk/release/app-release.apk
+      # Versión final firmada (más liviana, lista para Google Play). Solo si existen los secretos de la clave.
+      - name: Compilar APK final firmado
+        if: ${{ env.KS_B64 != '' }}
+        env:
+          APPOLLO_KEYSTORE_PASSWORD: ${{ secrets.APPOLLO_KEYSTORE_PASSWORD }}
+          APPOLLO_KEY_ALIAS: ${{ secrets.APPOLLO_KEY_ALIAS }}
+          APPOLLO_KEY_PASSWORD: ${{ secrets.APPOLLO_KEY_PASSWORD }}
+        working-directory: android
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/appollo.jks"
+          APPOLLO_KEYSTORE_PATH="$RUNNER_TEMP/appollo.jks" ./gradlew assembleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/appollo.jks"
+      - uses: actions/upload-artifact@v7
+        if: ${{ hashFiles('android/app/build/outputs/apk/release/app-release.apk') != '' }}
+        with:
+          name: Appollo-apk-final
+          path: android/app/build/outputs/apk/release/app-release.apk

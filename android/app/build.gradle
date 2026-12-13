@@ -16,8 +16,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Firma de la versión final: solo si el CI recibe la clave (secretos de GitHub, ver docs/apk-final.md).
+    def ks = System.getenv("APPOLLO_KEYSTORE_PATH")
+    signingConfigs {
+        if (ks) {
+            release {
+                storeFile file(ks)
+                storePassword System.getenv("APPOLLO_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("APPOLLO_KEY_ALIAS")
+                keyPassword System.getenv("APPOLLO_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            if (ks) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
