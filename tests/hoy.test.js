@@ -97,6 +97,36 @@ assert.strictEqual(lab.length, 1);
 assert.strictEqual(lab[0].tipo, 'plan');
 assert.strictEqual(lab[0].gravedad, 'ambar');
 
+// Labor del plan (no repetitiva) hecha hoy: sale tachada, nunca protagonista
+const hechaHoy = Object.assign({}, labor, { id: 'T4', titulo: 'Desinfecta', hechas: [{ fecha: HOY }] });
+r = c.tareasDeHoy(base({ planTareas: [hechaHoy] }), a(7));
+const lh = todas(r).filter(t => t.tareaId === 'T4');
+assert.strictEqual(lh.length, 1);
+assert.strictEqual(lh[0].tipo, 'plan');
+assert.strictEqual(lh[0].hecha, true);
+assert.strictEqual(lh[0].gravedad, null);
+assert.strictEqual(lh[0].titulo, 'Desinfecta');
+assert.strictEqual(lh[0].detalle, 'Galpón 1');
+assert.strictEqual(lh[0].accion.etiqueta, 'Ver plan');
+assert.strictEqual(lh[0].accion.ruta, '#/lote/L1/plan');
+assert.ok(!r.protagonista || r.protagonista.tareaId !== 'T4');
+r = c.tareasDeHoy(base({ lotes: [cerrado], planTareas: [Object.assign({}, hechaHoy, { loteId: 'L2' })] }), a(7));
+assert.ok(todas(r).every(t => t.tareaId !== 'T4')); // lote cerrado: nada
+
+// Una alerta de retiro es protagonista aun con tareas pendientes antes
+const retiroReg = { id: 'rt1', loteId: 'L1', fecha: HOY, tipo: 'sanidad', datos: { retiroDias: 5, tratamiento: 'x' } };
+r = c.tareasDeHoy(base({ registros: [retiroReg] }), a(7));
+assert.ok(todas(r).some(t => t.id === 'retiro-rt1'));
+assert.strictEqual(r.protagonista.id, 'retiro-rt1');
+
+// Las alertas informativas no aparecen
+const proxima = Object.assign({}, labor, { id: 'T5', fechaBase: '2026-12-16' });
+r = c.tareasDeHoy(base({ planTareas: [proxima] }), a(7));
+assert.ok(todas(r).every(t => t.gravedad !== 'info' && t.tareaId !== 'T5'));
+
+// Rutina y alerta con el mismo tareaId: una sola vez
+assert.strictEqual(todas(c.tareasDeHoy(base(), a(7))).filter(t => t.tareaId === 'T1').length, 1);
+
 // Sin lotes
 r = c.tareasDeHoy({ lotes: [], registros: [], vacunasPlan: [], inventario: [], planTareas: [] }, a(7));
 assert.strictEqual(r.momentos.length, 0);

@@ -26,7 +26,7 @@ function momentoDeTarea(t) {
 }
 
 /* ¿La tarea del plan es el pesaje del lote? (ej. «ali-peso-carne»; «ali-peso-postura» no entra: el lote de carne no la lleva). */
-const _esPeso = t => /peso/.test(String(t.catalogoId || '')) && String(t.catalogoId).indexOf('ali-peso') === 0;
+const _esPeso = t => String(t.catalogoId || '').indexOf('ali-peso') === 0;
 
 /* Hora local (0-23) del registro según su sello `creado` (ISO); null si no hay o no es válido. */
 function _horaDeRegistro(r) {
@@ -86,6 +86,14 @@ function tareasDeHoy(datos, ahora) {
     vistas.add(r.tareaId);
     items.push({ momento: momentoDeTarea(plan.get(r.tareaId)), tarea: { id: 'rutina-' + r.tareaId, tipo: 'rutina', loteId: r.loteId,
       titulo: r.titulo, detalle: (activos.get(r.loteId) || {}).nombre || '', hecha: r.hecha, gravedad: null, accion: null, tareaId: r.tareaId } });
+  }
+  // Labores del plan (no rutina) hechas hoy y que ya no salen como alerta: van tachadas, nunca de protagonista.
+  for (const t of datos.planTareas || []) {
+    if (vistas.has(t.id) || !activos.has(t.loteId) || !(t.hechas || []).some(h => h.fecha === hoy)) continue;
+    vistas.add(t.id);
+    const l = activos.get(t.loteId);
+    items.push({ momento: momentoDeTarea(t), tarea: { id: 'plan-hecha-' + t.id, tipo: 'plan', loteId: t.loteId, titulo: t.titulo, detalle: l.nombre,
+      hecha: true, gravedad: null, accion: { etiqueta: 'Ver plan', ruta: '#/lote/' + l.id + '/plan' }, tareaId: t.id } });
   }
   // Registros del día.
   for (const x of _registrosDeHoy(datos, hoy, tareasPeso)) items.push(x);
