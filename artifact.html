@@ -1041,6 +1041,27 @@ h2.ini-titulo-sec { margin-bottom: 8px; }
 @keyframes pz-picotear { 0%, 64%, 100% { transform: rotate(0); } 72% { transform: rotate(9deg); } 78% { transform: rotate(2deg); } 84% { transform: rotate(8deg); } 90% { transform: rotate(0); } }
 @keyframes pz-saltito { 0%, 60%, 100% { transform: translateY(0); } 75% { transform: translateY(-5px); } }
 
+/* ---------- Cabecera con paisaje (Lotes, Alertas, Más, Ajustes, Inventario, Reportes) ---------- */
+.pantalla.con-escena { padding-top: 0; }
+.cab-escena { position: relative; display: grid; overflow: hidden; background: var(--esc-cielo); color: var(--esc-texto); border-radius: 0 0 28px 28px;
+  margin-inline: calc(-1 * max(var(--e4), env(safe-area-inset-right))) calc(-1 * max(var(--e4), env(safe-area-inset-left))); }
+/* El texto va arriba, sobre el cielo liso; el paisaje debajo, sin nada encima. */
+.cab-escena > .paisaje { order: 2; height: 128px; }
+.cab-escena-texto { order: 1; display: grid; gap: 2px; padding: calc(18px + env(safe-area-inset-top, 0px)) 18px 2px; }
+.cab-escena-texto h1 { color: inherit; font-size: 2rem; }
+.cab-escena-texto p { font-weight: 700; }
+@media (min-width: 600px) { .pantalla.con-escena { padding-top: 0; } .cab-escena > .paisaje { height: 168px; } }
+/* Lotes: cada lote activo con su paisaje arriba */
+.lote-item.lote-item-esc { display: grid; gap: 0; padding: 0; overflow: hidden; }
+.lote-item-paisaje { display: block; height: 120px; background: var(--esc-cielo); }
+.lote-item-esc .lote-item-texto { padding: 12px 16px 14px; }
+/* Alertas: tarjetas suaves con borde del color del estado (sin franja) */
+.al-card { padding: 14px 16px; border-radius: var(--r-l); }
+.al-card::before { display: none; }
+.al-rojo { border-color: var(--alerta-viva); }
+.al-ambar { border-color: var(--precaucion-viva); }
+.mas-btn { min-height: 140px; }
+
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -4953,6 +4974,17 @@ function Paisaje({ tipo = 'postura', momento, genetica = null, geneticas = null,
     + cerca(8, 134, 170) + granja + nido + aves + `</svg>`;
 }
 
+/* Cabecera con paisaje para las pantallas principales: título y subtítulo sobre el cielo (el contenedor pinta el
+   cielo de fondo: el texto siempre tiene contraste). Altitud y genéticas: las de la granja si no se dan. */
+function CabeceraEscena({ titulo, sub = '', geneticas = null, tipo = null, altitud, extra = '' } = {}) {
+  const granja = (typeof App !== 'undefined' && App.estado && App.estado.granja) || {};
+  const m = momentoDelDia();
+  const t = tipo || (granja.tipo === 'carne' ? 'carne' : 'postura');
+  const alt = altitud !== undefined ? altitud : granja.altitud;
+  return `<header class="cab-escena esc-${m}">${Paisaje({ tipo: t, momento: m, geneticas, altitud: alt })}
+  <div class="cab-escena-texto"><h1>${esc(titulo)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${extra}</header>`;
+}
+
 </script>
 <script>
 /* Appollo · Gráfico de líneas en SVG: real (verde, continua) contra estándar (cielo, discontinua).
@@ -5210,8 +5242,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const puedeCompartir = typeof navigator.canShare === 'function' && typeof File === 'function' && (() => {
       try { return navigator.canShare({ files: [new File(['{}'], 'a.json', { type: 'application/json' })] }); } catch (e) { return false; }
     })();
-    return `<section class="pantalla ajustes">
-  <h1>Ajustes</h1>
+    return `<section class="pantalla ajustes con-escena">
+  ${CabeceraEscena({ titulo: 'Ajustes', sub: 'Tu granja, precios, tema y respaldo' })}
   <div class="aj-seccion"><h2>Mi granja</h2>
     <div class="reg-campo"><label class="reg-etiqueta" for="aj-nombre">Nombre de la granja</label>
       <input class="reg-texto" id="aj-nombre" type="text" maxlength="60" autocomplete="off" value="${esc(g.nombre || '')}" aria-describedby="aj-granja-msg"></div>
@@ -5472,8 +5504,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const ya = lista.filter(a => a.gravedad !== 'info'), luego = lista.filter(a => a.gravedad === 'info');
     const plegado = luego.length ? `<details class="plegable al-luego"${ya.length ? '' : ' open'}><summary>Más adelante <span class="num">${formatoNumero(luego.length)}</span></summary>
   <ul class="al-lista">${luego.map(tarjeta).join('')}</ul></details>` : '';
-    return `<section class="pantalla"><h1>Alertas</h1>
-  <p class="pantalla-texto">${ya.length ? `${formatoNumero(ya.length)} para hoy, primero lo más urgente.` : 'Nada urgente hoy.'}</p>
+    return `<section class="pantalla con-escena">${CabeceraEscena({ titulo: 'Alertas', sub: ya.length ? `${formatoNumero(ya.length)} para hoy, primero lo más urgente.` : 'Nada urgente hoy.' })}
   ${ya.length ? `<ul class="al-lista">${ya.map(tarjeta).join('')}</ul>` : ''}
   ${plegado}</section>`;
   };
@@ -6245,7 +6276,7 @@ var Inventario = {
       return l.length ? `<section class="inv-grupo"><h2 class="seccion-titulo">${Ilustracion(ilustracionDe('inventario', id), { tamano: 'mini' })} ${tit} <span class="num">${formatoNumero(l.length)}</span></h2>
   <ul class="dl-lista">${l.map(fila).join('')}</ul></section>` : '';
     }).join('');
-    return `<section class="pantalla"><h1>Inventario</h1>
+    return `<section class="pantalla con-escena">${CabeceraEscena({ titulo: 'Inventario', sub: 'Alimento, vacunas y medicinas' })}
   ${Boton({ texto: 'Nuevo ítem', icono: 'mas', variante: 'primario', accion: 'inv-nuevo', clase: 'btn-ancho' })}
   ${grupos || `<div class="vacia-ilustracion" aria-hidden="true">${Ilustracion(ilustracionDe('estado', 'sin-inventario'), { tamano: 'grande' })}</div>
   <p class="pantalla-texto">Aún no tienes nada guardado. Agrega tu alimento, vacunas y medicinas para que Appollo te avise cuando se acaben.</p>`}</section>`;
@@ -6401,8 +6432,11 @@ VISTAS.lotes = async function () {
   const hoy = hoyLocal();
   const tarjeta = l => {
     const r = resumenLote(l, registros, vacunas, l.estado === 'activo' ? hoy : (l.fechaCierre || hoy));
-    return `<button type="button" class="lote-item lote-item-il" data-accion="ir" data-ruta="#/lote/${esc(encodeURIComponent(l.id))}">
-  ${Ilustracion(ilustracionDe('genetica', l.genetica), { tamano: 'mini' })}<span class="lote-item-texto"><span class="lote-cab"><b class="lote-nombre">${esc(l.nombre || 'Lote')}</b>${chipEstado(l.estado === 'activo' ? r.estado : null)}</span>
+    const activo = l.estado === 'activo', m = momentoDelDia();
+    const alt = l.altitud !== null && l.altitud !== undefined && l.altitud !== '' ? l.altitud : App.estado.granja && App.estado.granja.altitud;
+    return `<button type="button" class="lote-item ${activo ? 'lote-item-esc' : 'lote-item-il'}" data-accion="ir" data-ruta="#/lote/${esc(encodeURIComponent(l.id))}">
+  ${activo ? `<span class="lote-item-paisaje esc-${m}">${Paisaje({ tipo: tipoEscena(l.genetica), momento: m, genetica: l.genetica, altitud: alt, edadDias: r.edad })}</span>`
+    : Ilustracion(ilustracionDe('genetica', l.genetica), { tamano: 'mini' })}<span class="lote-item-texto"><span class="lote-cab"><b class="lote-nombre">${esc(l.nombre || 'Lote')}</b>${chipEstado(l.estado === 'activo' ? r.estado : null)}</span>
   <span class="lote-gen">${esc(r.g ? r.g.nombre : l.genetica || 'Genética desconocida')}</span>
   <span class="lote-datos"><span><b class="num">${r.vivas === null ? '—' : formatoNumero(r.vivas)}</b> aves vivas</span><span>${textoEdad(r.edad)}</span></span></span>
 </button>`;
@@ -6414,8 +6448,8 @@ VISTAS.lotes = async function () {
     return `<section class="pantalla pantalla-vacia"><div class="vacia-ilustracion" aria-hidden="true">${Ilustracion(ilustracionDe('estado', 'sin-lotes'), { tamano: 'grande' })}</div>
   <h1>Lotes</h1><p class="pantalla-texto">Aún no tienes lotes. Un lote es un grupo de aves que llegó junto.</p>${nuevo}</section>`;
   }
-  return `<section class="pantalla">
-  <h1>Lotes</h1>
+  return `<section class="pantalla con-escena">
+  ${CabeceraEscena({ titulo: 'Lotes', sub: `${formatoNumero(activos.length)} ${activos.length === 1 ? 'activo' : 'activos'}`, geneticas: activos.map(l => l.genetica), tipo: activos[0] ? tipoEscena(activos[0].genetica) : null })}
   ${nuevo}
   <h2 class="seccion-titulo">Activos <span class="num">(${activos.length})</span></h2>
   <div class="lotes-lista lotes-activos">${activos.length ? activos.map(tarjeta).join('') : '<p class="pantalla-texto">No hay lotes activos.</p>'}</div>
@@ -6436,7 +6470,7 @@ VISTAS.mas = async function () {
     ['Planificar', 'reg-huevos', '#/plan/genetica', 'durazno'],
     ['Ajustes', null, '#/ajustes', 'lila'],
   ];
-  return `<section class="pantalla"><h1>Más</h1>
+  return `<section class="pantalla con-escena">${CabeceraEscena({ titulo: 'Más', sub: 'Inventario, reportes, planificar y ajustes' })}
   <div class="mas-lista mas-rejilla">${destinos.map(([t, il, r, c]) =>
     `<button type="button" class="btn btn-secundario mas-btn mas-${c}" data-accion="ir" data-ruta="${r}">${il ? Ilustracion(il, { tamano: 'mini' }) : `<span class="mas-ic">${icono('ajustes')}</span>`}<span class="btn-texto">${t}</span></button>`).join('')}</div>
 </section>`;
@@ -8482,8 +8516,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const sinPrecios = [s.costoAlimento, s.ingreso].every(v => v === null) && !(granja && granja.precios && Object.keys(granja.precios).length);
     const comp = typeof navigator.share === 'function';
     const opciones = lista.map(x => `<option value="${esc(x.id)}"${x.id === l.id ? ' selected' : ''}>${esc(x.nombre || 'Lote')}${x.estado === 'activo' ? '' : ' (cerrado)'}</option>`).join('');
-    return `<section class="pantalla reportes">
-  <header class="ini-cab"><h1>Reportes</h1><p class="pantalla-texto">${esc(g ? g.nombre : '')} · ${esc(ddmm(s.desde))} al ${esc(ddmm(s.hasta))}</p></header>
+    return `<section class="pantalla reportes con-escena">
+  ${CabeceraEscena({ titulo: 'Reportes', sub: `${esc(g ? g.nombre : '')} · ${esc(ddmm(s.desde))} al ${esc(ddmm(s.hasta))}`, geneticas: g ? [g.id] : null, tipo: g ? tipoEscena(g.id) : null })}
   ${cerrado && sinDatos && periodo !== 'ciclo' ? '<p class="rep-aviso">Este lote está cerrado: usa Ciclo</p>' : ''}
   <div class="reg-campo"><label class="reg-etiqueta" for="rep-lote">Lote</label><select class="reg-select" id="rep-lote">${opciones}</select></div>
   <div class="segmento" role="group" aria-label="Período">${PERIODOS.map(([id, t]) =>

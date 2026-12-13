@@ -21,8 +21,11 @@ VISTAS.lotes = async function () {
   const hoy = hoyLocal();
   const tarjeta = l => {
     const r = resumenLote(l, registros, vacunas, l.estado === 'activo' ? hoy : (l.fechaCierre || hoy));
-    return `<button type="button" class="lote-item lote-item-il" data-accion="ir" data-ruta="#/lote/${esc(encodeURIComponent(l.id))}">
-  ${Ilustracion(ilustracionDe('genetica', l.genetica), { tamano: 'mini' })}<span class="lote-item-texto"><span class="lote-cab"><b class="lote-nombre">${esc(l.nombre || 'Lote')}</b>${chipEstado(l.estado === 'activo' ? r.estado : null)}</span>
+    const activo = l.estado === 'activo', m = momentoDelDia();
+    const alt = l.altitud !== null && l.altitud !== undefined && l.altitud !== '' ? l.altitud : App.estado.granja && App.estado.granja.altitud;
+    return `<button type="button" class="lote-item ${activo ? 'lote-item-esc' : 'lote-item-il'}" data-accion="ir" data-ruta="#/lote/${esc(encodeURIComponent(l.id))}">
+  ${activo ? `<span class="lote-item-paisaje esc-${m}">${Paisaje({ tipo: tipoEscena(l.genetica), momento: m, genetica: l.genetica, altitud: alt, edadDias: r.edad })}</span>`
+    : Ilustracion(ilustracionDe('genetica', l.genetica), { tamano: 'mini' })}<span class="lote-item-texto"><span class="lote-cab"><b class="lote-nombre">${esc(l.nombre || 'Lote')}</b>${chipEstado(l.estado === 'activo' ? r.estado : null)}</span>
   <span class="lote-gen">${esc(r.g ? r.g.nombre : l.genetica || 'Genética desconocida')}</span>
   <span class="lote-datos"><span><b class="num">${r.vivas === null ? '—' : formatoNumero(r.vivas)}</b> aves vivas</span><span>${textoEdad(r.edad)}</span></span></span>
 </button>`;
@@ -34,8 +37,8 @@ VISTAS.lotes = async function () {
     return `<section class="pantalla pantalla-vacia"><div class="vacia-ilustracion" aria-hidden="true">${Ilustracion(ilustracionDe('estado', 'sin-lotes'), { tamano: 'grande' })}</div>
   <h1>Lotes</h1><p class="pantalla-texto">Aún no tienes lotes. Un lote es un grupo de aves que llegó junto.</p>${nuevo}</section>`;
   }
-  return `<section class="pantalla">
-  <h1>Lotes</h1>
+  return `<section class="pantalla con-escena">
+  ${CabeceraEscena({ titulo: 'Lotes', sub: `${formatoNumero(activos.length)} ${activos.length === 1 ? 'activo' : 'activos'}`, geneticas: activos.map(l => l.genetica), tipo: activos[0] ? tipoEscena(activos[0].genetica) : null })}
   ${nuevo}
   <h2 class="seccion-titulo">Activos <span class="num">(${activos.length})</span></h2>
   <div class="lotes-lista lotes-activos">${activos.length ? activos.map(tarjeta).join('') : '<p class="pantalla-texto">No hay lotes activos.</p>'}</div>

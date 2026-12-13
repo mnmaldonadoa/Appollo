@@ -88,8 +88,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const sinPrecios = [s.costoAlimento, s.ingreso].every(v => v === null) && !(granja && granja.precios && Object.keys(granja.precios).length);
     const comp = typeof navigator.share === 'function';
     const opciones = lista.map(x => `<option value="${esc(x.id)}"${x.id === l.id ? ' selected' : ''}>${esc(x.nombre || 'Lote')}${x.estado === 'activo' ? '' : ' (cerrado)'}</option>`).join('');
-    return `<section class="pantalla reportes">
-  <header class="ini-cab"><h1>Reportes</h1><p class="pantalla-texto">${esc(g ? g.nombre : '')} · ${esc(ddmm(s.desde))} al ${esc(ddmm(s.hasta))}</p></header>
+    return `<section class="pantalla reportes con-escena">
+  ${CabeceraEscena({ titulo: 'Reportes', sub: `${esc(g ? g.nombre : '')} · ${esc(ddmm(s.desde))} al ${esc(ddmm(s.hasta))}`, geneticas: g ? [g.id] : null, tipo: g ? tipoEscena(g.id) : null })}
   ${cerrado && sinDatos && periodo !== 'ciclo' ? '<p class="rep-aviso">Este lote está cerrado: usa Ciclo</p>' : ''}
   <div class="reg-campo"><label class="reg-etiqueta" for="rep-lote">Lote</label><select class="reg-select" id="rep-lote">${opciones}</select></div>
   <div class="segmento" role="group" aria-label="Período">${PERIODOS.map(([id, t]) =>

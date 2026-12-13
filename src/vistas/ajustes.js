@@ -34,8 +34,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const puedeCompartir = typeof navigator.canShare === 'function' && typeof File === 'function' && (() => {
       try { return navigator.canShare({ files: [new File(['{}'], 'a.json', { type: 'application/json' })] }); } catch (e) { return false; }
     })();
-    return `<section class="pantalla ajustes">
-  <h1>Ajustes</h1>
+    return `<section class="pantalla ajustes con-escena">
+  ${CabeceraEscena({ titulo: 'Ajustes', sub: 'Tu granja, precios, tema y respaldo' })}
   <div class="aj-seccion"><h2>Mi granja</h2>
     <div class="reg-campo"><label class="reg-etiqueta" for="aj-nombre">Nombre de la granja</label>
       <input class="reg-texto" id="aj-nombre" type="text" maxlength="60" autocomplete="off" value="${esc(g.nombre || '')}" aria-describedby="aj-granja-msg"></div>
