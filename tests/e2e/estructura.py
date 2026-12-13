@@ -90,7 +90,8 @@ def barra_y_rutas(pg, url):
     pg.click("#view [data-ruta='#/inventario']")
     esperar(pg, "location.hash === '#/inventario'", 3000)
     esperar(pg, "document.querySelector('#nav [aria-current=page]') && document.querySelector('#nav [aria-current=page]').dataset.nav === 'granja'", 3000)
-    check("Inventario deja marcado Granja en la barra", True)
+    check("Inventario deja marcado Granja en la barra",
+          pg.evaluate("() => [...document.querySelectorAll('#nav [aria-current=page]')].map(a => a.dataset.nav).join()") == "granja")
     # Review Focus 4: #/lote/X/plan se reescribe a /tiempo
     pg.evaluate("""async () => { await DB.guardar('lotes', { id: 'L-RUTA', nombre: 'Ruta', estado: 'activo', raza: 'hyline-brown', cantidadInicial: 100, fechaIngreso: new Date().toISOString().slice(0, 10), creado: new Date().toISOString() }); }""")
     pg.evaluate("() => { location.hash = '#/lote/L-RUTA/plan'; }")
@@ -110,6 +111,78 @@ def barra_y_rutas(pg, url):
     esperar(pg, "!document.querySelector('.avisito')", 2000)
 
 
+def hoy_pantalla(br, url):
+    """Task 6: pantalla Hoy con la hora fija a las 07:00 (Ecuador)."""
+    ctx = nuevo_contexto(br, viewport={"width": 360, "height": 760})
+    ctx.clock.set_fixed_time("2026-12-13T07:00:00-05:00")
+    externas = []
+    errores = []
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: errores.append(str(e)))
+    pg.on("request", lambda r: externas.append(r.url) if not r.url.startswith(url) and not r.url.startswith(("data:", "blob:")) else None)
+    pg.goto(url + "#/hoy")
+    esperar(pg, "document.querySelector('#view') && document.querySelector('#view').children.length > 0", 5000)
+    # Sin lotes: estado vacío con paisaje y botón
+    pg.evaluate("""async () => { const g = await DB.obtener('granja', 'granja'); g.nombre = 'Granja Los Pinos'; await DB.guardar('granja', g); App.estado.granja = g; }""")
+    pg.evaluate("() => { location.hash = '#/lotes'; }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => { location.hash = '#/hoy'; }")
+    esperar(pg, "location.hash === '#/hoy' && !!document.querySelector('#view h1')", 4000)
+    esperar(pg, "document.querySelector('#view').textContent.includes('Todavía no tienes lotes')", 4000)
+    check("sin lotes: «Todavía no tienes lotes» y botón «Agregar lote»", pg.locator("#view button", has_text="Agregar lote").count() == 1)
+    check("sin lotes: hay paisaje", pg.locator("#view .paisaje, #view svg.paisaje, #view [class*=paisaje]").count() > 0)
+    check("sin lotes: no hay lista de tareas ni botón flotante vacío de lotes", pg.locator("#view .hoy-protagonista").count() == 0)
+    pg.click("#view button:has-text('Agregar lote')")
+    esperar(pg, "location.hash === '#/nuevo-lote'", 3000)
+    check("«Agregar lote» abre #/nuevo-lote", pg.evaluate("location.hash") == "#/nuevo-lote")
+    # Con un lote y una rutina de Mañana
+    pg.evaluate("""async () => {
+      await DB.guardar('lotes', { id: 'L-HOY', nombre: 'Galpón 1', genetica: 'hyline-brown', avesInicio: 100, fechaLlegada: '2026-10-01', edadLlegadaDias: 0, galpon: 'G1', estado: 'activo', creado: new Date().toISOString() });
+      await DB.guardar('planTareas', { id: 'T-ALI', loteId: 'L-HOY', origen: 'propia', categoria: 'alimento', titulo: 'Dar alimento', detalle: '', momento: 'manana',
+        cadaDias: 1, desdeDia: 0, fechaBase: '2026-12-13', estado: 'activa', hechas: [], creado: new Date().toISOString() }); }""")
+    pg.evaluate("() => { location.hash = '#/lotes'; }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => { location.hash = '#/hoy'; }")
+    esperar(pg, "!!document.querySelector('#view .hoy-protagonista')", 4000)
+    check("h1 «Hoy»", pg.inner_text("#view h1").strip() == "Hoy")
+    fecha = pg.inner_text("#view .hoy-fecha")
+    check("la fecha es «Domingo 13 de diciembre · Granja Los Pinos»", fecha.strip() == "Domingo 13 de diciembre · Granja Los Pinos", fecha)
+    check("hay exactamente una .hoy-protagonista", pg.locator(".hoy-protagonista").count() == 1)
+    check("existe el h2 «Mañana» con sus horas", pg.locator("#view h2", has_text="Mañana").count() == 1 and "6:00 a 11:00" in pg.inner_text("#view .hoy-momento"))
+    caja = pg.locator("#view label.hoy-tarea", has_text="Dar alimento").locator("input[type=checkbox]")
+    check("«Dar alimento» tiene una casilla real sin marcar", caja.count() == 1 and not caja.is_checked())
+    alto = pg.evaluate("() => Math.round(document.querySelector('#view label.hoy-tarea').getBoundingClientRect().height)")
+    check("la fila mide 64 px o más", alto >= 64, alto)
+    pg.locator("#view label.hoy-tarea", has_text="Dar alimento").click()
+    esperar(pg, "!!document.querySelector('.avisito')", 3000)
+    check("marcar muestra «Dar alimento hecha» con Deshacer", "Dar alimento hecha" in pg.inner_text(".avisito") and pg.locator(".avisito button", has_text="Deshacer").count() == 1)
+    esperar(pg, "document.querySelector('#view label.hoy-tarea input').checked", 3000)
+    hechas = pg.evaluate("async () => (await DB.obtener('planTareas', 'T-ALI')).hechas.map(h => h.fecha).join()")
+    check("la hecha de hoy queda en planTareas", hechas == "2026-12-13", hechas)
+    pg.click(".avisito button")
+    esperar(pg, "!document.querySelector('.avisito')", 3000)
+    esperar(pg, "!document.querySelector('#view label.hoy-tarea input').checked", 3000)
+    hechas = pg.evaluate("async () => (await DB.obtener('planTareas', 'T-ALI')).hechas.length")
+    check("Deshacer devuelve la casilla y quita la hecha de hoy", hechas == 0 and not pg.locator("#view label.hoy-tarea", has_text="Dar alimento").locator("input").is_checked(), hechas)
+    # Botón flotante
+    fab = pg.evaluate("() => { const f = document.querySelector('.hoy-fab'), n = document.querySelector('#nav'); if (!f) return null; const a = f.getBoundingClientRect(); return [Math.round(a.width), Math.round(a.height), a.bottom <= n.getBoundingClientRect().top + 1]; }")
+    check("el botón flotante «Anotar» mide 56 px o más y queda sobre la barra", fab and fab[0] >= 56 and fab[1] >= 56 and fab[2], fab)
+    pg.click(".hoy-fab")
+    esperar(pg, "!!document.querySelector('.hoja-capa')", 3000)
+    check("el botón flotante abre Registrar", pg.locator(".hoja-capa .hoja-titulo").inner_text().strip() == "¿Qué registras?")
+    pg.keyboard.press("Escape"); esperar(pg, "!document.querySelector('.hoja-capa')", 3000)
+    # «Anotar» de una tarea de registro abre Registrar con el tipo
+    pg.locator("#view .hoy-fila .hoy-anotar").first.click()
+    esperar(pg, "!!document.querySelector('.hoja-capa .reg-guardar')", 4000)
+    check("«Anotar» en una tarea de registro abre Registrar en ese tipo", pg.locator(".hoja-capa .reg-guardar").count() == 1)
+    pg.keyboard.press("Escape"); esperar(pg, "!document.querySelector('.hoja-capa')", 3000)
+    # Tamaños de letra
+    chicos = pg.evaluate("""() => [...document.querySelectorAll('#view *')].filter(e => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+      return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(s.fontSize) < 16; }).map(e => e.textContent.trim().slice(0, 20))""")
+    check("ningún texto visible de Hoy mide menos de 16 px", not chicos, chicos)
+    check("Hoy no pide nada fuera de la app", not externas, externas)
+    check("Hoy sin errores de JavaScript", not errores, errores)
+    ctx.close()
+
+
 def main():
     with servidor() as url, sync_playwright() as pw:
         br = pw.chromium.launch()
@@ -122,6 +195,7 @@ def main():
         aviso_deshacer(pg)
         barra_y_rutas(pg, url)
         check("sin errores de JavaScript", not errores, errores)
+        hoy_pantalla(br, url)
         br.close()
     print("OK" if not fallos else f"{fallos} fallo(s)")
     sys.exit(1 if fallos else 0)

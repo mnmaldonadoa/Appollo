@@ -31,13 +31,12 @@ const App = (function () {
   // Primer segmento del hash -> nombre de vista. Lo demás va en params.
   // Enlaces viejos: #/inicio y #/alertas abren Hoy; #/mas abre Granja.
   const ALIAS = { 'nuevo-lote': 'nuevoLote', lote: 'detalleLote', plan: 'planificar', inicio: 'hoy', alertas: 'hoy', mas: 'granja',
-    // Temporal hasta la Task 6: la pantalla de Alertas de antes, solo para las pruebas (no hay enlace a ella).
+    // Temporal: la pantalla de Alertas de antes, solo para las pruebas (no hay enlace a ella). Hoy no muestra las tarjetas con
+    // todas sus acciones (Hecho con retiro, mover, etc.): se queda hasta que esas acciones vivan en otra pantalla.
     'alertas-previa': 'alertas' };
   const NAV = { hoy: 'hoy', bienvenida: 'hoy', lotes: 'lotes', nuevoLote: 'lotes', detalleLote: 'lotes',
     granja: 'granja', inventario: 'granja', reportes: 'granja', ajustes: 'granja', planificar: 'granja', fuentes: 'granja' };
   const CONOCIDAS = ['hoy', 'lotes', 'nuevoLote', 'detalleLote', 'granja', 'inventario', 'reportes', 'ajustes', 'planificar'];
-  // Hasta que Hoy exista (Task 6), usa la pantalla de Inicio.
-  if (typeof VISTAS.hoy !== 'function' && typeof VISTAS.inicio === 'function') VISTAS.hoy = VISTAS.inicio;
 
   function resolver(hash) {
     const partes = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean).map(p => {

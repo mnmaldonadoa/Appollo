@@ -9,6 +9,10 @@ declare global {
   const ACCIONES: Record<string, (...args: any[]) => any>;
   const Ilustracion: any;
   const Paisaje: any;
+  const Registrar: any;
+  function momentoDelDia(...args: any[]): string;
+  function proximaFecha(...args: any[]): string | null;
+  function tipoEscena(...args: any[]): string;
   function generarAlertas(...args: any[]): any[];
   function hoyLocal(...args: any[]): string;
   function estadoTarea(...args: any[]): any;

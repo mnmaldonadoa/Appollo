@@ -43,4 +43,5 @@ export { avisar } from './ui/Avisito';
 import './vistas/Ajustes.jsx';
 import './vistas/Fuentes.jsx';
 import './vistas/Granja.tsx';
+import './vistas/Hoy.tsx';
 import './vistas/Lotes.jsx';
