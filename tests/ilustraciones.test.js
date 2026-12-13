@@ -132,9 +132,35 @@ assert.ok(!/\sid="/.test(Ilustracion('gen-ross308') + Ilustracion('gen-criolla')
 const vistas = fs.readdirSync(path.join(__dirname, '..', 'src', 'vistas')).filter(f => f.endsWith('.js'));
 for (const f of vistas) assert.ok(!/\bilustracion\(/.test(src('vistas/' + f)), f + ': usa Ilustracion(), no la ilustracion() vieja');
 assert.ok(!/function ilustracion\(/.test(src('ui/componentes.js')), 'componentes.js ya no define ilustracion()');
-const VACIOS = { 'alertas.js': 'sin-alertas', 'bienvenida.js': 'bienvenida', 'registrar.js': 'sin-lotes', 'lotes.js': 'sin-lotes',
+const VACIOS = { 'alertas.js': 'sin-alertas', 'registrar.js': 'sin-lotes', 'lotes.js': 'sin-lotes',
   'inicio.js': 'sin-lotes', 'detalleLote.js': 'sin-registros', 'reportes.js': 'sin-registros', 'inventario.js': 'sin-inventario' };
 for (const [f, e] of Object.entries(VACIOS)) assert.ok(src('vistas/' + f).includes(`ilustracionDe('estado', '${e}')`), `${f}: vacío con est-${e}`);
+
+// Paisajes de cabecera (ui/escenas.js): 3 tipos × 3 momentos, decorativos, sin ids, sin NaN, con aves y galpón o casa
+for (const tipo of ['postura', 'carne', 'traspatio']) for (const momento of ['manana', 'tarde', 'noche']) {
+  const sv = c.Paisaje({ tipo, momento, genetica: 'hyline-brown' });
+  assert.ok(sv.startsWith('<svg class="paisaje"') && sv.includes('aria-hidden="true"'), 'paisaje decorativo ' + tipo);
+  assert.ok(!/NaN|undefined|\sid=/.test(sv), 'paisaje sin NaN ni ids: ' + tipo + ' ' + momento);
+  assert.ok(sv.includes('--il-c1') && sv.includes('var(--esc-cielo)'), 'paisaje con aves y cielo: ' + tipo);
+  assert.ok(tipo === 'traspatio' ? sv.includes('var(--esc-techo)') : sv.includes('#p-galpon'), 'galpón o casa: ' + tipo);
+}
+assert.strictEqual(c.tipoEscena('cobb500'), 'carne'); assert.strictEqual(c.tipoEscena('criolla'), 'traspatio');
+assert.strictEqual(c.tipoEscena('hyline-brown'), 'postura'); assert.strictEqual(c.tipoEscena('no-existe'), 'postura');
+assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 7)), 'manana'); assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 15)), 'tarde');
+assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 21)), 'noche');
+for (const f of ['inicio.js', 'detalleLote.js', 'bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaje('), f + ': cabecera con paisaje');
+// Los colores del paisaje existen para cada momento, y el texto encima del cielo cumple 7:1
+{
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');
+  const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+  for (const m of ['manana', 'tarde', 'noche']) {
+    const b = css.slice(css.indexOf('.esc-' + m + ' {')); const blq = b.slice(0, b.indexOf('}'));
+    const tok = k => (blq.match(new RegExp('--esc-' + k + ':\\s*(#[0-9A-Fa-f]{6})')) || [])[1];
+    for (const k of ['cielo', 'sol', 'nube', 'lejos', 'nieve', 'loma', 'pasto', 'camino', 'arbol', 'tronco', 'cerca', 'techo', 'pared', 'ventana', 'texto']) assert.ok(tok(k), `.esc-${m} define --esc-${k}`);
+    const [x, y] = [lum(tok('texto')), lum(tok('cielo'))];
+    assert.ok((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) >= 7, 'texto sobre el cielo >= 7:1 (' + m + ')');
+  }
+}
 
 // TarjetaGenetica: botón de elección de genética con su ave (Nuevo lote y Planificar)
 {
@@ -164,7 +190,7 @@ for (const k of ["ilustracionDe('registro', r.tipo)", 'reg-huevos', 'reg-sanidad
 for (const k of ["icono: 'huevo'", "icono: 'balanza'", "icono: 'gallina'", "icono: 'pulso'", "icono: 'saco'"]) assert.ok(src('vistas/inicio.js').includes(k), 'Inicio, tarjeta de datos con ícono: ' + k);
 assert.ok(c.Tarjeta({ titulo: 'x', icono: 'huevo', ilustracion: 'reg-huevos' }).includes('tarjeta-icono'), 'Tarjeta con ícono e ilustración: manda el ícono');
 assert.ok(src('vistas/lotes.js').includes("ilustracionDe('genetica'"), 'Lotes: ave por lote');
-assert.ok(src('vistas/detalleLote.js').includes("ilustracionDe('genetica'") && src('vistas/detalleLote.js').includes("ilustracionDe('registro'"), 'Detalle: cabecera e historial');
+assert.ok(src('vistas/detalleLote.js').includes('Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica })') && src('vistas/detalleLote.js').includes("ilustracionDe('registro'"), 'Detalle: paisaje con las aves de su genética e historial');
 
 // Hoja Registrar y avisos
 assert.ok(src('vistas/registrar.js').includes("ilustracionDe('registro', t.id)"), 'Registrar: mini por tipo');

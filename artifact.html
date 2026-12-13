@@ -937,6 +937,95 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 /* Muy angosto (< 340 px): una columna, para que las cifras grandes no se aprieten. */
 @media (max-width: 339px) { .ini-rejilla { grid-template-columns: minmax(0, 1fr); } }
 
+/* ---------- Paisajes ilustrados (ui/escenas.js) ----------
+   Colores por momento del día; el contenedor pinta su fondo con el cielo para que el texto encima tenga
+   un fondo real (contraste >= 7:1 con --esc-texto). */
+.esc-manana { --esc-cielo: #CFE8F7; --esc-sol: #FCD34D; --esc-nube: #FFFFFF; --esc-lejos: #A9C7B5; --esc-nieve: #FFFFFF; --esc-loma: #86B98F;
+  --esc-pasto: #A6D184; --esc-camino: #EBD7B4; --esc-arbol: #5E9C6A; --esc-tronco: #9C6B45; --esc-cerca: #C9A27A;
+  --esc-techo: #E0796F; --esc-pared: #FAF6EC; --esc-ventana: #CFE8F7; --esc-texto: #0F172A; }
+.esc-tarde { --esc-cielo: #FCE3C2; --esc-sol: #F59E0B; --esc-nube: #FFF7EC; --esc-lejos: #C9B79A; --esc-nieve: #FFF7EC; --esc-loma: #9DB77E;
+  --esc-pasto: #BFD27F; --esc-camino: #EBCB9C; --esc-arbol: #6E9A5A; --esc-tronco: #8E5E3B; --esc-cerca: #B98A5E;
+  --esc-techo: #D9674F; --esc-pared: #FFF4E2; --esc-ventana: #FCE3C2; --esc-texto: #0F172A; }
+.esc-noche { --esc-cielo: #22304F; --esc-sol: #F1F5F3; --esc-nube: #3A4A6B; --esc-lejos: #33465F; --esc-nieve: #CBD5E1; --esc-loma: #2F4F45;
+  --esc-pasto: #3B5E45; --esc-camino: #6B5B45; --esc-arbol: #23443A; --esc-tronco: #5B4330; --esc-cerca: #5B4A3A;
+  --esc-techo: #8E4A42; --esc-pared: #CBC3B4; --esc-ventana: #FCD34D; --esc-texto: #F1F5F3; }
+.paisaje { display: block; width: 100%; height: 100%; }
+
+/* ---------- Inicio ilustrado ---------- */
+.pantalla.inicio { padding-top: 0; }
+.ini-escena { position: relative; height: 272px; overflow: hidden; background: var(--esc-cielo); color: var(--esc-texto);
+  margin-inline: calc(-1 * max(var(--e4), env(safe-area-inset-right))) calc(-1 * max(var(--e4), env(safe-area-inset-left)));
+  border-radius: 0 0 28px 28px; }
+.ini-escena > .paisaje { position: absolute; inset: 0; }
+.ini-escena-barra { position: relative; display: flex; align-items: center; gap: 12px; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 0; }
+.ini-avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; border: 2px solid var(--esc-pared); display: grid; place-items: center; background: var(--esc-pared); }
+.ini-avatar .il { width: 56px; height: 56px; }
+.ini-hola { flex: 1; min-width: 0; }
+.ini-hola p { font-size: 1rem; font-weight: 700; }
+.ini-hola h1 { font-size: 1.5rem; overflow-wrap: anywhere; color: inherit; }
+.ini-campana { position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--superficie); color: var(--texto); border: 1px solid var(--linea); text-decoration: none; }
+.ini-campana-n { position: absolute; top: -4px; right: -4px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--alerta); color: var(--sobre-alerta); font-size: 1rem; font-weight: 700; line-height: 1; border: 2px solid var(--superficie); }
+.ini-chips { position: relative; z-index: 1; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none;
+  margin: -40px -16px 0; padding: 0 16px 4px; }
+.ini-chip { flex: none; display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 10px 16px 10px 10px; border-radius: 20px;
+  border: 1px solid var(--linea); color: var(--texto); }
+.ini-chip-verde { background: var(--t-salvia); } .ini-chip-ambar { background: var(--t-durazno); } .ini-chip-rojo { background: var(--t-coral); }
+.ini-chip-cielo { background: var(--t-cielo); } .ini-chip-durazno { background: var(--t-marron); }
+.ini-chip-il { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+.ini-chip-texto { display: grid; line-height: 1.25; }
+.ini-chip-texto span { color: var(--secundario); font-size: 1rem; }
+.ini-chip-texto b { font-size: 1.0625rem; white-space: nowrap; }
+.ini-sub-lote { margin-top: -4px; }
+.ini-titulo-sec { margin: 6px 0 0; font-family: var(--f-titulo); font-size: 1.25rem; font-weight: 800; color: var(--texto); }
+h2.ini-titulo-sec { margin-bottom: 8px; }
+.ini-acciones { display: grid; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-l); overflow: hidden; }
+.ini-accion { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 10px 14px; margin: 0; border: 0; background: var(--superficie);
+  color: var(--texto); text-align: left; touch-action: manipulation; }
+.ini-accion + .ini-accion { border-top: 1px solid var(--linea); }
+.ini-accion:active { background: var(--superficie-2); }
+.ini-accion-il { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+.ini-accion-il .il, .ini-chip-il .il { width: 60px; height: 60px; }
+.ini-accion-texto { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.3; }
+.ini-accion-texto b { font-size: 1.125rem; }
+.ini-accion-texto span { color: var(--secundario); }
+.ini-accion-mas { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--primario-suave); color: var(--ok); }
+.ini-lotes { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x mandatory; }
+.ini-lote { flex: none; width: min(240px, 72vw); display: grid; border-radius: var(--r-l); overflow: hidden; background: var(--superficie);
+  border: 1px solid var(--linea); color: var(--texto); text-decoration: none; scroll-snap-align: start; }
+.ini-lote:active { transform: scale(var(--presion)); }
+.ini-lote-esc { position: relative; display: block; height: 128px; background: var(--esc-cielo); }
+.ini-lote-chip { position: absolute; top: 10px; right: 10px; }
+.ini-lote-texto { display: grid; gap: 2px; padding: 10px 14px 12px; line-height: 1.3; }
+.ini-lote-texto b { font-family: var(--f-titulo); font-size: 1.125rem; overflow-wrap: anywhere; }
+.ini-lote-texto span { color: var(--secundario); }
+@media (min-width: 600px) { .pantalla.inicio { padding-top: 0; } .ini-escena { height: 300px; } }
+
+/* ---------- Detalle del lote ilustrado ---------- */
+.pantalla.detalle-lote { padding-top: 0; }
+.dl-escena { position: relative; height: 232px; overflow: hidden; background: var(--esc-cielo); border-radius: 0 0 28px 28px;
+  margin-inline: calc(-1 * max(var(--e4), env(safe-area-inset-right))) calc(-1 * max(var(--e4), env(safe-area-inset-left))); }
+.dl-escena > .paisaje { position: absolute; inset: 0; }
+.dl-escena .dl-volver { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); left: 16px; background: var(--superficie); color: var(--texto); border: 1px solid var(--linea); }
+.dl-tarjeta { position: relative; z-index: 1; margin-top: -36px; padding: 16px; border-radius: var(--r-l); background: var(--superficie); border: 1px solid var(--linea); justify-items: stretch; }
+.dl-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.dl-titulo h1 { font-size: 1.75rem; min-width: 0; overflow-wrap: anywhere; }
+.dl-avance { display: grid; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--linea); }
+.dl-barra { height: 12px; border-radius: 6px; background: var(--superficie-2); overflow: hidden; }
+.dl-barra span { display: block; height: 100%; border-radius: 6px; background: var(--huevo); }
+/* Pestañas píldora: la elegida en naranja yema (texto oscuro, >= 7:1). */
+.dl-pestanas { gap: 8px; }
+.dl-pestanas .segmento-btn { border-radius: 999px; border: 1px solid var(--linea-fuerte); }
+.dl-pestanas .segmento-btn[aria-selected="true"] { background: var(--huevo); color: var(--sobre-huevo); border-color: var(--huevo); }
+@media (min-width: 600px) { .pantalla.detalle-lote { padding-top: 0; } .dl-escena { height: 280px; } }
+
+/* ---------- Bienvenida ilustrada ---------- */
+.bienvenida[data-paso="1"] { padding-top: 0; }
+.bv-escena { height: 300px; overflow: hidden; background: var(--esc-cielo); border-radius: 0 0 32px 32px;
+  margin: 0 calc(-1 * max(var(--e4), env(safe-area-inset-right))) var(--e2) calc(-1 * max(var(--e4), env(safe-area-inset-left))); }
+.bienvenida h1 { font-size: 2.25rem; }
+
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
@@ -4728,6 +4817,74 @@ function tieneIlustracion(contexto, id) {
 
 </script>
 <script>
+/* Appollo · Paisajes de cabecera (estilo plano, sin contornos, dibujo propio).
+   Paisaje({ tipo, momento, genetica }) -> '<svg …>' ancho (400×220) que llena su caja (slice, anclado abajo).
+   Capas: cielo, sol o luna, nubes, cordillera con volcán nevado, lomas, potrero, camino, cerca, árboles,
+   el galpón o la casa y las aves (piezas del sprite y _ave de ilustraciones.js, con su color por genética).
+   Los colores salen de variables --esc-* que pone la clase .esc-<momento> (styles.css): sin ids, sin texto.
+   tipo: 'postura' | 'carne' | 'traspatio'. momento: 'manana' | 'tarde' | 'noche' (por omisión, según la hora). */
+
+function momentoDelDia(fecha) {
+  const h = (fecha && typeof fecha.getHours === 'function' ? fecha : new Date()).getHours();
+  return h >= 5 && h < 12 ? 'manana' : h >= 12 && h < 18 ? 'tarde' : 'noche';
+}
+
+/* Tipo de escena de un lote: carne, traspatio (criollas y doble propósito) o postura. */
+function tipoEscena(genetica) {
+  const g = typeof GENETICAS !== 'undefined' ? GENETICAS.find(x => x.id === genetica) : null;
+  if (!g) return 'postura';
+  if (g.tipo === 'carne') return 'carne';
+  if (g.tipo === 'criolla' || g.tipo === 'doble') return 'traspatio';
+  return 'postura';
+}
+
+function Paisaje({ tipo = 'postura', momento, genetica = null, clase = '' } = {}) {
+  const m = ['manana', 'tarde', 'noche'].includes(momento) ? momento : momentoDelDia();
+  const t = ['postura', 'carne', 'traspatio'].includes(tipo) ? tipo : 'postura';
+  const f = v => `style="fill:var(--esc-${v})"`;
+  const nube = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" ${f('nube')}><circle cx="0" cy="8" r="10"/><circle cx="14" cy="2" r="13"/><circle cx="30" cy="8" r="10"/><rect x="0" y="8" width="30" height="10" rx="5"/></g>`;
+  const arbol = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-3" y="0" width="6" height="18" rx="3" ${f('tronco')}/><circle cx="0" cy="-8" r="16" ${f('arbol')}/><circle cx="-10" cy="2" r="10" ${f('arbol')}/><circle cx="10" cy="2" r="10" ${f('arbol')}/></g>`;
+  const cerca = (x0, x1, y) => {
+    let p = '';
+    for (let x = x0; x <= x1; x += 18) p += `<rect x="${x}" y="${y - 14}" width="4" height="16" rx="2"/>`;
+    return `<g ${f('cerca')}>${p}<rect x="${x0}" y="${y - 10}" width="${x1 - x0 + 4}" height="3" rx="1.5"/><rect x="${x0}" y="${y - 4}" width="${x1 - x0 + 4}" height="3" rx="1.5"/></g>`;
+  };
+  const estrellas = m === 'noche' ? [[40, 30], [92, 18], [150, 40], [210, 22], [262, 36], [120, 60], [372, 24]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" ${f('nube')}/>`).join('') : '';
+  const astro = m === 'noche'
+    ? `<circle cx="330" cy="46" r="18" ${f('sol')}/><circle cx="338" cy="40" r="15" ${f('cielo')}/>`
+    : `<circle cx="${m === 'tarde' ? 350 : 322}" cy="${m === 'tarde' ? 70 : 44}" r="22" ${f('sol')}/>`;
+
+  // Aves: estilo por genética (si se conoce) o el de cada tipo. Usa _ave() de ilustraciones.js.
+  const est = typeof ESTILO_GENETICA !== 'undefined' ? (ESTILO_GENETICA[genetica] || null) : null;
+  const def = { postura: 'hyline-brown', carne: 'cobb500', traspatio: 'criolla' }[t];
+  const ave = (x, y, s, otra) => (typeof _ave === 'function' ? _ave(otra ? ESTILO_GENETICA[otra] : (est || ESTILO_GENETICA[def]), x, y, s) : '');
+  const pieza = (id, x, y, s) => (typeof _pieza === 'function' ? _pieza(id, x, y, s) : '');
+
+  let granja;
+  if (t === 'carne') {
+    granja = pieza('p-galpon', 300, 132, 0.62) + pieza('p-galpon', 236, 140, 0.44)
+      + ave(110, 170, 0.3) + ave(152, 178, 0.26) + ave(70, 180, 0.24);
+  } else if (t === 'traspatio') {
+    granja = `<g transform="translate(262 112)"><path d="M-6 30 L38 0 L82 30Z" ${f('techo')}/><rect x="4" y="28" width="68" height="44" rx="4" ${f('pared')}/><rect x="30" y="44" width="18" height="28" rx="3" ${f('tronco')}/><rect x="12" y="38" width="12" height="11" rx="2" ${f('ventana')}/><rect x="54" y="38" width="12" height="11" rx="2" ${f('ventana')}/></g>`
+      + ave(118, 170, 0.3) + ave(176, 178, 0.24, 'rhode-island') + pieza('p-pollito', 150, 186, 0.12) + pieza('p-pollito', 90, 188, 0.11);
+  } else {
+    granja = pieza('p-galpon', 292, 128, 0.7)
+      + ave(112, 170, 0.3) + ave(162, 178, 0.26, 'lohmann-lsl') + pieza('p-nido', 212, 186, 0.22);
+  }
+
+  return `<svg class="paisaje${clase ? ' ' + esc(clase) : ''}" viewBox="0 0 400 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">`
+    + `<rect width="400" height="220" ${f('cielo')}/>${estrellas}${astro}${nube(40, 40, 1)}${nube(196, 58, 0.8)}`
+    + `<path d="M0 132 L52 96 L96 120 L150 84 L196 118 L262 54 L330 118 L366 98 L400 112 V220 H0Z" ${f('lejos')}/>`
+    + `<path d="M248 70 L262 54 L276 70 L268 75 L262 68 L255 75Z" ${f('nieve')}/>`
+    + `<path d="M0 150 Q90 118 180 142 T400 134 V220 H0Z" ${f('loma')}/>`
+    + arbol(34, 146, 1) + arbol(372, 138, 0.9)
+    + `<path d="M0 176 Q120 156 240 170 T400 162 V220 H0Z" ${f('pasto')}/>`
+    + `<path d="M150 220 Q184 192 234 178 Q252 173 264 170 L276 172 Q252 184 228 198 Q210 210 206 220Z" ${f('camino')}/>`
+    + cerca(8, 134, 170) + granja + `</svg>`;
+}
+
+</script>
+<script>
 /* Appollo · Gráfico de líneas en SVG: real (verde, continua) contra estándar (cielo, discontinua).
    Tolera series vacías, de un punto, con nulos o de distinto largo sin producir NaN.
    leyendaReal / leyendaEstandar (opcionales) cambian los textos de la leyenda. */
@@ -5320,7 +5477,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   const $v = s => document.querySelector('#view ' + s);
 
   function paso1() {
-    return `<div class="bv-ilustracion" aria-hidden="true">${Ilustracion(ilustracionDe('estado', 'bienvenida'), { tamano: 'grande' })}</div>
+    const m = momentoDelDia();
+    return `<div class="bv-escena esc-${m}" data-il="est-bienvenida">${Paisaje({ tipo: 'postura', momento: m })}</div>
   <p class="eyebrow">Paso 1 de 2</p>
   <h1>Bienvenido a Appollo</h1>
   <p class="pantalla-texto">Lleva el control diario de tus aves, aunque no tengas internet.</p>
@@ -5476,14 +5634,20 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const pend = vacs.filter(v => !v.fechaAplicada).sort((a, b) => String(a.fechaPrevista).localeCompare(String(b.fechaPrevista)));
     const hechas = vacs.filter(v => v.fechaAplicada).sort((a, b) => String(b.fechaAplicada).localeCompare(String(a.fechaAplicada)));
     const dato = (t, v) => `<div class="dl-dato"><span>${t}</span><b class="num">${v}</b></div>`;
+    /* Avance del ciclo: semana actual de las semanas del ciclo (carne: días de venta; postura: hasta el descarte). */
+    const cicloDias = res.g ? (carne ? res.g.carne && res.g.carne.ciclo : res.g.postura && res.g.postura.fin * 7) : null;
+    const semana = res.edad === null || res.edad === undefined ? null : Math.floor(res.edad / 7) + 1;
+    const avance = cicloDias > 0 && semana !== null ? Math.max(0, Math.min(100, Math.round(100 * res.edad / cicloDias))) : null;
+    const momento = momentoDelDia();
     return `<section class="pantalla detalle-lote">
-  ${Boton({ texto: 'Lotes', icono: 'atras', variante: 'secundario', accion: 'ir', datos: { ruta: '#/lotes' }, clase: 'dl-volver' })}
-  <header class="dl-cab">
-    <div class="dl-cab-il">${Ilustracion(ilustracionDe('genetica', l.genetica), { tamano: 'media' })}</div>
+  <div class="dl-escena esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica })}
+    ${Boton({ texto: 'Lotes', icono: 'atras', variante: 'secundario', accion: 'ir', datos: { ruta: '#/lotes' }, clase: 'dl-volver' })}</div>
+  <header class="dl-cab dl-tarjeta">
     <p class="eyebrow">${activo ? 'Lote activo' : 'Lote cerrado' + (l.fechaCierre ? ' el ' + esc(fechaTxt(l.fechaCierre)) : '')}</p>
-    <h1>${esc(l.nombre || 'Lote')}</h1>
+    <div class="dl-titulo"><h1>${esc(l.nombre || 'Lote')}</h1>${activo ? chipEstado(res.estado) : ''}</div>
     <p class="pantalla-texto">${esc(res.g ? res.g.nombre : l.genetica || 'Genética desconocida')}${l.galpon ? ' · ' + esc(l.galpon) : ''} · llegó el ${esc(fechaTxt(l.fechaLlegada))}</p>
-    ${activo ? chipEstado(res.estado) : ''}
+    ${avance !== null && activo ? `<div class="dl-avance"><p><b class="num">Semana ${formatoNumero(semana)}</b> de ${formatoNumero(Math.round(cicloDias / 7))} del ciclo</p>
+      <div class="dl-barra" aria-hidden="true"><span style="width:${avance}%"></span></div></div>` : ''}
   </header>
   <div class="segmento dl-pestanas" role="tablist" aria-label="Secciones del lote">${[['resumen', 'Resumen'], ['plan', 'Plan del ciclo']].map(([k, t]) =>
     `<button type="button" class="segmento-btn" role="tab" id="dl-tab-${k}" aria-controls="dl-panel" aria-selected="${pestana === k}" data-accion="dl-pestana" data-id="${k}" data-lote="${esc(l.id)}">${t}</button>`).join('')}</div>
@@ -5786,9 +5950,12 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
         pie: m ? `Estándar ${pStd !== null ? formatoPeso(pStd) : '—'}` : 'Elige un lote para ver su peso' });
     }
     /* Registro rápido: lo que se anota cada día, a un toque desde el Inicio (huevos en postura, peso en carne). */
-    const rapidos = [{ tipo: 'mortalidad', texto: 'Muertes' }, a.postura ? { tipo: 'huevos', texto: 'Huevos' } : { tipo: 'peso', texto: 'Peso' }, { tipo: 'alimento', texto: 'Alimento' }];
-    const registro = `<div class="ini-celda ini-ancha" data-t="registro"><h2 class="ini-sub">Anotar hoy</h2><div class="ini-rapidos">${rapidos.map(r =>
-      `<button type="button" class="btn btn-secundario ini-rapido ini-rapido-${r.tipo}" data-accion="ini-registrar" data-tipo="${r.tipo}">${Ilustracion(ilustracionDe('registro', r.tipo), { tamano: 'mini' })}<span class="btn-texto">${r.texto}</span></button>`).join('')}</div></div>`;
+    const rapidos = [{ tipo: 'mortalidad', texto: 'Muertes', ayuda: 'Aves que murieron hoy' },
+      a.postura ? { tipo: 'huevos', texto: 'Huevos', ayuda: 'Los que recogiste hoy' } : { tipo: 'peso', texto: 'Peso', ayuda: 'Pesa algunas aves' },
+      { tipo: 'alimento', texto: 'Alimento', ayuda: 'Kilos o sacos que diste' }];
+    const registro = `<div class="ini-celda ini-ancha" data-t="registro"><h2 class="ini-titulo-sec">Anotar hoy</h2><div class="ini-acciones">${rapidos.map(r =>
+      `<button type="button" class="ini-accion ini-rapido-${r.tipo}" data-accion="ini-registrar" data-tipo="${r.tipo}"><span class="ini-accion-il">${Ilustracion(ilustracionDe('registro', r.tipo), { tamano: 'mini' })}</span>`
+      + `<span class="ini-accion-texto"><b>${r.texto}</b><span>${r.ayuda}</span></span><span class="ini-accion-mas" aria-hidden="true">${icono('mas')}</span></button>`).join('')}</div></div>`;
     /* Rutina de hoy: las labores de cada día y de cada semana, con casillas (no son avisos). */
     const nomLote = id => { const l = activos.find(x => x.id === id); return l ? l.nombre || 'Lote' : 'Lote'; };
     const hechas = rutina.filter(r => r.hecha).length;
@@ -5822,8 +5989,28 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">${esc(vacio)}</p>`}
     ${alertas.length > top.length ? `<a class="btn btn-secundario btn-ancho ini-ver-alertas" data-t="alertas" data-cifra="${alertas.length}" href="#/alertas"><span class="btn-texto">Ver los ${formatoNumero(alertas.length)} avisos</span></a>` : ''}
   </article></div>`;
+    /* Cabecera ilustrada: paisaje propio según el tipo de lote y la hora; saludo y campana de avisos encima. */
+    const momento = momentoDelDia(), base = uno ? uno.l : activos[0];
+    const escena = `<header class="ini-escena esc-${momento}" data-t="escena">${Paisaje({ tipo: tipoEscena(base && base.genetica), momento, genetica: uno ? uno.l.genetica : null })}
+    <div class="ini-escena-barra"><span class="ini-avatar">${Ilustracion(ilustracionDe('genetica', uno ? uno.l.genetica : null), { tamano: 'mini' })}</span>
+      <div class="ini-hola"><p>${{ manana: 'Buenos días', tarde: 'Buenas tardes', noche: 'Buenas noches' }[momento]}</p><h1>${esc(g.nombre || 'Inicio')}</h1></div>
+      <a class="ini-campana" href="#/alertas" aria-label="${alertas.length ? formatoNumero(alertas.length) + (alertas.length === 1 ? ' aviso' : ' avisos') : 'Avisos'}">${icono('campana')}${alertas.length ? `<span class="ini-campana-n num" aria-hidden="true">${formatoNumero(alertas.length)}</span>` : ''}</a></div></header>`;
+    /* Chips de estado sobre el paisaje: estado, edad y genética (o cuántos lotes). */
+    const estChip = a.estado || (alertas.length ? (rojas ? 'rojo' : 'ambar') : 'verde');
+    const chip = (cls, il, et, val) => `<div class="ini-chip ${cls}"><span class="ini-chip-il">${Ilustracion(il, { tamano: 'mini' })}</span><span class="ini-chip-texto"><span>${et}</span><b>${val}</b></span></div>`;
+    const chips = `<div class="ini-chips" data-t="chips">${chip('ini-chip-' + estChip, estChip === 'verde' ? 'est-sin-alertas' : 'reg-sanidad', 'Estado', { verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[estChip])}
+      ${uno ? chip('ini-chip-cielo', 'man-registros', 'Edad', esc(textoEdad(uno.res.edad).split(' · ').slice(0, 2).join(' · '))) : chip('ini-chip-cielo', 'man-registros', 'Lotes', formatoNumero(activos.length) + ' activos')}
+      ${chip('ini-chip-durazno', ilustracionDe('genetica', uno ? uno.l.genetica : null), uno ? 'Genética' : 'Aves vivas', uno ? esc(uno.res.g ? uno.res.g.nombre : 'Lote') : formatoNumero(a.vivas))}</div>`;
+    /* Tus lotes: tarjetas ilustradas que se deslizan; cada una lleva a su lote. */
+    const carrusel = activos.length ? `<div class="ini-celda ini-ancha" data-t="lotes-carrusel"><h2 class="ini-titulo-sec">Tus lotes</h2><div class="ini-lotes">${activos.map(l => {
+      const m = d.todas.find(x => x.l.id === l.id), e = m && m.res.estado;
+      return `<a class="ini-lote" href="#/lote/${esc(encodeURIComponent(l.id))}"><span class="ini-lote-esc esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica })}${e ? `<span class="chip chip-${e} ini-lote-chip"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[e]}</span>` : ''}</span>
+        <span class="ini-lote-texto"><b>${esc(l.nombre || 'Lote')}</b><span>${m ? esc(textoEdad(m.res.edad).split(' · ')[0]) + ' · ' + formatoNumero(m.res.vivas || 0) + ' aves' : ''}</span></span></a>`;
+    }).join('')}</div></div>` : '';
     return `<section class="pantalla inicio">
-  <header class="ini-cab cab-il">${Ilustracion(ilustracionDe('genetica', uno ? uno.l.genetica : null), { tamano: 'mini' })}<div class="cab-il-texto"><h1>${esc(g.nombre || 'Inicio')}</h1><p class="pantalla-texto">${sub}</p></div></header>
+  ${escena}
+  ${chips}
+  ${uno ? '' : `<p class="pantalla-texto ini-sub-lote">${sub}</p>`}
   ${selector}
   <div class="ini-rejilla">
   ${sinPlan ? `<div class="ini-celda ini-ancha" data-t="plan-aviso"><article class="tarjeta ini-aviso-plan">
@@ -5832,9 +6019,11 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <div class="ini-aviso-botones">${Boton({ texto: 'Elegir tareas', icono: 'sig', variante: 'primario', accion: 'ini-elegir-plan', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}
     ${Boton({ texto: 'Ahora no', variante: 'secundario', accion: 'ini-plan-despues', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}</div></article></div>` : ''}
   ${recordatorio}
-  ${celda('produccion', prod, true)}
   ${registro}
   ${pendientes}
+  ${carrusel}
+  <h2 class="ini-celda ini-ancha ini-titulo-sec" data-t="numeros">Números de hoy</h2>
+  ${celda('produccion', prod, true)}
   ${celda('aves', Tarjeta({ titulo: 'Aves vivas', icono: 'gallina', cifra: a.vivas, pie: `de ${formatoNumero(a.inicio)} al llegar` }))}
   ${celda('mortalidad', Tarjeta({ titulo: 'Mortalidad', icono: 'pulso', cifra: r1(a.mortPct), unidad: a.mortPct === null ? '' : '%', pie: `Hoy: ${formatoNumero(a.muertesHoy)} ${a.muertesHoy === 1 ? 'ave' : 'aves'}` }))}
   ${celda('alimento', Tarjeta({ titulo: 'Alimento hoy', icono: 'saco', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }))}
@@ -5881,7 +6070,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     let rutina = [];
     try { rutina = rutinaDeHoy({ lotes, planTareas }, hoy).filter(delSel); } catch (e) { rutina = []; }
     if (!raiz.isConnected) return;
-    raiz.innerHTML = construir({ activos, sel, ms, a: agregado(ms), alertas, hoy, alt, sinPlan: loteSinPlan(elegidos, planTareas), rutina, sinRegistro });
+    const todas = sel === 'todos' ? ms : activos.map(l => metricas(l, registros, vacunasPlan, hoy, alt));
+    raiz.innerHTML = construir({ activos, sel, ms, todas, a: agregado(ms), alertas, hoy, alt, sinPlan: loteSinPlan(elegidos, planTareas), rutina, sinRegistro });
     ultimo = raiz.innerHTML;
     /* Primera vez con un lote: la guía de 4 globos (una sola vez; no tapa una hoja abierta). */
     if (typeof Guia !== 'undefined' && !Guia.vista()) setTimeout(() => { if (raiz.isConnected && !App.hojaAbierta() && location.hash.startsWith('#/inicio')) Guia.iniciar(); }, 500);

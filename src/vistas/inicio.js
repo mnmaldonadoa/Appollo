@@ -113,9 +113,12 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
         pie: m ? `Estándar ${pStd !== null ? formatoPeso(pStd) : '—'}` : 'Elige un lote para ver su peso' });
     }
     /* Registro rápido: lo que se anota cada día, a un toque desde el Inicio (huevos en postura, peso en carne). */
-    const rapidos = [{ tipo: 'mortalidad', texto: 'Muertes' }, a.postura ? { tipo: 'huevos', texto: 'Huevos' } : { tipo: 'peso', texto: 'Peso' }, { tipo: 'alimento', texto: 'Alimento' }];
-    const registro = `<div class="ini-celda ini-ancha" data-t="registro"><h2 class="ini-sub">Anotar hoy</h2><div class="ini-rapidos">${rapidos.map(r =>
-      `<button type="button" class="btn btn-secundario ini-rapido ini-rapido-${r.tipo}" data-accion="ini-registrar" data-tipo="${r.tipo}">${Ilustracion(ilustracionDe('registro', r.tipo), { tamano: 'mini' })}<span class="btn-texto">${r.texto}</span></button>`).join('')}</div></div>`;
+    const rapidos = [{ tipo: 'mortalidad', texto: 'Muertes', ayuda: 'Aves que murieron hoy' },
+      a.postura ? { tipo: 'huevos', texto: 'Huevos', ayuda: 'Los que recogiste hoy' } : { tipo: 'peso', texto: 'Peso', ayuda: 'Pesa algunas aves' },
+      { tipo: 'alimento', texto: 'Alimento', ayuda: 'Kilos o sacos que diste' }];
+    const registro = `<div class="ini-celda ini-ancha" data-t="registro"><h2 class="ini-titulo-sec">Anotar hoy</h2><div class="ini-acciones">${rapidos.map(r =>
+      `<button type="button" class="ini-accion ini-rapido-${r.tipo}" data-accion="ini-registrar" data-tipo="${r.tipo}"><span class="ini-accion-il">${Ilustracion(ilustracionDe('registro', r.tipo), { tamano: 'mini' })}</span>`
+      + `<span class="ini-accion-texto"><b>${r.texto}</b><span>${r.ayuda}</span></span><span class="ini-accion-mas" aria-hidden="true">${icono('mas')}</span></button>`).join('')}</div></div>`;
     /* Rutina de hoy: las labores de cada día y de cada semana, con casillas (no son avisos). */
     const nomLote = id => { const l = activos.find(x => x.id === id); return l ? l.nombre || 'Lote' : 'Lote'; };
     const hechas = rutina.filter(r => r.hecha).length;
@@ -149,8 +152,28 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     ${top.length ? `<ul class="ini-pend-lista">${top.map(fila).join('')}</ul>` : `<p class="ini-aviso-texto">${esc(vacio)}</p>`}
     ${alertas.length > top.length ? `<a class="btn btn-secundario btn-ancho ini-ver-alertas" data-t="alertas" data-cifra="${alertas.length}" href="#/alertas"><span class="btn-texto">Ver los ${formatoNumero(alertas.length)} avisos</span></a>` : ''}
   </article></div>`;
+    /* Cabecera ilustrada: paisaje propio según el tipo de lote y la hora; saludo y campana de avisos encima. */
+    const momento = momentoDelDia(), base = uno ? uno.l : activos[0];
+    const escena = `<header class="ini-escena esc-${momento}" data-t="escena">${Paisaje({ tipo: tipoEscena(base && base.genetica), momento, genetica: uno ? uno.l.genetica : null })}
+    <div class="ini-escena-barra"><span class="ini-avatar">${Ilustracion(ilustracionDe('genetica', uno ? uno.l.genetica : null), { tamano: 'mini' })}</span>
+      <div class="ini-hola"><p>${{ manana: 'Buenos días', tarde: 'Buenas tardes', noche: 'Buenas noches' }[momento]}</p><h1>${esc(g.nombre || 'Inicio')}</h1></div>
+      <a class="ini-campana" href="#/alertas" aria-label="${alertas.length ? formatoNumero(alertas.length) + (alertas.length === 1 ? ' aviso' : ' avisos') : 'Avisos'}">${icono('campana')}${alertas.length ? `<span class="ini-campana-n num" aria-hidden="true">${formatoNumero(alertas.length)}</span>` : ''}</a></div></header>`;
+    /* Chips de estado sobre el paisaje: estado, edad y genética (o cuántos lotes). */
+    const estChip = a.estado || (alertas.length ? (rojas ? 'rojo' : 'ambar') : 'verde');
+    const chip = (cls, il, et, val) => `<div class="ini-chip ${cls}"><span class="ini-chip-il">${Ilustracion(il, { tamano: 'mini' })}</span><span class="ini-chip-texto"><span>${et}</span><b>${val}</b></span></div>`;
+    const chips = `<div class="ini-chips" data-t="chips">${chip('ini-chip-' + estChip, estChip === 'verde' ? 'est-sin-alertas' : 'reg-sanidad', 'Estado', { verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[estChip])}
+      ${uno ? chip('ini-chip-cielo', 'man-registros', 'Edad', esc(textoEdad(uno.res.edad).split(' · ').slice(0, 2).join(' · '))) : chip('ini-chip-cielo', 'man-registros', 'Lotes', formatoNumero(activos.length) + ' activos')}
+      ${chip('ini-chip-durazno', ilustracionDe('genetica', uno ? uno.l.genetica : null), uno ? 'Genética' : 'Aves vivas', uno ? esc(uno.res.g ? uno.res.g.nombre : 'Lote') : formatoNumero(a.vivas))}</div>`;
+    /* Tus lotes: tarjetas ilustradas que se deslizan; cada una lleva a su lote. */
+    const carrusel = activos.length ? `<div class="ini-celda ini-ancha" data-t="lotes-carrusel"><h2 class="ini-titulo-sec">Tus lotes</h2><div class="ini-lotes">${activos.map(l => {
+      const m = d.todas.find(x => x.l.id === l.id), e = m && m.res.estado;
+      return `<a class="ini-lote" href="#/lote/${esc(encodeURIComponent(l.id))}"><span class="ini-lote-esc esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica })}${e ? `<span class="chip chip-${e} ini-lote-chip"><span class="chip-punto" aria-hidden="true"></span>${{ verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[e]}</span>` : ''}</span>
+        <span class="ini-lote-texto"><b>${esc(l.nombre || 'Lote')}</b><span>${m ? esc(textoEdad(m.res.edad).split(' · ')[0]) + ' · ' + formatoNumero(m.res.vivas || 0) + ' aves' : ''}</span></span></a>`;
+    }).join('')}</div></div>` : '';
     return `<section class="pantalla inicio">
-  <header class="ini-cab cab-il">${Ilustracion(ilustracionDe('genetica', uno ? uno.l.genetica : null), { tamano: 'mini' })}<div class="cab-il-texto"><h1>${esc(g.nombre || 'Inicio')}</h1><p class="pantalla-texto">${sub}</p></div></header>
+  ${escena}
+  ${chips}
+  ${uno ? '' : `<p class="pantalla-texto ini-sub-lote">${sub}</p>`}
   ${selector}
   <div class="ini-rejilla">
   ${sinPlan ? `<div class="ini-celda ini-ancha" data-t="plan-aviso"><article class="tarjeta ini-aviso-plan">
@@ -159,9 +182,11 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     <div class="ini-aviso-botones">${Boton({ texto: 'Elegir tareas', icono: 'sig', variante: 'primario', accion: 'ini-elegir-plan', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}
     ${Boton({ texto: 'Ahora no', variante: 'secundario', accion: 'ini-plan-despues', datos: { id: sinPlan.id }, clase: 'btn-ancho' })}</div></article></div>` : ''}
   ${recordatorio}
-  ${celda('produccion', prod, true)}
   ${registro}
   ${pendientes}
+  ${carrusel}
+  <h2 class="ini-celda ini-ancha ini-titulo-sec" data-t="numeros">Números de hoy</h2>
+  ${celda('produccion', prod, true)}
   ${celda('aves', Tarjeta({ titulo: 'Aves vivas', icono: 'gallina', cifra: a.vivas, pie: `de ${formatoNumero(a.inicio)} al llegar` }))}
   ${celda('mortalidad', Tarjeta({ titulo: 'Mortalidad', icono: 'pulso', cifra: r1(a.mortPct), unidad: a.mortPct === null ? '' : '%', pie: `Hoy: ${formatoNumero(a.muertesHoy)} ${a.muertesHoy === 1 ? 'ave' : 'aves'}` }))}
   ${celda('alimento', Tarjeta({ titulo: 'Alimento hoy', icono: 'saco', cifra: r1(a.kg), unidad: a.kg === null ? '' : 'kg', pie: 'Estándar ' + kg(a.kgStd) }))}
@@ -208,7 +233,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     let rutina = [];
     try { rutina = rutinaDeHoy({ lotes, planTareas }, hoy).filter(delSel); } catch (e) { rutina = []; }
     if (!raiz.isConnected) return;
-    raiz.innerHTML = construir({ activos, sel, ms, a: agregado(ms), alertas, hoy, alt, sinPlan: loteSinPlan(elegidos, planTareas), rutina, sinRegistro });
+    const todas = sel === 'todos' ? ms : activos.map(l => metricas(l, registros, vacunasPlan, hoy, alt));
+    raiz.innerHTML = construir({ activos, sel, ms, todas, a: agregado(ms), alertas, hoy, alt, sinPlan: loteSinPlan(elegidos, planTareas), rutina, sinRegistro });
     ultimo = raiz.innerHTML;
     /* Primera vez con un lote: la guía de 4 globos (una sola vez; no tapa una hoja abierta). */
     if (typeof Guia !== 'undefined' && !Guia.vista()) setTimeout(() => { if (raiz.isConnected && !App.hojaAbierta() && location.hash.startsWith('#/inicio')) Guia.iniciar(); }, 500);

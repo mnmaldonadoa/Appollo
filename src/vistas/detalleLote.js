@@ -84,14 +84,20 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const pend = vacs.filter(v => !v.fechaAplicada).sort((a, b) => String(a.fechaPrevista).localeCompare(String(b.fechaPrevista)));
     const hechas = vacs.filter(v => v.fechaAplicada).sort((a, b) => String(b.fechaAplicada).localeCompare(String(a.fechaAplicada)));
     const dato = (t, v) => `<div class="dl-dato"><span>${t}</span><b class="num">${v}</b></div>`;
+    /* Avance del ciclo: semana actual de las semanas del ciclo (carne: días de venta; postura: hasta el descarte). */
+    const cicloDias = res.g ? (carne ? res.g.carne && res.g.carne.ciclo : res.g.postura && res.g.postura.fin * 7) : null;
+    const semana = res.edad === null || res.edad === undefined ? null : Math.floor(res.edad / 7) + 1;
+    const avance = cicloDias > 0 && semana !== null ? Math.max(0, Math.min(100, Math.round(100 * res.edad / cicloDias))) : null;
+    const momento = momentoDelDia();
     return `<section class="pantalla detalle-lote">
-  ${Boton({ texto: 'Lotes', icono: 'atras', variante: 'secundario', accion: 'ir', datos: { ruta: '#/lotes' }, clase: 'dl-volver' })}
-  <header class="dl-cab">
-    <div class="dl-cab-il">${Ilustracion(ilustracionDe('genetica', l.genetica), { tamano: 'media' })}</div>
+  <div class="dl-escena esc-${momento}">${Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica })}
+    ${Boton({ texto: 'Lotes', icono: 'atras', variante: 'secundario', accion: 'ir', datos: { ruta: '#/lotes' }, clase: 'dl-volver' })}</div>
+  <header class="dl-cab dl-tarjeta">
     <p class="eyebrow">${activo ? 'Lote activo' : 'Lote cerrado' + (l.fechaCierre ? ' el ' + esc(fechaTxt(l.fechaCierre)) : '')}</p>
-    <h1>${esc(l.nombre || 'Lote')}</h1>
+    <div class="dl-titulo"><h1>${esc(l.nombre || 'Lote')}</h1>${activo ? chipEstado(res.estado) : ''}</div>
     <p class="pantalla-texto">${esc(res.g ? res.g.nombre : l.genetica || 'Genética desconocida')}${l.galpon ? ' · ' + esc(l.galpon) : ''} · llegó el ${esc(fechaTxt(l.fechaLlegada))}</p>
-    ${activo ? chipEstado(res.estado) : ''}
+    ${avance !== null && activo ? `<div class="dl-avance"><p><b class="num">Semana ${formatoNumero(semana)}</b> de ${formatoNumero(Math.round(cicloDias / 7))} del ciclo</p>
+      <div class="dl-barra" aria-hidden="true"><span style="width:${avance}%"></span></div></div>` : ''}
   </header>
   <div class="segmento dl-pestanas" role="tablist" aria-label="Secciones del lote">${[['resumen', 'Resumen'], ['plan', 'Plan del ciclo']].map(([k, t]) =>
     `<button type="button" class="segmento-btn" role="tab" id="dl-tab-${k}" aria-controls="dl-panel" aria-selected="${pestana === k}" data-accion="dl-pestana" data-id="${k}" data-lote="${esc(l.id)}">${t}</button>`).join('')}</div>

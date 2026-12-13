@@ -923,3 +923,92 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .ini-rapido .il { border-radius: 12px; }
 /* Muy angosto (< 340 px): una columna, para que las cifras grandes no se aprieten. */
 @media (max-width: 339px) { .ini-rejilla { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- Paisajes ilustrados (ui/escenas.js) ----------
+   Colores por momento del día; el contenedor pinta su fondo con el cielo para que el texto encima tenga
+   un fondo real (contraste >= 7:1 con --esc-texto). */
+.esc-manana { --esc-cielo: #CFE8F7; --esc-sol: #FCD34D; --esc-nube: #FFFFFF; --esc-lejos: #A9C7B5; --esc-nieve: #FFFFFF; --esc-loma: #86B98F;
+  --esc-pasto: #A6D184; --esc-camino: #EBD7B4; --esc-arbol: #5E9C6A; --esc-tronco: #9C6B45; --esc-cerca: #C9A27A;
+  --esc-techo: #E0796F; --esc-pared: #FAF6EC; --esc-ventana: #CFE8F7; --esc-texto: #0F172A; }
+.esc-tarde { --esc-cielo: #FCE3C2; --esc-sol: #F59E0B; --esc-nube: #FFF7EC; --esc-lejos: #C9B79A; --esc-nieve: #FFF7EC; --esc-loma: #9DB77E;
+  --esc-pasto: #BFD27F; --esc-camino: #EBCB9C; --esc-arbol: #6E9A5A; --esc-tronco: #8E5E3B; --esc-cerca: #B98A5E;
+  --esc-techo: #D9674F; --esc-pared: #FFF4E2; --esc-ventana: #FCE3C2; --esc-texto: #0F172A; }
+.esc-noche { --esc-cielo: #22304F; --esc-sol: #F1F5F3; --esc-nube: #3A4A6B; --esc-lejos: #33465F; --esc-nieve: #CBD5E1; --esc-loma: #2F4F45;
+  --esc-pasto: #3B5E45; --esc-camino: #6B5B45; --esc-arbol: #23443A; --esc-tronco: #5B4330; --esc-cerca: #5B4A3A;
+  --esc-techo: #8E4A42; --esc-pared: #CBC3B4; --esc-ventana: #FCD34D; --esc-texto: #F1F5F3; }
+.paisaje { display: block; width: 100%; height: 100%; }
+
+/* ---------- Inicio ilustrado ---------- */
+.pantalla.inicio { padding-top: 0; }
+.ini-escena { position: relative; height: 272px; overflow: hidden; background: var(--esc-cielo); color: var(--esc-texto);
+  margin-inline: calc(-1 * max(var(--e4), env(safe-area-inset-right))) calc(-1 * max(var(--e4), env(safe-area-inset-left)));
+  border-radius: 0 0 28px 28px; }
+.ini-escena > .paisaje { position: absolute; inset: 0; }
+.ini-escena-barra { position: relative; display: flex; align-items: center; gap: 12px; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 0; }
+.ini-avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; border: 2px solid var(--esc-pared); display: grid; place-items: center; background: var(--esc-pared); }
+.ini-avatar .il { width: 56px; height: 56px; }
+.ini-hola { flex: 1; min-width: 0; }
+.ini-hola p { font-size: 1rem; font-weight: 700; }
+.ini-hola h1 { font-size: 1.5rem; overflow-wrap: anywhere; color: inherit; }
+.ini-campana { position: relative; flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--superficie); color: var(--texto); border: 1px solid var(--linea); text-decoration: none; }
+.ini-campana-n { position: absolute; top: -4px; right: -4px; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; display: grid; place-items: center;
+  background: var(--alerta); color: var(--sobre-alerta); font-size: 1rem; font-weight: 700; line-height: 1; border: 2px solid var(--superficie); }
+.ini-chips { position: relative; z-index: 1; display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none;
+  margin: -40px -16px 0; padding: 0 16px 4px; }
+.ini-chip { flex: none; display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 10px 16px 10px 10px; border-radius: 20px;
+  border: 1px solid var(--linea); color: var(--texto); }
+.ini-chip-verde { background: var(--t-salvia); } .ini-chip-ambar { background: var(--t-durazno); } .ini-chip-rojo { background: var(--t-coral); }
+.ini-chip-cielo { background: var(--t-cielo); } .ini-chip-durazno { background: var(--t-marron); }
+.ini-chip-il { flex: none; width: 48px; height: 48px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+.ini-chip-texto { display: grid; line-height: 1.25; }
+.ini-chip-texto span { color: var(--secundario); font-size: 1rem; }
+.ini-chip-texto b { font-size: 1.0625rem; white-space: nowrap; }
+.ini-sub-lote { margin-top: -4px; }
+.ini-titulo-sec { margin: 6px 0 0; font-family: var(--f-titulo); font-size: 1.25rem; font-weight: 800; color: var(--texto); }
+h2.ini-titulo-sec { margin-bottom: 8px; }
+.ini-acciones { display: grid; background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-l); overflow: hidden; }
+.ini-accion { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 10px 14px; margin: 0; border: 0; background: var(--superficie);
+  color: var(--texto); text-align: left; touch-action: manipulation; }
+.ini-accion + .ini-accion { border-top: 1px solid var(--linea); }
+.ini-accion:active { background: var(--superficie-2); }
+.ini-accion-il { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+.ini-accion-il .il, .ini-chip-il .il { width: 60px; height: 60px; }
+.ini-accion-texto { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.3; }
+.ini-accion-texto b { font-size: 1.125rem; }
+.ini-accion-texto span { color: var(--secundario); }
+.ini-accion-mas { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--primario-suave); color: var(--ok); }
+.ini-lotes { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 6px; scroll-snap-type: x mandatory; }
+.ini-lote { flex: none; width: min(240px, 72vw); display: grid; border-radius: var(--r-l); overflow: hidden; background: var(--superficie);
+  border: 1px solid var(--linea); color: var(--texto); text-decoration: none; scroll-snap-align: start; }
+.ini-lote:active { transform: scale(var(--presion)); }
+.ini-lote-esc { position: relative; display: block; height: 128px; background: var(--esc-cielo); }
+.ini-lote-chip { position: absolute; top: 10px; right: 10px; }
+.ini-lote-texto { display: grid; gap: 2px; padding: 10px 14px 12px; line-height: 1.3; }
+.ini-lote-texto b { font-family: var(--f-titulo); font-size: 1.125rem; overflow-wrap: anywhere; }
+.ini-lote-texto span { color: var(--secundario); }
+@media (min-width: 600px) { .pantalla.inicio { padding-top: 0; } .ini-escena { height: 300px; } }
+
+/* ---------- Detalle del lote ilustrado ---------- */
+.pantalla.detalle-lote { padding-top: 0; }
+.dl-escena { position: relative; height: 232px; overflow: hidden; background: var(--esc-cielo); border-radius: 0 0 28px 28px;
+  margin-inline: calc(-1 * max(var(--e4), env(safe-area-inset-right))) calc(-1 * max(var(--e4), env(safe-area-inset-left))); }
+.dl-escena > .paisaje { position: absolute; inset: 0; }
+.dl-escena .dl-volver { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); left: 16px; background: var(--superficie); color: var(--texto); border: 1px solid var(--linea); }
+.dl-tarjeta { position: relative; z-index: 1; margin-top: -36px; padding: 16px; border-radius: var(--r-l); background: var(--superficie); border: 1px solid var(--linea); justify-items: stretch; }
+.dl-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.dl-titulo h1 { font-size: 1.75rem; min-width: 0; overflow-wrap: anywhere; }
+.dl-avance { display: grid; gap: 8px; margin-top: 6px; padding-top: 12px; border-top: 1px solid var(--linea); }
+.dl-barra { height: 12px; border-radius: 6px; background: var(--superficie-2); overflow: hidden; }
+.dl-barra span { display: block; height: 100%; border-radius: 6px; background: var(--huevo); }
+/* Pestañas píldora: la elegida en naranja yema (texto oscuro, >= 7:1). */
+.dl-pestanas { gap: 8px; }
+.dl-pestanas .segmento-btn { border-radius: 999px; border: 1px solid var(--linea-fuerte); }
+.dl-pestanas .segmento-btn[aria-selected="true"] { background: var(--huevo); color: var(--sobre-huevo); border-color: var(--huevo); }
+@media (min-width: 600px) { .pantalla.detalle-lote { padding-top: 0; } .dl-escena { height: 280px; } }
+
+/* ---------- Bienvenida ilustrada ---------- */
+.bienvenida[data-paso="1"] { padding-top: 0; }
+.bv-escena { height: 300px; overflow: hidden; background: var(--esc-cielo); border-radius: 0 0 32px 32px;
+  margin: 0 calc(-1 * max(var(--e4), env(safe-area-inset-right))) var(--e2) calc(-1 * max(var(--e4), env(safe-area-inset-left))); }
+.bienvenida h1 { font-size: 2.25rem; }
