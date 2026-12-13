@@ -173,6 +173,13 @@ assert.strictEqual(c.tipoEscena('hyline-brown'), 'postura'); assert.strictEqual(
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 7)), 'manana'); assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 15)), 'tarde');
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 21)), 'noche');
 for (const f of ['inicio.js', 'detalleLote.js', 'bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaje('), f + ': cabecera con paisaje');
+// Hoy (la pantalla que sustituye a Inicio): el paisaje solo sale en el estado vacío, sin lotes
+{
+  const hoy = src('../web/vistas/Hoy.tsx');
+  assert.ok(hoy.includes('Paisaje({') && hoy.includes('Todavía no tienes lotes') && hoy.includes('Agregar lote'), 'Hoy: paisaje y botón en el estado sin lotes');
+  assert.strictEqual(hoy.split('Paisaje(').length - 1, 1, 'Hoy: un solo paisaje (solo el estado vacío)');
+  assert.ok(!hoy.includes('CabeceraEscena('), 'Hoy: sin cabecera ilustrada');
+}
 for (const f of ['../web/vistas/Lotes.jsx', 'vistas/alertas.js', '../web/vistas/Ajustes.jsx', 'vistas/inventario.js', 'vistas/reportes.js']) assert.ok(src(f).includes('CabeceraEscena({'), f + ': cabecera con paisaje');
 {
   const cab = c.CabeceraEscena({ titulo: 'Lotes <x>', sub: '2 activos', altitud: 0 });

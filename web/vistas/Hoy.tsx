@@ -2,6 +2,7 @@
    Los datos y las reglas salen de tareasDeHoy (src/hoy.js); aquí solo se dibujan y se marcan.
    Casillas reales (input oculto + .hoy-caja); «Anotar» abre Registrar; marcar avisa con Deshacer. */
 import { h } from 'preact';
+import { useEffect } from 'preact/hooks';
 import { Icono, Html, registrarVista } from '../ui/base.jsx';
 import { avisar } from '../ui/Avisito';
 import type { TareaHoy, HoyResultado } from '../tipos';
@@ -115,8 +116,16 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
   );
 }
 
+declare const Guia: any;
+
 function Hoy({ datos }: { datos: any }) {
   const ahora = new Date();
+  // Guía del primer uso (una sola vez): señala el botón Anotar y la tarea protagonista.
+  useEffect(() => {
+    if (typeof Guia === 'undefined' || Guia.vista()) return;
+    const t = window.setTimeout(() => { if (/^#\/hoy/.test(location.hash) && !App.hojaAbierta()) Guia.iniciar(); }, 500);
+    return () => clearTimeout(t);
+  }, []);
   const nombre = (datos.granja && datos.granja.nombre) || '';
   const cab = (
     <header class="hoy-cabecera">
@@ -148,7 +157,7 @@ function Hoy({ datos }: { datos: any }) {
           <ul class="hoy-lista">{m.tareas.map(t => <Fila key={t.id} t={t} />)}</ul>
         </section>
       ))}
-      <button type="button" class="hoy-fab" onClick={() => ACCIONES.registrar(null)}><Icono nombre="mas" /><span>Anotar</span></button>
+      <button type="button" class="hoy-fab" data-accion="registrar"><Icono nombre="mas" /><span>Anotar</span></button>
     </section>
   );
 }

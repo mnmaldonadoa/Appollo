@@ -1113,9 +1113,9 @@ h2.ini-titulo-sec { margin-bottom: 8px; }
 
 /* ---------- Hoy ---------- */
 .hoy-pantalla { align-content: start; gap: var(--e5); padding-bottom: calc(var(--alto-nav) + 96px); }
-.hoy-cabecera { display: grid; gap: var(--e1); }
+.hoy-cabecera { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e1); }
 .hoy-fecha { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--secundario); }
-.hoy-protagonista { display: grid; gap: var(--e2); padding: var(--e4) var(--e4) var(--e3); border-radius: var(--r-l);
+.hoy-protagonista { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e2); padding: var(--e4) var(--e4) var(--e3); border-radius: var(--r-l);
   background: var(--primario-suave); color: var(--texto); }
 .hoy-prota-rojo { background: var(--t-coral); border: 1px solid var(--alerta); }
 .hoy-prota-etiqueta { display: inline-flex; align-items: center; gap: var(--e1); font-size: 1rem; font-weight: 500; color: var(--ok); }
@@ -1129,16 +1129,16 @@ h2.ini-titulo-sec { margin-bottom: 8px; }
 .hoy-listo { justify-items: start; }
 .hoy-listo-ic { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--primario); color: var(--sobre-primario); }
 .hoy-listo-ic .ic { width: 24px; height: 24px; }
-.hoy-momento { display: grid; gap: var(--e1); }
+.hoy-momento { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e1); }
 .hoy-momento-titulo { display: flex; align-items: center; gap: var(--e2); font-size: 1.125rem; font-weight: 500; min-height: 48px; }
 .hoy-momento-titulo .ic { width: 24px; height: 24px; color: var(--ok); flex: none; }
 .hoy-horas { font-weight: 400; color: var(--secundario); }
-.hoy-lista { list-style: none; margin: 0; padding: 0; display: grid; }
+.hoy-lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .hoy-fila { display: flex; align-items: center; gap: var(--e2); min-height: 64px; border-bottom: 1px solid var(--linea); }
 .hoy-fila:last-child { border-bottom: 0; }
 .hoy-tarea { position: relative; display: flex; align-items: center; gap: var(--e4); flex: 1; min-width: 0; min-height: 64px; cursor: pointer; touch-action: manipulation; }
 div.hoy-tarea { cursor: default; }
-.hoy-marca { position: absolute; opacity: 0; width: 48px; height: 48px; margin: 0; left: 0; top: 50%; transform: translateY(-50%); cursor: pointer; }
+.hoy-marca { position: absolute; opacity: 0; width: 56px; height: 56px; margin: 0; left: 0; top: 50%; transform: translateY(-50%); cursor: pointer; }
 .hoy-caja { display: grid; place-items: center; flex: none; width: 24px; height: 24px; box-sizing: border-box; border: 2px solid var(--linea-fuerte); border-radius: 4px; background: transparent; color: transparent; }
 .hoy-caja .ic { width: 18px; height: 18px; }
 .hoy-marca:checked + .hoy-caja { background: var(--primario); border-color: var(--primario); color: var(--sobre-primario); }
@@ -1149,10 +1149,11 @@ div.hoy-tarea { cursor: default; }
 .hoy-rojo .hoy-caja-aviso { color: var(--alerta); }
 .hoy-caja-aviso .ic { width: 24px; height: 24px; }
 .hoy-texto { display: grid; gap: 2px; min-width: 0; }
+.hoy-titulo, .hoy-detalle, .hoy-prota-titulo, .hoy-prota-detalle { overflow-wrap: anywhere; }
 .hoy-titulo { font-size: 1.0625rem; line-height: 1.3; }
 .hoy-detalle { font-size: 1rem; line-height: 1.3; color: var(--secundario); }
 .hoy-hecha .hoy-titulo { text-decoration: line-through; color: var(--secundario); }
-.hoy-pildora, .hoy-texto-btn { flex: none; min-height: 48px; padding: 0 var(--e4); font: inherit; font-weight: 500; touch-action: manipulation; cursor: pointer; }
+.hoy-pildora, .hoy-texto-btn { flex: none; min-height: 56px; padding: 0 var(--e4); font: inherit; font-weight: 500; touch-action: manipulation; cursor: pointer; }
 .hoy-pildora { border: 1px solid var(--ok); border-radius: 999px; background: transparent; color: var(--ok); }
 .hoy-pildora:active { background: var(--primario-suave); }
 .hoy-texto-btn { border: 0; border-radius: var(--r-s); background: transparent; color: var(--ok); }

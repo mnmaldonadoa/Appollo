@@ -1,7 +1,7 @@
 """Simulación de 100 usuarios de Appollo sobre dist/ (Playwright, teléfono simulado, hora de Ecuador).
 
 Cada persona (semilla fija) recorre la app de verdad: bienvenida, nuevo lote con su genética, aves y edad,
-«Usar este plan», Inicio, registro del dato del día con el contador y Alertas. Se mide lo que vive:
+«Usar este plan», Hoy, registro del dato del día con el contador y Alertas. Se mide lo que vive:
 toques, posición de su genética en la lista, avisos del primer día, vacunas vencidas, labores atrasadas,
 valor con que arranca el contador, altura de las pantallas y errores. Las necesidades que la app aún no
 cubre (unidades, edad en meses, ventas...) salen del perfil.
@@ -124,23 +124,26 @@ def simular(pg, url, p):
     toque("[data-accion=nl-crear]")
     pg.wait_for_function("location.hash.startsWith('#/lote/')", timeout=5000)
     m["toques_hasta_lote"] = m["toques"]
-    # Inicio
-    pg.evaluate("location.hash = '#/inicio'")
-    pg.wait_for_selector("#view .inicio [data-t=sanitario]", timeout=6000)
-    m["avisos_inicio"] = pg.evaluate("""() => { const b = document.querySelector('#view .ini-ver-alertas');
-        return b ? Number(b.dataset.cifra) : document.querySelectorAll('#view .ini-pend-lista li').length; }""")
-    m["textos_para_hoy"] = pg.eval_on_selector_all("#view .ini-pend-texto", "els => els.map(e => e.innerText)")
-    m["chip_para_hoy"] = pg.inner_text("#view .ini-hoy .chip")
+    # Hoy
+    pg.evaluate("location.hash = '#/hoy'")
+    pg.wait_for_selector("#view .hoy-protagonista", timeout=6000)
+    m["avisos_inicio"] = pg.locator("#view .hoy-fila:not(.hoy-hecha)").count()
+    m["textos_para_hoy"] = pg.eval_on_selector_all("#view .hoy-titulo", "els => els.map(e => e.innerText)")
+    m["chip_para_hoy"] = pg.inner_text("#view .hoy-prota-etiqueta") if pg.locator("#view .hoy-prota-etiqueta").count() else pg.inner_text("#view .hoy-protagonista h2")
     m["inicio_pantallas"] = round(pg.evaluate("document.documentElement.scrollHeight / innerHeight"), 1)
-    # Registro del día: el contador de huevos/peso
+    # Registro del día: el contador de huevos/peso (con el botón Anotar de la tarea; si no está, el botón flotante)
     tipo = "peso" if p["genetica"] in CARNE + ["campero"] else "huevos"
-    pg.locator(f"#view [data-accion=ini-registrar][data-tipo={tipo}]").click()
+    fila = pg.locator("#view .hoy-fila", has_text="Pesar aves" if tipo == "peso" else "Recoger huevos").locator(".hoy-anotar")
+    if fila.count():
+        fila.first.click()
+    else:
+        pg.locator("#view .hoy-fab").click(); pg.locator(f".hoja [data-tipo={tipo}]").click()
     pg.wait_for_selector("#reg-valor", timeout=5000)
     m["contador_inicial"] = float(pg.input_value("#reg-valor") or 0)
     m["contador_tipo"] = tipo
     pg.keyboard.press("Escape")
     # Alertas
-    pg.evaluate("location.hash = '#/alertas'")
+    pg.evaluate("location.hash = '#/alertas-previa'")  # la pantalla de tarjetas de alertas (Hoy las junta con las tareas)
     pg.wait_for_selector("#view h1", timeout=5000)
     esperar(pg, "document.querySelector('#view h1') && document.querySelector('#view h1').textContent.length > 0")
     al = pg.evaluate("""() => [...document.querySelectorAll('#view .al-card')].map(c => ({

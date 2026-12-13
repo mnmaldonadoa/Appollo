@@ -40,11 +40,11 @@ def check(nombre, cond, extra=""):
 
 
 def abrir_registrar(pg):
-    """El botón Registrar salió de la barra (Task 6 lo vuelve flotante en Hoy). Mientras tanto, un botón de prueba con el mismo
-    data-accion se pulsa de verdad: así se ejercen la delegación de clics y el retorno del foco al cerrar la hoja."""
-    pg.evaluate("""() => { if (document.querySelector('#fab-prueba')) return; const b = document.createElement('button'); b.type = 'button'; b.id = 'fab-prueba';
-        b.textContent = 'Registrar'; b.dataset.accion = 'registrar'; b.style.cssText = 'position:fixed;right:8px;top:8px;z-index:20;min-height:56px;min-width:56px'; document.body.appendChild(b); }""")
-    pg.click("#fab-prueba")
+    """Abre Registrar con el botón flotante «Anotar» real de Hoy (si no se está en Hoy, va primero): así se ejercen la
+    delegación de clics y el retorno del foco al cerrar la hoja con el control de verdad."""
+    if pg.locator("#view .hoy-fab").count() == 0:
+        pg.evaluate("location.hash = '#/hoy'"); pg.wait_for_selector("#view .hoy-fab", timeout=4000)
+    pg.click("#view .hoy-fab")
 
 
 def main():
@@ -79,18 +79,19 @@ def main():
             # ---------- 1. Sin lotes (granja ya nombrada: sin nombre se ve la bienvenida, ver lotes.py) ----------
             ctx, pg = nueva()
             pg.evaluate("DB.guardar('granja', {id:'granja', nombre:'La Esperanza', tipo:'postura', altitud:null, tema:'auto'})")
-            pg.reload(); pg.wait_for_selector("#view .pantalla-vacia")
+            pg.reload(); pg.wait_for_selector("#view .hoy-vacia")
             check("arranque sin hash va a #/hoy", pg.evaluate("location.hash") == "#/hoy", pg.evaluate("location.hash"))
             check("barra inferior con 3 destinos", pg.locator("#nav .nav-item").count() == 3)
             for t in ("Hoy", "Lotes", "Granja"):
                 check(f"barra muestra texto '{t}'", pg.locator("#nav").get_by_text(t, exact=True).count() == 1)
             check("Hoy marcado en la barra", pg.get_attribute("#nav [data-nav=hoy]", "aria-current") == "page")
-            boton = pg.locator("#view [data-accion=nuevo-lote]")
-            check("Inicio sin lotes muestra botón para crear lote", boton.count() == 1 and boton.is_visible())
-            medir(pg, "inicio vacío")
-            pg.screenshot(path=str(RAIZ / ".superpowers/sdd/2026-11-03-appollo-gestion/t5-inicio.png"))
+            boton = pg.locator("#view .hoy-vacia button:has-text('Agregar lote')")
+            check("Hoy sin lotes muestra botón para agregar lote", boton.count() == 1 and boton.is_visible())
+            check("Hoy sin lotes no muestra el botón flotante", pg.locator("#view .hoy-fab").count() == 0)
+            medir(pg, "hoy vacío")
+            pg.screenshot(path=str(RAIZ / ".superpowers/sdd/2026-11-03-appollo-gestion/t5-hoy.png"))
             boton.click()
-            check("botón del Inicio lleva a #/nuevo-lote", cumple(lambda: pg.wait_for_function("location.hash === '#/nuevo-lote'")))
+            check("botón de Hoy lleva a #/nuevo-lote", cumple(lambda: pg.wait_for_function("location.hash === '#/nuevo-lote'")))
             check("Nuevo lote va sin barra de abajo", cumple(lambda: pg.wait_for_selector("#nav", state="hidden", timeout=3000)))
             pg.evaluate("location.hash = '#/hoy'"); pg.wait_for_selector("#nav", state="visible", timeout=3000)
             pg.click("#nav [data-nav=lotes]")
@@ -101,7 +102,7 @@ def main():
             pg.wait_for_selector("#view h1:has-text('Granja')")
             check("Granja ofrece Inventario, Reportes, Planificar, Fuentes y Ajustes",
                   all(pg.locator("#view").get_by_text(t).count() >= 1 for t in ("Inventario", "Reportes", "Planificar", "Fuentes y referencias", "Ajustes")))
-            abrir_registrar(pg)
+            pg.evaluate("ACCIONES.registrar(document.body)")  # sin lotes no hay botón flotante: se llama a la acción directo
             pg.wait_for_selector(".hoja")
             check("＋ sin lotes dice 'Primero crea un lote'", pg.locator(".hoja").get_by_text("Primero crea un lote").count() == 1)
             pg.click(".hoja [data-ruta='#/nuevo-lote']")
@@ -122,9 +123,8 @@ def main():
                 toques += 1
                 pg.click(sel)
 
-            # El botón Registrar salió de la barra (Task 6 lo vuelve flotante en Hoy): mientras tanto se cuenta como un toque.
+            # El botón flotante «Anotar» de Hoy es el primer toque.
             toques += 1
-            # Botón de prueba con el mismo data-accion que tendrá el flotante: se pulsa de verdad (delegación de clics y retorno del foco).
             abrir_registrar(pg)
             pg.wait_for_selector(".hoja [data-tipo=mortalidad]")
             check("hoja muestra los 6 tipos", all(pg.locator(f".hoja [data-tipo={t}]").count() == 1
@@ -222,7 +222,7 @@ def main():
             # Escape cierra y devuelve el foco
             pg.keyboard.press("Escape")
             check("Escape cierra la hoja", cumple(lambda: pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)))
-            check("foco vuelve al botón ＋", pg.evaluate("document.activeElement && document.activeElement.dataset.accion") == "registrar")
+            check("foco vuelve al botón flotante «Anotar»", pg.evaluate("document.activeElement && document.activeElement.classList.contains('hoy-fab') && document.activeElement.dataset.accion") == "registrar")
             # Fondo cierra
             abrir_registrar(pg)
             pg.wait_for_selector(".hoja")

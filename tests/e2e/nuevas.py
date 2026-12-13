@@ -78,8 +78,9 @@ def recorrido(br, url, ancho):
     pg.click("#view [data-accion=nl-crear]")
     pg.wait_for_function("location.hash.startsWith('#/lote/')", timeout=5000)
 
-    ir("#/inicio"); pg.wait_for_selector("#view [data-t=rutina]", timeout=6000)
-    medir("inicio con rutina")
+    ir("#/hoy"); pg.wait_for_selector("#view .hoy-protagonista", timeout=6000)
+    check(f"[{ancho}px] Hoy muestra la rutina del lote nuevo", pg.locator("#view label.hoy-tarea input").count() > 0)
+    medir("hoy con rutina")
 
     # Registros con unidades y opciones
     hoja("alimento"); pg.click(".hoja [data-accion=reg-unidad-ali][data-unidad=saco]"); medir("alimento en sacos")
@@ -107,10 +108,10 @@ def recorrido(br, url, ancho):
     pg.click("#view [data-accion=aj-animar][data-valor=no]")
     check(f"[{ancho}px] Ajustes: animaciones apagadas", pg.evaluate("document.documentElement.dataset.animar") == "no"
           and pg.evaluate("localStorage.getItem('appollo.v2.animar')") == "no")
-    ir("#/inicio"); pg.wait_for_selector("#view .ini-escena .paisaje")
+    ir("#/lotes"); pg.wait_for_selector("#view .lote-item-paisaje .paisaje")
     check(f"[{ancho}px] paisaje quieto con animaciones apagadas", not pg.evaluate(corriendo))
     ir("#/ajustes"); pg.click("#view [data-accion=aj-animar][data-valor=si]")
-    ir("#/inicio"); pg.wait_for_selector("#view .ini-escena .paisaje")
+    ir("#/lotes"); pg.wait_for_selector("#view .lote-item-paisaje .paisaje")
     check(f"[{ancho}px] paisaje en movimiento con animaciones encendidas", pg.evaluate(corriendo))
     ir("#/ajustes")
 
@@ -123,7 +124,7 @@ def recorrido(br, url, ancho):
     medir("proyección con comparación")
     ctx.close()
 
-    # Guía del primer uso (globos de driver.js) en Inicio
+    # Guía del primer uso (globos de driver.js) en Hoy
     ctx = nuevo_contexto(br, guia=True, viewport={"width": ancho, "height": 740})
     pg = ctx.new_page()
     pg.on("pageerror", lambda e: errores.append(f"[{ancho}] guía pageerror: {e}"))
@@ -135,7 +136,7 @@ def recorrido(br, url, ancho):
     pg.click("#view [data-accion=nl-plan-siguiente]"); pg.locator("#view [data-accion=nl-altitud]").first.click()
     pg.click("#view [data-accion=nl-crear]")
     pg.wait_for_function("location.hash.startsWith('#/lote/')", timeout=5000)
-    ir("#/inicio")
+    ir("#/hoy")
     try: pg.wait_for_selector(".driver-popover.guia", timeout=4000); hay = True
     except Exception: hay = False
     check(f"[{ancho}px] la guía aparece la primera vez", hay)

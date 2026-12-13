@@ -1,4 +1,4 @@
-"""Prueba e2e de Bienvenida, Inicio, Lotes, Nuevo lote y Detalle (dist/, 360x740, servidor http propio).
+"""Prueba e2e de Bienvenida, Hoy, Lotes, Nuevo lote y Detalle (dist/, 360x740, servidor http propio).
 Uso: python3 build.py && python3 tests/e2e/lotes.py"""
 import socket, subprocess, sys, time, urllib.request
 from pathlib import Path
@@ -23,7 +23,6 @@ NAV_GAP = """() => { const it = [...document.querySelectorAll('#nav .nav-item')]
   return {css: parseFloat(getComputedStyle(document.querySelector('#nav')).columnGap), min: Math.min(...gaps),
           alto: Math.min(...it.map(r => r.height)),
           texto: [...document.querySelectorAll('#nav .nav-texto')].every(t => t.scrollWidth <= t.parentElement.clientWidth + 0.5)}; }"""
-CIFRA = "t => { const e = document.querySelector(`#view [data-t=${t}] .tarjeta-cifra`); return e ? e.textContent.trim() : null; }"
 
 
 def libre():
@@ -65,10 +64,6 @@ def main():
 
             def quieto(pg):
                 pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)", timeout=4000)
-
-            def cifra(pg, t, valor):
-                try: pg.wait_for_function(f"({CIFRA})('{t}') === '{valor}'", timeout=4000); return True
-                except Exception: return False
 
             hoy = lambda d=0: f"(() => {{ const d = new Date(); d.setDate(d.getDate() + ({d})); return hoyLocal(d); }})()"
 
@@ -149,26 +144,28 @@ def main():
             check("vacunas con nombre, vía y fecha prevista no pasada", all(v["nombre"] and v["via"] and v["fechaPrevista"] >= l["fechaLlegada"] for v in vs))
             check("altitud recordada", pg.evaluate("localStorage.getItem('appollo.v2.altitud')") == "2800")
 
-            # ---------- 3. Inicio ----------
-            pg.click("#nav [data-nav=hoy]")
-            check("Inicio muestra aves vivas 100", cifra(pg, "aves", "100"), pg.evaluate(CIFRA, "aves"))
-            check("Inicio muestra mortalidad 0 %", cifra(pg, "mortalidad", "0") and "%" in pg.inner_text("#view [data-t=mortalidad]"))
-            check("estado sanitario verde", pg.get_attribute("#view [data-t=sanitario]", "data-estado") == "verde")
-            check("sin registros: producción y alimento muestran '—'", pg.evaluate(CIFRA, "produccion") == "—" and pg.evaluate(CIFRA, "alimento") == "—")
-            check("gráfica vacía dice 'Aún no hay datos'", "Aún no hay datos" in (pg.text_content("#view [data-t=grafica]") or ''))
-            check("Inicio sin NaN ni Infinity", pg.evaluate(SIN_NAN))
-            check("nombre de la granja escapado", pg.locator("#view h1").inner_text().startswith("Granja <b>"))
+            # ---------- 3. Hoy (las cifras de aves viven ahora en las tarjetas de Lotes) ----------
+            def aves(pg, n):
+                try: pg.wait_for_function("n => [...document.querySelectorAll('#view .lote-item .lote-datos .num')].some(e => e.textContent.trim() === n)", arg=n, timeout=4000); return True
+                except Exception: return False
+
+            pg.click("#nav [data-nav=hoy]"); pg.wait_for_selector("#view .hoy-protagonista")
+            check("Hoy se llama «Hoy» y lleva la fecha con el nombre de la granja", pg.inner_text("#view h1").strip() == "Hoy" and "Granja <b>" in pg.inner_text("#view .hoy-fecha"))
+            check("Hoy sin registros: sin NaN ni Infinity", pg.evaluate(SIN_NAN))
+            check("Hoy sin avisos graves: la protagonista no es roja", pg.locator("#view .hoy-prota-rojo").count() == 0)
+            pg.click("#nav [data-nav=lotes]"); pg.wait_for_selector("#view .lote-item")
+            check("Lotes muestra 100 aves vivas", aves(pg, "100"))
             pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(".hoja [data-tipo=mortalidad]"); pg.wait_for_selector("#reg-valor")
             pg.fill("#reg-valor", "3"); pg.click(".hoja [data-accion=reg-guardar]")
             pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
-            check("tras 3 muertes Inicio muestra 97 aves", cifra(pg, "aves", "97"), pg.evaluate(CIFRA, "aves"))
-            check("tras 3 muertes mortalidad 3 %", cifra(pg, "mortalidad", "3"), pg.evaluate(CIFRA, "mortalidad"))
-            check("3 % de muertes en un día pone el estado en rojo", pg.get_attribute("#view [data-t=sanitario]", "data-estado") == "rojo")
-            # Con la rutina fuera de los avisos, «Ver los N avisos» solo sale con más de 3: si no, la barra lleva a Alertas.
-            pg.click("#view [data-t=alertas]" if pg.locator("#view [data-t=alertas]").count() else "#view .ini-campana")
-            check("tarjeta de alertas lleva a #/alertas", cumple(lambda: pg.wait_for_function("location.hash === '#/alertas'")))
+            check("tras 3 muertes Lotes muestra 97 aves", aves(pg, "97"))
+            pg.click("#nav [data-nav=hoy]"); pg.wait_for_selector("#view .hoy-protagonista")
+            check("3 % de muertes en un día vuelve roja a la protagonista de Hoy", pg.locator("#view .hoy-prota-rojo").count() == 1, pg.inner_text("#view .hoy-protagonista"))
+            # Enlace viejo de Alertas: abre Hoy (pantalla dibujada con su h1), no solo cambia el hash
+            pg.evaluate("() => { location.hash = '#/alertas'; }")
+            check("#/alertas abre Hoy con su protagonista", cumple(lambda: esperar(pg, "location.hash === '#/alertas' && !!document.querySelector('#view .hoy-protagonista') && document.querySelector('#view h1').textContent.trim() === 'Hoy'", 4000)))
 
-            # Segundo lote: el selector suma con "Todos"
+            # Segundo lote: Hoy trae las tareas de los dos
             pg.click("#nav [data-nav=lotes]"); pg.wait_for_selector("#view h1:has-text('Lotes')"); pg.click("#view [data-accion=nuevo-lote]")
             pg.wait_for_selector("#view .nuevo-lote[data-paso='1']"); pg.click("#view [data-accion=nl-genetica][data-id=cobb500]")
             pg.fill("#nl-aves", "50"); pg.click("#view [data-accion=nl-modo][data-modo=edad]"); pg.fill("#nl-edad", "10")
@@ -178,15 +175,14 @@ def main():
                   and pg.locator("#view [data-accion=nl-altitud][data-valor='2800'][aria-pressed=true]").count() == 1)
             pg.click("#view [data-accion=nl-crear]"); pg.wait_for_function("location.hash.startsWith('#/lote/')", timeout=4000)
             lid2 = pg.evaluate("location.hash.split('/')[2]")
-            pg.click("#nav [data-nav=hoy]"); pg.wait_for_selector("#view [data-accion=ini-lote][data-id=todos]")
-            check("selector con Todos y 2 lotes", pg.locator("#view [data-accion=ini-lote]").count() == 3)
-            pg.click("#view [data-accion=ini-lote][data-id=todos]")
-            check("Todos suma las aves (97 + 50)", cifra(pg, "aves", "147"), pg.evaluate(CIFRA, "aves"))
-            pg.click(f"#view [data-accion=ini-lote][data-id='{lid2}']")
-            check("elegir un lote muestra solo sus aves", cifra(pg, "aves", "50"), pg.evaluate(CIFRA, "aves"))
-            check("lote de carne: producción es peso promedio", "peso" in pg.inner_text("#view [data-t=produccion]").lower())
+            pg.click("#nav [data-nav=hoy]"); pg.wait_for_selector("#view .hoy-protagonista")
+            nombres = pg.evaluate("() => new Set([...document.querySelectorAll('#view .hoy-lista .hoy-detalle')].map(e => e.textContent.trim())).size")
+            check("Hoy con 2 lotes trae tareas de los dos", nombres == 2, nombres)
+            pg.click("#nav [data-nav=lotes]"); pg.wait_for_selector("#view .lote-item")
+            check("Lotes: el lote de carne muestra 50 aves", aves(pg, "50"))
             quieto(pg)
-            medir(pg, "inicio")
+            pg.click("#nav [data-nav=hoy]"); pg.wait_for_selector("#view .hoy-protagonista"); quieto(pg)
+            medir(pg, "hoy")
 
             # ---------- 4. Lotes ----------
             pg.click("#nav [data-nav=lotes]"); pg.wait_for_selector("#view .lote-item")
@@ -258,22 +254,18 @@ def main():
               await DB.guardar('registros', {{id: 'm0', loteId: 'L0', fecha: {hoy(-1)}, tipo: 'mortalidad', datos: {{cantidad: 10}}, creado: 'x'}});
               await DB.guardar('registros', {{id: 'h0', loteId: 'L0', fecha: hoyLocal(), tipo: 'huevos', datos: {{cantidad: 0}}, creado: 'x'}});
             }}""")
-            pg.reload(); pg.wait_for_selector("#view [data-t=aves]")
-            check("lote de postura: aves 999", cifra(pg, "aves", "999"), pg.evaluate(CIFRA, "aves"))
-            check("gráfica de 14 días con línea real", pg.locator("#view [data-t=grafica] .grafico-real").count() == 1)
-            check("Hero con tendencia de 14 días (sparkline) e insignia frente al estándar", pg.locator("#view [data-t=produccion] .spark .spark-real").count() >= 1
-                  and pg.locator("#view [data-t=produccion] .chip").count() == 1, pg.inner_text("#view [data-t=produccion]"))
-            check("producción muestra huevos de hoy y % postura", "postura" in pg.inner_text("#view [data-t=produccion]").lower())
+            pg.reload(); pg.wait_for_selector("#view .hoy-protagonista")
+            pg.click("#nav [data-nav=lotes]"); pg.wait_for_selector("#view .lote-item")
+            check("lote de postura: aves 999", aves(pg, "999"))
+            pg.click("#nav [data-nav=hoy]"); pg.wait_for_selector("#view .hoy-protagonista")
+            check("Hoy con datos de 14 días: sin NaN ni Infinity y con tareas", pg.evaluate(SIN_NAN) and pg.locator("#view .hoy-fila").count() > 0)
             quieto(pg)
-            medir(pg, "inicio con datos")
-            pg.screenshot(path=str(SDD / "t6-inicio.png"))
-            pg.screenshot(path=str(SDD / "t6-inicio-completo.png"), full_page=True)
-            pg.click("#view [data-accion=ini-lote][data-id=L0]")
-            check("lote sin aves: 0 aves vivas", cifra(pg, "aves", "0"), pg.evaluate(CIFRA, "aves"))
-            check("lote sin aves: rendimiento '—'", pg.evaluate(CIFRA, "rendimiento") == "—")
-            check("lote sin aves: sin NaN ni Infinity", pg.evaluate(SIN_NAN))
-            pg.click("#view [data-accion=ini-lote][data-id=todos]")
-            check("Todos con lote vacío sin NaN", cifra(pg, "aves", "999") and pg.evaluate(SIN_NAN))
+            medir(pg, "hoy con datos")
+            pg.screenshot(path=str(SDD / "t6-hoy.png"))
+            pg.screenshot(path=str(SDD / "t6-hoy-completo.png"), full_page=True)
+            pg.click("#nav [data-nav=lotes]"); pg.wait_for_selector("#view .lote-item")
+            check("lote sin aves: 0 aves vivas", aves(pg, "0"))
+            check("Lotes con lote vacío sin NaN", pg.evaluate(SIN_NAN))
             pg.goto(url + "#/lote/L0"); pg.wait_for_selector("#view .detalle-lote")
             check("detalle de lote sin aves sin NaN ni Infinity", pg.evaluate(SIN_NAN))
             pg.goto(url + "#/lote/no-existe"); pg.wait_for_selector("#view .pantalla")
@@ -283,9 +275,9 @@ def main():
             # ---------- 7. Granja sin lotes ----------
             ctx, pg = nueva()
             pg.evaluate("DB.guardar('granja', {id: 'granja', nombre: 'Mi granja', tipo: 'carne', altitud: null, tema: 'auto'})")
-            pg.reload(); pg.wait_for_selector("#view .pantalla-vacia")
-            b = pg.locator("#view [data-accion=nuevo-lote]")
-            check("Inicio sin lotes: botón grande 'Nuevo lote'", b.count() == 1 and b.is_visible() and "Nuevo lote" in b.inner_text())
+            pg.reload(); pg.wait_for_selector("#view .hoy-vacia")
+            b = pg.locator("#view .hoy-vacia button:has-text('Agregar lote')")
+            check("Hoy sin lotes: botón grande 'Agregar lote'", b.count() == 1 and b.is_visible() and b.bounding_box()["height"] >= 56)
             pg.click("#nav [data-nav=lotes]"); pg.wait_for_selector("#view h1:has-text('Lotes')")
             check("Lotes vacío ofrece Nuevo lote", pg.locator("#view [data-accion=nuevo-lote]").count() >= 1)
             medir(pg, "lotes vacío")
