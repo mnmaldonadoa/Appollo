@@ -20,6 +20,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install Pillow
       - run: npm ci
+      - run: npm run tipos
       - run: npm run build:ui
       - name: src/gen debe estar al día (corre npm run build:ui y súbelo)
         run: git diff --exit-code -- src/gen
