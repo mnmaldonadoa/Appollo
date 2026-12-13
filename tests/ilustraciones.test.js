@@ -159,7 +159,10 @@ assert.deepStrictEqual([null, '', 'x', 0, 499, 500, 2199, 2200, 3400].map(c.zona
   assert.ok(c.Paisaje({ edadDias: 40 }).includes('pz-ave'), 'lote mayor: aves adultas');
 }
 // Animaciones: interruptor en Ajustes, arranque en build.py y CSS que respeta data-animar="no"
-assert.ok(src('vistas/ajustes.js').includes("data-accion=\"aj-animar\"") && src('vistas/ajustes.js').includes('fijarAnimaciones(si)'), 'Ajustes: interruptor de animaciones');
+{ // Ajustes está en Preact (web/vistas/Ajustes.jsx)
+  const aj = fs.readFileSync(path.join(__dirname, '..', 'web', 'vistas', 'Ajustes.jsx'), 'utf8');
+  assert.ok(aj.includes('accion="aj-animar"') && aj.includes("fijarAnimaciones(v === 'si')"), 'Ajustes: interruptor de animaciones');
+}
 {
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');
   for (const k of ['pz-nube', 'pz-ola', 'pz-ave', 'pz-pollito']) assert.ok(css.includes(':root:not([data-animar="no"]) .' + k + ' {'), 'animación apagable: ' + k);
