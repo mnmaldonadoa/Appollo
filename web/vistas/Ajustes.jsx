@@ -248,6 +248,27 @@ function Respaldo() {
   );
 }
 
+/* Solo aparece si Appollo anotó fallas en este teléfono. Nada se envía solo. */
+function InformeFallas() {
+  const [n, setN] = useState(typeof Fallas !== 'undefined' ? Fallas.lista().length : 0);
+  const [m, setM] = useState(null);
+  if (!n) return null;
+  async function copiar() {
+    const t = Fallas.informe();
+    let bien = false;
+    try { await navigator.clipboard.writeText(t); bien = true; } catch (e) { bien = false; }
+    setM(bien ? ok('Informe copiado. Pégalo en un mensaje para quien te ayuda con Appollo.') : error('No se pudo copiar el informe.'));
+  }
+  return (
+    <Seccion titulo="Informe de fallas">
+      <p class="aj-nota">Appollo anotó {formatoNumero(n)} {n === 1 ? 'falla' : 'fallas'} en este teléfono. Nada se envía solo: si algo no funciona, copia el informe y mándalo.</p>
+      <Boton texto="Copiar informe" icono="copiar" accion="aj-fallas-copiar" clase="btn-ancho" onClick={copiar} />
+      <Boton texto="Borrar el informe" icono="cruz" accion="aj-fallas-borrar" clase="btn-ancho" onClick={() => { Fallas.borrar(); setN(0); App.toast('Informe borrado'); }} />
+      <Mensaje id="aj-fallas-msg" m={m} rol="status" />
+    </Seccion>
+  );
+}
+
 function Ajustes({ granja }) {
   return (
     <section class="pantalla ajustes con-escena">
@@ -261,6 +282,7 @@ function Ajustes({ granja }) {
       </Seccion>
       <Apariencia />
       <Respaldo />
+      <InformeFallas />
       <Seccion titulo="Acerca de Appollo">
         <p class="aj-acerca-version">Versión {APP_VERSION}</p>
         <p class="aj-nota">Datos técnicos revisados en {DATOS_REVISADOS.texto}.</p>
