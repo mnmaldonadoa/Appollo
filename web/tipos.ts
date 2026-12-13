@@ -45,6 +45,9 @@ export interface TareaHoy {
   gravedad: 'rojo' | 'ambar' | 'info' | null;
   accion: { etiqueta: string; ruta: string } | null;
   tareaId?: string;
+  quimico?: boolean;
+  vacunaId?: string;
+  avisoPlan?: boolean;
   registro?: 'huevos' | 'muertes' | 'alimento' | 'peso';
 }
 

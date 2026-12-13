@@ -141,4 +141,39 @@ const regs = [hue(1, 8), hue(2, 15), { id: 'm', loteId: 'L1', fecha: HOY, tipo: 
 r = c.tareasDeHoy(base({ registros: regs, planTareas: [Object.assign({}, rutina, { hechas: [{ fecha: HOY }] })] }), a(16));
 assert.strictEqual(r.todoHecho, true);
 assert.strictEqual(r.protagonista, null);
+
+// Revisión 1: título de la labor sin repetir el lote; bandera de químico
+const quim = Object.assign({}, labor, { id: 'TQ', titulo: 'Amprolio', quimico: { producto: 'x' } });
+r = c.tareasDeHoy(base({ planTareas: [quim, labor] }), a(7));
+const lq = todas(r).find(t => t.tareaId === 'TQ'), ln = todas(r).find(t => t.tareaId === 'T3');
+assert.strictEqual(lq.quimico, true);
+assert.ok(!ln.quimico);
+assert.strictEqual(ln.titulo, 'Desparasita');
+assert.strictEqual(ln.detalle, 'Galpón 1');
+
+// Vacuna: vacunaId solo en la alerta individual, no en «N vacunas sin dato»
+r = c.tareasDeHoy(base({ vacunasPlan: [vacunaVencida] }), a(7));
+assert.strictEqual(todas(r).find(t => t.id === 'vacuna-v1').vacunaId, 'v1');
+r = c.tareasDeHoy(base({ vacunasPlan: [{ id: 'v2', loteId: 'L1', nombre: 'Marek', fechaPrevista: '2026-12-01', sinDato: true }] }), a(7));
+const sd = todas(r).filter(t => /sin dato/.test(t.titulo));
+assert.ok(sd.length === 1 && sd[0].vacunaId === undefined);
+
+// «Elegir las tareas del ciclo»: lote activo sin filas de plan
+const sinPlan = (o = {}) => base(Object.assign({ planTareas: [] }, o));
+r = c.tareasDeHoy(sinPlan(), a(7));
+const el = todas(r).find(t => t.id === 'elegir-plan-L1');
+assert.ok(el, 'falta el aviso de elegir tareas');
+assert.strictEqual(el.tipo, 'alerta');
+assert.strictEqual(el.gravedad, 'ambar');
+assert.strictEqual(el.titulo, 'Elegir las tareas del ciclo');
+assert.strictEqual(el.detalle, 'Galpón 1');
+assert.strictEqual(el.accion.etiqueta, 'Elegir');
+assert.strictEqual(el.accion.ruta, '#/lote/L1/tiempo');
+assert.strictEqual(el.avisoPlan, true);
+assert.notStrictEqual(r.protagonista && r.protagonista.id, 'elegir-plan-L1'); // ámbar no gana
+assert.strictEqual(r.momentos.find(m => m.tareas.includes(el)).id, 'manana');
+// descartado: no sale; con filas de plan: no sale; lote cerrado: no sale
+assert.ok(!todas(c.tareasDeHoy(sinPlan({ planAvisados: ['L1'] }), a(7))).some(t => t.id === 'elegir-plan-L1'));
+assert.ok(!todas(c.tareasDeHoy(base(), a(7))).some(t => t.id === 'elegir-plan-L1'));
+assert.ok(!todas(c.tareasDeHoy(sinPlan({ lotes: [cerrado] }), a(7))).some(t => /^elegir-plan/.test(t.id)));
 console.log('hoy.test.js OK');

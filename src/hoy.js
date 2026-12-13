@@ -77,15 +77,18 @@ function tareasDeHoy(datos, ahora) {
     const t = a.tareaId ? plan.get(a.tareaId) : null;
     if (a.tareaId) { if (vistas.has(a.tareaId)) continue; vistas.add(a.tareaId); }
     items.push({ momento: t ? momentoDeTarea(t) : 'manana', tarea: { id: a.id, tipo: t ? 'plan' : 'alerta', loteId: a.loteId || '',
-      titulo: a.texto, detalle: a.loteId ? activos.get(a.loteId).nombre : '', hecha: false, gravedad: a.gravedad, accion: a.accion || null,
-      ...(a.tareaId ? { tareaId: a.tareaId } : {}), ...(a.tipo === 'retiro' ? { retiro: true } : {}) } });
+      titulo: t ? t.titulo : a.texto, detalle: a.loteId ? activos.get(a.loteId).nombre : '', hecha: false, gravedad: a.gravedad, accion: a.accion || null,
+      ...(a.tareaId ? { tareaId: a.tareaId } : {}), ...(t && t.quimico ? { quimico: true } : {}),
+      ...(a.tipo === 'vacuna' && String(a.id).indexOf('vacuna-') === 0 ? { vacunaId: String(a.id).slice(7) } : {}),
+      ...(a.tipo === 'retiro' ? { retiro: true } : {}) } });
   }
   // Rutina del día (con casillas).
   for (const r of rutinaDeHoy(datos, hoy)) {
     if (vistas.has(r.tareaId) || tareasPeso.some(t => t.id === r.tareaId)) continue;
     vistas.add(r.tareaId);
     items.push({ momento: momentoDeTarea(plan.get(r.tareaId)), tarea: { id: 'rutina-' + r.tareaId, tipo: 'rutina', loteId: r.loteId,
-      titulo: r.titulo, detalle: (activos.get(r.loteId) || {}).nombre || '', hecha: r.hecha, gravedad: null, accion: null, tareaId: r.tareaId } });
+      titulo: r.titulo, detalle: (activos.get(r.loteId) || {}).nombre || '', hecha: r.hecha, gravedad: null, accion: null, tareaId: r.tareaId,
+      ...((plan.get(r.tareaId) || {}).quimico ? { quimico: true } : {}) } });
   }
   // Labores del plan (no rutina) hechas hoy y que ya no salen como alerta: van tachadas, nunca de protagonista.
   for (const t of datos.planTareas || []) {
@@ -93,10 +96,17 @@ function tareasDeHoy(datos, ahora) {
     vistas.add(t.id);
     const l = activos.get(t.loteId);
     items.push({ momento: momentoDeTarea(t), tarea: { id: 'plan-hecha-' + t.id, tipo: 'plan', loteId: t.loteId, titulo: t.titulo, detalle: l.nombre,
-      hecha: true, gravedad: null, accion: { etiqueta: 'Ver plan', ruta: '#/lote/' + l.id + '/tiempo' }, tareaId: t.id } });
+      hecha: true, gravedad: null, accion: { etiqueta: 'Ver plan', ruta: '#/lote/' + l.id + '/tiempo' }, tareaId: t.id, ...(t.quimico ? { quimico: true } : {}) } });
   }
   // Registros del día.
   for (const x of _registrosDeHoy(datos, hoy, tareasPeso)) items.push(x);
+  // Lote activo sin ninguna labor del plan: aviso para elegirlas después de los registros, para no ser protagonista (a menos que ya lo haya descartado con «Ahora no»).
+  const descartados = new Set(datos.planAvisados || []);
+  for (const l of activos.values()) {
+    if ((datos.planTareas || []).some(t => t.loteId === l.id) || descartados.has(l.id)) continue;
+    items.push({ momento: 'manana', tarea: { id: 'elegir-plan-' + l.id, tipo: 'alerta', loteId: l.id, titulo: 'Elegir las tareas del ciclo', detalle: l.nombre,
+      hecha: false, gravedad: 'ambar', accion: { etiqueta: 'Elegir', ruta: '#/lote/' + l.id + '/tiempo' }, avisoPlan: true } });
+  }
 
   const momentos = MOMENTOS_HOY.map(m => ({ id: m.id, titulo: m.titulo, desde: m.desde, hasta: m.hasta,
     tareas: items.filter(x => x.momento === m.id).map(x => { const t = Object.assign({}, x.tarea); delete t.retiro; return t; }) })).filter(m => m.tareas.length);

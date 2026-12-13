@@ -31,15 +31,78 @@ function proximaDeManana(datos: any, ahora: Date): string | null {
 
 async function refrescar() { try { await App.refrescar(); } catch (e) { /* la pantalla se vuelve a dibujar sola al navegar */ } }
 
+/* Una acción a la vez por labor o vacuna: un doble toque no la anota dos veces. */
+const pendientes = new Set<string>();
+
+/* Tras redibujar, el foco vuelve a la fila que se tocó (o a otra de la lista) y, si ya no está, al título. */
+function devolverFoco(ids: string[]) {
+  const poner = () => {
+    const a = document.activeElement;
+    if (a && a !== document.body && document.querySelector('#view')!.contains(a)) return true;
+    for (const id of ids) {
+      const el = document.querySelector<HTMLElement>('#view [data-foco="' + id.replace(/["\\]/g, '\\$&') + '"]');
+      if (el && !(el as HTMLInputElement).disabled) { try { el.focus({ preventScroll: true }); } catch (e) { continue; } if (document.activeElement === el) return true; }
+    }
+    const h1 = document.querySelector<HTMLElement>('#view h1');
+    if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+    return false;
+  };
+  if (a0()) return;
+  poner();
+  window.setTimeout(poner, 120); // si la pantalla se dibuja un poco después
+  function a0() { return App.hojaAbierta && App.hojaAbierta(); }
+}
+
 /* Marca o desmarca una labor del plan; avisa con Deshacer y vuelve a dibujar Hoy. */
-async function alternar(t: TareaHoy) {
-  if (!t.tareaId) return;
+async function alternar(t: TareaHoy, el?: HTMLInputElement | HTMLButtonElement | null, foco: string[] = []) {
+  if (!t.tareaId || pendientes.has(t.tareaId)) return;
   const quitar = t.hecha;
+  if (t.quimico && !quitar) { // un químico pide el último día de tratamiento y el retiro: abre su hoja
+    if (el && (el as HTMLInputElement).type === 'checkbox') (el as HTMLInputElement).checked = false;
+    try { await PlanCiclo.abrirHecho(t.tareaId); } catch (e) { avisar('No se pudo abrir'); }
+    return;
+  }
+  pendientes.add(t.tareaId);
+  if (el) el.disabled = true;
   let r: any;
   try { r = quitar ? await Plan.desmarcarHecha(t.tareaId, hoyLocal()) : await Plan.marcarHecha(t.tareaId); } catch (e) { r = { mensaje: 'No se pudo guardar' }; }
-  if (typeof r !== 'function') { avisar((r && r.mensaje) || 'No se pudo guardar'); await refrescar(); return; }
-  await refrescar();
-  avisar(t.titulo + (quitar ? ' sin marcar' : ' hecha'), async () => { await r(); await refrescar(); });
+  try {
+    if (el) el.disabled = false;
+    await refrescar();
+    devolverFoco(foco.concat(['f-' + t.id]));
+  } finally { pendientes.delete(t.tareaId); }
+  if (typeof r !== 'function') { avisar((r && r.mensaje) || 'No se pudo guardar'); return; }
+  avisar(t.titulo + (quitar ? ' sin marcar' : ' hecha'), () => deshacer(r));
+}
+
+async function deshacer(f: () => Promise<any>) {
+  try { await f(); await refrescar(); } catch (e) { avisar('No se pudo deshacer'); }
+}
+
+/* «Ya la puse»: marca la vacuna del plan como aplicada hoy (con Deshacer). */
+async function yaLaPuse(t: TareaHoy, el?: HTMLButtonElement | null, foco: string[] = []) {
+  const clave = 'v-' + t.vacunaId;
+  if (!t.vacunaId || pendientes.has(clave)) return;
+  pendientes.add(clave);
+  if (el) el.disabled = true;
+  let revertir: any = null, error = false;
+  try {
+    const v = await DB.obtener('vacunasPlan', t.vacunaId);
+    if (v && !v.fechaAplicada) revertir = await Vacunas.aplicar(v);
+  } catch (e) { error = true; }
+  try {
+    if (el) el.disabled = false;
+    await refrescar();
+    devolverFoco(foco.concat(['f-' + t.id]));
+  } finally { pendientes.delete(clave); }
+  if (error) avisar('No se pudo guardar');
+  else if (typeof revertir === 'function') avisar('Vacuna marcada como puesta', () => deshacer(revertir));
+}
+
+/* «Ahora no» del aviso de elegir tareas: queda marcado (la misma clave que usaba Inicio). */
+function ahoraNo(t: TareaHoy) {
+  try { localStorage.setItem('appollo.v2.planAvisado:' + t.loteId, '1'); } catch (e) { /* sin almacenamiento */ }
+  refrescar().then(() => devolverFoco([]));
 }
 
 function anotar(t?: TareaHoy) {
@@ -62,7 +125,7 @@ function Fila({ t }: { t: TareaHoy }) {
     <li class={'hoy-fila' + (t.hecha ? ' hoy-hecha' : '') + (rojo ? ' hoy-rojo' : '')}>
       {conCasilla ? (
         <label class="hoy-tarea">
-          <input type="checkbox" class="hoy-marca" checked={t.hecha} onChange={() => alternar(t)} />
+          <input type="checkbox" class="hoy-marca" data-foco={'f-' + t.id} checked={t.hecha} onChange={(e) => alternar(t, e.currentTarget)} />
           <span class="hoy-caja" aria-hidden="true"><Icono nombre="check" /></span>
           {textos}
         </label>
@@ -78,9 +141,13 @@ function Fila({ t }: { t: TareaHoy }) {
       {t.tipo === 'registro' && !t.hecha ? (
         <button type="button" class="hoy-pildora hoy-anotar" onClick={() => anotar(t)} aria-label={t.titulo + ': anotar'}>Anotar</button>
       ) : null}
+      {t.vacunaId && !t.hecha ? (
+        <button type="button" class="hoy-pildora" data-foco={'f-' + t.id} onClick={(e) => yaLaPuse(t, e.currentTarget)} aria-label={'Ya la puse: ' + t.titulo}>Ya la puse</button>
+      ) : null}
       {t.tipo !== 'registro' && !t.hecha && t.accion ? (
         <button type="button" class="hoy-texto-btn" onClick={() => ir(t.accion!.ruta)}>{t.accion.etiqueta}</button>
       ) : null}
+      {t.avisoPlan ? <button type="button" class="hoy-texto-btn" onClick={() => ahoraNo(t)}>Ahora no</button> : null}
     </li>
   );
 }
@@ -99,8 +166,10 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
   }
   const rojo = p.gravedad === 'rojo';
   let principal: { texto: string; clic: () => void };
+  const fp = 'prota-' + p.id;
   if (p.tipo === 'registro') principal = { texto: 'Anotar', clic: () => anotar(p) };
-  else if ((p.tipo === 'plan' || p.tipo === 'rutina') && p.tareaId) principal = { texto: 'Hecho', clic: () => alternar(p) };
+  else if (p.vacunaId) principal = { texto: 'Ya la puse', clic: () => yaLaPuse(p, document.querySelector<HTMLButtonElement>('[data-foco="' + fp + '"]'), [fp]) };
+  else if ((p.tipo === 'plan' || p.tipo === 'rutina') && p.tareaId) principal = { texto: 'Hecho', clic: () => alternar(p, document.querySelector<HTMLButtonElement>('[data-foco="' + fp + '"]'), [fp]) };
   else principal = { texto: 'Ver qué hacer', clic: () => ir(p.accion ? p.accion.ruta : '#/lotes') };
   const extra = p.accion && principal.texto !== 'Ver qué hacer' ? p.accion : null;
   return (
@@ -109,7 +178,7 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
       <h2 class="hoy-prota-titulo">{p.titulo}</h2>
       {p.detalle ? <p class="hoy-prota-detalle">{p.detalle}</p> : null}
       <div class="hoy-prota-botones">
-        <button type="button" class="btn btn-primario hoy-prota-btn" onClick={principal.clic}><span class="btn-texto">{principal.texto}</span></button>
+        <button type="button" class="btn btn-primario hoy-prota-btn" data-foco={fp} onClick={principal.clic}><span class="btn-texto">{principal.texto}</span></button>
         {extra ? <button type="button" class="hoy-texto-btn" onClick={() => ir(extra.ruta)}>{extra.etiqueta}</button> : null}
       </div>
     </section>
@@ -117,15 +186,18 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
 }
 
 declare const Guia: any;
+declare const PlanCiclo: any;
+declare const Vacunas: any;
 
 function Hoy({ datos }: { datos: any }) {
   const ahora = new Date();
-  // Guía del primer uso (una sola vez): señala el botón Anotar y la tarea protagonista.
+  const hayLotes = datos.lotes.some((l: any) => l.estado === 'activo');
+  // Guía del primer uso (una sola vez, solo con lotes): señala el botón Anotar y la tarea protagonista.
   useEffect(() => {
-    if (typeof Guia === 'undefined' || Guia.vista()) return;
+    if (!hayLotes || typeof Guia === 'undefined' || Guia.vista()) return;
     const t = window.setTimeout(() => { if (/^#\/hoy/.test(location.hash) && !App.hojaAbierta()) Guia.iniciar(); }, 500);
     return () => clearTimeout(t);
-  }, []);
+  }, [hayLotes]);
   const nombre = (datos.granja && datos.granja.nombre) || '';
   const cab = (
     <header class="hoy-cabecera">
@@ -164,5 +236,6 @@ function Hoy({ datos }: { datos: any }) {
 
 registrarVista('hoy', Hoy, async () => {
   const [lotes, registros, vacunasPlan, planTareas, inventario] = await Promise.all(['lotes', 'registros', 'vacunasPlan', 'planTareas', 'inventario'].map(s => DB.listar(s)));
-  return { datos: { lotes, registros, vacunasPlan, planTareas, inventario, granja: App.estado.granja } };
+  const planAvisados = lotes.filter((l: any) => { try { return localStorage.getItem('appollo.v2.planAvisado:' + l.id) === '1'; } catch (e) { return false; } }).map((l: any) => l.id);
+  return { datos: { lotes, registros, vacunasPlan, planTareas, inventario, planAvisados, granja: App.estado.granja } };
 });
