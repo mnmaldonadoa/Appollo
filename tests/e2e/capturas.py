@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from util import RAIZ, servidor, esperar, nuevo_contexto
+from util import RAIZ, servidor, esperar, nuevo_contexto, registrar_dia
 
 TEMAS = ("claro", "oscuro")
 
@@ -38,9 +38,8 @@ def main():
         def cerrada(): esperar(pg, "!document.querySelector('.hoja-capa')", 4000)
 
         def registrar(tipo, valor):
-            pg.click("#nav [data-accion=registrar]"); pg.click(f".hoja [data-tipo={tipo}]"); pg.wait_for_selector(".hoja .reg-guardar")
-            pg.fill("#reg-valor", str(valor)); pg.click(".hoja [data-accion=reg-guardar]"); cerrada()
-            pg.wait_for_selector("#toast", state="hidden", timeout=9000)
+            registrar_dia(pg, tipo, valor)   # pantalla Registrar con teclado
+            pg.wait_for_selector(".avisito", state="detached", timeout=9000)
 
         foto("bienvenida")
         pg.fill("#bv-nombre", "Granja La Esperanza"); pg.click("#view [data-accion=bv-siguiente]")
@@ -61,8 +60,8 @@ def main():
         lid = pg.evaluate("location.hash.split('/')[2]")
 
         registrar("mortalidad", 3); registrar("huevos", 410); registrar("alimento", 55)
-        pg.click("#nav [data-accion=registrar]"); pg.wait_for_selector(".hoja [data-tipo=mortalidad]")
-        foto("registrar"); pg.keyboard.press("Escape"); cerrada()
+        pg.evaluate("location.hash = '#/registrar'"); pg.wait_for_selector("#view .reg-tecla")
+        foto("registrar"); pg.evaluate("history.back()")
 
         ir("#/inicio"); foto("inicio", completa=True)
         ir("#/alertas"); foto("alertas", completa=True)

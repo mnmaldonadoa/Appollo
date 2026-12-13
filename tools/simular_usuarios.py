@@ -1,7 +1,7 @@
 """Simulación de 100 usuarios de Appollo sobre dist/ (Playwright, teléfono simulado, hora de Ecuador).
 
 Cada persona (semilla fija) recorre la app de verdad: bienvenida, nuevo lote con su genética, aves y edad,
-«Usar este plan», Hoy, registro del dato del día con el contador y Alertas. Se mide lo que vive:
+«Usar este plan», Hoy, registro del dato del día con la pantalla Registrar (teclado grande) y Alertas. Se mide lo que vive:
 toques, posición de su genética en la lista, avisos del primer día, vacunas vencidas, labores atrasadas,
 valor con que arranca el contador, altura de las pantallas y errores. Las necesidades que la app aún no
 cubre (unidades, edad en meses, ventas...) salen del perfil.
@@ -131,17 +131,30 @@ def simular(pg, url, p):
     m["textos_para_hoy"] = pg.eval_on_selector_all("#view .hoy-titulo", "els => els.map(e => e.innerText)")
     m["chip_para_hoy"] = pg.inner_text("#view .hoy-prota-etiqueta") if pg.locator("#view .hoy-prota-etiqueta").count() else pg.inner_text("#view .hoy-protagonista h2")
     m["inicio_pantallas"] = round(pg.evaluate("document.documentElement.scrollHeight / innerHeight"), 1)
-    # Registro del día: el contador de huevos/peso (con el botón Anotar de la tarea; si no está, el botón flotante)
+    # Registro del día en la pantalla Registrar (teclado): huevos o peso, con el «Anotar» de la tarea; si no está, el botón flotante
     tipo = "peso" if p["genetica"] in CARNE + ["campero"] else "huevos"
-    fila = pg.locator("#view .hoy-fila", has_text="Pesar aves" if tipo == "peso" else "Recoger huevos").locator(".hoy-anotar")
-    if fila.count():
-        fila.first.click()
-    else:
-        pg.locator("#view .hoy-fab").click(); pg.locator(f".hoja [data-tipo={tipo}]").click()
-    pg.wait_for_selector("#reg-valor", timeout=5000)
-    m["contador_inicial"] = float(pg.input_value("#reg-valor") or 0)
+    titulo = "Pesar aves" if tipo == "peso" else "Recoger huevos"
+
+    def abrir_anotar():
+        """«Anotar» de la fila de su dato (Pesar aves o Recoger huevos); si hoy no toca (p. ej. carne sin día de pesaje),
+        el «Anotar alimento» de la tarde, que todo lote tiene; y solo sin ninguna fila, el botón flotante."""
+        for t in (titulo, "Anotar alimento"):
+            fila = pg.locator("#view .hoy-fila", has_text=t).locator(".hoy-anotar")
+            if fila.count():
+                fila.first.click(); m["anotar_via"] = "fila" if t == titulo else "fila-alimento"; break
+        else:
+            pg.locator("#view .hoy-fab").click(); m["anotar_via"] = "fab"
+        pg.wait_for_selector("#view .reg-tecla", timeout=5000)
+        return 1
+
+    def cifra():
+        return float(pg.inner_text("#view .reg-cifra").strip().replace(".", "").replace(",", ".") or 0)
+
+    abrir_anotar()
+    m["contador_inicial"] = cifra()
     m["contador_tipo"] = tipo
-    pg.keyboard.press("Escape")
+    pg.click("#view button[aria-label=Cerrar]")
+    pg.wait_for_function("location.hash === '#/hoy'", timeout=5000)
     # Alertas
     pg.evaluate("location.hash = '#/alertas-previa'")  # la pantalla de tarjetas de alertas (Hoy las junta con las tareas)
     pg.wait_for_selector("#view h1", timeout=5000)
@@ -156,19 +169,25 @@ def simular(pg, url, p):
     m["labores_atrasadas"] = sum(int(a["t"].split(" ")[0]) for a in al if "atrasada" in a["t"] and a["t"].split(" ")[0].isdigit())
     m["rutina_como_aviso"] = sum(1 for a in al if a["t"].startswith("Labor") and "(hoy)" in a["t"])
     m["alertas_pantallas"] = round(pg.evaluate("document.documentElement.scrollHeight / innerHeight"), 1)
-    # Anotar el dato del día desde la pantalla principal: toques hasta que queda guardado (abrir + escribir + guardar)
+    # Anotar el dato del día desde la pantalla principal: toques hasta que queda guardado.
+    # «toques_anotar» cuenta la cifra como un solo toque (igual que antes con el contador: comparable);
+    # «toques_teclas» cuenta cada tecla pulsada.
     pg.evaluate("location.hash = '#/hoy'")
     pg.wait_for_selector("#view .hoy-protagonista", timeout=6000)
-    fila = pg.locator("#view .hoy-fila", has_text="Pesar aves" if tipo == "peso" else "Recoger huevos").locator(".hoy-anotar")
-    abrir = 1
-    if fila.count():
-        fila.first.click()
-    else:
-        pg.locator("#view .hoy-fab").click(); pg.locator(f".hoja [data-tipo={tipo}]").click(); abrir = 2
-    pg.wait_for_selector("#reg-valor", timeout=5000)
-    pg.fill("#reg-valor", "12" if tipo == "huevos" else "1800")
-    pg.locator(".reg-guardar").first.click()
-    m["toques_anotar"] = abrir + 2
+    tot = abrir_anotar()
+    valor = "1800" if m["anotar_via"] != "fila-alimento" and tipo == "peso" else "12"
+    for d in valor: pg.click(f"#view [data-tecla='{d}']")
+    etiqueta = pg.inner_text("#view .reg-principal").strip()
+    pg.click("#view .reg-principal"); tot += len(valor) + 1
+    if etiqueta != "Guardar":  # desde el botón flotante: sigue con «Saltar» hasta el último paso, que guarda
+        while True:
+            n, de = map(int, __import__("re").search(r"paso (\d+) de (\d+)", pg.inner_text("#view .reg-paso")).groups())
+            pg.click("#view .reg-saltar"); tot += 1
+            if n >= de: break
+            pg.wait_for_function(f"/paso {n + 1} de/.test(document.querySelector('#view .reg-paso').textContent)", timeout=3000)
+    pg.wait_for_function("location.hash === '#/hoy'", timeout=5000)
+    m["toques_teclas"] = tot
+    m["toques_anotar"] = tot - len(valor) + 1
     m["fechas_iso"] = sum(1 for a in al if any(ch.isdigit() for ch in a["t"]) and "-20" not in a["t"] and "202" in a["t"])
     return m
 

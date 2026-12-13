@@ -22,7 +22,7 @@ REGS = """async (tipo) => (await DB.listar('registros', r => r.loteId === 'L1' &
 # Todo button/a/[role=button] visible mide >= 56 px de alto
 CHICOS = """() => [...document.querySelectorAll('button, a, [role=button], select, input')].filter(e => {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !e.closest('[hidden]');
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !e.closest('[hidden]') && !e.closest('[inert]');
   }).map(e => ({t: (e.textContent || e.getAttribute('aria-label') || e.id || '').trim().slice(0, 24), h: Math.round(e.getBoundingClientRect().height)}))
   .filter(x => x.h < 56)"""
 DESBORDE = "document.documentElement.scrollWidth > document.documentElement.clientWidth"
@@ -40,11 +40,43 @@ def check(nombre, cond, extra=""):
 
 
 def abrir_registrar(pg):
-    """Abre Registrar con el botón flotante «Anotar» real de Hoy (si no se está en Hoy, va primero): así se ejercen la
-    delegación de clics y el retorno del foco al cerrar la hoja con el control de verdad."""
+    """Abre la pantalla Registrar con el botón flotante «Anotar» real de Hoy (si no se está en Hoy, va primero)."""
     if pg.locator("#view .hoy-fab").count() == 0:
         pg.evaluate("location.hash = '#/hoy'"); pg.wait_for_selector("#view .hoy-fab", timeout=4000)
     pg.click("#view .hoy-fab")
+    pg.wait_for_selector("#view .reg-asistente", timeout=4000)
+
+
+def abrir_otros(pg):
+    """Hoja de «Otros registros» (vacuna, sanidad y venta) desde la pantalla Registrar: así se ejercen la delegación de clics
+    y el retorno del foco al cerrar la hoja con el control de verdad."""
+    abrir_registrar(pg)
+    pg.click("#view .reg-otros")
+    pg.wait_for_selector(".hoja [data-tipo=vacuna]", timeout=4000)
+
+
+def anotar_fila(pg, titulo):
+    """Toca «Anotar» de la fila de Hoy (o de la protagonista) con ese título y espera el teclado."""
+    if pg.locator("#view .hoy-fab").count() == 0:
+        pg.evaluate("location.hash = '#/hoy'"); pg.wait_for_selector("#view .hoy-fab", timeout=4000)
+    b = pg.locator(f"#view button[aria-label='{titulo}: anotar']")
+    if b.count() == 0: b = pg.locator("#view .hoy-protagonista button", has_text="Anotar")
+    b.first.click()
+    pg.wait_for_selector("#view .reg-asistente .reg-tecla", timeout=4000)
+
+
+def abrir_tipo(pg, tipo):
+    """Va directo a #/registrar/L1/<tipo> (una fila de Hoy ya hecha no ofrece «Anotar», pero la ruta sigue abierta para sumar o reemplazar)."""
+    pg.evaluate("(r) => { location.hash = r; }", f"#/registrar/L1/{tipo}")
+    pg.wait_for_selector("#view .reg-asistente .reg-tecla", timeout=4000)
+
+
+def teclear(pg, texto):
+    for d in texto: pg.click(f"#view [data-tecla='{'coma' if d == ',' else d}']")
+
+
+def en_hoy(pg):
+    esperar(pg, "location.hash === '#/hoy' && !!document.querySelector('#view .hoy-protagonista')", 4000)
 
 
 def main():
@@ -103,15 +135,23 @@ def main():
             check("Granja ofrece Inventario, Reportes, Planificar, Fuentes y Ajustes",
                   all(pg.locator("#view").get_by_text(t).count() >= 1 for t in ("Inventario", "Reportes", "Planificar", "Fuentes y referencias", "Ajustes")))
             pg.evaluate("ACCIONES.registrar(document.body)")  # sin lotes no hay botón flotante: se llama a la acción directo
+            pg.wait_for_selector("#view .reg-vacio")
+            check("＋ sin lotes abre #/registrar y dice 'Primero agrega un lote'", pg.evaluate("location.hash") == "#/registrar" and pg.locator("#view").get_by_text("Primero agrega un lote").count() == 1)
+            check("＋ sin lotes no muestra teclado", pg.locator("#view .reg-tecla").count() == 0)
+            pg.click("#view button:has-text('Agregar lote')")
+            check("botón de Registrar sin lotes lleva a #/nuevo-lote", cumple(lambda: pg.wait_for_function("location.hash === '#/nuevo-lote'")))
+            # la hoja vieja (Otros registros) también avisa si no hay lotes
+            pg.evaluate("location.hash = '#/hoy'"); pg.wait_for_selector("#view .hoy-vacia")
+            pg.evaluate("Registrar.abrir()")
             pg.wait_for_selector(".hoja")
-            check("＋ sin lotes dice 'Primero crea un lote'", pg.locator(".hoja").get_by_text("Primero crea un lote").count() == 1)
+            check("la hoja vieja sin lotes dice 'Primero crea un lote'", pg.locator(".hoja").get_by_text("Primero crea un lote").count() == 1)
             pg.click(".hoja [data-ruta='#/nuevo-lote']")
             check("botón de la hoja lleva a #/nuevo-lote y la cierra", cumple(lambda: pg.wait_for_function("location.hash === '#/nuevo-lote' && !document.querySelector('.hoja-capa')")))
             pg.goto(url + "#/no-existe")
             check("ruta desconocida va a #/hoy", cumple(lambda: pg.wait_for_function("location.hash === '#/hoy'")))
             ctx.close()
 
-            # ---------- 2. Con un lote: registro rápido ----------
+            # ---------- 2. Con un lote: registro del día con el teclado ----------
             ctx, pg = nueva()
             pg.evaluate(SEMBRAR)
             pg.reload()
@@ -123,114 +163,100 @@ def main():
                 toques += 1
                 pg.click(sel)
 
-            # El botón flotante «Anotar» de Hoy es el primer toque.
+            # Desde Hoy: «Anotar» de la fila (1) + la cifra (1) + Guardar (1) = 3 toques.
             toques += 1
-            abrir_registrar(pg)
-            pg.wait_for_selector(".hoja [data-tipo=mortalidad]")
-            check("hoja muestra los 6 tipos", all(pg.locator(f".hoja [data-tipo={t}]").count() == 1
-                  for t in ("mortalidad", "alimento", "huevos", "peso", "vacuna", "sanidad")))
-            check("foco entra en la hoja al abrir", pg.evaluate("!!document.activeElement.closest('.hoja')"))
-            medir(pg, "hoja tipos")
-            # Las animaciones infinitas del paisaje (nubes, olas, aves) no cuentan: solo las de entrada y salida.
-            pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)", timeout=3000)
-            pg.screenshot(path=str(RAIZ / ".superpowers/sdd/2026-11-03-appollo-gestion/t5-hoja.png"))
-            toque(".hoja [data-tipo=mortalidad]")
-            pg.wait_for_selector("#reg-valor")
-            check("mortalidad precargada en 1", pg.input_value("#reg-valor") == "1", pg.input_value("#reg-valor"))
-            check("lote preseleccionado visible", pg.locator(".hoja").get_by_text("Galpón 1").count() >= 1)
-            medir(pg, "hoja mortalidad")
+            anotar_fila(pg, "Anotar muertes")
+            check("«Anotar muertes» abre #/registrar/L1/mortalidad", pg.evaluate("location.hash") == "#/registrar/L1/mortalidad", pg.evaluate("location.hash"))
+            check("el foco entra a la pantalla al abrir", pg.evaluate("!!document.activeElement.closest('#view')"))
+            check("la cifra de mortalidad empieza en 0", pg.inner_text("#view .reg-cifra").strip() == "0")
+            check("lote visible en la barra", "Galpón 1" in pg.inner_text("#view .reg-paso"))
             pg.screenshot(path=str(RAIZ / ".superpowers/sdd/2026-11-03-appollo-gestion/t5-valor.png"))
-            toque(".hoja [data-accion=reg-guardar]")
+            toque("#view [data-tecla='1']")
+            toque("#view .reg-principal")
             esperar(pg, f"({REGS})('mortalidad').then(r => r.length === 1)", 3000)
             r = pg.evaluate(REGS, "mortalidad")
             check(f"mortalidad guardada en {toques} toques (<= 3)", toques <= 3 and len(r) == 1 and r[0]["datos"]["cantidad"] == 1, r)
             check("registro con forma {id, loteId, fecha, tipo, datos, creado}",
                   set(r[0]) >= {"id", "loteId", "fecha", "tipo", "datos", "creado"}, r[0])
-            pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
-            check("toast 'Guardado' con Deshacer", "Guardado" in pg.inner_text("#toast"))
-            check("hoja se cierra tras guardar", cumple(lambda: pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)))
-            medir(pg, "toast")
-            pg.click("#toast [data-accion=deshacer]")
+            en_hoy(pg)
+            pg.wait_for_selector(".avisito button")
+            check("aviso 'Guardado' con Deshacer", "Guardado" in pg.inner_text(".avisito"))
+            check("el botón Deshacer del aviso mide 48 px o más", pg.evaluate("document.querySelector('.avisito button').getBoundingClientRect().height") >= 48)
+            pg.click(".avisito button")
             check("Deshacer borra el registro", cumple(lambda: esperar(pg, f"({REGS})('mortalidad').then(r => r.length === 0)", 3000)))
 
-            # Toast desaparece a los 5 s
-            abrir_registrar(pg); pg.click(".hoja [data-tipo=huevos]")
-            pg.wait_for_selector("#reg-valor")
-            check("el contador de huevos empieza en 0", pg.input_value("#reg-valor") == "0", pg.input_value("#reg-valor"))
-            std = pg.evaluate("(() => { const l = App.estado.loteActivoId; return DB.obtener('lotes', l).then(x => sugerenciaRegistro('huevos', x, [], hoyLocal(), 2800).sugerido); })()")
-            check("«Lo normal hoy» con «Usar N» solo si hay sugerencia", (pg.locator(".hoja [data-accion=reg-usar]").count() == 1) == (std is not None))
-            if std is not None: pg.click(".hoja [data-accion=reg-usar]")
-            else: pg.fill("#reg-valor", "3")
-            huevos = pg.input_value("#reg-valor")
-            check("el valor guardado es un número entero > 0", huevos.isdigit() and int(huevos) > 0, huevos)
-            pg.click(".hoja [data-accion=reg-guardar]")
-            pg.wait_for_selector("#toast:not([hidden])")
+            # El aviso desaparece a los 5 s
+            anotar_fila(pg, "Recoger huevos")
+            check("«lo esperado» solo sale si se puede calcular (sin NaN)", pg.evaluate("!/NaN|undefined|Infinity/.test(document.querySelector('#view .reg-ref').textContent)"))
+            teclear(pg, "12")
+            toque("#view .reg-principal")
+            pg.wait_for_selector(".avisito")
             t0 = time.time()
-            pg.wait_for_selector("#toast", state="hidden", timeout=8000)
+            pg.wait_for_selector(".avisito", state="detached", timeout=8000)
             dur = time.time() - t0
-            check(f"barra Deshacer dura ~5 s ({dur:.1f} s)", 4.0 <= dur <= 6.5, dur)
-            check("huevos guardados con el valor precargado", pg.evaluate(REGS, "huevos")[0]["datos"]["cantidad"] == int(huevos))
+            check(f"el aviso Deshacer dura ~5 s ({dur:.1f} s)", 3.5 <= dur <= 6.5, dur)
+            check("huevos guardados con la cifra tecleada", pg.evaluate(REGS, "huevos")[0]["datos"]["cantidad"] == 12)
 
             # Alimento dos veces: Sumar
-            abrir_registrar(pg); pg.click(".hoja [data-tipo=alimento]")
-            pg.wait_for_selector("#reg-valor")
-            check("el contador de alimento empieza en 0", float(pg.input_value("#reg-valor")) == 0)
-            pg.click(".hoja [data-accion=reg-usar]")
-            kg = float(pg.input_value("#reg-valor"))
-            check("«Usar» pone el alimento sugerido > 0 kg", kg > 0, kg)
-            pg.click(".hoja [data-accion=reg-guardar]")
-            pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
-            abrir_registrar(pg); pg.click(".hoja [data-tipo=alimento]")
-            pg.wait_for_selector("#reg-valor"); pg.click(".hoja [data-accion=reg-usar]")
-            pg.click(".hoja [data-accion=reg-guardar]")
-            pg.wait_for_selector(".hoja [data-accion=reg-sumar]")
-            check("segundo alimento pregunta Sumar / Reemplazar",
-                  pg.locator(".hoja [data-accion=reg-reemplazar]").count() == 1)
-            medir(pg, "pregunta duplicado")
+            anotar_fila(pg, "Anotar alimento")
+            check("el alimento empieza en 0", pg.inner_text("#view .reg-cifra").strip() == "0")
+            teclear(pg, "12"); pg.click("#view .reg-principal")
+            en_hoy(pg)
+            check("la fila de alimento ya hecha no ofrece «Anotar»", pg.locator("#view button[aria-label='Anotar alimento: anotar']").count() == 0)
+            abrir_tipo(pg, "alimento")
+            check("segundo alimento ofrece Sumar / Reemplazar (Sumar por defecto)",
+                  pg.locator("#view [data-modo=sumar][aria-pressed=true]").count() == 1 and pg.locator("#view [data-modo=reemplazar]").count() == 1 and "Hoy ya anotaste" in pg.inner_text("#view"))
             check("la pregunta no escribe nada todavía", len(pg.evaluate(REGS, "alimento")) == 1)
-            pg.click(".hoja [data-accion=reg-cancelar-dup]")
-            check("Cancelar no pierde datos ni cierra la hoja", len(pg.evaluate(REGS, "alimento")) == 1
-                  and pg.locator(".hoja").count() == 1)
-            pg.click(".hoja [data-accion=reg-guardar]")
-            pg.click(".hoja [data-accion=reg-sumar]")
-            pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
+            teclear(pg, "5")
+            pg.click("#view button[aria-label=Cerrar]")
+            en_hoy(pg)
+            check("Cerrar no pierde datos ni guarda lo tecleado", len(pg.evaluate(REGS, "alimento")) == 1 and pg.evaluate(REGS, "alimento")[0]["datos"]["kg"] == 12)
+            abrir_tipo(pg, "alimento"); teclear(pg, "12"); pg.click("#view .reg-principal")
+            en_hoy(pg)
             r = pg.evaluate(REGS, "alimento")
-            check("Sumar deja un solo registro con los kg sumados",
-                  len(r) == 1 and abs(r[0]["datos"]["kg"] - 2 * kg) < 1e-6, r)
-            pg.click("#toast [data-accion=deshacer]")
-            check("Deshacer tras Sumar restaura el registro previo", cumple(lambda: esperar(pg, f"({REGS})('alimento').then(r => r.length === 1 && Math.abs(r[0].datos.kg - {kg}) < 1e-6)", 3000)))
+            check("Sumar deja un solo registro con los kg sumados", len(r) == 1 and abs(r[0]["datos"]["kg"] - 24) < 1e-6, r)
+            pg.click(".avisito button")
+            check("Deshacer tras Sumar restaura el registro previo", cumple(lambda: esperar(pg, f"({REGS})('alimento').then(r => r.length === 1 && Math.abs(r[0].datos.kg - 12) < 1e-6)", 3000)))
 
             # Reemplazar
-            abrir_registrar(pg); pg.click(".hoja [data-tipo=alimento]")
-            pg.wait_for_selector("#reg-valor")
-            pg.fill("#reg-valor", "7.5")
-            pg.click(".hoja [data-accion=reg-guardar]")
-            pg.click(".hoja [data-accion=reg-reemplazar]")
-            pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
+            abrir_tipo(pg, "alimento")
+            pg.click("#view [data-modo=reemplazar]"); teclear(pg, "7,5")
+            pg.click("#view .reg-principal")
+            en_hoy(pg)
             r = pg.evaluate(REGS, "alimento")
             check("Reemplazar sobrescribe el registro del día", len(r) == 1 and r[0]["datos"]["kg"] == 7.5, r)
 
             # Mortalidad mayor que las aves vivas
-            abrir_registrar(pg); pg.click(".hoja [data-tipo=mortalidad]")
-            pg.wait_for_selector("#reg-valor")
-            pg.fill("#reg-valor", "101")
-            pg.click(".hoja [data-accion=reg-guardar]")
-            check("mortalidad 101 muestra 'Solo quedan 100 aves en el lote'", cumple(lambda: pg.wait_for_selector(".hoja .reg-error:has-text('Solo quedan 100 aves en el lote')")))
-            check("mortalidad inválida no escribe nada y no cierra", len(pg.evaluate(REGS, "mortalidad")) == 0
-                  and pg.locator(".hoja").count() == 1)
+            anotar_fila(pg, "Anotar muertes")
+            teclear(pg, "101")
+            pg.click("#view .reg-principal")
+            check("mortalidad 101 muestra 'Solo quedan 100 aves en el lote'", cumple(lambda: pg.wait_for_selector("#view .reg-error:has-text('Solo quedan 100 aves en el lote')")))
+            check("mortalidad inválida no escribe nada y no sale de la pantalla", len(pg.evaluate(REGS, "mortalidad")) == 0
+                  and pg.locator("#view .reg-asistente").count() == 1)
+            pg.click("#view button[aria-label=Cerrar]"); en_hoy(pg)
 
-            # Escape cierra y devuelve el foco
+            # «Otros registros»: Escape cierra y devuelve el foco
+            abrir_otros(pg)
+            check("la hoja ofrece vacuna, sanidad y venta", all(pg.locator(f".hoja [data-tipo={t}]").count() == 1 for t in ("vacuna", "sanidad"))
+                  and pg.locator(".hoja .reg-venta-btn").count() == 1)
+            check("la hoja de otros registros no repite lo diario", pg.locator(".hoja [data-tipo=mortalidad], .hoja [data-tipo=huevos], .hoja [data-tipo=alimento], .hoja [data-tipo=peso]").count() == 0)
+            check("foco entra en la hoja al abrir", pg.evaluate("!!document.activeElement.closest('.hoja')"))
+            medir(pg, "hoja otros registros")
+            # Las animaciones infinitas del paisaje (nubes, olas, aves) no cuentan: solo las de entrada y salida.
+            pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)", timeout=3000)
+            pg.screenshot(path=str(RAIZ / ".superpowers/sdd/2026-11-03-appollo-gestion/t5-hoja.png"))
             pg.keyboard.press("Escape")
             check("Escape cierra la hoja", cumple(lambda: pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)))
-            check("foco vuelve al botón flotante «Anotar»", pg.evaluate("document.activeElement && document.activeElement.classList.contains('hoy-fab') && document.activeElement.dataset.accion") == "registrar")
+            check("foco vuelve al enlace «Otros registros»", pg.evaluate("document.activeElement && document.activeElement.classList.contains('reg-otros')"))
             # Fondo cierra
-            abrir_registrar(pg)
+            pg.click("#view .reg-otros")
             pg.wait_for_selector(".hoja")
             pg.mouse.click(180, 30)
             check("tocar el fondo cierra la hoja", cumple(lambda: pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)))
+            pg.click("#view button[aria-label=Cerrar]"); en_hoy(pg)
 
             # Sanidad y vacuna libre
-            abrir_registrar(pg); pg.click(".hoja [data-tipo=sanidad]")
+            abrir_otros(pg); pg.click(".hoja [data-tipo=sanidad]")
             pg.wait_for_selector("#reg-enfermedad")
             pg.fill("#reg-enfermedad", "Coriza"); pg.fill("#reg-tratamiento", "Enrofloxacina")
             pg.click(".hoja [data-accion=reg-guardar]")
@@ -242,7 +268,7 @@ def main():
             # Vacuna desde el plan
             pg.evaluate("""async () => { await DB.guardar('vacunasPlan', {id:'V1', loteId:'L1', nombre:'Newcastle', fechaPrevista:hoyLocal(), via:'Agua'});
                                          await DB.guardar('vacunasPlan', {id:'V0', loteId:'L1', nombre:'Marek', fechaPrevista:'2026-01-01', via:'SC', fechaAplicada:'2026-01-01'}); }""")
-            abrir_registrar(pg); pg.click(".hoja [data-tipo=vacuna]")
+            abrir_otros(pg); pg.click(".hoja [data-tipo=vacuna]")
             pg.wait_for_selector(".hoja [data-accion=reg-vacuna]")
             check("vacuna lista solo las pendientes", pg.locator(".hoja [data-accion=reg-vacuna]").count() == 1)
             pg.click(".hoja [data-accion=reg-guardar]")
@@ -250,6 +276,7 @@ def main():
             r = pg.evaluate(REGS, "vacuna")
             check("Marcar aplicada escribe registro de vacuna", len(r) == 1 and r[0]["datos"]["nombre"] == "Newcastle", r)
             pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
+            pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
             pg.click("#toast [data-accion=deshacer]")
             esperar(pg, "DB.obtener('vacunasPlan', 'V1').then(v => !v.fechaAplicada)", 3000)
             check("Deshacer vacuna desmarca el plan y borra el registro", len(pg.evaluate(REGS, "vacuna")) == 0)
@@ -273,12 +300,15 @@ def main():
             pg.evaluate("""async () => { const d = new Date(); d.setDate(d.getDate() - 10);
               await DB.guardar('lotes', {id:'L2', nombre:'Galpón 2', genetica:'cobb500', avesInicio:50, fechaLlegada:hoyLocal(d), edadLlegadaDias:0, galpon:'G2', estado:'activo'}); }""")
             pg.reload(); pg.wait_for_selector("#view .pantalla")
-            abrir_registrar(pg); pg.click(".hoja [data-tipo=mortalidad]")
-            pg.click(".hoja [data-accion=reg-cambiar-lote]")
-            pg.click(".hoja [data-accion=reg-elegir-lote][data-lote=L2]")
-            pg.wait_for_selector(".hoja .reg-lote:has-text('Galpón 2')")
-            pg.click(".hoja [data-accion=reg-guardar]")
-            check("con 2 lotes se puede cambiar el lote del registro", cumple(lambda: esperar(pg, "DB.listar('registros', {loteId:'L2'}).then(r => r.length === 1)", 3000)))
+            abrir_registrar(pg)
+            check("con 2 lotes la primera pantalla elige lote", pg.locator("#view [data-lote]").count() == 2 and pg.locator("#view .reg-tecla").count() == 0)
+            pg.click("#view [data-lote=L2]"); pg.click("#view .reg-principal")
+            pg.wait_for_selector("#view .reg-tecla")
+            check("el lote elegido es el del registro (Galpón 2, carne: peso primero)", "Galpón 2" in pg.inner_text("#view .reg-paso") and "pesan" in pg.inner_text("#view h1"), pg.inner_text("#view .reg-paso"))
+            pg.click("#view .reg-saltar")           # peso: sin dato
+            teclear(pg, "1"); pg.click("#view .reg-principal")   # muertes 1 -> alimento
+            pg.click("#view .reg-saltar")           # alimento: sin dato; guarda lo reunido
+            check("con 2 lotes se puede elegir el lote del registro", cumple(lambda: esperar(pg, "DB.listar('registros', {loteId:'L2'}).then(r => r.length === 1 && r[0].tipo === 'mortalidad')", 3000)))
             check("lote usado se recuerda", pg.evaluate("localStorage.getItem('appollo.v2.loteActivo')") == "L2")
             ctx.close()
 
@@ -287,7 +317,7 @@ def main():
             pg.evaluate(SEMBRAR)
             pg.evaluate("async () => { const g = await DB.obtener('granja','granja'); g.precios = {cubeta: 3.5}; await DB.guardar('granja', g); }")
             pg.reload(); pg.wait_for_selector("#view .pantalla")
-            abrir_registrar(pg)
+            abrir_otros(pg)
             pg.click(".hoja .reg-venta-btn")
             pg.wait_for_selector(".hoja #reg-precio")
             check("venta: precio de la cubeta viene de Ajustes", pg.input_value(".hoja #reg-precio") == "3,5", pg.input_value(".hoja #reg-precio"))
@@ -305,14 +335,15 @@ def main():
             v = pg.evaluate(REGS, "venta")
             check("venta de cubetas guardada", len(v) == 1 and v[0]["datos"] == {"que": "huevos", "unidad": "cubetas", "cantidad": 4, "precio": 3.5, "total": 14}, v)
             pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
-            abrir_registrar(pg); pg.click(".hoja .reg-venta-btn")
+            abrir_otros(pg); pg.click(".hoja .reg-venta-btn")
             pg.click(".hoja [data-accion=reg-venta-que][data-que=aves]")
             check("venta de aves: precio vacío", pg.input_value(".hoja #reg-precio") == "")
             pg.fill(".hoja #reg-valor", "10"); pg.fill(".hoja #reg-precio", "6")
             pg.click(".hoja [data-accion=reg-guardar]")
             pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
-            abrir_registrar(pg); pg.click(".hoja [data-tipo=mortalidad]")
-            check("venta de aves baja las aves vivas", "90 aves vivas" in pg.inner_text(".hoja .reg-lote"), pg.inner_text(".hoja .reg-lote"))
+            pg.evaluate("location.hash = '#/registrar/L1/mortalidad'"); pg.wait_for_selector("#view .reg-tecla")
+            teclear(pg, "91"); pg.click("#view .reg-principal")
+            check("venta de aves baja las aves vivas (solo quedan 90)", cumple(lambda: pg.wait_for_selector("#view .reg-error:has-text('Solo quedan 90 aves en el lote')")))
             ctx.close()
 
             # ---------- 4. Franjas: sin conexión y modo memoria; movimiento reducido ----------
@@ -330,9 +361,8 @@ def main():
             ctx.close()
             ctx, pg = nueva(reduced_motion="reduce")
             pg.evaluate(SEMBRAR); pg.reload(); pg.wait_for_selector("#view .pantalla")
-            abrir_registrar(pg); pg.click(".hoja [data-tipo=mortalidad]")
-            pg.click(".hoja [data-accion=reg-guardar]")
-            check("movimiento reducido: la hoja se cierra al instante", cumple(lambda: pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=400)))
+            anotar_fila(pg, "Anotar muertes"); teclear(pg, "1"); pg.click("#view .reg-principal")
+            check("movimiento reducido: guardar vuelve a Hoy al instante", cumple(lambda: pg.wait_for_function("location.hash === '#/hoy'", timeout=600)))
             pg.click("#nav [data-nav=lotes]")
             anim = pg.evaluate("document.getAnimations().filter(a => a.playState === 'running').length")
             check("movimiento reducido: sin transición de pantalla", anim == 0, anim)

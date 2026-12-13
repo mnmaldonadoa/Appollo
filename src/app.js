@@ -36,7 +36,7 @@ const App = (function () {
     'alertas-previa': 'alertas' };
   const NAV = { hoy: 'hoy', bienvenida: 'hoy', lotes: 'lotes', nuevoLote: 'lotes', detalleLote: 'lotes',
     granja: 'granja', inventario: 'granja', reportes: 'granja', ajustes: 'granja', planificar: 'granja', fuentes: 'granja' };
-  const CONOCIDAS = ['hoy', 'lotes', 'nuevoLote', 'detalleLote', 'granja', 'inventario', 'reportes', 'ajustes', 'planificar'];
+  const CONOCIDAS = ['hoy', 'lotes', 'nuevoLote', 'detalleLote', 'granja', 'inventario', 'reportes', 'ajustes', 'planificar', 'registrar'];
 
   function resolver(hash) {
     const partes = String(hash || '').replace(/^#\/?/, '').split('/').filter(Boolean).map(p => {
@@ -49,12 +49,17 @@ const App = (function () {
     const params = { partes: partes.slice(1) };
     if (nombre === 'detalleLote') params.id = partes[1];
     if (nombre === 'planificar') params.paso = partes[1] || 'genetica';
+    if (nombre === 'registrar') { params.loteId = partes[1]; params.tipo = partes[2]; } // #/registrar[/:loteId[/:tipo]]
     // #/lote/X/plan ahora se llama «tiempo»; el detalle acepta los dos hasta G4.
     if (nombre === 'detalleLote' && partes[2] === 'plan' && partes.length === 3) {
       try { history.replaceState(null, '', '#/lote/' + encodeURIComponent(partes[1]) + '/tiempo'); } catch (e) { /* sin historial */ }
     }
     return { nombre, params };
   }
+
+  /* ¿Hay una pantalla anterior de la app a la que volver con history.back()? (si se abrió directo en una ruta, no) */
+  let cambiosDeRuta = 0;
+  const puedeVolver = () => cambiosDeRuta > 0;
 
   function ir(ruta) {
     cerrarHoja(true);
@@ -81,8 +86,8 @@ const App = (function () {
     if (r.nombre === 'hoy' && estado.granja && !estado.granja.nombre && typeof VISTAS.bienvenida === 'function') r.nombre = 'bienvenida';
     const mio = ++turno, vista = $('#view');
     marcarNav(NAV[r.nombre] || null);
-    // Nuevo lote y bienvenida van sin barra de abajo: tapaba los botones y distraía a mitad de los pasos.
-    document.body.classList.toggle('sin-nav', r.nombre === 'nuevoLote' || r.nombre === 'bienvenida');
+    // Nuevo lote, bienvenida y Registrar van sin barra de abajo: tapaba los botones y distraía a mitad de los pasos.
+    document.body.classList.toggle('sin-nav', r.nombre === 'nuevoLote' || r.nombre === 'bienvenida' || r.nombre === 'registrar');
     let html, montar = null;
     // Si la vista tarda (teléfono lento, muchos registros), siluetas grises en lugar de la pantalla anterior.
     const espera = setTimeout(() => { if (mio === turno && typeof Esqueleto === 'function') vista.innerHTML = `<div class="cargando-vista">${Esqueleto(3)}</div>`; }, 250);
@@ -225,7 +230,7 @@ const App = (function () {
   ACCIONES['cerrar-hoja'] = () => cerrarHoja();
   ACCIONES['contador-mas'] = el => ajustarContador(el.dataset.para, 1);
   ACCIONES['contador-menos'] = el => ajustarContador(el.dataset.para, -1);
-  ACCIONES.registrar = () => { if (typeof Registrar !== 'undefined') Registrar.abrir(); };
+  ACCIONES.registrar = () => ir('#/registrar');
 
   /* ------------------------------ Franjas ------------------------------ */
   function franjaRed() { const f = $('#franja-offline'); if (f) f.hidden = navigator.onLine !== false; }
@@ -241,7 +246,7 @@ const App = (function () {
       if (typeof fn === 'function') { e.preventDefault(); fn(el, e); }
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && hoja) { e.preventDefault(); cerrarHoja(); } });
-    window.addEventListener('hashchange', () => { cerrarHoja(true); render({ animar: true }); });
+    window.addEventListener('hashchange', () => { cambiosDeRuta++; cerrarHoja(true); render({ animar: true }); });
     window.addEventListener('online', franjaRed);
     window.addEventListener('offline', franjaRed);
     franjaRed();
@@ -265,7 +270,7 @@ const App = (function () {
     actualizarAlertas();
   }
 
-  return { ir, estado, refrescar, toast, ocultarToast, actualizarAlertas, abrirHoja, cerrarHoja, hojaAbierta, fijarLote, arrancar };
+  return { ir, puedeVolver, estado, refrescar, toast, ocultarToast, actualizarAlertas, abrirHoja, cerrarHoja, hojaAbierta, fijarLote, arrancar };
 })();
 
 App.arrancar();

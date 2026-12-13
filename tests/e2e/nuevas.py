@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from util import CHICOS, DESBORDE, SIN_NAN, RECORTE, CONTRASTE_BAJO, nuevo_contexto, servidor, esperar
+from util import CHICOS, CHICOS_48, DESBORDE, SIN_NAN, RECORTE, CONTRASTE_BAJO, nuevo_contexto, servidor, esperar
 
 fallos = 0
 errores = []
@@ -27,13 +27,13 @@ def recorrido(br, url, ancho):
     def quieto():
         pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)", timeout=4000)
 
-    def medir(donde):
+    def medir(donde, minimo=56):
         quieto()
         for t in ("claro", "oscuro"):
             pg.evaluate(f"document.documentElement.setAttribute('data-tema', '{t}')")
             d = f"[{ancho}px {donde}/{t}]"
-            chicos = [c for c in pg.evaluate(CHICOS) if "Archivo de respaldo" not in c["t"]]
-            check(f"{d} controles >= 56 px", not chicos, chicos[:6])
+            chicos = [c for c in pg.evaluate(CHICOS if minimo == 56 else CHICOS_48) if "Archivo de respaldo" not in c["t"]]
+            check(f"{d} controles >= {minimo} px", not chicos, chicos[:6])
             check(f"{d} sin desborde horizontal", not pg.evaluate(DESBORDE))
             bajos = pg.evaluate(CONTRASTE_BAJO)
             check(f"{d} texto >= 7:1", not bajos, bajos[:6])
@@ -46,10 +46,18 @@ def recorrido(br, url, ancho):
         pg.evaluate(f"location.hash = '{h}'"); pg.wait_for_function(f"location.hash === '{h}'")
         pg.wait_for_selector("#view .pantalla, #view .vista-error"); pg.wait_for_timeout(150)
 
-    def hoja(tipo):
-        pg.evaluate("() => ACCIONES.registrar(document.body)")
+    def hoja(tipo):   # «Otros registros» de la pantalla Registrar: sanidad y venta
+        pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click("#view .reg-otros")
         pg.click(f".hoja [data-tipo={tipo}]" if tipo != "venta" else ".hoja .reg-venta-btn")
         pg.wait_for_selector(".hoja .reg-guardar")
+
+    def teclado(tipo):   # lo diario: la pantalla con teclado
+        lote_id = pg.evaluate("DB.listar('lotes').then(l => l[0].id)")
+        pg.evaluate("(r) => { location.hash = r; }", f"#/registrar/{lote_id}/{tipo}"); pg.wait_for_selector("#view .reg-tecla")
+
+    def guardar_teclado():
+        pg.click("#view .reg-principal")
+        pg.wait_for_selector(".avisito button"); pg.wait_for_selector(".avisito", state="detached", timeout=9000)
 
     def guardar():
         pg.click(".hoja [data-accion=reg-guardar]")
@@ -83,10 +91,10 @@ def recorrido(br, url, ancho):
     medir("hoy con rutina")
 
     # Registros con unidades y opciones
-    hoja("alimento"); pg.click(".hoja [data-accion=reg-unidad-ali][data-unidad=saco]"); medir("alimento en sacos")
-    pg.fill("#reg-valor", "1"); guardar()
-    hoja("peso"); pg.click(".hoja .reg-muestra summary"); pg.fill("#reg-ave", "1500")
-    pg.click(".hoja [data-accion=reg-ave-anadir]"); medir("peso con muestra"); guardar()
+    teclado("alimento"); pg.click("#view [data-unidad=saco]"); medir("alimento en sacos", minimo=48)
+    pg.click("#view [data-tecla='1']"); guardar_teclado()
+    teclado("peso"); [pg.click(f"#view [data-tecla='{d}']") for d in "1500"]
+    pg.click("#view .reg-otra"); medir("peso con muestra", minimo=48); guardar_teclado()
     hoja("sanidad")
     if pg.locator(".hoja [data-accion=reg-enf]").count():
         pg.locator(".hoja [data-accion=reg-enf]").first.click()

@@ -10,6 +10,8 @@ CHICOS = """() => [...document.querySelectorAll('button, a, [role=button], selec
     return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !e.closest('[hidden]') && !e.closest('[inert]');
   }).map(e => ({t: (e.textContent || e.getAttribute('aria-label') || e.id || '').trim().slice(0, 24), h: Math.round(e.getBoundingClientRect().height)}))
   .filter(x => x.h < 56)"""
+# Pantalla Registrar con teclado (G3): Cerrar, Saltar y los chips miden 48 px (las teclas, 64); el resto de la app sigue en 56.
+CHICOS_48 = CHICOS.replace("x.h < 56", "x.h < 48")
 DESBORDE = "document.documentElement.scrollWidth > document.documentElement.clientWidth"
 SIN_NAN = "!/NaN|Infinity|undefined/.test(document.body.innerText)"
 
@@ -102,3 +104,16 @@ def cumple(accion):
     es una aserción real de check() y no un check(..., True) constante."""
     try: accion(); return True
     except Exception: return False
+
+
+def registrar_dia(pg, tipo, valor, modo=None, lote=None):
+    """Anota un dato diario con la pantalla Registrar (teclado): abre #/registrar/<lote>/<tipo>, teclea `valor` (cifras y coma),
+    elige «Sumar» o «Reemplazar» (`modo`) si ya hay dato de hoy, toca Guardar y espera a volver con el aviso «Guardado»."""
+    lote = lote or pg.evaluate("async () => (await DB.listar('lotes', {estado: 'activo'}))[0].id")
+    pg.evaluate("(r) => { location.hash = r; }", f"#/registrar/{lote}/{tipo}")
+    esperar(pg, "!!document.querySelector('#view .reg-asistente .reg-tecla')", 5000)
+    for d in str(valor):
+        pg.click(f"#view [data-tecla='{'coma' if d in ',.' else d}']")
+    if modo: pg.click(f"#view [data-modo='{modo}']")
+    pg.click("#view .reg-principal")
+    esperar(pg, "!document.querySelector('#view .reg-asistente') && !!document.querySelector('.avisito')", 5000)

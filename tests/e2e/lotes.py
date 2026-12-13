@@ -4,7 +4,7 @@ import socket, subprocess, sys, time, urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from util import esperar, cumple, nuevo_contexto
+from util import esperar, cumple, nuevo_contexto, registrar_dia
 
 RAIZ = Path(__file__).resolve().parents[2]
 SDD = RAIZ / ".superpowers/sdd/2026-11-03-appollo-gestion"
@@ -155,9 +155,7 @@ def main():
             check("Hoy sin avisos graves: la protagonista no es roja", pg.locator("#view .hoy-prota-rojo").count() == 0)
             pg.click("#nav [data-nav=lotes]"); pg.wait_for_selector("#view .lote-item")
             check("Lotes muestra 100 aves vivas", aves(pg, "100"))
-            pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(".hoja [data-tipo=mortalidad]"); pg.wait_for_selector("#reg-valor")
-            pg.fill("#reg-valor", "3"); pg.click(".hoja [data-accion=reg-guardar]")
-            pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
+            registrar_dia(pg, "mortalidad", "3")   # pantalla Registrar con teclado
             check("tras 3 muertes Lotes muestra 97 aves", aves(pg, "97"))
             pg.click("#nav [data-nav=hoy]"); pg.wait_for_selector("#view .hoy-protagonista")
             check("3 % de muertes en un día vuelve roja a la protagonista de Hoy", pg.locator("#view .hoy-prota-rojo").count() == 1, pg.inner_text("#view .hoy-protagonista"))

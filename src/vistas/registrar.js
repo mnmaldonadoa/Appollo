@@ -1,6 +1,8 @@
 /* =========================================================================
    APPOLLO · Registro rápido (hoja inferior): ＋ → tipo → Guardar (3 toques).
-   Registrar.abrir(tipo?) abre la hoja; con `tipo` salta directo a la pantalla de valor.
+   Registrar.abrir(tipo?, {soloOtros?}) abre la hoja; con `tipo` salta directo a la pantalla de valor.
+   Desde G3 lo diario (huevos, muertes, alimento, peso) se anota en la pantalla #/registrar (web/vistas/Registrar.tsx);
+   esta hoja queda para vacuna, sanidad y venta («Otros registros», con soloOtros).
    Registro: {id, loteId, fecha (hoyLocal), tipo, datos, creado}.
    ========================================================================= */
 var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
@@ -40,7 +42,7 @@ const Registrar = (function () {
     c.querySelector('.hoja-cuerpo').innerHTML = html;
   }
 
-  const htmlTipos = () => `<div class="hoja-rejilla">${TIPOS.filter(t => t.id !== 'venta').map(t =>
+  const htmlTipos = () => `<div class="hoja-rejilla">${TIPOS.filter(t => t.id !== 'venta' && !(st && st.soloOtros && DIARIOS.includes(t.id))).map(t =>
     `<button type="button" class="btn btn-secundario reg-tipo-btn" data-accion="reg-tipo" data-tipo="${t.id}">${Ilustracion(ilustracionDe('registro', t.id), { tamano: 'mini' })}<span class="btn-texto">${esc(t.texto)}</span></button>`).join('')}</div>
 ${Boton({ texto: 'Venta de huevos o aves', icono: 'grafico', variante: 'secundario', accion: 'reg-tipo', datos: { tipo: 'venta' }, clase: 'btn-ancho reg-venta-btn' })}`;
 
@@ -184,13 +186,14 @@ ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'reg-
   }
 
   /* ------------------------------ Flujo ------------------------------ */
-  async function abrir(tipo) {
+  /* `opciones.soloOtros`: la hoja de «Otros registros» de la pantalla nueva (solo vacuna, sanidad y venta; lo diario va en #/registrar). */
+  async function abrir(tipo, opciones) {
     let activos = [];
     try { activos = await DB.listar('lotes', { estado: 'activo' }); } catch (e) { activos = []; }
     if (!activos.length) { st = null; App.abrirHoja({ titulo: 'Registrar', contenido: htmlSinLotes() }); return; }
     const pref = App.estado.loteActivoId;
     st = { lotes: activos, loteId: activos.some(l => l.id === pref) ? pref : activos[0].id, tipo: null,
-      registros: [], vacunas: [], vacunaId: null, guardando: false, existente: null, muestra: [] };
+      registros: [], vacunas: [], vacunaId: null, guardando: false, existente: null, muestra: [], soloOtros: !!(opciones && opciones.soloOtros) };
     App.abrirHoja({ titulo: '¿Qué registras?', contenido: htmlTipos() });
     if (tipo && TIPOS.some(t => t.id === tipo)) await elegirTipo(tipo);
   }
@@ -407,5 +410,5 @@ ${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'reg-cancelar-dup',
     const t = $h('.reg-venta-total'); if (t) t.innerHTML = textoTotal();
   });
 
-  return { abrir };
+  return { abrir, CAUSAS };
 })();

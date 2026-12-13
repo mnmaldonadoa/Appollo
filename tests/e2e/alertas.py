@@ -146,17 +146,13 @@ def main():
             aid = ali["id"]
 
             # ---------- 4. Registrar 50 kg descuenta; Deshacer devuelve ----------
-            def registrar_kg(kg):
-                pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(".hoja [data-tipo=alimento]")
-                pg.wait_for_selector("#reg-valor"); pg.fill("#reg-valor", str(kg))
-                pg.click(".hoja [data-accion=reg-guardar]")
-                pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
-                pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
+            def registrar_kg(kg, modo=None):
+                U.registrar_dia(pg, "alimento", kg, modo=modo)   # pantalla Registrar con teclado; el Deshacer sale en el aviso de abajo
             ir("#/hoy")
             registrar_kg(50)
             inv_es(aid, 150)
             check("registrar 50 kg con 200 kg deja 150 kg", pg.evaluate(INV, aid)["cantidad"] == 150)
-            pg.click("#toast [data-accion=deshacer]")
+            pg.click(".avisito button")
             inv_es(aid, 200)
             check("Deshacer el registro devuelve el stock a 200 kg", pg.evaluate(INV, aid)["cantidad"] == 200 and len(pg.evaluate(REGS, "alimento")) == 0)
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
@@ -174,7 +170,7 @@ def main():
             ir("#/hoy"); registrar_kg(50)
             inv_es(aid, 8.75)
             check("50 kg bajan 1,25 sacos (de 10 a 8,75)", pg.evaluate(INV, aid)["cantidad"] == 8.75)
-            pg.click("#toast [data-accion=deshacer]"); inv_es(aid, 10)
+            pg.click(".avisito button"); inv_es(aid, 10)
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
 
             # ---------- 6. Solo un vínculo + Entrada + Bajo ----------
@@ -237,7 +233,7 @@ def main():
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 0)")
             desc(20)
             check("stock 20 + registro de 50 kg -> 0 y guarda descontadoKg 20", stock() == 0 and pg.evaluate(REGS, "alimento")[0]["datos"]["descontadoKg"] == 20)
-            pg.click("#toast [data-accion=deshacer]")
+            pg.click(".avisito button")
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 20)")
             check("Deshacer devuelve exactamente 20 (no 50)", stock() == 20 and len(pg.evaluate(REGS, "alimento")) == 0)
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
@@ -258,14 +254,12 @@ def main():
             registrar_kg(10)
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 10)")
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
-            pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(".hoja [data-tipo=alimento]"); pg.wait_for_selector("#reg-valor")
-            pg.fill("#reg-valor", "30"); pg.click(".hoja [data-accion=reg-guardar]")
-            pg.wait_for_selector(".hoja [data-accion=reg-sumar]"); pg.click(".hoja [data-accion=reg-sumar]")
+            registrar_kg(30, modo="sumar")   # ya hay 10 kg de hoy: «Sumar» en la pantalla de Registrar
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 0)")
             desc(20)
             r = pg.evaluate(REGS, "alimento")[0]["datos"]
             check("Sumar con stock insuficiente: kg 40 y descontadoKg 20", r["kg"] == 40 and r["descontadoKg"] == 20, r)
-            pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]"); pg.click("#toast [data-accion=deshacer]")
+            pg.click(".avisito button")
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 10)")
             desc(10)
             r = pg.evaluate(REGS, "alimento")[0]["datos"]
@@ -414,8 +408,8 @@ def main():
             check("a las 19:00 Hoy sigue mostrando Tarde con «Anotar muertes» y su botón Anotar",
                   p2.locator("#view .hoy-momento", has_text="Tarde").locator(".hoy-fila", has_text="Anotar muertes").locator(".hoy-anotar").count() == 1, p2.inner_text("#view"))
             p2.locator("#view .hoy-fila", has_text="Anotar muertes").locator(".hoy-anotar").click()
-            p2.wait_for_selector(".hoja #reg-valor", timeout=3000)
-            check("«Anotar» de las muertes abre Registrar en Mortalidad", p2.locator(".hoja .hoja-titulo").inner_text().strip() == "Mortalidad", p2.locator(".hoja .hoja-titulo").inner_text())
+            p2.wait_for_selector("#view .reg-tecla", timeout=3000)
+            check("«Anotar» de las muertes abre Registrar en Mortalidad", p2.evaluate("location.hash").endswith("/mortalidad") and "murieron" in p2.locator("#view h1").inner_text(), p2.evaluate("location.hash"))
             ctx2.close()
             check("sin errores de consola", not errores, errores[:5])
             ctx.close(); br.close()

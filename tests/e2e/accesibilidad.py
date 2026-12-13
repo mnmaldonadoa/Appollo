@@ -50,8 +50,15 @@ def main():
         # Plan del ciclo (pestaña del lote) y hojas
         pg.evaluate("location.hash = '#/lote/LA'"); pg.wait_for_selector("#view [data-accion=dl-pestana][data-id=plan]")
         pg.click("#view [data-accion=dl-pestana][data-id=plan]"); pg.wait_for_timeout(400); revisar(pg, "plan del ciclo")
-        pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.wait_for_selector(".hoja"); pg.wait_for_timeout(300); revisar(pg, "hoja registrar")
-        pg.click(".hoja [data-tipo=huevos]"); pg.wait_for_selector(".hoja .reg-guardar"); revisar(pg, "hoja registrar huevos")
+        # Registrar con teclado: pasos de huevos (con «Rotos»), muertes con causas y alimento con unidades
+        for ruta, paso in (("#/registrar/LA/huevos", "huevos"), ("#/registrar/LA/alimento", "alimento"), ("#/registrar/LA/mortalidad", "muertes")):
+            pg.evaluate(f"location.hash = '{ruta}'"); pg.wait_for_selector("#view .reg-tecla"); pg.wait_for_timeout(300)
+            if paso == "muertes": pg.click("#view [data-tecla='3']"); pg.wait_for_selector("#view [data-causa]")
+            revisar(pg, "registrar " + paso)
+        # La hoja de «Otros registros» (vacuna, sanidad y venta)
+        pg.evaluate("location.hash = '#/registrar'"); pg.wait_for_selector("#view .reg-otros"); pg.click("#view .reg-otros")
+        pg.wait_for_selector(".hoja"); pg.wait_for_timeout(300); revisar(pg, "hoja otros registros")
+        pg.click(".hoja [data-tipo=vacuna]"); pg.wait_for_selector(".hoja .reg-guardar"); revisar(pg, "hoja vacuna")
         br.close()
     print("TODO OK" if not fallos else f"{fallos} fallo(s)")
     sys.exit(1 if fallos else 0)
