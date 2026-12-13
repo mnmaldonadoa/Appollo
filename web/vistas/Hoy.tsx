@@ -141,7 +141,7 @@ function Fila({ t }: { t: TareaHoy }) {
         </div>
       )}
       {t.tipo === 'registro' && !t.hecha ? (
-        <button type="button" class="hoy-pildora hoy-anotar" onClick={() => anotar(t)} aria-label={t.titulo + ': anotar'}>Anotar</button>
+        <button type="button" class="hoy-pildora hoy-anotar" data-foco={'a-' + t.id} onClick={() => anotar(t)} aria-label={t.titulo + ': anotar'}>Anotar</button>
       ) : null}
       {t.vacunaId && !t.hecha ? (
         <button type="button" class="hoy-pildora" data-foco={'f-' + t.id} onClick={(e) => yaLaPuse(t, e.currentTarget)} aria-label={'Ya la puse: ' + t.titulo}>Ya la puse</button>
@@ -231,7 +231,7 @@ function Hoy({ datos }: { datos: any }) {
           <ul class="hoy-lista">{m.tareas.map(t => <Fila key={t.id} t={t} />)}</ul>
         </section>
       ))}
-      <button type="button" class="hoy-fab" data-accion="registrar"><Icono nombre="mas" /><span>Anotar</span></button>
+      <button type="button" class="hoy-fab" data-foco="fab" data-accion="registrar"><Icono nombre="mas" /><span>Anotar</span></button>
     </section>
   );
 }

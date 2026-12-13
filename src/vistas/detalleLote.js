@@ -20,7 +20,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   function valorReg(r) {
     const d = r.datos || {};
     switch (r.tipo) {
-      case 'mortalidad': return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? 'ave' : 'aves'}${d.causa ? ' · ' + d.causa : ''}`;
+      case 'mortalidad': if (Number(d.cantidad) === 0) return 'Sin muertes'; return `${n(d.cantidad)} ${Number(d.cantidad) === 1 ? 'ave' : 'aves'}${d.causa ? ' · ' + d.causa : ''}`;
       case 'alimento': {
         const e = d.entrada, nom = e && (UNIDADES_ALIMENTO.find(x => x[0] === e.unidad) || [])[1];
         return nom ? `${n(e.valor)} ${nom} (${n(Math.round(Number(d.kg) * 10) / 10)} kg)` : `${n(d.kg)} kg`;

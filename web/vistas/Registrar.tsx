@@ -28,6 +28,9 @@ const lsGet = (k: string) => { try { return localStorage.getItem(k); } catch (e)
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
 const kgSaco = () => { const k = Number(App.estado.granja && App.estado.granja.kgPorSaco); return k > 0 ? k : 40; };
 const unidadAli = () => { const u = lsGet(K_UA); return u === 'lb' || u === 'saco' ? u : 'kg'; }; // el quintal ya no es chip: cae a kg
+/* Quien recordaba «quintales» (u otra unidad que ya no existe) ve una sola vez una línea que lo explica. */
+const unidadAntigua = () => { const u = lsGet(K_UA); return u && u !== 'kg' && u !== 'lb' && u !== 'saco' ? u : null; };
+const NOMBRE_ANTIGUA: Record<string, string> = { qq: 'quintales' };
 const unidadPeso = () => { const u = lsGet(K_UP); return u === 'kg' || u === 'lb' ? u : 'g'; };
 
 const redondear = (x: number, d: number) => { const f = Math.pow(10, d); return Math.round(x * f) / f; };
@@ -38,6 +41,11 @@ function numero(x: number, dec = 2): string {
 }
 /* Lo que se tecleó («1087», «7,5», «7,») con separador de miles; vacío es 0. */
 function mostrar(txt: string): string {
+  if (!txt) return '—'; // sin cifra: nunca se muestra un 0 que no es el valor
+  return mostrarN(txt);
+}
+/* Igual, pero vacío es 0 (los rotos sin tocar valen 0 de verdad). */
+function mostrarN(txt: string): string {
   if (!txt) return '0';
   const p = txt.split(',');
   return p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (p.length > 1 ? ',' + p[1] : '');
@@ -50,17 +58,49 @@ function unir(lista: string[]): string {
 }
 
 /* Sale de Registrar sin guardar: a la pantalla anterior de la app o, si se abrió directo, a Hoy. `luego` corre ya en esa pantalla. */
+/* El control de Hoy que abrió Registrar (FAB o «Anotar»): al salir, el foco vuelve ahí. Va en data-foco. */
+let abridor: string | null = null;
+document.addEventListener('click', (e) => {
+  const t = e.target as Element | null;
+  if (t && t.closest && t.closest('.reg-asistente')) return; // los toques dentro de Registrar no cambian quién lo abrió
+  const el = t && t.closest ? t.closest('[data-foco]') : null;
+  abridor = el ? el.getAttribute('data-foco') : null;
+}, true);
+function devolverFocoAlAbridor() {
+  const ids = (abridor ? [abridor] : []).concat(['fab']);
+  const poner = () => {
+    const a = document.activeElement;
+    const vista = document.querySelector('#view')!;
+    if (a && a !== document.body && a !== vista && vista.contains(a)) return;
+    for (const id of ids) {
+      const el = document.querySelector<HTMLElement>('#view [data-foco="' + id.replace(/["\\]/g, '\\$&') + '"]');
+      if (el && !(el as HTMLButtonElement).disabled) { try { el.focus({ preventScroll: true }); } catch (e) { continue; } if (document.activeElement === el) return; }
+    }
+    const h1 = document.querySelector<HTMLElement>('#view h1');
+    if (h1) { h1.tabIndex = -1; h1.focus({ preventScroll: true }); }
+  };
+  poner();
+  window.setTimeout(poner, 120);
+  window.setTimeout(poner, 400);
+}
+
+let saliendo = false; // un segundo toque mientras se sale no debe hacer un segundo history.back()
 function salir(luego?: () => void) {
-  if (luego) window.addEventListener('hashchange', () => window.setTimeout(luego, 0), { once: true });
+  if (saliendo) return;
+  saliendo = true;
+  const soltar = () => { saliendo = false; };
+  window.addEventListener('hashchange', soltar, { once: true });
+  window.setTimeout(soltar, 800);
+  window.addEventListener('hashchange', () => window.setTimeout(() => { devolverFocoAlAbridor(); if (luego) luego(); }, 0), { once: true });
   if (App.puedeVolver()) history.back(); else App.ir('#/hoy');
 }
 
-function Barra({ texto, resto, saltar, onCerrar, onSaltar }: { texto: string; resto?: string; saltar: boolean; onCerrar: () => void; onSaltar: () => void }) {
+function Barra({ texto, resto, saltar, ocupado, onCerrar, onSaltar }: { texto: string; resto?: string; saltar: boolean; ocupado?: boolean; onCerrar: () => void; onSaltar: () => void }) {
   return (
     <header class="reg-barra">
-      <button type="button" class="reg-cerrar" aria-label="Cerrar" onClick={onCerrar}><Icono nombre="cerrar" /></button>
+      <button type="button" class="reg-cerrar" aria-label="Cerrar" disabled={ocupado} onClick={onCerrar}><Icono nombre="cerrar" /></button>
       <p class="reg-paso"><span class="reg-paso-lote">{texto}</span>{resto ? <span class="reg-paso-n">{resto}</span> : null}</p>
-      {saltar ? <button type="button" class="reg-saltar" onClick={onSaltar}>Saltar</button> : null}
+      {saltar ? <button type="button" class="reg-saltar" disabled={ocupado} onClick={onSaltar}>Saltar</button> : null}
     </header>
   );
 }
@@ -115,8 +155,10 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
   const [guardando, setGuardando] = useState(false);
   const [uAli, setUAli] = useState(unidadAli);
   const [uPeso, setUPeso] = useState(unidadPeso);
+  const [antigua, setAntigua] = useState<string | null>(() => (tipoRuta === undefined || tipoRuta === 'alimento' ? unidadAntigua() : null));
   const ocupado = useRef(false);
   const titulo = useRef<HTMLElement | null>(null);
+  useEffect(() => { if (unidadAntigua()) lsSet(K_UA, 'kg'); }, []); // la nota sale esa vez y se olvida
 
   const lote = lotes.find(l => l.id === loteId) || null;
   const pasos: PasoRegistro[] = lote ? pasosRegistro(lote, tipoRuta) : [];
@@ -182,7 +224,7 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
       if (tipo === 'alimento') txt = deNumero(deKg(aKg(x, uAli, kgSaco()), nueva, kgSaco()));
       else txt = deNumero(deGramos(aGramos(x, uPeso), nueva), nueva === 'g' ? 0 : 2);
     }
-    if (tipo === 'alimento') { lsSet(K_UA, nueva); setUAli(nueva); } else { lsSet(K_UP, nueva); setUPeso(nueva); }
+    if (tipo === 'alimento') { lsSet(K_UA, nueva); setUAli(nueva); setAntigua(null); } else { lsSet(K_UP, nueva); setUPeso(nueva); }
     setError(''); poner({ txt });
   };
   const unidadesPaso: Array<[string, string]> = paso.unidades.map(u => {
@@ -202,7 +244,7 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
   function leerDatos(t: Tipo, w: Valor): any {
     const n = aNumero(w.txt);
     if (t === 'huevos') return { cantidad: n, rotos: w.rotos === '' ? 0 : aNumero(w.rotos) };
-    if (t === 'mortalidad') { const d: any = { cantidad: n }; if (w.causa) d.causa = w.causa; return d; }
+    if (t === 'mortalidad') { const d: any = { cantidad: n }; if (w.causa && n > 0) d.causa = w.causa; return d; }
     if (t === 'alimento') return uAli === 'kg' ? { kg: n } : { kg: aKg(n, uAli, kgSaco()), entrada: { valor: n, unidad: uAli } };
     const lista = w.muestra.slice();
     if (w.txt !== '') lista.push(aGramos(n, uPeso));
@@ -222,8 +264,8 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
   }
 
   async function guardarTodo(lista: Array<{ tipo: Tipo; datos: any; modo: string; existente: any }>) {
-    if (!lista.length) { salir(); return; }
-    if (ocupado.current) return; // un doble toque no guarda dos veces
+    if (ocupado.current) return; // un doble toque no guarda dos veces ni sale dos veces
+    if (!lista.length) { ocupado.current = true; setGuardando(true); salir(); return; }
     ocupado.current = true; setGuardando(true); setError('');
     let deshacer: () => Promise<void>;
     try {
@@ -258,25 +300,40 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
     guardarTodo(lista);
   }
 
+  const sinCifra = v.txt === '' && !(tipo === 'peso' && v.muestra.length);
+  const saltar = () => {
+    if (guardando || ocupado.current) return;
+    poner({ datos: null, listo: false });
+    setError(''); setCampo('principal');
+    if (ultimo) { terminar(null); return; }
+    setIdx(idx + 1);
+  };
   const principal = () => {
-    if (guardando) return;
+    if (guardando || ocupado.current) return;
+    if (sinCifra) { // sin cifra, «Siguiente» y «Guardar» actúan como «Saltar»: no se anota nada en este paso
+      if (tipo === 'huevos' && v.rotos !== '') { setError('Escribe primero cuántos huevos recogiste'); setCampo('principal'); return; }
+      saltar(); return;
+    }
     const r = validar(tipo, Object.assign({}, v, { modo }));
     if (r.mensaje) { setError(r.mensaje); return; }
     if (ultimo) { terminar({ datos: r.datos, modo }); return; }
     poner({ datos: r.datos, listo: true, modo });
     setError(''); setCampo('principal'); setIdx(idx + 1);
   };
-  const saltar = () => {
-    if (guardando) return;
-    poner({ datos: null, listo: false });
-    setError(''); setCampo('principal');
-    if (ultimo) { terminar(null); return; }
-    setIdx(idx + 1);
+  /* «Guardar» en un paso intermedio: guarda lo reunido hasta aquí (este paso incluido, si tiene cifra) y sale. */
+  const guardarYa = () => {
+    if (guardando || ocupado.current) return;
+    if (sinCifra) { terminar(null); return; }
+    const r = validar(tipo, Object.assign({}, v, { modo }));
+    if (r.mensaje) { setError(r.mensaje); return; }
+    terminar({ datos: r.datos, modo });
   };
+  const hayAlgo = !sinCifra || pasos.some(p => p.tipo !== tipo && vals[p.tipo] && vals[p.tipo].listo);
 
   const siguiente = pasos[idx + 1];
   const textoPrincipal = ultimo ? 'Guardar' : 'Siguiente: ' + NOMBRE[siguiente.tipo];
-  const previo = existente ? (tipo === 'alimento' ? numero(Number(existente.datos.kg)) + ' kg' : tipo === 'peso' ? numero(Number(existente.datos.gramos)) + ' g'
+  const enU = (x: number) => { const y = enUnidad(Number(x)); return y === null ? '' : numero(y); };
+  const previo = existente ? (tipo === 'alimento' ? enU(existente.datos.kg) + ' ' + (UNIDAD_ABREV[uAli] || uAli) : tipo === 'peso' ? enU(existente.datos.gramos) + ' ' + (UNIDAD_ABREV[uPeso] || uPeso)
     : numero(Number(existente.datos.cantidad)) + (tipo === 'huevos' ? ' huevos' : ' aves')) : '';
   const pregunta = enRotos ? '¿Cuántos estaban rotos o sucios?' : paso.pregunta;
   const cantidad = aNumero(v.txt);
@@ -284,7 +341,7 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
 
   return (
     <section class="reg-asistente">
-      <Barra texto={lote.nombre} resto={'\u00a0· paso ' + (idx + 1) + ' de ' + pasos.length} saltar={true} onCerrar={() => salir()} onSaltar={saltar} />
+      <Barra texto={lote.nombre} resto={'\u00a0· paso ' + (idx + 1) + ' de ' + pasos.length} saltar={true} ocupado={guardando} onCerrar={() => salir()} onSaltar={saltar} />
       <div class="reg-progreso" role="progressbar" aria-label={'Paso ' + (idx + 1) + ' de ' + pasos.length} aria-valuenow={idx + 1} aria-valuemin={1} aria-valuemax={pasos.length}>
         <div style={{ width: Math.round(((idx + 1) / pasos.length) * 100) + '%' }} />
       </div>
@@ -303,10 +360,11 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
           </div>
         ) : null}
         <div class="reg-cifra-fila">
-          <p class="reg-cifra" aria-live="polite" aria-atomic="true">{mostrar(texto)}</p>
+          <p class={'reg-cifra' + (texto ? '' : ' reg-cifra-vacia')} aria-live="polite" aria-atomic="true">{texto ? mostrar(texto) : <span aria-hidden="true">—</span>}{texto ? null : <span class="solo-lector">sin cifra</span>}</p>
           {tipo === 'alimento' || tipo === 'peso' ? <span class="reg-unidad-txt">{UNIDAD_ABREV[unidad] || unidad}</span> : null}
         </div>
         <p class="reg-ref">{ref}</p>
+        {antigua && tipo === 'alimento' ? <p class="reg-nota-unidad">Antes usabas {NOMBRE_ANTIGUA[antigua] || antigua}; ahora en kg</p> : null}
         {tipo === 'peso' && v.muestra.length && promedioMuestra !== null ? (
           <p class="reg-muestra" aria-live="polite">{numero(v.muestra.length, 0)} {v.muestra.length === 1 ? 'ave' : 'aves'} · promedio <b>{numero(enUnidad(promedioMuestra) as number)} {UNIDAD_ABREV[uPeso]}</b></p>
         ) : null}
@@ -321,7 +379,7 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
             ) : null}
             {tipo === 'huevos' ? (
               <button type="button" class="segmento-btn reg-chip reg-rotos" onClick={() => { setError(''); setCampo(enRotos ? 'principal' : 'rotos'); }}>
-                {enRotos ? 'Huevos: ' + mostrar(v.txt) : 'Rotos: ' + mostrar(v.rotos)}
+                {enRotos ? 'Huevos: ' + mostrar(v.txt) : 'Rotos: ' + mostrarN(v.rotos)}
               </button>
             ) : null}
             {tipo === 'peso' ? <button type="button" class="segmento-btn reg-chip reg-otra" onClick={otraAve}>Otra ave</button> : null}
@@ -342,9 +400,12 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
           {unaTecla('0')}
           <button type="button" class="reg-tecla reg-tecla-texto" data-tecla="ayer" disabled={ayer === null || enRotos} onClick={usarAyer}>Ayer</button>
         </div>
-        <button type="button" class="btn btn-primario btn-ancho reg-principal" disabled={guardando} onClick={principal}>
-          <span class="btn-texto">{textoPrincipal}</span>{ultimo ? null : <Icono nombre="sig" />}
-        </button>
+        <div class={'reg-acciones-fila' + (!ultimo && hayAlgo ? ' reg-dos' : '')}>
+          {!ultimo && hayAlgo ? <button type="button" class="btn btn-secundario reg-guardar-ya" disabled={guardando} onClick={guardarYa}><span class="btn-texto">Guardar</span></button> : null}
+          <button type="button" class="btn btn-primario btn-ancho reg-principal" disabled={guardando} onClick={principal}>
+            <span class="btn-texto">{textoPrincipal}</span>{ultimo ? null : <Icono nombre="sig" />}
+          </button>
+        </div>
         {idx === 0 && !tipoRuta ? <button type="button" class="reg-otros" onClick={() => Registrar.abrir(undefined, { soloOtros: true })}>Otros registros: vacuna, sanidad o venta</button> : null}
       </main>
     </section>

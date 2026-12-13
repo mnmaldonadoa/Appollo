@@ -141,7 +141,7 @@ function validarRegistro(tipo, datos, lote, registros, fecha) {
 
   switch (tipo) {
     case 'mortalidad': {
-      if (!entero(d.cantidad) || Number(d.cantidad) < 1) return no('Las aves muertas deben ser un número entero de 1 o más');
+      if (!entero(d.cantidad) || Number(d.cantidad) < 0) return no('Las aves muertas deben ser un número entero de 0 o más'); // 0 = «hoy no murió ninguna»
       const vivas = Math.max(0, avesVivas(lote, regs, fecha));
       if (Number(d.cantidad) > vivas) return no('Solo quedan ' + vivas + ' aves en el lote');
       break;

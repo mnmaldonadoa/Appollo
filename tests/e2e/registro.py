@@ -168,7 +168,7 @@ def main():
             anotar_fila(pg, "Anotar muertes")
             check("«Anotar muertes» abre #/registrar/L1/mortalidad", pg.evaluate("location.hash") == "#/registrar/L1/mortalidad", pg.evaluate("location.hash"))
             check("el foco entra a la pantalla al abrir", pg.evaluate("!!document.activeElement.closest('#view')"))
-            check("la cifra de mortalidad empieza en 0", pg.inner_text("#view .reg-cifra").strip() == "0")
+            check("la cifra de mortalidad empieza vacía (—), no en 0", pg.locator("#view .reg-cifra-vacia").count() == 1)
             check("lote visible en la barra", "Galpón 1" in pg.inner_text("#view .reg-paso"))
             pg.screenshot(path=str(RAIZ / ".superpowers/sdd/2026-11-03-appollo-gestion/t5-valor.png"))
             toque("#view [data-tecla='1']")
@@ -194,12 +194,12 @@ def main():
             t0 = time.time()
             pg.wait_for_selector(".avisito", state="detached", timeout=8000)
             dur = time.time() - t0
-            check(f"el aviso Deshacer dura ~5 s ({dur:.1f} s)", 3.5 <= dur <= 6.5, dur)
+            check(f"el aviso Deshacer dura ~5 s ({dur:.1f} s)", 4.0 <= dur <= 6.5, dur)
             check("huevos guardados con la cifra tecleada", pg.evaluate(REGS, "huevos")[0]["datos"]["cantidad"] == 12)
 
             # Alimento dos veces: Sumar
             anotar_fila(pg, "Anotar alimento")
-            check("el alimento empieza en 0", pg.inner_text("#view .reg-cifra").strip() == "0")
+            check("el alimento empieza vacío (—), no en 0", pg.locator("#view .reg-cifra-vacia").count() == 1)
             teclear(pg, "12"); pg.click("#view .reg-principal")
             en_hoy(pg)
             check("la fila de alimento ya hecha no ofrece «Anotar»", pg.locator("#view button[aria-label='Anotar alimento: anotar']").count() == 0)
@@ -362,7 +362,7 @@ def main():
             ctx, pg = nueva(reduced_motion="reduce")
             pg.evaluate(SEMBRAR); pg.reload(); pg.wait_for_selector("#view .pantalla")
             anotar_fila(pg, "Anotar muertes"); teclear(pg, "1"); pg.click("#view .reg-principal")
-            check("movimiento reducido: guardar vuelve a Hoy al instante", cumple(lambda: pg.wait_for_function("location.hash === '#/hoy'", timeout=600)))
+            check("movimiento reducido: guardar vuelve a Hoy al instante", cumple(lambda: pg.wait_for_function("location.hash === '#/hoy'", timeout=400)))
             pg.click("#nav [data-nav=lotes]")
             anim = pg.evaluate("document.getAnimations().filter(a => a.playState === 'running').length")
             check("movimiento reducido: sin transición de pantalla", anim == 0, anim)

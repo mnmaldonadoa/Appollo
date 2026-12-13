@@ -29,6 +29,9 @@ as = gen({ registros: [reg('mortalidad', HOY, { cantidad: muertes(2.5) }), reg('
 assert.strictEqual(de(as, 'mortalidad')[0].gravedad, 'rojo');
 as = gen({ registros: [reg('mortalidad', HOY, { cantidad: muertes(1.5) }), reg('alimento', HOY, { kg: 1 })] });
 assert.strictEqual(de(as, 'mortalidad').length, 0);
+as = gen({ registros: [reg('mortalidad', HOY, { cantidad: 0 }), reg('alimento', HOY, { kg: 1 })] });
+assert.strictEqual(de(as, 'mortalidad').length, 0, 'un registro de 0 muertes no es una alerta');
+assert.strictEqual(c.estadoSanitario(lote, [reg('mortalidad', HOY, { cantidad: 0 })], [], HOY), 'verde', '0 muertes no pone el lote en ámbar ni rojo');
 
 // Postura
 const dd = n => { const d = new Date(2026, 10, 3 - n); return c.hoyLocal(d); };

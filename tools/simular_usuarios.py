@@ -148,6 +148,7 @@ def simular(pg, url, p):
         return 1
 
     def cifra():
+        if pg.locator("#view .reg-cifra-vacia").count(): return 0.0  # sin cifra («—»)
         return float(pg.inner_text("#view .reg-cifra").strip().replace(".", "").replace(",", ".") or 0)
 
     abrir_anotar()
@@ -188,6 +189,22 @@ def simular(pg, url, p):
     pg.wait_for_function("location.hash === '#/hoy'", timeout=5000)
     m["toques_teclas"] = tot
     m["toques_anotar"] = tot - len(valor) + 1
+    # Ruta del botón flotante (G3, ruling I): la medición de «peso por el FAB» del Inicio viejo. FAB + cifra + «Guardar» del paso intermedio
+    # (el primer paso de carne es el peso; el de postura, los huevos). Cuenta la cifra como un toque, igual que arriba.
+    pg.evaluate("location.hash = '#/hoy'")
+    pg.wait_for_selector("#view .hoy-protagonista", timeout=6000)
+    pg.locator("#view .hoy-fab").click()
+    pg.wait_for_selector("#view .reg-tecla", timeout=5000)
+    v2 = "1800" if tipo == "peso" else "12"
+    for d in v2: pg.click(f"#view [data-tecla='{d}']")
+    m["fab_primer_paso"] = tipo
+    if pg.locator("#view .reg-guardar-ya").count():
+        pg.click("#view .reg-guardar-ya"); fab = 1 + len(v2) + 1
+    else:  # un solo paso: el principal ya dice «Guardar»
+        pg.click("#view .reg-principal"); fab = 1 + len(v2) + 1
+    pg.wait_for_function("location.hash === '#/hoy'", timeout=5000)
+    m["toques_fab_teclas"] = fab
+    m["toques_fab"] = fab - len(v2) + 1
     m["fechas_iso"] = sum(1 for a in al if any(ch.isdigit() for ch in a["t"]) and "-20" not in a["t"] and "202" in a["t"])
     return m
 

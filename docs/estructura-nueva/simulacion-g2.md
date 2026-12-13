@@ -21,3 +21,21 @@ Correspondencia de nombres: `avisos_inicio` antes contaba los avisos del Inicio;
 **Traspatio.** Los 30 de traspatio hacen 3 toques antes y 3 después: la meta «traspatio no necesita más toques» se cumple.
 
 **Dónde sube.** En 27 lotes de carne (pequeño a curioso) el primer día no hay tarea «Pesar aves», así que anotar el peso pasa por el botón «Anotar» y la hoja (4 toques en vez de 3). Antes el Inicio tenía un botón directo de peso. No afecta a traspatio ni a postura.
+
+## G3: Registrar con teclado (las mismas 100 personas)
+
+`toques_anotar` cuenta la cifra como un solo toque (comparable con antes); `toques_teclas` cuenta cada tecla. Se miden dos caminos al dato del día:
+
+- **Por la fila** (`toques_anotar`): «Anotar» de la fila + cifra + «Guardar». Si ese día no hay fila de su dato (carne el primer día no tiene «Pesar aves»), usa la fila «Anotar alimento», que todo lote tiene.
+- **Por el botón flotante** (`toques_fab`, el camino de la medición vieja de «peso por el FAB»): botón «Anotar» + cifra del primer paso (carne: peso; postura: huevos) + «Guardar» del paso intermedio (aparece junto a «Siguiente» en cuanto hay una cifra).
+
+| Medida (promedio) | Antes (Inicio) | G3 por la fila | G3 por el FAB |
+|---|---|---|---|
+| Traspatio (30) | 3,0 | 3,0 | 3,0 |
+| Carne (37) | 3,75 | 3,0 | 3,0 |
+| Carne el día 1, sin fila de peso (25) | 4,0 | 3,0 (fila de alimento) | 3,0 |
+| Todos (100) | 3,27 | 3,0 | 3,0 |
+| Con teclas, traspatio | | 4,0 | 4,0 |
+| Con teclas, carne el día 1 (25) | | 4,0 (12 kg de alimento) | 6,0 (FAB + 1800 + Guardar) |
+
+Sin fallos ni errores de página. Antes de «Guardar» intermedio, el peso por el FAB eran 5 toques (FAB + cifra + Siguiente + 2 Saltar); con «Guardar» son 3, igual que el Inicio viejo.
