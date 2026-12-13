@@ -53,6 +53,8 @@ src/
   body.html      Íconos (sprite SVG) y contenedores de la app
   fonts/         Tipografías incluidas (Atkinson Hyperlegible, Plus Jakarta Sans): no se pide nada a internet
   sw.js          Service worker: guarda la app para usarla sin conexión
+web/             Pantallas nuevas en Preact (JSX). vite build las compila a src/gen/appollo-ui.js (se sube al repo)
+vite.config.js   Compila web/ a un solo archivo para navegadores de 2017 en adelante
 build.py         Une todo en dist/ y artifact.html
 tests/           Pruebas unitarias (Node) y de extremo a extremo (Python + Playwright)
 tools/simular_usuarios.py  Simula 100 personas (traspatio, pequeños, medianos, grandes, curiosos) en la app real y mide avisos, toques y vencidas
@@ -159,3 +161,11 @@ Para Play Store se necesita un APK/AAB firmado (*release*) con tu propia llave. 
 2. En la pestaña **Actions** se ejecuta «Compilar APK de Appollo» con cada push (también con «Run workflow»).
 3. Al terminar, descarga el artefacto **Appollo-apk** (`app-debug.apk`) e instálalo en el teléfono (permite «orígenes desconocidos»).
 4. Es un APK de depuración; para publicar en Play Store hay que firmar uno de release.
+
+## Migración a Preact (por etapas)
+
+Las pantallas pasan una por una de JS puro a Preact. Mientras tanto conviven: `web/main.jsx` expone `AppolloUI.montar(raiz, Componente, props)` y una vista vieja monta su pantalla nueva desde `VISTAS.x.montar`. Todo queda dentro de `index.html`, así que la app sigue funcionando sin internet y los datos del teléfono (IndexedDB) no cambian.
+
+- Compilar todo: `npm ci` y luego `npm run build` (Vite + build.py). Solo la parte Preact: `npm run build:ui`.
+- `src/gen/appollo-ui.js` se sube al repo; la compilación del APK falla si no está al día.
+- Prueba del puente: `python3 tests/e2e/preact.py`.
