@@ -1,6 +1,10 @@
 /* Appollo · Animaciones pequeñas. Con prefers-reduced-motion todo ocurre al instante. */
 
+/* Sin movimiento si el teléfono pide «reducir movimiento» o si el interruptor de Ajustes está apagado
+   (<html data-animar="no">, que también vale por defecto en teléfonos de 2 núcleos o 2 GB). */
 function reducirMovimiento() {
+  try { if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-animar') === 'no') return true; }
+  catch (e) { /* sin documento */ }
   try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
   catch (e) { return false; }
 }

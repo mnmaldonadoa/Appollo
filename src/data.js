@@ -4,6 +4,15 @@
    Para actualizar una genética, edita solo este archivo.
    ========================================================================= */
 
+/* Versión de la app (igual que package.json y versionName de Android: lo revisa tests/version.test.js)
+   y fecha en que se revisaron por última vez los datos técnicos contra sus fuentes. */
+const APP_VERSION = '2.1.0';
+const DATOS_REVISADOS = { fecha: '2026-12', texto: 'diciembre de 2026' };
+const AVISO_VETERINARIO = 'Appollo orienta, pero no reemplaza al médico veterinario. Si tus aves enferman, si las muertes suben o antes de usar un medicamento, consulta a un veterinario.';
+/* Pie de reportes y pantallas de confianza: «Appollo 2.1.0 · datos técnicos revisados en diciembre de 2026». */
+function pieVersion() { return `Appollo ${APP_VERSION} · datos técnicos revisados en ${DATOS_REVISADOS.texto}`; }
+
+
 /* Zonas de altitud de Ecuador (metros): las mismas en Nuevo lote y en Planificar. */
 const ZONAS_ALTITUD = [[0, 'Costa'], [500, 'Amazonía'], [1500, 'Valle'], [2800, 'Sierra'], [3500, 'Páramo']];
 

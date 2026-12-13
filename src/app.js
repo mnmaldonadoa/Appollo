@@ -7,7 +7,7 @@
 var VISTAS = window.VISTAS || (window.VISTAS = {});
 var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
-const APP_VERSION = '2.0.0';
+/* APP_VERSION vive en data.js (la usan también los reportes). */
 
 /* Tema: 'claro' | 'oscuro' fijan data-tema en <html>; cualquier otro valor (automático) lo quita.
    Se lee de localStorage y se aplica en seguida, antes del primer dibujo de una vista. */

@@ -364,7 +364,8 @@ function textoReporte(resumen, lote, periodo, granja) {
     `Costo de alimento: ${dinero(resumen.costoAlimento)}`,
     `Ingreso: ${dinero(resumen.ingreso)}`,
     `Margen: ${dinero(resumen.margen)}`,
-    ...(resumen.ventas === null || resumen.ventas === undefined ? [] : [`Ventas: ${dinero(resumen.ventas)}`, `Ventas menos alimento: ${dinero(resumen.ventasMenosAlimento)}`])
+    ...(resumen.ventas === null || resumen.ventas === undefined ? [] : [`Ventas: ${dinero(resumen.ventas)}`, `Ventas menos alimento: ${dinero(resumen.ventasMenosAlimento)}`]),
+    ...(typeof pieVersion === 'function' ? ['', pieVersion(), AVISO_VETERINARIO] : [])
   ].join('\n');
 }
 
