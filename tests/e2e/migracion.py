@@ -95,7 +95,11 @@ def main():
         ctx.close()
 
         # ---------- 4. Capacitor: el respaldo se copia, no se "descarga" ----------
-        ctx, pg = nueva("window.Capacitor = { isNativePlatform: () => true };", permissions=["clipboard-read", "clipboard-write"])
+        ctx, pg = nueva("""
+            /* @capacitor/core (dentro del build) escribe su propio isNativePlatform sobre window.Capacitor al cargar:
+               un setter vacío deja el nuestro, que dice «estoy en la app instalada». */
+            (() => { const c = {}; Object.defineProperty(c, 'isNativePlatform', { get: () => () => true, set: () => {}, configurable: true }); window.Capacitor = c; })();
+        """, permissions=["clipboard-read", "clipboard-write"])
         pg.evaluate("""async () => { await DB.guardar('lotes', {id: 'L9', nombre: 'Prueba', genetica: 'isa-brown', avesInicio: 12, fechaLlegada: '2026-01-02', edadLlegadaDias: 0, estado: 'activo'}); }""")
         descargas = []
         pg.on("download", lambda d: descargas.append(d))

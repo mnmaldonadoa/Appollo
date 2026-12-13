@@ -92,7 +92,7 @@ def main():
 
             # ---------- 2. Ajustes: granja y precios ----------
             pg.click("#view .rep-aviso [data-accion=ir]"); pg.wait_for_function("location.hash === '#/ajustes'"); pg.wait_for_selector("#view .ajustes")
-            check("ajustes muestra la versión", "versión 2.0.0" in pg.inner_text("#view .aj-acerca"))
+            check("ajustes muestra la versión", pg.inner_text("#view .aj-acerca-version") == "Versión " + pg.evaluate("APP_VERSION"), pg.inner_text("#view .aj-acerca-version"))
             pg.fill("#aj-nombre", "   "); pg.click("[data-accion=aj-guardar-granja]")
             check("nombre vacío se rechaza con mensaje", "nombre" in pg.inner_text("#aj-granja-msg").lower() and pg.is_visible("#aj-granja-msg"), pg.inner_text("#aj-granja-msg"))
             check("nombre vacío no guarda", pg.evaluate("DB.obtener('granja','granja')")["nombre"] == "Granja Vieja")

@@ -156,6 +156,19 @@ def simular(pg, url, p):
     m["labores_atrasadas"] = sum(int(a["t"].split(" ")[0]) for a in al if "atrasada" in a["t"] and a["t"].split(" ")[0].isdigit())
     m["rutina_como_aviso"] = sum(1 for a in al if a["t"].startswith("Labor") and "(hoy)" in a["t"])
     m["alertas_pantallas"] = round(pg.evaluate("document.documentElement.scrollHeight / innerHeight"), 1)
+    # Anotar el dato del día desde la pantalla principal: toques hasta que queda guardado (abrir + escribir + guardar)
+    pg.evaluate("location.hash = '#/hoy'")
+    pg.wait_for_selector("#view .hoy-protagonista", timeout=6000)
+    fila = pg.locator("#view .hoy-fila", has_text="Pesar aves" if tipo == "peso" else "Recoger huevos").locator(".hoy-anotar")
+    abrir = 1
+    if fila.count():
+        fila.first.click()
+    else:
+        pg.locator("#view .hoy-fab").click(); pg.locator(f".hoja [data-tipo={tipo}]").click(); abrir = 2
+    pg.wait_for_selector("#reg-valor", timeout=5000)
+    pg.fill("#reg-valor", "12" if tipo == "huevos" else "1800")
+    pg.locator(".reg-guardar").first.click()
+    m["toques_anotar"] = abrir + 2
     m["fechas_iso"] = sum(1 for a in al if any(ch.isdigit() for ch in a["t"]) and "-20" not in a["t"] and "202" in a["t"])
     return m
 
