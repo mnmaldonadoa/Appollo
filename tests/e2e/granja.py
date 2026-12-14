@@ -1,5 +1,5 @@
 """Cabecera común y paisajes (G5, Task 2): Granja y sus subpáginas sin paisaje, Volver a Granja, paisaje solo en bienvenida y vacíos.
-Uso: python3 tests/e2e/granja.py (después de npx vite build y python3 build.py). También lo amplían las Tasks 3 y 4."""
+Uso: python3 tests/e2e/granja.py (después de npx vite build y python3 build.py). También lo amplían las Tasks 3 y 4 (asistentes: Nuevo lote, Planificar, Bienvenida)."""
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -172,6 +172,82 @@ def inventario_reportes(br, url, ancho, alto):
     ctx.close()
 
 
+SIN_ENCABEZADO_VIEJO = "#view .cab-il, #view .eyebrow"
+H1_28 = "() => { const h = document.querySelector('#view h1'); if (!h) return null; const s = getComputedStyle(h); return [s.fontSize, s.fontWeight]; }"
+GRANDES_40 = "() => [...document.querySelectorAll('#view *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && e.getBoundingClientRect().width > 0 && parseFloat(getComputedStyle(e).fontSize) >= 40).map(e => e.className + ': ' + e.textContent.trim().slice(0, 20))"
+
+
+def revisar(pg, ancho, nombre):
+    """Task 4: cada pantalla de los asistentes, en claro y oscuro: sin texto chico, toques de 48, sin desborde, h1 plano de 28 px, sin cab-il ni eyebrow."""
+    for tema in ("claro", "oscuro"):
+        pg.evaluate(f"document.documentElement.setAttribute('data-tema', '{tema}')")
+        d = f"[{ancho}px {nombre}/{tema}] "
+        check(d + "sin texto menor a 16 px", not pg.evaluate(CHICAS_16), pg.evaluate(CHICAS_16)[:5])
+        check(d + "toques >= 48 px", not pg.evaluate(CHICOS_48), pg.evaluate(CHICOS_48)[:5])
+        check(d + "texto >= 7:1", not pg.evaluate(CONTRASTE_BAJO), pg.evaluate(CONTRASTE_BAJO)[:5])
+        check(d + "sin desborde horizontal ni NaN", not pg.evaluate(DESBORDE) and pg.evaluate(SIN_NAN))
+        check(d + "sin .cab-il ni .eyebrow", pg.locator(SIN_ENCABEZADO_VIEJO).count() == 0)
+        h1 = pg.evaluate(H1_28)
+        check(d + "h1 de 28 px, peso 400", h1 == ["28px", "400"], h1)
+    pg.evaluate("document.documentElement.setAttribute('data-tema', 'claro')")
+
+
+def asistentes(br, url, ancho, alto):
+    """Task 4: Nuevo lote (4 pasos), Planificar (4 pasos) y Bienvenida (2 pasos) con los tokens nuevos."""
+    ctx, pg = contexto(br, url, ancho, alto)
+    pg.evaluate("location.hash = '#/nuevo-lote'"); pg.wait_for_selector("#view .nuevo-lote [data-accion=nl-genetica]", timeout=6000)
+    revisar(pg, ancho, "nuevo-lote 1")
+    check(f"[{ancho}px] nuevo lote: «Paso 1 de 4» con .paso-de", "Paso 1 de 4" in pg.inner_text("#view .paso-de"))
+    pg.click("#view [data-accion=nl-genetica][data-id='hyline-brown']")
+    pg.fill("#nl-aves", "300"); pg.fill("#nl-edad", "140")
+    revisar(pg, ancho, "nuevo-lote 2")
+    pg.click("#view [data-accion=nl-siguiente]"); pg.wait_for_selector("#view [data-accion=nl-plan-siguiente]")
+    revisar(pg, ancho, "nuevo-lote 3")
+    pg.click("#view [data-accion=nl-plan-siguiente]"); pg.wait_for_selector("#view [data-accion=nl-crear]")
+    revisar(pg, ancho, "nuevo-lote 4")
+    # con vacunas ya pasadas: la tarjeta «¿Ya aplicaste?» también va sin cab-il
+    pg.click("#view [data-accion=nl-atras]"); pg.click("#view [data-accion=nl-atras]")
+    pg.click("#view [data-accion=nl-modo][data-modo=fecha]")
+    pg.fill("#nl-fecha", pg.evaluate("(() => { const d = new Date(); d.setDate(d.getDate() - 60); return hoyLocal(d); })()")); pg.fill("#nl-edad-llegada", "1")
+    pg.click("#view [data-accion=nl-siguiente]"); pg.wait_for_selector("#view [data-accion=nl-plan-siguiente]")
+    check(f"[{ancho}px] nuevo lote: el lote que ya llegó muestra «¿Ya aplicaste estas vacunas?»", pg.locator("#view .nl-previas").count() == 1)
+    revisar(pg, ancho, "nuevo-lote 3 con previas")
+    # Planificar
+    pg.evaluate("location.hash = '#/plan/genetica'"); pg.wait_for_selector("#view [data-accion=plan-genetica]", timeout=6000)
+    revisar(pg, ancho, "plan genetica")
+    pg.click("#view [data-accion=plan-genetica][data-id='hyline-brown']"); pg.wait_for_selector("#plan-edad", timeout=6000)
+    pg.fill("#plan-edad", "20"); pg.fill("#plan-aves", "500")
+    revisar(pg, ancho, "plan lote")
+    pg.click("#view [data-accion=plan-siguiente]"); pg.wait_for_selector("#view .plan-cat", timeout=6000)
+    revisar(pg, ancho, "plan manejo")
+    pg.click("#view [data-accion=plan-ir][data-paso=proyeccion]"); pg.wait_for_selector("#view .plan-heroe-num", timeout=6000)
+    revisar(pg, ancho, "plan proyeccion")
+    for tema in ("claro", "oscuro"):
+        pg.evaluate(f"document.documentElement.setAttribute('data-tema', '{tema}')")
+        g = pg.evaluate(GRANDES_40)
+        check(f"[{ancho}px proyeccion/{tema}] una sola cifra grande (>= 40 px): la del heroe", len(g) == 1 and "plan-heroe-num" in g[0], g)
+    check(f"[{ancho}px] proyeccion: la cifra grande va primero y los KPI son filas, sin tarjetas de cifra",
+          pg.evaluate("() => { const h = document.querySelector('#view .plan-heroe-num'); const k = document.querySelector('#view .plan-kpis'); return !!h && !!k && !!(h.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING) && getComputedStyle(k).display !== 'grid'; }"))
+    check(f"[{ancho}px] planificar: las tarjetas son planas (sin borde ni sombra)",
+          pg.evaluate("() => [...document.querySelectorAll('#view .tarjeta')].every(t => { const s = getComputedStyle(t); return s.boxShadow === 'none' && parseFloat(s.borderTopWidth) === 0; })"))
+    ctx.close()
+    # Bienvenida: granja sin nombre
+    ctx = nuevo_contexto(br, viewport={"width": ancho, "height": alto}); pg = ctx.new_page()
+    pg.on("pageerror", lambda e: errores.append(f"[{ancho}] pageerror: {e}"))
+    pg.goto(url + "#/hoy"); pg.wait_for_selector("#view .bienvenida", timeout=6000)
+    check(f"[{ancho}px] bienvenida: un paisaje, sin «Bienvenid»", pg.locator("#view .paisaje").count() == 1 and "Bienvenid" not in pg.inner_text("#view"))
+    check(f"[{ancho}px] bienvenida: sigue en #/hoy", pg.evaluate("location.hash") == "#/hoy")
+    revisar(pg, ancho, "bienvenida 1")
+    check(f"[{ancho}px] bienvenida: «Paso 1 de 2» con .paso-de", "Paso 1 de 2" in pg.inner_text("#view .paso-de"))
+    pg.fill("#bv-nombre", "Granja Nueva"); pg.click("#view [data-accion=bv-siguiente]"); pg.wait_for_selector("#view [data-accion=bv-tipo]")
+    revisar(pg, ancho, "bienvenida 2")
+    pg.click("#view [data-accion=bv-tipo][data-tipo=carne]"); pg.click("#view [data-accion=bv-crear]")
+    esperar(pg, "location.hash === '#/nuevo-lote'", 6000)
+    g = pg.evaluate("DB.listar('granja')")
+    check(f"[{ancho}px] bienvenida: crear guarda {{nombre, tipo}} y lleva a #/nuevo-lote", g and g[0]["nombre"] == "Granja Nueva" and g[0]["tipo"] == "carne", g)
+    ctx.close()
+
+
 def main():
     with servidor() as url, sync_playwright() as pw:
         br = pw.chromium.launch()
@@ -180,6 +256,7 @@ def main():
             directa(br, url, ancho, alto)
             paisajes_vacios(br, url, ancho, alto)
             inventario_reportes(br, url, ancho, alto)
+            asistentes(br, url, ancho, alto)
         br.close()
     for e in errores: print("FAIL " + e)
     print(f"\n{fallos + len(errores)} fallos")

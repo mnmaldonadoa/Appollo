@@ -308,7 +308,7 @@ def main():
                 return sorted(pg.evaluate(f"NuevoLote.planSugerido(GENETICAS.find(g => g.id === '{gid}'), {edad})"))
 
             ir_paso3(pg, "hyline-brown", 30)
-            check("indicador del paso 3 de 4", "Paso 3 de 4" in pg.inner_text("#view .eyebrow") and pg.locator("#view .pasos .paso").count() == 4)
+            check("indicador del paso 3 de 4", "Paso 3 de 4" in pg.inner_text("#view .paso-de") and pg.locator("#view .pasos .paso").count() == 4)
             check("título del paso 3", pg.locator("#view h1").inner_text() == "Plan recomendado")
             check("«Usar este plan» está antes de las secciones (un toque)", pg.evaluate("(() => { const b = document.querySelector('#view [data-accion=nl-plan-siguiente]'), c = document.querySelector('#view .nl-cats'); return !!b && !!c && !!(b.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING); })()"))
             ncat = pg.locator("#view .nl-cat").count()

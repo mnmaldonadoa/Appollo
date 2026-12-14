@@ -99,7 +99,7 @@ const PlanManejo = (function () {
     return `<h1>Recomendaciones de manejo</h1>
   <p class="pantalla-texto">${esc(st.g.nombre)} de ${esc(P.edadTxt())} · <b>${esc(M.fase.n)}</b>. Marca lo que vas a aplicar: la proyección cambia con cada elección.</p>
   <div class="tarjeta plan-resumen">
-    <div class="plan-indice-fila"><div><p class="eyebrow">Índice de manejo</p><p class="plan-indice-num num" id="plan-indice">${F.indice} %</p></div>
+    <div class="plan-indice-fila"><div><p class="plan-etq">Índice de manejo</p><p class="plan-indice-num num" id="plan-indice">${F.indice} %</p></div>
       ${Boton({ texto: F.indice >= 100 ? 'Desmarcar todo' : 'Marcar lo recomendado', variante: 'secundario', accion: 'plan-todo' })}</div>
     ${medidor(F.indice)}
   </div>

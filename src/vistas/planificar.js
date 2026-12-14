@@ -22,7 +22,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const volver = ATRAS[paso]
       ? Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'plan-ir', datos: { paso: ATRAS[paso] }, clase: 'plan-volver' })
       : Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'ir', datos: { ruta: '#/granja' }, clase: 'plan-volver' });
-    return `<div class="plan-cab">${volver}<p class="eyebrow">Planificar · Paso ${i + 1} de 4</p></div>
+    return `<div class="plan-cab">${volver}<p class="paso-de">Planificar · Paso ${i + 1} de 4</p></div>
   <ol class="plan-pasos" aria-label="Pasos">${P.PASOS.map((k, j) => `<li class="plan-paso${j < i ? ' plan-paso-hecho' : ''}"${j === i ? ' aria-current="step"' : ''}>
     <button type="button" data-accion="plan-ir" data-paso="${k}"${puede(k) ? '' : ' disabled'}><span class="paso-barra" aria-hidden="true"></span><span class="plan-paso-nombre">${NOMBRES[k]}</span></button></li>`).join('')}</ol>`;
   }
@@ -60,7 +60,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const alts = ZONAS_ALTITUD;
     const seg = (accion, actual, ops, etiqueta) => `<div class="segmento" role="group" aria-label="${etiqueta}">${ops.map(([v, t]) =>
       `<button type="button" class="segmento-btn" data-accion="${accion}" data-v="${v}" aria-pressed="${actual === v}">${t}</button>`).join('')}</div>`;
-    return `<div class="cab-il">${Ilustracion('man-densidad', { tamano: 'mini' })}<h1>Datos del lote</h1></div>
+    return `<h1>Datos del lote</h1>
   <p class="pantalla-texto">Con la edad, el número de aves y la altitud se ajustan las recomendaciones y la proyección.</p>
   <div class="plan-elegida"><div><b class="gen-nombre">${esc(g.nombre)}</b><p class="gen-desc">${esc(g.rasgo)} · ${esc(TIPOS[g.tipo].nombre)}</p></div>
     ${Boton({ texto: 'Cambiar', variante: 'secundario', accion: 'plan-ir', datos: { paso: 'genetica' } })}</div>

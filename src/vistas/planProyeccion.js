@@ -25,7 +25,7 @@ const PlanProyeccion = (function () {
       for (let d = 0; d <= st.dFin; d++) { est.push(pesoStd(c, d) / 1000); real.push(d in desde ? desde[d] / 1000 : null); et.push('Día ' + d); }
     }
     const titulo = r.tipo === 'huevos' ? '% de postura por semana' : 'Peso por ave (kg) por día';
-    return `<article class="tarjeta plan-grafico"><header class="tarjeta-cab"><h2 class="tarjeta-titulo">${titulo}</h2></header>${
+    return `<article class="tarjeta plan-grafico"><header class="tarjeta-cab"><h2 class="tarjeta-titulo">${icono('grafico')}<span>${titulo}</span></h2></header>${
       Grafico({ serieReal: real, serieEstandar: est, etiquetas: et, leyendaReal: 'Tu lote (proyección)', leyendaEstandar: 'Estándar ' + st.g.nombre })}</article>`;
   }
 
@@ -50,7 +50,7 @@ const PlanProyeccion = (function () {
     const cmp = gid ? compararGeneticas(st, P.selSet(), gid) : null;
     const celda = (f, k) => `<td class="num${f.mejor === k ? ' plan-cmp-mejor' : ''}">${fmt(f[k], f.dec)}${f.mejor === k ? '<span class="plan-cmp-marca">mejor</span>' : ''}</td>`;
     return `<article class="tarjeta plan-comparar">
-    <header class="tarjeta-cab"><h2 class="tarjeta-titulo">Comparar con otra genética</h2></header>
+    <header class="tarjeta-cab"><h2 class="tarjeta-titulo">${icono('conversion')}<span>Comparar con otra genética</span></h2></header>
     <div class="reg-campo"><label class="reg-etiqueta" for="plan-cmp">Con el mismo lote y el mismo manejo</label>
       <select id="plan-cmp" class="reg-select"><option value="">Elige una genética</option>${otras.map(g =>
         `<option value="${esc(g.id)}"${g.id === gid ? ' selected' : ''}>${esc(g.nombreElegir || g.nombre)}</option>`).join('')}</select></div>
@@ -69,7 +69,7 @@ const PlanProyeccion = (function () {
     let heroe;
     const kpis = [];
     if (h) {
-      heroe = `<p class="eyebrow plan-heroe-titulo">Huevos del lote hasta la semana ${Math.round(st.dFin / 7)}</p>
+      heroe = `<p class="plan-heroe-titulo">Huevos del lote hasta la semana ${Math.round(st.dFin / 7)}</p>
         <p class="plan-heroe-num num">${fmt(r.huevos)}<small>huevos</small></p>
         <p class="plan-heroe-sub"><b>${fmt(r.cubetas)}</b> cubetas de 30 · ${fmt(r.huevosAve)} huevos por ave</p>`;
       if (r.hdHoy >= 5) kpis.push([fmt(r.hdHoy, 1), '%', 'Postura esperada esta semana']);
@@ -83,7 +83,7 @@ const PlanProyeccion = (function () {
       if (r.alimRecria > 0) kpis.push([fmt(r.alimRecria), 'kg', 'Alimento de recría (lote)']);
       else kpis.push([fmt(r.masaKg), 'kg', 'Masa de huevo del lote']);
     } else {
-      heroe = `<p class="eyebrow plan-heroe-titulo">Peso vivo por ave a los ${st.dFin} días</p>
+      heroe = `<p class="plan-heroe-titulo">Peso vivo por ave a los ${st.dFin} días</p>
         <p class="plan-heroe-num num">${fmt(r.pesoFin / 1000, 2)}<small>kg</small></p>
         <p class="plan-heroe-sub"><b>${fmt(r.kgVivo)}</b> kg en pie · ${fmt(r.kgCanal)} kg de canal</p>`;
       kpis.push([fmt(r.caAcum, 2), '', 'Conversión acumulada']);
@@ -109,10 +109,10 @@ const PlanProyeccion = (function () {
     <div class="nl-presets" role="group" aria-labelledby="plan-lbl-fin">${ops.map(o =>
       `<button type="button" class="segmento-btn" data-accion="plan-fin" data-v="${o}" aria-pressed="${o === st.dFin}">${h ? 'Sem. ' + o / 7 : o + ' días'}</button>`).join('')}</div></div>
   <article class="tarjeta tarjeta-verde plan-heroe">${heroe}<p class="plan-vs">${fmt(pct)} % del estándar de la genética</p></article>
-  <div class="plan-kpis">${kpis.map(k => `<div class="plan-kpi"><span class="plan-kpi-v num">${esc(k[0])}${k[1] ? `<small>${esc(k[1])}</small>` : ''}</span><span class="plan-kpi-l">${esc(k[2])}</span></div>`).join('')}</div>
+  <div class="plan-kpis">${kpis.map(k => `<div class="plan-kpi"><span class="plan-kpi-l">${esc(k[2])}</span><span class="plan-kpi-v num">${esc(k[0])}${k[1] ? `<small>${esc(k[1])}</small>` : ''}</span></div>`).join('')}</div>
   ${grafico(st, r)}
   <article class="tarjeta plan-mejoras">
-    <div class="plan-indice-fila"><div><p class="eyebrow">Índice de manejo</p><p class="plan-indice-num num plan-indice-proy">${ind} %</p></div>
+    <div class="plan-indice-fila"><div><p class="plan-etq">Índice de manejo</p><p class="plan-indice-num num plan-indice-proy">${ind} %</p></div>
       ${Boton({ texto: 'Ajustar manejo', variante: 'secundario', accion: 'plan-ir', datos: { paso: 'manejo' } })}</div>
     <div class="plan-medidor${ind >= 85 ? ' plan-medidor-bueno' : ind < 50 ? ' plan-medidor-malo' : ''}" aria-hidden="true"><span style="width:${ind}%"></span></div>
     ${br.length ? `<h2 class="plan-sub">Lo que más sumaría a tu ${h ? 'producción' : 'lote'}</h2>
@@ -122,7 +122,7 @@ const PlanProyeccion = (function () {
   ${comparacionHTML(st)}
   ${avisos.length ? `<div class="plan-aviso plan-aviso-suave">${icono('info')}<span>${avisos.map(esc).join('<br>')}</span></div>` : ''}
   <article class="tarjeta plan-precios">
-    <header class="tarjeta-cab"><h2 class="tarjeta-titulo">Ingresos y margen</h2></header>
+    <header class="tarjeta-cab"><h2 class="tarjeta-titulo">${icono('balanza')}<span>Ingresos y margen</span></h2></header>
     <p class="reg-ayuda">Escribe tus precios en dólares para ver el margen sobre el alimento.</p>
     ${h ? precio('plan-p-cubeta', 'Precio de la cubeta de 30', P.precios.cubeta, 'Ej.: 3,60') : precio('plan-p-kg', 'Precio del kg en pie', P.precios.kgVivo, 'Ej.: 1,90')}
     ${precio('plan-p-alim', 'Costo del kg de alimento', P.precios.kgAlim, 'Ej.: 0,62')}

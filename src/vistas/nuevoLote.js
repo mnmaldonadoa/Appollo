@@ -202,7 +202,7 @@ const NuevoLote = (function () {
         max >= 730 ? `Hasta ${formatoNumero(Math.round(max / 365))} años. Un mes cuenta como 30 días.` : `Máximo para ${esc(g.nombre)}: ${formatoNumero(max)} días (${semanas(max)})`)
       : campo('nl-fecha', 'Fecha de llegada', texto('nl-fecha', st.fecha, `type="date" max="${hoyLocal()}"`)) +
         campo('nl-edad-llegada', 'Edad al llegar (días)', Contador({ id: 'nl-edad-llegada', valor: st.edadLlegada, min: 0, paso: 1, etiqueta: 'Edad al llegar en días' }), 'Pon 0 o 1 si llegaron pollitos recién nacidos');
-    return `<div class="cab-il">${Ilustracion('man-densidad', { tamano: 'mini' })}<h1>${esc(g.nombre)}</h1></div>
+    return `<h1>${esc(g.nombre)}</h1>
   ${campo('nl-aves', '¿Cuántas aves llegaron?', Contador({ id: 'nl-aves', valor: st.aves, min: 1, paso: 10, etiqueta: 'Cantidad de aves' }))}
   <div class="reg-campo"><p class="reg-etiqueta">¿Qué sabes de su edad?</p>${seg('nl-modo', 'modo', [['edad', 'Su edad hoy'], ['fecha', 'Fecha de llegada']])}</div>
   ${edad}
@@ -241,7 +241,7 @@ const NuevoLote = (function () {
     if (!pas.length) { st.previas = null; st.previasClave = null; return ''; }
     if (st.previasClave !== clave) { st.previasClave = clave; st.previas = new Set(pas.map(v => v.clave)); }
     return `<section class="nl-previas tarjeta">
-    <div class="cab-il">${Ilustracion(ilustracionDe('registro', 'vacuna'), { tamano: 'mini' })}<h2 class="nl-previas-titulo">¿Ya aplicaste estas vacunas?</h2></div>
+    <h2 class="tarjeta-titulo nl-previas-titulo">${icono('jeringa')}<span>¿Ya aplicaste estas vacunas?</span></h2>
     <p class="reg-ayuda">Tus aves ya pasaron la edad de estas vacunas. Marca las que se aplicaron (en la incubadora o donde las compraste). Las que no marques quedan «sin dato», no como vencidas.</p>
     <div class="nl-cat-botones">${Boton({ texto: 'Sí, todas', variante: 'secundario', accion: 'nl-previas-todas' })}${Boton({ texto: 'Ninguna o no sé', variante: 'secundario', accion: 'nl-previas-ninguna' })}</div>
     <div class="plan-items">${pas.map(v => `<label class="plan-item"><input type="checkbox" data-accion="nl-previa" data-id="${esc(v.clave)}" ${st.previas.has(v.clave) ? 'checked' : ''}>
@@ -265,7 +265,7 @@ const NuevoLote = (function () {
       <div class="plan-items">${ts.map(t => tareaHTML(t, g)).join('')}</div></div>` : ''}</section>`;
     }).join('');
     /* Un toque: el plan recomendado ya viene marcado. Revisar tarea por tarea es opcional (grupos plegados). */
-    return `<div class="cab-il">${Ilustracion(ilustracionDe('categoriaPlan', 'vacuna'), { tamano: 'mini' })}<h1>Plan recomendado</h1></div>
+    return `<h1>Plan recomendado</h1>
   ${previas}
   <p class="nl-contador" role="status" aria-live="polite">Appollo te recordará <b>${elegidas}</b> ${elegidas === 1 ? 'tarea' : 'tareas'} para estas aves.</p>
   <div class="reg-acciones">${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'nl-atras' })}${Boton({ texto: 'Usar este plan', icono: 'sig', variante: 'primario', accion: 'nl-plan-siguiente' })}</div>
@@ -275,7 +275,7 @@ const NuevoLote = (function () {
 
   function paso4() {
     const v = validar(datos()), def = v.lote ? v.lote.nombre : '';
-    return `<div class="cab-il">${Ilustracion('man-temperatura', { tamano: 'mini' })}<h1>¿Dónde están?</h1></div>
+    return `<h1>¿Dónde están?</h1>
   <div class="reg-campo"><label class="reg-etiqueta" for="nl-altitud">Altitud de la granja (metros)</label>
     <div class="nl-alturas">${ALTITUDES.map(([m, t]) => `<button type="button" class="segmento-btn nl-altura" data-accion="nl-altitud" data-valor="${m}" aria-pressed="${String(st.altitud) === String(m)}"><b>${formatoNumero(m)} m</b><span>${t}</span></button>`).join('')}</div>
     ${texto('nl-altitud', st.altitud, 'type="number" inputmode="numeric" min="0" max="6000" step="1" placeholder="Otra altitud en metros"')}
@@ -289,7 +289,7 @@ const NuevoLote = (function () {
   function html() {
     const nombres = ['Genética', 'Aves', 'Tareas', 'Lugar'];
     return `<section class="pantalla nuevo-lote" data-paso="${st.paso}">
-  <p class="eyebrow">Nuevo lote · Paso ${st.paso} de 4</p>
+  <p class="paso-de">Nuevo lote · Paso ${st.paso} de 4</p>
   <ol class="pasos pasos-4">${nombres.map((n, i) => `<li class="paso${i + 1 < st.paso ? ' paso-hecho' : ''}"${i + 1 === st.paso ? ' aria-current="step"' : ''}><span class="paso-barra" aria-hidden="true"></span><span class="paso-nombre">${n}</span></li>`).join('')}</ol>
   ${st.paso === 1 ? paso1() : st.paso === 2 ? paso2() : st.paso === 3 ? paso3() : paso4()}
 </section>`;
