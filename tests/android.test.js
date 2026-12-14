@@ -81,7 +81,7 @@ assert.strictEqual(clave[1], 'appollo.hoy');
 
 // Gradle y CI
 assert.ok(leer('android', 'variables.gradle').includes("kotlin_version = '2.2.20'"), 'kotlin_version');
-assert.ok(leer('android', 'build.gradle').includes('kotlin-gradle-plugin:$kotlin_version'), 'classpath de Kotlin');
+assert.ok(leer('android', 'build.gradle').includes('kotlin-gradle-plugin:2.2.20'), 'classpath de Kotlin');
 const ag = leer('android', 'app', 'build.gradle');
 assert.ok(ag.includes("apply plugin: 'kotlin-android'"), 'plugin kotlin-android');
 assert.ok(ag.includes('JVM_21'), 'jvmTarget 21');
