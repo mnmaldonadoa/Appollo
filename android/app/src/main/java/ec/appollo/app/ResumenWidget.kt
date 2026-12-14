@@ -22,7 +22,7 @@ fun vistaWidget(json: String?, hoy: String): VistaWidget {
         if (n <= 0) return VistaWidget(null, "Listo por hoy", null, false)
         val p = r.optJSONObject("protagonista")
         val urgente = p != null && p.optString("gravedad", "") == "rojo"
-        val base = if (p != null) p.optString("titulo", "") else ""
+        val base = if (p != null && !p.isNull("titulo")) p.optString("titulo", "") else ""
         val titulo = if (base.isEmpty()) null else if (urgente) "Urgente · $base" else base
         val cifra = if (n > 99) "99+" else n.toString()
         val etiqueta = if (n == 1) "tarea pendiente" else "tareas pendientes"
