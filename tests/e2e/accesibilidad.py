@@ -48,8 +48,11 @@ def main():
             pg.wait_for_timeout(400)
             revisar(pg, h)
         # Plan del ciclo (pestaña del lote) y hojas
-        pg.evaluate("location.hash = '#/lote/LA'"); pg.wait_for_selector("#view [data-accion=dl-pestana][data-id=plan]")
-        pg.click("#view [data-accion=dl-pestana][data-id=plan]"); pg.wait_for_timeout(400); revisar(pg, "plan del ciclo")
+        pg.evaluate("location.hash = '#/lote/LA'"); pg.wait_for_selector("#lt-tab-tiempo")
+        pg.click("#lt-tab-tiempo"); pg.wait_for_timeout(400); revisar(pg, "plan del ciclo")
+        pg.click("#lt-tab-registros"); pg.wait_for_selector("#view .lt-registros"); pg.wait_for_timeout(300); revisar(pg, "registros del lote")
+        pg.click("#view [data-accion=lt-corregir]"); pg.wait_for_selector("#view [data-accion=lt-borrar]"); revisar(pg, "registros del lote en Corregir")
+        pg.click("#view [aria-label='Más opciones']"); pg.wait_for_selector("#view .lt-menu"); revisar(pg, "menú del lote"); pg.keyboard.press("Escape")
         # Registrar con teclado: pasos de huevos (con «Rotos»), muertes con causas y alimento con unidades
         for ruta, paso in (("#/registrar/LA/huevos", "huevos"), ("#/registrar/LA/alimento", "alimento"), ("#/registrar/LA/mortalidad", "muertes")):
             pg.evaluate(f"location.hash = '{ruta}'"); pg.wait_for_selector("#view .reg-tecla"); pg.wait_for_timeout(300)

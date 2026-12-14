@@ -45,7 +45,8 @@ def main():
         def menu(tid): pg.click(f"#view [data-accion=pc-menu][data-id='{tid}']"); pg.wait_for_selector(f"#pc-menu-{tid}:not([hidden])")
 
         def medir(donde):
-            chicos = pg.evaluate(U.CHICOS)
+            # La cabecera y las pestañas de la ficha miden 48 px (G4); todo lo demás sigue en 56.
+            chicos = [c for c in pg.evaluate(U.CHICOS) if not (c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Resumen", "Línea de tiempo", "Registros"))]
             check(f"[{donde}] objetivos táctiles >= 56 px", not chicos, chicos[:6])
             check(f"[{donde}] sin desborde horizontal", not pg.evaluate(U.DESBORDE))
             check(f"[{donde}] sin NaN/Infinity/undefined", pg.evaluate(U.SIN_NAN))
@@ -81,13 +82,13 @@ def main():
         pg.evaluate("id => DB.obtener('lotes', id).then(l => DB.guardar('lotes', Object.assign({}, l, {estado:'cerrado', fechaCierre:'2026-11-10'})))", l30)
 
         # ---------- pestañas ----------
-        pg.evaluate(f"location.hash = '#/lote/{lid}'"); pg.wait_for_selector("#view .detalle-lote")
-        check("el detalle tiene las pestañas Resumen | Plan del ciclo, con Resumen elegida",
-              pg.locator("#view [role=tab]").count() == 2 and pg.get_attribute("#dl-tab-resumen", "aria-selected") == "true"
-              and pg.locator("#view .dl-datos").count() == 1)
-        pg.click("#dl-tab-plan"); pg.wait_for_selector("#view .pc-plan")
+        pg.evaluate(f"location.hash = '#/lote/{lid}'"); pg.wait_for_selector("#view .lt-pantalla")
+        check("la ficha tiene las pestañas Resumen | Línea de tiempo | Registros, con Resumen elegida",
+              pg.locator("#view [role=tab]").count() == 3 and pg.get_attribute("#lt-tab-resumen", "aria-selected") == "true"
+              and pg.locator("#view .lt-cifra").count() == 1)
+        pg.click("#lt-tab-tiempo"); pg.wait_for_selector("#view .pc-plan")
         check("Plan del ciclo: la ruta pasa a /tiempo sin sumar historial", pg.evaluate("location.hash") == f"#/lote/{lid}/tiempo")
-        check("Plan del ciclo: el foco sigue en la pestaña", pg.evaluate("document.activeElement && document.activeElement.id") == "dl-tab-plan")
+        check("Plan del ciclo: el foco sigue en la pestaña", pg.evaluate("document.activeElement && document.activeElement.id") == "lt-tab-tiempo")
         secs = pg.evaluate("[...document.querySelectorAll('#view .pc-seccion')].map(s => s.dataset.sec)")
         check("muestra Atrasadas, Esta semana y Próximas", all(s in secs for s in ("atrasadas", "semana", "proximas")), secs)
         check("la propia atrasada está en Atrasadas y la de 13/11 en Esta semana", pg.evaluate(en_sec("atrasadas", atr)) and pg.evaluate(en_sec("semana", sem)))
@@ -121,9 +122,9 @@ def main():
         check("Deshacer: el foco vuelve al botón Hecho de la tarea", ok_espera(f"document.activeElement && document.activeElement.dataset.accion === 'pc-hecho' && document.activeElement.dataset.id === '{atr}'"),
               pg.evaluate("document.activeElement && document.activeElement.outerHTML.slice(0, 80)"))
         pg.click(f"#view [data-accion=pc-hecho][data-id='{atr}']"); hoja(); pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Labor hecha")
-        pg.click("#dl-tab-resumen"); pg.wait_for_selector("#view .dl-datos")
-        check("la labor hecha aparece en el historial", "Labor: Revisar cortinas" in pg.inner_text("#view .dl-historial"))
-        pg.click("#dl-tab-plan"); pg.wait_for_selector("#view .pc-plan")
+        pg.click("#lt-tab-registros"); pg.wait_for_selector("#view .lt-registros")
+        check("la labor hecha aparece en el historial", "Labor: Revisar cortinas" in pg.inner_text("#view .lt-registros"))
+        pg.click("#lt-tab-tiempo"); pg.wait_for_selector("#view .pc-plan")
 
         # ---------- Quitar + Deshacer, Quitar + Reactivar ----------
         menu(sem)
@@ -289,14 +290,14 @@ def main():
         check("lote cerrado: sin botones de edición en el plan", not edicion, edicion)
         check("lote cerrado: el plan sigue a la vista", pg.locator("#view .pc-item").count() > 0)
         medir("plan cerrado")
-        pg.click("#dl-tab-resumen"); pg.wait_for_selector("#view .dl-datos")
-        labores = pg.locator("#view .dl-reg", has_text="Labor:")
-        check("lote cerrado: las labores del historial no tienen Borrar", labores.count() >= 1 and labores.locator("[data-accion=dl-borrar]").count() == 0, labores.count())
+        pg.click("#lt-tab-registros"); pg.wait_for_selector("#view .lt-registros")
+        labores = pg.locator("#view .lt-reg", has_text="Labor:")
+        check("lote cerrado: las labores del historial no tienen Borrar", labores.count() >= 1 and labores.locator("[data-accion=lt-borrar]").count() == 0, labores.count())
         ntar = len(pg.evaluate("id => DB.listar('planTareas', {loteId: id})", lid))
-        pg.click("#view [data-accion=dl-borrar-lote]"); pg.wait_for_selector("#view .dl-confirmar-borrar:not([hidden])")
+        pg.click("#view [aria-label='Más opciones']"); pg.click("#view .lt-menu >> text=Borrar lote"); pg.wait_for_selector("#capas .hoja")
         check("Borrar lote avisa que también se borran las labores del plan (con cuántas)",
-              f"{ntar} labores del plan del ciclo" in pg.inner_text("#view .dl-confirmar-borrar"), pg.inner_text("#view .dl-confirmar-borrar"))
-        pg.click("#view [data-accion=dl-borrar-lote-no]")
+              f"{ntar} labores del plan del ciclo" in pg.inner_text("#capas .hoja"), pg.inner_text("#capas .hoja"))
+        pg.click("#capas .hoja >> text=Cancelar")
 
         br.close()
     check("sin errores de consola ni de página", not errores, errores[:5])

@@ -46,7 +46,10 @@ def main():
             quieto()
             for t in temas:
                 tema(t)
-                chicos = [c for c in pg.evaluate(CHICOS if minimo == 56 else CHICOS_48) if not any(k in c["t"] for k in EXCEPCIONES)]
+                # En la ficha del lote, la cabecera y las pestañas miden 48 px (G4); todo lo demás sigue en 56.
+                ficha = pg.evaluate("!!document.querySelector('#view .lt-pantalla')")
+                chicos = [c for c in pg.evaluate(CHICOS if minimo == 56 else CHICOS_48) if not any(k in c["t"] for k in EXCEPCIONES)
+                          and not (ficha and c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Resumen", "Línea de tiempo", "Registros"))]
                 check(f"[{donde}/{t}] controles >= {minimo} px", not chicos, chicos[:6])
                 check(f"[{donde}/{t}] sin desborde horizontal", not pg.evaluate(DESBORDE))
                 bajos = pg.evaluate(CONTRASTE_BAJO)
@@ -180,7 +183,8 @@ def main():
             quieto_plan()
             for t in ("claro", "oscuro"):
                 tema(t)
-                chicos = pg.evaluate(CHICOS)
+                # La cabecera y las pestañas de la ficha miden 48 px (G4); todo lo demás sigue en 56.
+                chicos = [c for c in pg.evaluate(CHICOS) if not (c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Resumen", "Línea de tiempo", "Registros"))]
                 check(f"[{donde}/{t}] controles >= 56 px", not chicos, chicos[:6])
                 check(f"[{donde}/{t}] sin desborde horizontal", not pg.evaluate(DESBORDE))
                 bajos = pg.evaluate(CONTRASTE_BAJO)
@@ -192,7 +196,7 @@ def main():
         fila = lambda tid: pg.evaluate("id => DB.obtener('planTareas', id)", tid)
         n_plan = len(pg.evaluate("id => DB.listar('planTareas', {loteId: id})", lid2))
         check("el lote nuevo guardó su plan del ciclo (labores del catálogo)", n_plan >= 10, n_plan)
-        pg.click("#dl-tab-plan"); pg.wait_for_selector("#view .pc-plan"); medir_plan("plan del ciclo")
+        pg.click("#lt-tab-tiempo"); pg.wait_for_selector("#view .pc-plan"); medir_plan("plan del ciclo")
         check("Plan del ciclo: la ruta pasa a /tiempo", pg.evaluate("location.hash") == f"#/lote/{lid2}/tiempo")
         pg.click("#view [data-accion=pc-agregar]"); hoja_abierta()
         pg.click(".hoja [data-accion=pc-hoja-pestana][data-id=propia]"); pg.fill("#pc-titulo", "Revisar cortinas")

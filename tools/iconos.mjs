@@ -22,6 +22,8 @@ export const ICONOS = {
   // nuevos
   hoy: 'event_available', granja: 'home_work', deshacer: 'undo', cerrar: 'close', borrar: 'backspace',
   check: 'check', manana: 'wb_twilight', sol: 'wb_sunny', tarde: 'routine',
+  // ficha del lote
+  opciones: 'more_vert', baja: 'trending_down', plegar: 'keyboard_arrow_down', anotar: 'edit_note',
 };
 
 export function simbolo(id, nombre) {

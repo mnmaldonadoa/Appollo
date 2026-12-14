@@ -133,7 +133,7 @@ const vistas = fs.readdirSync(path.join(__dirname, '..', 'src', 'vistas')).filte
 for (const f of vistas) assert.ok(!/\bilustracion\(/.test(src('vistas/' + f)), f + ': usa Ilustracion(), no la ilustracion() vieja');
 assert.ok(!/function ilustracion\(/.test(src('ui/componentes.js')), 'componentes.js ya no define ilustracion()');
 const VACIOS = { 'alertas.js': 'sin-alertas', 'registrar.js': 'sin-lotes', '../../web/vistas/Lotes.jsx': 'sin-lotes',
-  'inicio.js': 'sin-lotes', 'detalleLote.js': 'sin-registros', 'reportes.js': 'sin-registros', 'inventario.js': 'sin-inventario' };
+  'inicio.js': 'sin-lotes', '../../web/vistas/Lote.tsx': 'sin-registros', 'reportes.js': 'sin-registros', 'inventario.js': 'sin-inventario' };
 for (const [f, e] of Object.entries(VACIOS)) assert.ok(src('vistas/' + f).includes(`ilustracionDe('estado', '${e}')`), `${f}: vacío con est-${e}`);
 
 // Paisajes de cabecera (ui/escenas.js): 3 tipos × 3 momentos, decorativos, sin ids, sin NaN, con aves y galpón o casa
@@ -172,7 +172,7 @@ assert.strictEqual(c.tipoEscena('cobb500'), 'carne'); assert.strictEqual(c.tipoE
 assert.strictEqual(c.tipoEscena('hyline-brown'), 'postura'); assert.strictEqual(c.tipoEscena('no-existe'), 'postura');
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 7)), 'manana'); assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 15)), 'tarde');
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 21)), 'noche');
-for (const f of ['inicio.js', 'detalleLote.js', 'bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaje('), f + ': cabecera con paisaje');
+for (const f of ['inicio.js', 'bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaje('), f + ': cabecera con paisaje');
 // Hoy (la pantalla que sustituye a Inicio): el paisaje solo sale en el estado vacío, sin lotes
 {
   const hoy = src('../web/vistas/Hoy.tsx');
@@ -226,7 +226,7 @@ for (const k of ["ilustracionDe('registro', r.tipo)", 'reg-huevos', 'reg-sanidad
 for (const k of ["icono: 'huevo'", "icono: 'balanza'", "icono: 'gallina'", "icono: 'pulso'", "icono: 'saco'"]) assert.ok(src('vistas/inicio.js').includes(k), 'Inicio, tarjeta de datos con ícono: ' + k);
 assert.ok(c.Tarjeta({ titulo: 'x', icono: 'huevo', ilustracion: 'reg-huevos' }).includes('tarjeta-icono'), 'Tarjeta con ícono e ilustración: manda el ícono');
 assert.ok(src('../web/vistas/Lotes.jsx').includes("ilustracionDe('genetica'"), 'Lotes: ave por lote');
-assert.ok(src('vistas/detalleLote.js').includes('Paisaje({ tipo: tipoEscena(l.genetica), momento, genetica: l.genetica, altitud:') && src('vistas/detalleLote.js').includes("ilustracionDe('registro'"), 'Detalle: paisaje con las aves de su genética e historial');
+assert.ok(src('../web/vistas/Lote.tsx').includes("ilustracionDe('registro'") && !/Paisaje\(|CabeceraEscena\(/.test(src('../web/vistas/Lote.tsx')), 'Ficha del lote: historial con ilustración por registro y sin paisaje');
 
 // Hoja Registrar y avisos
 assert.ok(src('vistas/registrar.js').includes("ilustracionDe('registro', t.id)"), 'Registrar: mini por tipo');

@@ -35,6 +35,20 @@ declare global {
   function tablaLote(lote: any, registros: Registro[], hasta: string, altitud?: number | null): FilaTabla[];
   function lineaTiempo(lote: any, tareas: any[], vacunas: any[], hoy: string): LineaTiempo;
   function hoyLocal(...args: any[]): string;
+  function fechaValida(f: any): boolean;
+  function formatoNumero(n: any, decimales?: number): string;
+  function formatoPeso(g: any): string;
+  function esc(s: any): string;
+  function resumenLote(lote: any, registros: any[], vacunas: any[], fecha: string): { g: any; ok: boolean; edad: number | null; vivas: number | null; estado: 'verde' | 'ambar' | 'rojo' | null };
+  function textoEdad(d: number | null): string;
+  function chipEstado(e: string | null): string;
+  function Grafico(opciones?: { serieReal?: (number | null)[]; serieEstandar?: (number | null)[]; etiquetas?: string[]; leyendaReal?: string; leyendaEstandar?: string }): string;
+  function BotonFuente(claves: string[], tema?: string): string;
+  function modoDe(g: any): string;
+  const FUENTES_GENETICA: Record<string, string[]>;
+  const UNIDADES_ALIMENTO: any[];
+  const PlanCiclo: any;
+  const PlanEstado: any;
   function estadoTarea(...args: any[]): any;
   /* Se implementa en src/hoy.js (Task 5). */
   function tareasDeHoy(datos: any, ahora: Date): HoyResultado;

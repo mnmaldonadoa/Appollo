@@ -445,5 +445,5 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
     }, 'Labor agregada');
   };
 
-  return { html, secciones, catalogo, montar, abrirHecho };
+  return { html, secciones, catalogo, montar, abrirHecho, restaurarFoco };
 })();

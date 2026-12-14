@@ -240,10 +240,10 @@ def main():
             registrar_kg(50)
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 0)")
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
-            ir(f"#/lote/{lid}"); pg.click("#view [data-accion=dl-corregir]"); pg.click("#view .dl-borrar >> nth=0")
+            ir(f"#/lote/{lid}/registros"); pg.click("#view [data-accion=lt-corregir]"); pg.click("#view .lt-borrar >> nth=0")
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 20)")
             check("borrar ese registro en el detalle deja 20 (no 70)", stock() == 20)
-            pg.click("#toast [data-accion=deshacer]")
+            pg.click(".avisito button")
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 0)")
             desc(20)
             check("Deshacer el borrado vuelve a 0 y conserva descontadoKg 20",
@@ -271,9 +271,9 @@ def main():
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
             check("sin vínculo no guarda descontadoKg", "descontadoKg" not in pg.evaluate(REGS, "alimento")[0]["datos"])
             poner(20, vinculo=True)
-            ir(f"#/lote/{lid}"); pg.click("#view [data-accion=dl-corregir][aria-pressed=false]") if pg.locator("#view [data-accion=dl-corregir][aria-pressed=false]").count() else None
-            pg.click("#view .dl-borrar >> nth=0")
-            pg.wait_for_selector("#toast:not([hidden])")
+            ir(f"#/lote/{lid}/registros"); pg.click("#view [data-accion=lt-corregir][aria-pressed=false]") if pg.locator("#view [data-accion=lt-corregir][aria-pressed=false]").count() else None
+            pg.click("#view .lt-borrar >> nth=0")
+            pg.wait_for_selector(".avisito")
             esperar("() => DB.listar('registros').then(r => r.filter(x => x.tipo === 'alimento').length === 0)")  # el borrado terminó de verdad
             pg.wait_for_timeout(100)  # margen corto: si el borrado tocara el stock, ya lo habría hecho
             check("borrar un registro creado antes del vínculo no cambia el stock", stock() == 20 and len(pg.evaluate(REGS, "alimento")) == 0, stock())

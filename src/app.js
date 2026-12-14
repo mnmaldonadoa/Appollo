@@ -50,7 +50,7 @@ const App = (function () {
     if (nombre === 'detalleLote') params.id = partes[1];
     if (nombre === 'planificar') params.paso = partes[1] || 'genetica';
     if (nombre === 'registrar') { params.loteId = partes[1]; params.tipo = partes[2]; } // #/registrar[/:loteId[/:tipo]]
-    // #/lote/X/plan ahora se llama «tiempo»; el detalle acepta los dos hasta G4.
+    // #/lote/X/plan se llama «tiempo» (la ficha tiene /resumen, /tiempo y /registros): el enlace viejo se reescribe.
     if (nombre === 'detalleLote' && partes[2] === 'plan' && partes.length === 3) {
       try { history.replaceState(history.state, '', '#/lote/' + encodeURIComponent(partes[1]) + '/tiempo'); } catch (e) { /* sin historial */ }
     }

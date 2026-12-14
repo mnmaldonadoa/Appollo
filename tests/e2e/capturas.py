@@ -67,7 +67,7 @@ def main():
         ir("#/alertas"); foto("alertas", completa=True)
         ir("#/lotes"); foto("lotes")
         ir("#/lote/" + lid); foto("detalle", completa=True)
-        ir("#/lote/" + lid + "/plan"); foto("plan-ciclo", completa=True)
+        ir("#/lote/" + lid + "/tiempo"); foto("plan-ciclo", completa=True)
         ir("#/inventario"); foto("inventario")
         ir("#/reportes"); foto("reportes", completa=True)
         ir("#/mas"); foto("mas")

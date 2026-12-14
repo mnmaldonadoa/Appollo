@@ -30,7 +30,9 @@ def recorrido(br, url, ancho):
         for t in ("claro", "oscuro"):
             pg.evaluate(f"document.documentElement.setAttribute('data-tema', '{t}')")
             d = f"[{ancho}px {donde}/{t}]"
-            chicos = [c for c in pg.evaluate(CHICOS) if "Archivo de respaldo" not in c["t"]]
+            # En la ficha del lote la cabecera y las pestañas miden 48 px (G4); todo lo demás sigue en 56.
+            ficha = pg.evaluate("!!document.querySelector('#view .lt-pantalla')")
+            chicos = [c for c in pg.evaluate(CHICOS) if "Archivo de respaldo" not in c["t"] and not (ficha and c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Resumen", "Línea de tiempo", "Registros"))]
             check(f"{d} controles >= 56 px", not chicos, chicos[:6])
             check(f"{d} sin desborde", not pg.evaluate(DESBORDE))
             bajos = pg.evaluate(CONTRASTE_BAJO); check(f"{d} texto >= 7:1", not bajos, bajos[:6])
@@ -64,9 +66,12 @@ def recorrido(br, url, ancho):
 
     ir("#/lote/LF")
     botones = pg.locator("#view .fuente-btn")
-    check(f"[{ancho}px] detalle del lote: botón Fuente de la curva y de las vacunas", botones.count() >= 2, botones.count())
+    check(f"[{ancho}px] Resumen del lote: botón Fuente de la curva", botones.count() >= 1, botones.count())
     check(f"[{ancho}px] la curva cita Hy-Line 2025 sin tocar", "Hy-Line International, 2025" in botones.first.inner_text())
     medir("detalle con fuentes")
+    pg.click("#lt-tab-tiempo"); pg.wait_for_selector("#view .pc-plan")
+    check(f"[{ancho}px] Línea de tiempo: botón Fuente del calendario de vacunas", pg.locator("#view .fuente-btn").count() >= 1, pg.locator("#view .fuente-btn").count())
+    pg.click("#lt-tab-resumen"); pg.wait_for_selector("#view .lt-cifra"); botones = pg.locator("#view .fuente-btn")
     botones.first.click(); pg.wait_for_selector(".hoja .fuente-hoja")
     check(f"[{ancho}px] la hoja dice de dónde sale la curva", "BRN STD ENG" in pg.inner_text(".hoja"))
     medir("hoja de fuente")
