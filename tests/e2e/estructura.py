@@ -111,6 +111,18 @@ def barra_y_rutas(pg, url):
     esperar(pg, "!document.querySelector('.avisito')", 2000)
 
 
+MEDIR_OBJETIVOS = """() => [...document.querySelectorAll('#view button, #view a, #view label.hoy-tarea, #view input:not([type=checkbox]), .hoy-fab')].map(e => {
+  const r = e.getBoundingClientRect(), c = getComputedStyle(e);
+  return { n: e.tagName.toLowerCase() + '.' + (e.className || '').toString().split(' ')[0] + ' «' + (e.textContent || '').trim().slice(0, 24) + '»', w: Math.round(r.width), h: Math.round(r.height), vis: r.width > 0 && r.height > 0 && c.visibility !== 'hidden' };
+}).filter(x => x.vis)"""
+
+
+def objetivos_hoy(pg, nombre):
+    lista = pg.evaluate(MEDIR_OBJETIVOS)
+    malos = [x for x in lista if x["w"] < 48 or x["h"] < 48]
+    check(nombre + ": cada control de Hoy mide al menos 48 x 48 px (%d medidos)" % len(lista), len(lista) >= 4 and not malos, malos)
+
+
 def hoy_pantalla(br, url):
     """Task 6: pantalla Hoy con la hora fija a las 07:00 (Ecuador)."""
     ctx = nuevo_contexto(br, viewport={"width": 360, "height": 760})
@@ -154,6 +166,7 @@ def hoy_pantalla(br, url):
     check("«Dar alimento» tiene una casilla real sin marcar", caja.count() == 1 and not caja.is_checked())
     alto = pg.evaluate("() => Math.round(document.querySelector('#view label.hoy-tarea').getBoundingClientRect().height)")
     check("la fila mide 64 px o más", alto >= 64, alto)
+    objetivos_hoy(pg, "a 360 px")
     pg.locator("#view label.hoy-tarea", has_text="Dar alimento").click()
     esperar(pg, "!!document.querySelector('.avisito')", 3000)
     check("marcar muestra «Dar alimento hecha» con Deshacer", "Dar alimento hecha" in pg.inner_text(".avisito") and pg.locator(".avisito button", has_text="Deshacer").count() == 1)
@@ -209,6 +222,9 @@ def hoy_pantalla(br, url):
     check("tras marcar con el teclado el foco sigue en la casilla de esa fila", foco, pg.evaluate("document.activeElement.tagName + '.' + document.activeElement.className"))
     pg.click(".avisito button"); esperar(pg, "!document.querySelector('.avisito')", 3000)
     esperar(pg, "!document.querySelector('#view label.hoy-tarea input').checked", 3000)
+    pg.wait_for_timeout(400)
+    foco = pg.evaluate("() => { const a = document.activeElement; return !!a && a !== document.body && a.tagName === 'INPUT' && !!a.closest('label.hoy-tarea') && a.closest('label.hoy-tarea').textContent.includes('Dar alimento'); }")
+    check("tras Deshacer el foco vuelve a la casilla de esa fila (no a <body>)", foco, pg.evaluate("document.activeElement.tagName + '.' + document.activeElement.className"))
     pg.locator("#view label.hoy-tarea", has_text="Dar alimento").dblclick()
     pg.wait_for_timeout(900)
     hechas = pg.evaluate("async () => (await DB.obtener('planTareas', 'T-ALI')).hechas.length")
@@ -226,6 +242,7 @@ def hoy_pantalla(br, url):
                 " await DB.guardar('lotes', { id: 'L-SIN', nombre: 'Galpón 2', genetica: 'hyline-brown', avesInicio: 50, fechaLlegada: '2026-10-01', edadLlegadaDias: 0, galpon: 'G2', estado: 'activo', creado: new Date().toISOString() }); localStorage.removeItem('appollo.v2.planAvisado:L-SIN'); App.refrescar(); }")
     esperar(pg, "document.querySelector('#view').textContent.includes('Ya la puse')", 4000)
     check("la vacuna vencida (protagonista) tiene «Ya la puse»", pg.locator(".hoy-protagonista button", has_text="Ya la puse").count() == 1)
+    objetivos_hoy(pg, "a 360 px con la vacuna vencida («Ya la puse»)")
     pg.locator(".hoy-protagonista button", has_text="Ya la puse").click()
     esperar(pg, "!!document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes('puesta')", 3000)
     vp = pg.evaluate("async () => (await DB.obtener('vacunasPlan', 'vp-h')).fechaAplicada")
@@ -270,6 +287,10 @@ def hoy_detalles(br, url):
     esperar(pg, "document.querySelector('#view').textContent.includes('Elegir las tareas del ciclo')", 4000)
     prota = pg.inner_text(".hoy-protagonista")
     check("solo «Elegir las tareas del ciclo» pendiente: «Nada urgente por ahora»", "Nada urgente por ahora" in prota and "No hay tareas por ahora" not in prota, prota)
+    pg.locator("#view .hoy-fila", has_text="Elegir las tareas del ciclo").locator("button", has_text="Ahora no").click()
+    esperar(pg, "document.querySelector('.hoy-protagonista') && document.querySelector('.hoy-protagonista').textContent.includes('Listo por hoy')", 4000)
+    prota = pg.inner_text(".hoy-protagonista")
+    check("con todo registrado y sin tareas pendientes: «Listo por hoy»", "Listo por hoy" in prota and "Nada urgente por ahora" not in prota, prota)
     # Muchas tareas: la última fila queda sobre el botón flotante al bajar del todo
     pg.evaluate("""async () => { for (let i = 0; i < 12; i++) await DB.guardar('planTareas', { id: 'T-' + i, loteId: 'L-D', origen: 'propia', categoria: 'agua', titulo: 'Labor número ' + i, detalle: '', momento: 'tarde',
         cadaDias: 1, desdeDia: 0, fechaBase: '2026-12-13', estado: 'activa', hechas: [], creado: '2026-01-0' + (i % 9 + 1) + 'T00:00:00.000Z' }); App.refrescar(); }""")
@@ -278,6 +299,8 @@ def hoy_detalles(br, url):
     r = pg.evaluate("""() => { const f = document.querySelector('.hoy-fab').getBoundingClientRect(), u = [...document.querySelectorAll('#view .hoy-fila')].pop().getBoundingClientRect();
       return [Math.round(u.bottom), Math.round(f.top)]; }""")
     check("a 320 px la última fila queda por encima del botón flotante al bajar del todo", r[0] <= r[1], r)
+    pg.evaluate("() => window.scrollTo(0, 0)"); pg.wait_for_timeout(100)
+    objetivos_hoy(pg, "a 320 px")
     # Aviso de dos líneas: ni se toca con el botón flotante ni se corta
     pg.evaluate("() => AppolloUI.avisar('Revisar el agua del galpón quedó hecha por hoy', () => {})")
     esperar(pg, "!!document.querySelector('.avisito')", 3000); pg.wait_for_timeout(300)

@@ -72,11 +72,11 @@ async function alternar(t: TareaHoy, el?: HTMLInputElement | HTMLButtonElement |
     devolverFoco(foco.concat(['f-' + t.id]));
   } finally { pendientes.delete(t.tareaId); }
   if (typeof r !== 'function') { avisar((r && r.mensaje) || 'No se pudo guardar'); return; }
-  avisar(t.titulo + (quitar ? ' sin marcar' : ' hecha'), () => deshacer(r));
+  avisar(t.titulo + (quitar ? ' sin marcar' : ' hecha'), () => deshacer(r, foco.concat(['f-' + t.id])));
 }
 
-async function deshacer(f: () => Promise<any>) {
-  try { await f(); await refrescar(); } catch (e) { avisar('No se pudo deshacer'); }
+async function deshacer(f: () => Promise<any>, foco: string[] = []) {
+  try { await f(); await refrescar(); devolverFoco(foco); } catch (e) { avisar('No se pudo deshacer'); }
 }
 
 /* «Ya la puse»: marca la vacuna del plan como aplicada hoy (con Deshacer). */
@@ -96,7 +96,7 @@ async function yaLaPuse(t: TareaHoy, el?: HTMLButtonElement | null, foco: string
     devolverFoco(foco.concat(['f-' + t.id]));
   } finally { pendientes.delete(clave); }
   if (error) avisar('No se pudo guardar');
-  else if (typeof revertir === 'function') avisar('Vacuna marcada como puesta', () => deshacer(revertir));
+  else if (typeof revertir === 'function') avisar('Vacuna marcada como puesta', () => deshacer(revertir, foco.concat(['f-' + t.id])));
 }
 
 /* «Ahora no» del aviso de elegir tareas: queda marcado (la misma clave que usaba Inicio). */
