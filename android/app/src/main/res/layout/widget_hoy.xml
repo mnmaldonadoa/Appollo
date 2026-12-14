@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_fondo"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/widget_etiqueta_app"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:text="@string/widget_nombre"
+        android:textColor="@color/widget_primario"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/widget_cifra"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif"
+        android:text="3"
+        android:textColor="@color/widget_texto"
+        android:textSize="36sp" />
+
+    <TextView
+        android:id="@+id/widget_etiqueta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="tareas pendientes"
+        android:textColor="@color/widget_texto"
+        android:textSize="16sp" />
+
+    <TextView
+        android:id="@+id/widget_titulo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:text="Dar agua"
+        android:textColor="@color/widget_texto"
+        android:textSize="18sp" />
+
+    <TextView
+        android:id="@+id/widget_abrir"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/widget_boton"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:text="@string/widget_abrir"
+        android:textColor="@color/widget_sobre_primario"
+        android:textSize="16sp" />
+</LinearLayout>

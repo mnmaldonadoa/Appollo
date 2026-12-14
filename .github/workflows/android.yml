@@ -27,6 +27,9 @@ jobs:
       - run: python3 build.py
       - run: python3 android_assets.py
       - run: npx cap sync android
+      - name: Pruebas JVM (widget)
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew testDebugUnitTest --no-daemon
       - name: Compilar APK (debug)
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
