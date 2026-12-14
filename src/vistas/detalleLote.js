@@ -152,58 +152,19 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   };
 
   /* ------------------------------ Acciones ------------------------------ */
-  /* Aplica kg al inventario vinculado; devuelve los kg realmente aplicados (0 si no hay ítem o falla). */
-  async function inventario(kg) {
-    if (!(Number.isFinite(kg) && kg !== 0) || typeof Inventario === 'undefined' || !Inventario || typeof Inventario.descontarAlimento !== 'function') return 0;
-    try { const r = await Inventario.descontarAlimento(kg); return Number(r && r.aplicadoKg) || 0; } catch (e) { return 0; }
-  }
   async function hacer(fn, msg, deshacer) {
     try { await fn(); } catch (e) { App.toast('No se pudo guardar. Intenta de nuevo.'); return; }
     await App.refrescar();
     App.toast(msg, deshacer ? { deshacer } : undefined);
   }
 
-  /* Marca una vacuna del plan como aplicada hoy y crea su registro. Devuelve la función que lo revierte.
-     Compartida con la vista de Alertas (Vacunas.aplicar). */
-  window.Vacunas = {
-    async aplicar(v) {
-      const previo = copia(v), hoy = hoyLocal();
-      const nuevo = await DB.guardar('registros', { loteId: v.loteId, fecha: hoy, tipo: 'vacuna',
-        datos: { nombre: v.nombre, via: v.via || '', planId: v.id }, creado: new Date().toISOString() });
-      await DB.guardar('vacunasPlan', Object.assign({}, v, { fechaAplicada: hoy }));
-      return async () => { await DB.borrar('registros', nuevo.id); await DB.guardar('vacunasPlan', previo); };
-    }
-  };
-
   ACCIONES['dl-borrar'] = async el => {
     el.disabled = true;
-    const r = await DB.obtener('registros', el.dataset.id);
-    if (!r) { App.refrescar(); return; }
-    if (r.tipo === 'plan') { // el plan de un lote cerrado es de solo lectura: su labor hecha no se borra
-      const lr = await DB.obtener('lotes', r.loteId);
-      if (!lr || lr.estado !== 'activo') { App.toast('El lote está cerrado'); App.refrescar(); return; }
-    }
-    const previo = copia(r), kg = r.tipo === 'alimento' ? Number(r.datos && r.datos.descontadoKg) || 0 : 0;
-    const plan = r.tipo === 'vacuna' && r.datos && r.datos.planId ? await DB.obtener('vacunasPlan', r.datos.planId) : null;
-    const planPrevio = plan ? copia(plan) : null;
-    const tarea = r.tipo === 'plan' && r.datos && r.datos.tareaId ? await DB.obtener('planTareas', r.datos.tareaId) : null;
-    const tareaPrevia = tarea ? copia(tarea) : null;
-    await hacer(async () => {
-      await DB.borrar('registros', r.id);
-      if (tarea) { // la labor ya no consta como hecha
-        const t = copia(tarea), i = (t.hechas || []).findIndex(h => h.fecha === r.fecha);
-        if (i >= 0) t.hechas.splice(i, 1);
-        await DB.guardar('planTareas', t);
-      }
-      if (plan) { const p = copia(plan); delete p.fechaAplicada; await DB.guardar('vacunasPlan', p); }
-      await inventario(-kg);
-    }, 'Registro borrado', async () => {
-      await DB.guardar('registros', previo);
-      if (planPrevio) await DB.guardar('vacunasPlan', planPrevio);
-      if (tareaPrevia) await DB.guardar('planTareas', tareaPrevia);
-      const ap = await inventario(kg);
-      if (kg && ap !== kg) await DB.guardar('registros', Object.assign({}, previo, { datos: Object.assign({}, previo.datos, { descontadoKg: ap }) }));
-    });
+    let r;
+    try { r = await RegistroDia.borrar(el.dataset.id); } catch (e) { App.toast('No se pudo guardar. Intenta de nuevo.'); App.refrescar(); return; }
+    if (typeof r !== 'function') { App.toast(r.mensaje); App.refrescar(); return; }
+    await App.refrescar();
+    App.toast('Registro borrado', { deshacer: async () => { await r(); } });
   };
 
   ACCIONES['dl-aplicar'] = async el => {
@@ -229,19 +190,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   ACCIONES['dl-cerrar-no'] = () => confirmar(false);
 
   async function cambiarEstado(id, cerrar) {
-    const l = await DB.obtener('lotes', id);
-    if (!l) return;
-    const previo = copia(l), nuevo = copia(l);
-    if (cerrar) { nuevo.estado = 'cerrado'; nuevo.fechaCierre = hoyLocal(); } else { nuevo.estado = 'activo'; delete nuevo.fechaCierre; }
-    const lsPrevio = App.estado.loteActivoId;
-    await hacer(async () => {
-      await DB.guardar('lotes', nuevo);
-      if (cerrar && App.estado.loteActivoId === id) App.fijarLote(null);
-      if (cerrar && typeof Celebrar !== 'undefined') Celebrar.revisar('cierre', nuevo);
-    }, cerrar ? 'Lote cerrado' : 'Lote reabierto', async () => {
-      await DB.guardar('lotes', previo);
-      if (cerrar && lsPrevio === id) App.fijarLote(id);
-    });
+    let deshacer = null;
+    await hacer(async () => { deshacer = await LoteDatos.cambiarEstado(id, cerrar); }, cerrar ? 'Lote cerrado' : 'Lote reabierto', () => deshacer());
   }
   /* Borrar lote (con confirmación): también sirve para los lotes migrados de la v1. */
   const confirmarBorrar = ver => {
@@ -257,14 +207,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   ACCIONES['dl-borrar-lote-si'] = async el => {
     el.disabled = true;
     const id = el.dataset.id;
-    try {
-      const [regs, vacs] = await Promise.all([DB.listar('registros', { loteId: id }), DB.listar('vacunasPlan', { loteId: id })]);
-      for (const r of regs) await DB.borrar('registros', r.id);
-      for (const v of vacs) await DB.borrar('vacunasPlan', v.id);
-      await Plan.borrarDeLote(id);
-      await DB.borrar('lotes', id);
-      if (App.estado.loteActivoId === id) App.fijarLote(null);
-    } catch (e) { el.disabled = false; App.toast('No se pudo borrar. Intenta de nuevo.'); return; }
+    try { await LoteDatos.borrar(id); } catch (e) { el.disabled = false; App.toast('No se pudo borrar. Intenta de nuevo.'); return; }
     App.toast('Lote borrado');
     App.actualizarAlertas();
     App.ir('#/lotes');

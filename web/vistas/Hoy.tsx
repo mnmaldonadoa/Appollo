@@ -189,7 +189,6 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
 
 declare const Guia: any;
 declare const PlanCiclo: any;
-declare const Vacunas: any;
 
 function Hoy({ datos }: { datos: any }) {
   const ahora = new Date();

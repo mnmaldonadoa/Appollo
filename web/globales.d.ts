@@ -10,6 +10,8 @@ declare global {
   const Paisaje: any;
   const Registrar: any;
   const RegistroDia: any;
+  const Vacunas: any;
+  const LoteDatos: any;
   const Celebrar: any;
   const GENETICAS: any[];
   function Ilustracion(...args: any[]): string;
