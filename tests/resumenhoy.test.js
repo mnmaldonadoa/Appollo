@@ -54,8 +54,18 @@ const rl = r.protagonista;
 assert.ok(rl);
 assert.strictEqual(rl.titulo.length, 80);
 assert.strictEqual(rl.titulo.slice(-1), '…');
+// JSON puro: recorrido recursivo, sin Date (ni de otro realm vm) ni otros objetos
+function soloJson(v, ruta) {
+  assert.notStrictEqual(Object.prototype.toString.call(v), '[object Date]', 'Date en ' + ruta);
+  if (v === null || ['string', 'number', 'boolean'].includes(typeof v)) return;
+  if (Array.isArray(v)) { v.forEach((x, i) => soloJson(x, ruta + '[' + i + ']')); return; }
+  assert.strictEqual(typeof v, 'object', 'tipo no JSON en ' + ruta);
+  assert.strictEqual(Object.prototype.toString.call(v), '[object Object]', 'objeto no plano en ' + ruta);
+  Object.keys(v).forEach(k => soloJson(v[k], ruta + '.' + k));
+}
+soloJson(r, 'r');
+soloJson(c.resumenHoy(base(), f(14, 8)), 'r8');
 assert.strictEqual(JSON.stringify(JSON.parse(JSON.stringify(r))), JSON.stringify(r));
-assert.ok(!/Date/.test(Object.prototype.toString.call(r.generado)));
 
 // avisosDeHoy: franjas
 const hm = a => [a.at.getDate(), a.at.getHours(), a.at.getMinutes()];
@@ -77,18 +87,41 @@ assert.ok(!av.some(a => a.at.getDate() === 14));
 // sin lotes
 assert.strictEqual(c.avisosDeHoy(base({ lotes: [cerrado] }), f(14, 5)).length, 0);
 
-// textos
+// textos (exactos, a partir del resumen de cada franja)
+const cola = x => x.protagonista ? ': ' + x.protagonista.titulo : '';
+const todos = []; // todos los avisos y resúmenes de los escenarios, para la prueba de «¡»
+const anota = (lista, res) => { lista.forEach(a => todos.push(a.titulo, a.cuerpo)); (res || []).forEach(x => { if (x.protagonista) todos.push(x.protagonista.titulo, x.protagonista.detalle); }); };
 av = c.avisosDeHoy(base(), f(14, 5));
 const a6 = av.find(a => a.id === 601), a14 = av.find(a => a.id === 1401);
+const r6 = c.resumenHoy(base(), a6.at), r14 = c.resumenHoy(base(), a14.at);
+assert.ok(r6.pendientes > 1 && r14.pendientes > 1);
 assert.strictEqual(a6.titulo, 'Tareas de hoy');
 assert.strictEqual(a14.titulo, 'Tareas de la tarde');
-assert.ok(/^\d+ tareas para hoy: /.test(a6.cuerpo), a6.cuerpo);
-assert.ok(/^Quedan \d+ tareas: /.test(a14.cuerpo), a14.cuerpo);
-// un solo pendiente
+assert.strictEqual(a6.cuerpo, r6.pendientes + ' tareas para hoy' + cola(r6));
+assert.strictEqual(a14.cuerpo, 'Quedan ' + r14.pendientes + ' tareas' + cola(r14));
+anota(av, [r6, r14]);
+
+// un solo pendiente (alimento): 6:00 singular y 14:00 singular
 const casiHecho = base({ registros: [reg('h', 'huevos', f(14, 15)), reg('m', 'mortalidad', f(14, 15))] });
-av = c.avisosDeHoy(casiHecho, f(14, 13));
-const u = av.find(a => a.id === 1401);
-assert.ok(u, 'hay aviso de 14:00');
-assert.strictEqual(u.cuerpo, 'Queda 1 tarea: Anotar alimento');
-av = c.avisosDeHoy(base(), f(15, 5));
-for (const a of c.avisosDeHoy(base(), f(14, 5))) assert.ok(a.cuerpo.indexOf('¡') < 0 && a.titulo.indexOf('¡') < 0);
+av = c.avisosDeHoy(casiHecho, f(14, 5));
+const u6 = av.find(a => a.id === 601), u14 = av.find(a => a.id === 1401);
+assert.ok(u6 && u14, 'hay avisos de 6:00 y 14:00');
+assert.strictEqual(u6.at.getDate(), 14);
+const ru = c.resumenHoy(casiHecho, u6.at);
+assert.strictEqual(ru.pendientes, 1);
+assert.strictEqual(u6.cuerpo, '1 tarea para hoy: Anotar alimento');
+assert.strictEqual(u14.cuerpo, 'Queda 1 tarea: Anotar alimento');
+anota(av, [ru]);
+
+// cambio de mes y de año
+av = c.avisosDeHoy(base(), new Date(2026, 11, 31, 20, 0));
+assert.strictEqual(JSON.stringify(av.map(a => a.id)), JSON.stringify([601, 1401, 602, 1402]));
+assert.strictEqual(JSON.stringify(av.map(a => [a.at.getFullYear(), a.at.getMonth(), a.at.getDate(), a.at.getHours()])),
+  JSON.stringify([[2027, 0, 1, 6], [2027, 0, 1, 14], [2027, 0, 2, 6], [2027, 0, 2, 14]]));
+anota(av);
+
+// otros escenarios para «¡»
+anota(c.avisosDeHoy(base({ vacunasPlan: [vacunaVencida] }), f(14, 5)), [c.resumenHoy(base({ vacunasPlan: [vacunaVencida] }), f(14, 8))]);
+anota(c.avisosDeHoy(base(), f(14, 20)), [rl ? { protagonista: rl } : {}]);
+assert.ok(todos.length > 10);
+for (const t of todos) assert.ok(String(t).indexOf('¡') < 0, t);
