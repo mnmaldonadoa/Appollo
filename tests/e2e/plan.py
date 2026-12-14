@@ -48,7 +48,6 @@ def main():
         def hoja(): pg.wait_for_selector(".hoja-capa:not(.cerrando) .hoja"); quieto()
         def sin_hoja(): pg.wait_for_selector(".hoja-capa", state="detached")
         def toast(txt): esperar(f"!!document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes({txt!r})")  # el aviso con Deshacer
-        def toast_app(txt): esperar(f"!document.querySelector('#toast').hidden && document.querySelector('#toast').textContent.includes({txt!r})")  # Agregar/Reactivar desde la hoja abierta
         def deshacer(): pg.click(".avisito .avisito-btn"); pg.wait_for_selector(".avisito", state="detached")
         def menu(tid): pg.click(f"#view [data-accion=pc-menu][data-id='{tid}']"); pg.wait_for_selector(f"#pc-menu-{tid}:not([hidden])")
 
@@ -56,7 +55,7 @@ def main():
             pg.evaluate("AppolloUI.cerrarAvisito()")  # el aviso con Deshacer (48 px) tiene su propia prueba
             # En la ficha del lote la cabecera y las pestañas miden 48 px (G4); todo lo demás sigue en 56.
             ficha = pg.evaluate("!!document.querySelector('#view .lt-pantalla')")
-            chicos = [c for c in pg.evaluate(U.CHICOS) if not (ficha and c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Resumen", "Línea de tiempo", "Registros"))]
+            chicos = [c for c in pg.evaluate(U.CHICOS) if not (ficha and c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Opciones", "Resumen", "Línea de tiempo", "Registros"))]
             check(f"[{donde}] objetivos táctiles >= 56 px", not chicos, chicos[:6])
             check(f"[{donde}] sin desborde horizontal", not pg.evaluate(U.DESBORDE))
             check(f"[{donde}] sin NaN/Infinity/undefined", pg.evaluate(U.SIN_NAN))
@@ -125,6 +124,18 @@ def main():
         chicos16 = pg.evaluate("""() => [...document.querySelectorAll('#view *')].filter(e => { const s = getComputedStyle(e), r = e.getBoundingClientRect();
           return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(s.fontSize) < 16; }).map(e => e.textContent.trim().slice(0, 20))""")
         check("ningún texto de la línea mide menos de 16 px", not chicos16, chicos16[:5])
+        # filas compactas a 360 px: Hecho y Opciones en una línea; solo atrasadas y de hoy llevan Hecho relleno
+        filas_hecho = pg.evaluate("""() => [...document.querySelectorAll('#view .pc-plan [data-item]')].map(li => {
+          const h = li.querySelector('[data-accion=pc-hecho]'), o = li.querySelector('[data-accion=pc-menu]');
+          if (!h || !o) return null;
+          const a = h.getBoundingClientRect(), b = o.getBoundingClientRect();
+          return {est: [...li.classList].find(c => /^pc-(atrasada|hoy|proxima|hecha)$/.test(c)), dt: Math.abs(a.top - b.top), ow: Math.round(b.width), oh: Math.round(b.height),
+                  relleno: h.classList.contains('btn-primario'), etiqueta: o.getAttribute('aria-label'), txt: o.textContent.trim(), wsem: Math.round(li.querySelector('.lt-cuando').getBoundingClientRect().width)}; }).filter(Boolean)""")
+        check("hay filas pendientes con Hecho y Opciones", len(filas_hecho) >= 3 and any(f["est"] == "pc-atrasada" for f in filas_hecho) and any(f["est"] == "pc-proxima" for f in filas_hecho), filas_hecho[:4])
+        check("360 px: Hecho y Opciones comparten línea (mismo top ±4 px)", all(f["dt"] <= 4 for f in filas_hecho), [f["dt"] for f in filas_hecho])
+        check("«Opciones» es solo ícono (aria-label=Opciones, sin texto visible) de 48x48 como mínimo", all(f["etiqueta"] == "Opciones" and f["txt"] == "" and f["ow"] >= 48 and f["oh"] >= 48 for f in filas_hecho), filas_hecho[:3])
+        check("Hecho relleno solo en atrasadas y de hoy", all(f["relleno"] == (f["est"] in ("pc-atrasada", "pc-hoy")) for f in filas_hecho), [(f["est"], f["relleno"]) for f in filas_hecho])
+        check("columna de semana angosta (<= 64 px)", all(f["wsem"] <= 64 for f in filas_hecho), [f["wsem"] for f in filas_hecho])
         medir("plan claro")
         captura("plan-claro.png")
 
@@ -201,16 +212,21 @@ def main():
         check("buscar sin tildes encuentra la tarea que no estaba en el plan",
               ok_espera("!!document.querySelector('.hoja [data-cat-item=\"agua-analisis\"] [data-accion=pc-agregar-cat]')"))
         n0 = len(pg.evaluate("id => DB.listar('planTareas', {loteId: id})", lid))
-        pg.click(".hoja [data-cat-item='agua-analisis'] [data-accion=pc-agregar-cat]"); toast_app("Labor agregada")
+        pg.click(".hoja [data-cat-item='agua-analisis'] [data-accion=pc-agregar-cat]"); toast("Labor agregada")
         esperar("!!document.querySelector('.hoja [data-cat-item=\"agua-analisis\"] .chip')")
         filas = pg.evaluate("id => DB.listar('planTareas', {loteId: id})", lid)
         check("del catálogo agrega una fila nueva y la marca En el plan", len(filas) == n0 + 1 and any(x.get("catalogoId") == "agua-analisis" for x in filas))
         check("la hoja sigue abierta y el foco queda en la tarjeta", pg.is_visible(".hoja") and pg.evaluate(FOCO_OK))
+        check("Agregar desde la hoja: el avisito está encima de la hoja (no tapado) y #toast no se usa",
+              pg.evaluate("(() => { const a = document.querySelector('.avisito'), r = a.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && !!e.closest('.avisito'); })()")
+              and not pg.is_visible("#toast"))
         rid = next(x["id"] for x in filas if x.get("catalogoId") == "agua-analisis")
         pg.evaluate("id => Plan.quitar(id)", rid); pg.fill("#pc-buscar", "analizala")
         esperar("!!document.querySelector('.hoja [data-cat-item=\"agua-analisis\"] [data-accion=pc-reactivar]')")
-        pg.click(".hoja [data-cat-item='agua-analisis'] [data-accion=pc-reactivar]"); toast_app("Labor reactivada")
-        check("Reactivar desde el catálogo: toast con Deshacer y la fila activa", pg.is_visible("#toast [data-accion=deshacer]") and fila(rid)["estado"] == "activa")
+        pg.click(".hoja [data-cat-item='agua-analisis'] [data-accion=pc-reactivar]"); toast("Labor reactivada")
+        check("Reactivar desde el catálogo: avisito con Deshacer (no #toast), visible encima de la hoja, y la fila activa",
+              pg.is_visible(".avisito .avisito-btn") and not pg.is_visible("#toast") and fila(rid)["estado"] == "activa"
+              and pg.evaluate("(() => { const a = document.querySelector('.avisito'), r = a.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && !!e.closest('.avisito'); })()"))
         check("las pestañas de la hoja usan aria-selected (sin aria-pressed)", pg.locator(".hoja [data-accion=pc-hoja-pestana][aria-pressed]").count() == 0
               and pg.get_attribute(".hoja #pc-tab-catalogo", "aria-selected") == "true")
 
@@ -304,6 +320,15 @@ def main():
         esperar("document.querySelector('#view .pc-retiro').innerText.includes('No vender huevos hasta el 20/11')")
         check("último día 10/11 sin reescribir la etiqueta: retiro hasta el 20/11 y sin aviso de revisar",
               "No vender huevos hasta el 20/11" in pg.inner_text("#view .pc-retiro") and pg.locator("#view .pc-etiqueta").count() == 0, pg.inner_text("#view .pc-retiro"))
+
+        # ---------- omitidas: el texto dice por qué ----------
+        pg.evaluate("""l => Promise.all([
+          DB.guardar('planTareas', {loteId: l.id, origen:'propia', categoria:'ambiente', titulo:'Omitida sin tope', detalle:'', desdeDia:0, fechaBase:'2026-09-01', estado:'activa', hechas:[], creado:new Date().toISOString()}),
+          DB.guardar('planTareas', {loteId: l.id, origen:'propia', categoria:'ambiente', titulo:'Omitida con edad', detalle:'', desdeDia:0, hastaDia:10, fechaBase:'2026-09-01', estado:'activa', hechas:[], creado:new Date().toISOString()})])""", lote)
+        pg.evaluate("App.refrescar()"); esperar("!!document.querySelector('#view .lt-ver-hechas')"); ver_hechas()
+        om = pg.inner_text("#view .lt-hechas")
+        check("omitida sin tope: «pasó un mes sin hacerse»", "Omitida sin tope" in om and "pasó un mes sin hacerse" in om, om[:300])
+        check("omitida con edad: «pasó su edad sin hacerse»", "Omitida con edad" in om and "pasó su edad sin hacerse" in om, om[:300])
 
         # ---------- oscuro ----------
         pg.emulate_media(color_scheme="dark"); pg.wait_for_timeout(100)

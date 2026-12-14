@@ -155,8 +155,8 @@ const PlanCiclo = (function () {
   async function cargarTarea(id) {
     const t = await DB.obtener('planTareas', id);
     const l = t ? await DB.obtener('lotes', t.loteId) : null;
-    if (!t || !l) { App.toast('La tarea ya no existe'); App.refrescar(); return null; }
-    if (l.estado !== 'activo') { App.toast('El lote está cerrado'); App.refrescar(); return null; }
+    if (!t || !l) { AppolloUI.avisar('La tarea ya no existe'); App.refrescar(); return null; }
+    if (l.estado !== 'activo') { AppolloUI.avisar('El lote está cerrado'); App.refrescar(); return null; }
     return { t, l };
   }
 
@@ -267,12 +267,12 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
   }
   async function trasCatalogo(el, r, msg) {
     const id = el.closest('[data-cat-item]') ? el.closest('[data-cat-item]').dataset.catItem : '';
-    if (r && r.mensaje) { el.disabled = false; App.toast(r.mensaje); return; }
+    if (r && r.mensaje) { el.disabled = false; AppolloUI.avisar(r.mensaje); return; }
     await App.refrescar();
     await pintarCatalogo();
     const it = id ? $h(`[data-cat-item="${cssq(id)}"]`) : null;
     if (it) enfocar(it.querySelector('button') || it);
-    App.toast(msg, typeof r === 'function' ? { deshacer: r } : undefined); // Reactivar devuelve su deshacer
+    avisarConDeshacer(msg, r); // Reactivar devuelve su deshacer; el avisito va por encima de la hoja
   }
 
   ACCIONES['pc-agregar'] = async el => {

@@ -35,7 +35,7 @@ def recorrido(br, url, ancho):
             # En la ficha del lote la cabecera y las pestañas miden 48 px (G4); todo lo demás sigue en 56.
             ficha = pg.evaluate("!!document.querySelector('#view .lt-pantalla')")
             chicos = [c for c in pg.evaluate(CHICOS if minimo == 56 else CHICOS_48) if "Archivo de respaldo" not in c["t"]
-                      and not (ficha and c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Resumen", "Línea de tiempo", "Registros"))]
+                      and not (ficha and c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Opciones", "Resumen", "Línea de tiempo", "Registros"))]
             check(f"{d} controles >= {minimo} px", not chicos, chicos[:6])
             check(f"{d} sin desborde horizontal", not pg.evaluate(DESBORDE))
             bajos = pg.evaluate(CONTRASTE_BAJO)

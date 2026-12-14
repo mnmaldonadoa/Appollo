@@ -79,10 +79,10 @@ function Fila({ it, lote, activo, modo, hoy, hecha }: any) {
       } else {
         acciones = (
           <>
-            <div class={'pc-acciones' + (conHecho ? '' : ' pc-acciones-una')}>
-              {conHecho ? <Boton texto="Hecho" icono="sig" variante={unicaHecha ? 'secundario' : 'primario'} accion="pc-hecho" datos={{ id }} /> : null}
-              <button type="button" class="btn btn-secundario pc-menu-btn" data-accion="pc-menu" data-id={id} aria-expanded="false" aria-controls={mid}>
-                <Icono nombre="menu" /><span class="btn-texto">Opciones</span>
+            <div class={'pc-acciones pc-acciones-fila' + (conHecho ? '' : ' pc-acciones-una')}>
+              {conHecho ? <Boton texto="Hecho" icono="sig" variante={est === 'atrasada' || est === 'hoy' ? 'primario' : 'secundario'} accion="pc-hecho" datos={{ id }} /> : null}
+              <button type="button" class="btn btn-secundario pc-menu-btn pc-opc" data-accion="pc-menu" data-id={id} aria-label="Opciones" aria-expanded="false" aria-controls={mid}>
+                <Icono nombre="menu" />
               </button>
             </div>
             <div class="pc-menu" id={mid} hidden>

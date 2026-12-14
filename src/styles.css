@@ -422,7 +422,7 @@ button { cursor: pointer; }
 @keyframes trazar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 /* Aviso con Deshacer (web/ui/Avisito.tsx): snackbar oscuro encima de la barra; sin barra, a 16 px del borde. */
 .avisito {
-  position: fixed; z-index: 40; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
+  position: fixed; z-index: 55; /* por encima de la hoja (50): Agregar/Reactivar desde el catálogo avisan con la hoja abierta */ left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right));
   bottom: calc(var(--alto-nav) + 16px + env(safe-area-inset-bottom, 0px)); max-width: 536px; margin: 0 auto; min-height: 48px;
   display: flex; align-items: center; gap: 12px; padding: 4px 4px 4px 16px; border-radius: var(--r-s);
   background: var(--texto); color: var(--fondo); font-size: 1rem; line-height: 1.4;
@@ -748,8 +748,8 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .lt-linea { list-style: none; margin: 0; padding: 0; min-width: 0; }
 .lt-fila { display: flex; gap: 12px; min-height: 64px; min-width: 0; }
 .lt-fila:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
-.lt-cuando { flex: none; width: 84px; text-align: right; color: var(--secundario); padding-top: 2px; overflow-wrap: anywhere; }
-.lt-cuando .chip { padding-inline: 8px; color: var(--alerta); }
+.lt-cuando { flex: none; width: 64px; text-align: right; color: var(--secundario); padding-top: 2px; overflow-wrap: anywhere; }
+.lt-cuando .chip { padding-inline: 8px; color: var(--alerta); white-space: nowrap; margin-left: -12px; }
 .lt-punto { flex: none; width: 24px; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
 .lt-bola { flex: none; box-sizing: border-box; width: 20px; height: 20px; margin: 2px 0; border-radius: 50%; border: 2px solid var(--linea-fuerte); background: var(--fondo); }
 .lt-bola-hecha { width: 24px; height: 24px; margin: 0; border: 0; background: var(--primario-suave); color: var(--texto); display: flex; align-items: center; justify-content: center; }
@@ -766,6 +766,11 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .lt-linea .lt-linea { margin-top: 4px; }
 .lt-mas, .lt-fila .pc-det { min-width: 0; }
 .lt-cuerpo .pc-acciones { grid-template-columns: minmax(0, 1fr); }
+.lt-cuerpo .pc-acciones-fila { display: flex; align-items: center; gap: 8px; }
+.lt-cuerpo .pc-acciones-fila .btn { width: auto; }
+.lt-cuerpo .pc-acciones-fila .btn:not(.pc-opc) { flex: 1 1 auto; min-width: 0; }
+.pc-opc { flex: none; box-sizing: border-box; width: 48px; min-height: 48px; height: 48px; padding: 0; }
+.pc-opc .ic { width: 24px; height: 24px; }
 .lt-rutina .lt-cuando, .lt-rutina .lt-punto { display: none; }
 .lt-rutina .lt-fila { min-height: 0; }
 .lt-ver-hechas { justify-self: start; }
