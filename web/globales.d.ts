@@ -8,7 +8,7 @@ declare global {
     activarAvisos(): Promise<'si' | 'no'>;
     apagarAvisos(): Promise<void>;
     nativo(): boolean;
-    estadoAvisos(): Promise<{ nativo: boolean; avisos: 'si' | 'no' | null; exacto: boolean }>;
+    estadoAvisos(): Promise<{ nativo: boolean; avisos: 'si' | 'no' | null; exacto: boolean; sinPermiso?: boolean }>;
     pedirHoraExacta(): Promise<boolean>;
     escuchar(ir: (ruta: string) => void): void;
   }
