@@ -526,8 +526,10 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .inv-grupo .seccion-titulo .ic { flex: none; width: 24px; height: 24px; }
 .inv-lista { gap: 0; }
 .inv-fila { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
-.inv-info { display: grid; justify-items: start; gap: 2px; flex: 1 1 0; min-width: 0; min-height: 56px; margin: 0; padding: 0; border: 0; background: transparent;
+.inv-info { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: 0; min-height: 56px; margin: 0; padding: 0; border: 0; background: transparent;
   color: var(--texto); font: inherit; text-align: left; touch-action: manipulation; cursor: pointer; }
+.inv-textos { display: grid; justify-items: start; gap: 2px; flex: 1 1 0; min-width: 0; }
+.inv-ir { flex: none; width: 24px; height: 24px; color: var(--secundario); }
 .inv-info:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .inv-nombre { font-size: 1rem; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
 .inv-cant { font-family: var(--f-texto); font-size: 1rem; font-weight: 400; color: var(--secundario); }
@@ -857,7 +859,7 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff !important; color: #2D3142 !important; }
-  #nav, #toast, #franjas, #capas, .btn, .segmento, select, .plan-pasos, .plan-cab button { display: none !important; }
+  #nav, #toast, #franjas, #capas, .btn, .segmento, select, .plan-pasos, .plan-cab button, .pantalla-volver { display: none !important; }
   .vista { padding: 0 !important; min-height: 0 !important; }
   .tarjeta, section > table { break-inside: avoid; }
   * { box-shadow: none !important; animation: none !important; transition: none !important; }

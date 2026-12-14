@@ -336,7 +336,7 @@ function Lote({ params, lote, registros, vacunas, tareas }: any) {
   const res = resumenLote(lote, registros, vacunas, hasta);
   const semana = res.edad === null || res.edad === undefined ? null : Math.floor(res.edad / 7) + 1;
   const ciclo = semanasCiclo(lote);
-  const sub = [res.g ? res.g.nombre : lote.genetica || 'Genética desconocida', semana === null ? null : 'sem. ' + formatoNumero(semana) + (ciclo ? ' de ' + formatoNumero(ciclo) : ''),
+  const sub = [res.g ? res.g.nombre : lote.genetica || 'Genética desconocida', semana === null ? null : 'sem. ' + formatoNumero(semana) + (ciclo && semana <= ciclo ? ' de ' + formatoNumero(ciclo) : ''),
     res.vivas === null ? null : formatoNumero(res.vivas) + (res.vivas === 1 ? ' ave' : ' aves')].filter(Boolean).join(' · ');
   const cerrarMenu = (foco: boolean) => { setMenu(false); if (foco && abridor.current) abridor.current.focus({ preventScroll: true }); };
   const teclaTab = (e: KeyboardEvent, i: number) => {

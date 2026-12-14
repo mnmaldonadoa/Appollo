@@ -5,7 +5,7 @@
 import { h } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Html, registrarVista } from '../ui/base.jsx';
-import { avisar } from '../ui/Avisito';
+import { avisar, cerrarAvisito } from '../ui/Avisito';
 import type { PasoRegistro } from '../tipos';
 
 type Tipo = PasoRegistro['tipo'];
@@ -285,7 +285,7 @@ function Asistente({ lotes, registros, params }: { lotes: any[]; registros: any[
     ocupado.current = true; setGuardando(true); setError('');
     let deshacer: () => Promise<void>;
     try {
-      App.ocultarToast();
+      App.ocultarToast(); cerrarAvisito(); // el Deshacer del guardado anterior ya no vale: borraría datos sumados después
       deshacer = await RegistroDia.guardarVarios(lista.map(i => ({ lote, tipo: i.tipo, datos: i.datos, modo: i.modo, existente: i.existente })));
     } catch (e) {
       ocupado.current = false; setGuardando(false);

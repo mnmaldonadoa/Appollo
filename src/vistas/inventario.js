@@ -34,8 +34,8 @@ var Inventario = {
     const b = bajo(i);
     const nombreAcc = `Editar ${i.nombre}, ${num(i.cantidad)} ${i.unidad}${conMinimo(i) ? ', mínimo ' + num(i.minimo) : ''}${b ? ', queda poco' : ''}`;
     return `<li class="inv-fila${b ? ' inv-bajo' : ''}" data-item="${esc(i.id)}">
-  <button type="button" class="inv-info" data-accion="inv-editar" data-id="${esc(i.id)}" aria-label="${esc(nombreAcc)}"><b class="inv-nombre">${esc(i.nombre)}</b>
-    <span class="inv-cant num">${num(i.cantidad)} ${esc(i.unidad)}${conMinimo(i) ? ' · mínimo ' + num(i.minimo) : ''}</span>${b ? '<span class="chip chip-ambar"><span class="chip-punto" aria-hidden="true"></span>Queda poco</span>' : ''}</button>
+  <button type="button" class="inv-info" data-accion="inv-editar" data-id="${esc(i.id)}" aria-label="${esc(nombreAcc)}"><span class="inv-textos"><b class="inv-nombre">${esc(i.nombre)}</b>
+    <span class="inv-cant num">${num(i.cantidad)} ${esc(i.unidad)}${conMinimo(i) ? ' · mínimo ' + num(i.minimo) : ''}</span>${b ? '<span class="chip chip-ambar"><span class="chip-punto" aria-hidden="true"></span>Queda poco</span>' : ''}</span>${icono('sig', 'inv-ir')}</button>
   ${Boton({ texto: 'Entrada', icono: 'mas', variante: 'primario', accion: 'inv-entrada', datos: { id: i.id }, clase: 'inv-entrada' })}
 </li>`;
   }

@@ -129,6 +129,18 @@ def paisajes_vacios(br, url, ancho, alto):
     ctx.close()
 
 
+def reportes_vacio(br, url, ancho, alto):
+    """Reportes sin lotes: misma cabecera (título + Volver a Granja) que el resto de Granja."""
+    ctx, pg = contexto(br, url, ancho, alto)
+    pg.evaluate("async () => { for (const l of await DB.listar('lotes')) await DB.borrar('lotes', l.id); }")
+    pg.evaluate("location.hash = '#/granja'"); pg.wait_for_selector("#view .granja-fila", timeout=6000)
+    ir(pg, "#/reportes", ".pantalla-vacia")
+    v = pg.evaluate("() => { const b = document.querySelector('#view .pantalla-cab .pantalla-volver'); return b ? [Math.round(b.getBoundingClientRect().width), b.getAttribute('data-ruta'), b.getAttribute('aria-label')] : null; }")
+    check(f"[{ancho}px] Reportes sin lotes: cabecera común con título y Volver", pg.locator("#view .pantalla-cab h1").inner_text() == "Reportes" and v is not None and v[0] >= 48 and v[2] == "Volver", v)
+    check(f"[{ancho}px] Reportes sin lotes: un solo h1 y el botón «Nuevo lote»", pg.locator("#view h1").count() == 1 and pg.locator("#view button", has_text="Nuevo lote").count() == 1)
+    ctx.close()
+
+
 def inventario_reportes(br, url, ancho, alto):
     """Task 3: Inventario (filas planas de 64 px, nombre de 60 caracteres, «Queda poco») y Reportes (importes largos) sin desborde, claro y oscuro."""
     ctx, pg = contexto(br, url, ancho, alto)
@@ -162,6 +174,8 @@ def inventario_reportes(br, url, ancho, alto):
     nombres = pg.evaluate("() => [...document.querySelectorAll('#view .inv-fila')].map(f => { const b = f.querySelector('[data-accion=inv-editar]'); const cant = f.querySelector('.inv-cant').textContent.trim(); return [b.getAttribute('aria-label'), f.querySelector('.inv-nombre').textContent, cant, !!f.querySelector('.chip-ambar')]; })")
     check(f"[{ancho}px] inventario: el nombre accesible de Editar incluye cantidad, mínimo y «queda poco»",
           nombres and all(n[0] == 'Editar ' + n[1] + ', ' + n[2].replace(' · mínimo', ', mínimo') + (', queda poco' if n[3] else '') for n in nombres) and any(n[3] and n[0].endswith(', queda poco') for n in nombres), nombres)
+    flecha = pg.evaluate("() => [...document.querySelectorAll('#view .inv-fila')].map(f => { const ic = f.querySelector('[data-accion=inv-editar] .inv-ir'); if (!ic) return null; const r = ic.getBoundingClientRect(), b = f.querySelector('[data-accion=inv-editar]').getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), r.left >= b.left && r.right <= b.right + 1 && r.top >= b.top && r.bottom <= b.bottom + 1]; })")
+    check(f"[{ancho}px] inventario: cada fila muestra el indicio de editar (icono 24 px dentro del botón Editar)", flecha and all(x == [24, 24, True] for x in flecha), flecha)
     check(f"[{ancho}px] inventario: cada fila ofrece Entrada y Editar", pg.locator("#view .inv-fila [data-accion=inv-entrada]").count() == len(filas) and pg.locator("#view .inv-fila [data-accion=inv-editar]").count() == len(filas))
     ir(pg, "#/reportes", ".rep-cifras")
     texto = pg.inner_text("#view")
@@ -261,6 +275,7 @@ def main():
             directa(br, url, ancho, alto)
             paisajes_vacios(br, url, ancho, alto)
             inventario_reportes(br, url, ancho, alto)
+            reportes_vacio(br, url, ancho, alto)
             asistentes(br, url, ancho, alto)
         br.close()
     for e in errores: print("FAIL " + e)

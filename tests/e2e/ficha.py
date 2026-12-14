@@ -80,6 +80,11 @@ def prueba(br, url, ancho, alto):
     check(t + "tres pestañas con role=tab y un tabpanel", pg.locator("#view [role=tab]").count() == 3 and pg.locator("#view [role=tabpanel]").count() == 1
           and pg.get_attribute("#lt-tab-resumen", "aria-selected") == "true")
     check(t + "subtítulo: «sem. N de 80» (semanas del ciclo)", "de 80" in pg.inner_text("#view .lt-sub"), pg.inner_text("#view .lt-sub"))
+    pg.evaluate("""() => { const x = new Date(); x.setDate(x.getDate() - 600); return DB.guardar('lotes', {id: 'LOLD', nombre: 'Vieja', estado: 'activo', galpon: '', genetica: 'hyline-brown', avesInicio: 50, edadLlegadaDias: 0, fechaLlegada: hoyLocal(x)}); }""")
+    ir(pg, "#/lote/LOLD")
+    sub_v = pg.inner_text("#view .lt-sub")
+    check(t + "subtítulo: pasada la semana del ciclo no dice «de N» (sem. 86, no «sem. 86 de 80»)", __import__("re").search(r"sem\. \d+(?! de)", sub_v) is not None and " de 80" not in sub_v, sub_v)
+    ir(pg, "#/lote/LH")
     tabs = pg.evaluate("() => [...document.querySelectorAll('#view .lt-tab')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.height), parseFloat(getComputedStyle(b).fontSize), b.scrollWidth <= b.clientWidth + 1, r.right <= innerWidth + 1]; })")
     check(t + "cada pestaña cabe en una línea (alto < 60 px, letra >= 16 px, sin recorte ni desborde)", len(tabs) == 3 and all(h < 60 and f >= 16 and ok and dentro for h, f, ok, dentro in tabs), tabs)
     check(t + "etiqueta de la cifra: Postura de esta semana", "Postura de esta semana" in pg.inner_text("#view .lt-cifra-etiqueta"))

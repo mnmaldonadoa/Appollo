@@ -65,7 +65,7 @@ def recorrido(br, url, ancho):
     def guardar():
         pg.click(".hoja [data-accion=reg-guardar]")
         esperar(pg, "!document.querySelector('.hoja-capa')", 4000)
-        pg.wait_for_selector("#toast", state="hidden", timeout=9000)  # la barra del Deshacer es una animación
+        pg.wait_for_selector(".avisito", state="detached", timeout=9000)  # el aviso del Deshacer dura 5 s
 
     # Bienvenida y lote que ya llegó hace 60 días (postura)
     pg.goto(url); pg.wait_for_selector("#view .bienvenida")

@@ -29,8 +29,8 @@ def aviso_deshacer(pg):
         return getComputedStyle(n).display === 'none' ? Math.abs(innerHeight - a.bottom - 16) <= 1 : a.bottom <= n.getBoundingClientRect().top + 1; }""")
     check("el aviso queda encima de la barra", arriba)
     pg.click(".avisito button")
-    esperar(pg, "!document.querySelector('.avisito')", 2000)
-    check("Deshacer llama a la función una vez y cierra", pg.evaluate("window.llamadas") == 1)
+    esperar(pg, "!!document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes('Se deshizo el cambio')", 2000)
+    check("Deshacer llama a la función una vez y confirma «Se deshizo el cambio» sin otro Deshacer", pg.evaluate("window.llamadas") == 1 and pg.locator(".avisito").count() == 1 and pg.locator(".avisito button").count() == 0)
     # sin función: sin botón
     pg.evaluate("() => AppolloUI.avisar('Listo')")
     esperar(pg, "!!document.querySelector('.avisito')", 2000)
@@ -39,7 +39,7 @@ def aviso_deshacer(pg):
     pg.evaluate("() => AppolloUI.avisar('Segundo', () => {})")
     esperar(pg, "document.querySelector('.avisito').textContent.includes('Segundo')", 2000)
     check("un aviso nuevo reemplaza al anterior", pg.locator(".avisito").count() == 1)
-    pg.evaluate("() => AppolloUI.avisar('Cierra el tercero', () => {})"); pg.click(".avisito button"); esperar(pg, "!document.querySelector('.avisito')", 2000)
+    pg.evaluate("() => AppolloUI.avisar('Cierra el tercero', () => {})"); pg.click(".avisito button"); esperar(pg, "document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes('Se deshizo')", 2000)
     # navegar cierra sin deshacer
     pg.evaluate("() => { window.llamadas = 0; AppolloUI.avisar('Al navegar', () => { window.llamadas++; }); }")
     esperar(pg, "!!document.querySelector('.avisito')", 2000)
@@ -108,7 +108,7 @@ def barra_y_rutas(pg, url):
     medidas = pg.evaluate("() => ({ nav: document.querySelector('#nav').getBoundingClientRect().top, aviso: document.querySelector('.avisito').getBoundingClientRect().bottom, visible: getComputedStyle(document.querySelector('#nav')).display !== 'none' })")
     check("en Lotes el borde de abajo del aviso queda sobre el borde de arriba de la barra", medidas["visible"] and medidas["aviso"] <= medidas["nav"] - 8, medidas)
     pg.click(".avisito button")
-    esperar(pg, "!document.querySelector('.avisito')", 2000)
+    esperar(pg, "document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes('Se deshizo')", 2000)
 
 
 MEDIR_OBJETIVOS = """() => [...document.querySelectorAll('#view button, #view a, #view label.hoy-tarea, #view input:not([type=checkbox]), .hoy-fab')].map(e => {
@@ -153,7 +153,8 @@ def hoy_pantalla(br, url):
       await DB.guardar('registros', { id: 'R-CER', loteId: 'L-CER', fecha: '2026-12-05', tipo: 'huevos', datos: { cantidad: 10 }, creado: '2026-12-05T08:00:00.000Z' }); }""")
     pg.evaluate("() => { location.hash = '#/lotes'; }"); pg.wait_for_timeout(200)
     pg.evaluate("() => { location.hash = '#/hoy'; }")
-    esperar(pg, "document.querySelector('#view').textContent.includes('Todavía no tienes lotes')", 4000)
+    esperar(pg, "document.querySelector('#view').textContent.includes('No tienes lotes activos')", 4000)
+    check("solo un lote cerrado: dice «No tienes lotes activos» y no «Todavía no tienes lotes»", "Todavía no tienes lotes" not in pg.inner_text("#view"))
     check("solo un lote cerrado: Hoy vacío muestra «Aún no guardas un respaldo» con enlace a #/ajustes",
           "Aún no guardas un respaldo" in pg.inner_text("#view") and pg.locator("#view .hoy-respaldo button", has_text="Guardar respaldo").count() == 1)
     pg.click("#view .hoy-respaldo button")
@@ -190,7 +191,7 @@ def hoy_pantalla(br, url):
     hechas = pg.evaluate("async () => (await DB.obtener('planTareas', 'T-ALI')).hechas.map(h => h.fecha).join()")
     check("la hecha de hoy queda en planTareas", hechas == "2026-12-13", hechas)
     pg.click(".avisito button")
-    esperar(pg, "!document.querySelector('.avisito')", 3000)
+    esperar(pg, "!!document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes('Se deshizo')", 3000)
     esperar(pg, "!document.querySelector('#view label.hoy-tarea input').checked", 3000)
     hechas = pg.evaluate("async () => (await DB.obtener('planTareas', 'T-ALI')).hechas.length")
     check("Deshacer devuelve la casilla y quita la hecha de hoy", hechas == 0 and not pg.locator("#view label.hoy-tarea", has_text="Dar alimento").locator("input").is_checked(), hechas)
@@ -236,7 +237,7 @@ def hoy_pantalla(br, url):
     pg.wait_for_timeout(300)
     foco = pg.evaluate("() => { const a = document.activeElement; return a && a.tagName === 'INPUT' && a.closest('label.hoy-tarea').textContent.includes('Dar alimento'); }")
     check("tras marcar con el teclado el foco sigue en la casilla de esa fila", foco, pg.evaluate("document.activeElement.tagName + '.' + document.activeElement.className"))
-    pg.click(".avisito button"); esperar(pg, "!document.querySelector('.avisito')", 3000)
+    pg.click(".avisito button"); esperar(pg, "!!document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes('Se deshizo')", 3000)
     esperar(pg, "!document.querySelector('#view label.hoy-tarea input').checked", 3000)
     pg.wait_for_timeout(400)
     foco = pg.evaluate("() => { const a = document.activeElement; return !!a && a !== document.body && a.tagName === 'INPUT' && !!a.closest('label.hoy-tarea') && a.closest('label.hoy-tarea').textContent.includes('Dar alimento'); }")
@@ -263,7 +264,7 @@ def hoy_pantalla(br, url):
     esperar(pg, "!!document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes('puesta')", 3000)
     vp = pg.evaluate("async () => (await DB.obtener('vacunasPlan', 'vp-h')).fechaAplicada")
     check("«Ya la puse» marca la vacuna y avisa con Deshacer", vp == "2026-12-13" and "Vacuna marcada como puesta" in pg.inner_text(".avisito") and pg.locator(".avisito button", has_text="Deshacer").count() == 1, vp)
-    pg.click(".avisito button"); esperar(pg, "!document.querySelector('.avisito')", 3000); pg.wait_for_timeout(300)
+    pg.click(".avisito button"); esperar(pg, "!!document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes('Se deshizo')", 3000); pg.wait_for_timeout(300)
     vp = pg.evaluate("async () => (await DB.obtener('vacunasPlan', 'vp-h')).fechaAplicada || null")
     check("Deshacer devuelve la vacuna a pendiente", vp is None, vp)
     check("la vacuna sale una sola vez: un solo «Ya la puse» (el protagonista no se repite como fila)", pg.locator("#view button", has_text="Ya la puse").count() == 1 and pg.locator("#view .hoy-fila button", has_text="Ya la puse").count() == 0)

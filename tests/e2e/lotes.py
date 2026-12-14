@@ -191,7 +191,7 @@ def main():
                   and pg.locator("#view .lotes-activos .lote-item .chip").count() == 2)
             quieto(pg)
             medir(pg, "lotes")
-            pg.wait_for_selector("#toast", state="hidden", timeout=8000)
+            pg.wait_for_selector(".avisito", state="detached", timeout=8000)
             pg.screenshot(path=str(SDD / "t6-lotes.png"))
 
             # ---------- 5. Detalle (la ficha del lote, G4) ----------

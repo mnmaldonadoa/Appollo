@@ -219,8 +219,8 @@ function Hoy({ datos }: { datos: any }) {
       <section class="pantalla hoy-pantalla hoy-vacia">
         {cab}
         <div class={'hoy-escena esc-' + m} aria-hidden="true"><Html html={Paisaje({ tipo: 'postura', momento: m })} /></div>
-        <h2 class="hoy-prota-titulo">Todavía no tienes lotes</h2>
-        <p class="pantalla-texto">Agrega el primero y aquí verás qué toca cada día.</p>
+        <h2 class="hoy-prota-titulo">{datos.lotes.length ? 'No tienes lotes activos' : 'Todavía no tienes lotes'}</h2>
+        <p class="pantalla-texto">{datos.lotes.length ? 'Agrega un lote nuevo y aquí verás qué toca cada día.' : 'Agrega el primero y aquí verás qué toca cada día.'}</p>
         <button type="button" class="btn btn-primario btn-ancho btn-grande" onClick={() => ir('#/nuevo-lote')}><Icono nombre="mas" /><span class="btn-texto">Agregar lote</span></button>
         {respaldo.length ? <ul class="hoy-lista hoy-respaldo">{respaldo.map(t => <Fila key={t.id} t={t} />)}</ul> : null}
       </section>

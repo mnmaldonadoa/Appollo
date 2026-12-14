@@ -226,7 +226,6 @@ const App = (function () {
       AppolloUI.avisar(msg, async () => {
         await deshacer();
         try { await refrescar(); } catch (e) { /* se redibuja al navegar */ }
-        AppolloUI.avisar('Se deshizo el cambio');   // sin Deshacer: no hay ciclo
       });
       return;
     }
