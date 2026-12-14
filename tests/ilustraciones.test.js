@@ -234,7 +234,7 @@ assert.ok(src('app.js').includes("'est-exito'") && src('app.js').includes("'est-
 
 // Alertas y Plan del ciclo
 assert.ok(src('vistas/alertas.js').includes("ilustracionDe('alerta', a.tipo)"), 'Alertas: mini por tipo');
-assert.ok(src('vistas/planCiclo.js').includes("ilustracionDe('categoriaPlan'") && src('vistas/planCiclo.js').includes("'san-retiro'") && src('vistas/planCiclo.js').includes("'al-etiqueta'"), 'Plan del ciclo ilustrado');
+assert.ok(src('../web/vistas/LineaTiempo.tsx').includes("'san-retiro'") && src('../web/vistas/LineaTiempo.tsx').includes("'al-etiqueta'"), 'Línea de tiempo: avisos de retiro y de etiqueta ilustrados');
 
 // Resto de pantallas
 assert.strictEqual(c.tieneIlustracion('itemRecomendacion', 't_vent'), true);

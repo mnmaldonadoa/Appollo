@@ -169,7 +169,7 @@ def prueba(br, url, ancho, alto):
     check(t + "cerrado: menú con «Reabrir lote» y sin Cerrar", pg.locator("#view .lt-menu >> text=Reabrir lote").count() == 1 and pg.locator("#view .lt-menu >> text=Cerrar lote").count() == 0)
     pg.keyboard.press("Escape")
     pg.click("#lt-tab-tiempo"); pg.wait_for_selector("#view .pc-plan")
-    check(t + "cerrado: la línea de tiempo es de solo lectura", "solo lectura" in pg.inner_text("#view .pc-plan") and pg.locator("#view [data-accion=pc-agregar]").count() == 0)
+    check(t + "cerrado: la línea de tiempo es de solo lectura", "solo lectura" in pg.inner_text("#view .lt-tiempo") and pg.locator("#view [data-accion=pc-agregar]").count() == 0)
     pg.click("#lt-tab-registros"); pg.wait_for_selector("#view .lt-registros")
     check(t + "cerrado: Borrar siempre visible, salvo en las labores del plan",
           pg.locator("#view .lt-reg", has_text="Mortalidad").locator("[data-accion=lt-borrar]").count() == 1

@@ -66,6 +66,8 @@ def main():
         pg.wait_for_selector(".lt-pantalla")
         dato = pg.inner_text(".lt-sub")
         check("detalle: 280 días de edad son la semana 41 del ciclo", "sem. 41" in dato, dato)
+        info = pg.inner_text(".lt-info")
+        check("detalle: la línea del Resumen dice 280 días y la semana 41 del ciclo", "280 días" in info and "Semana 41 de" in info, info)
         check("detalle sin NaN y sin desborde", pg.evaluate(SIN_NAN) and not pg.evaluate(DESBORDE))
 
         # ---------- 2. Abrir en Planificador ----------
@@ -142,7 +144,7 @@ def main():
         pg.click(".hoja [data-accion=aj-reemplazar]")
         pg.wait_for_function("location.hash === '#/hoy'")
         ir(pg, "#/lote/5"); pg.wait_for_selector(".lt-pantalla")
-        check("#/lote/5 abre el lote importado con id numérico", "Numerico" in pg.inner_text("#view") and "19 aves" in pg.inner_text("#view"), pg.inner_text("#view")[:300])
+        check("#/lote/5 abre el lote importado con id numérico", "Numerico" in pg.inner_text("#view") and "19 aves" in pg.inner_text("#view") and "de 20 iniciales" in pg.inner_text("#view .lt-info"), pg.inner_text("#view")[:300])
         check("sin NaN ni desborde en Ajustes/Detalle", pg.evaluate(SIN_NAN) and not pg.evaluate(DESBORDE))
         ctx.close()
 

@@ -1,13 +1,14 @@
 /* Appollo · Ficha del lote (Preact): cabecera, pestañas Resumen / Línea de tiempo / Registros.
    Reemplaza a src/vistas/detalleLote.js. Resumen: la cifra de la semana, la curva real contra el estándar (por semana) y la
    tabla «Tu lote / Estándar». Registros: historial con Corregir → Borrar + Deshacer. Cerrar y Reabrir avisan con Deshacer;
-   Borrar lote conserva su hoja de confirmación (no se puede deshacer). Línea de tiempo: PlanCiclo.html (hasta Task 4).
+   Borrar lote conserva su hoja de confirmación (no se puede deshacer). Línea de tiempo: LineaTiempo.tsx (con su propio botón «Agregar tarea» en lugar de Anotar).
    Los cálculos salen de src/ficha.js; las escrituras, de LoteDatos, RegistroDia y Vacunas. Cada refresco vuelve a montar
    la pantalla, así que lo que debe sobrevivir (Corregir, páginas, foco) vive en el módulo. */
 import { h } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Icono, Html, registrarVista } from '../ui/base.jsx';
 import { avisar } from '../ui/Avisito';
+import { LineaTiempo } from './LineaTiempo';
 
 type Pestana = 'resumen' | 'tiempo' | 'registros';
 const PESTANAS: [Pestana, string][] = [['resumen', 'Resumen'], ['tiempo', 'Línea de tiempo'], ['registros', 'Registros']];
@@ -112,23 +113,6 @@ async function borrarRegistro(id: string) {
   });
 }
 
-/* «Marcar aplicada» de las vacunas de la línea de tiempo (PlanCiclo.html trae el botón con data-accion=dl-aplicar). */
-ACCIONES['dl-aplicar'] = async (el: HTMLButtonElement) => {
-  const id = el.dataset.id || '';
-  const clave = 'vac-' + id;
-  if (pendientes.has(clave)) return;
-  pendientes.add(clave);
-  el.disabled = true;
-  let deshacer: (() => Promise<void>) | null = null, error = false;
-  try {
-    const v = await DB.obtener('vacunasPlan', id);
-    if (v && !v.fechaAplicada) deshacer = await Vacunas.aplicar(v);
-  } catch (e) { error = true; }
-  try { await refrescar(); } finally { pendientes.delete(clave); }
-  if (error) avisar('No se pudo guardar. Intenta de nuevo.');
-  else if (deshacer) avisar('Vacuna aplicada', async () => { try { await deshacer!(); await refrescar(); } catch (e) { avisar('No se pudo deshacer'); } });
-};
-
 /* Hoja de confirmación de Borrar lote: conserva el texto de siempre con el conteo de lo que se borra. */
 async function pedirBorrarLote(l: any, abridor: HTMLElement | null) {
   let c = { registros: 0, vacunas: 0, tareas: 0 };
@@ -225,7 +209,9 @@ function Resumen({ lote, registros, res, hasta, activo, alt }: any) {
   const partes = [
     activo ? null : 'Lote cerrado' + (lote.fechaCierre ? ' el ' + fechaTxt(lote.fechaCierre) : ''),
     semana !== null && cicloDias > 0 ? `Semana ${formatoNumero(semana)} de ${formatoNumero(Math.round(cicloDias / 7))} del ciclo` : null,
+    res.edad === null || res.edad === undefined ? null : formatoNumero(res.edad) + (res.edad === 1 ? ' día' : ' días'),
     'llegó el ' + fechaTxt(lote.fechaLlegada),
+    Number(lote.avesInicio) > 0 ? 'de ' + formatoNumero(Number(lote.avesInicio)) + ' iniciales' : null,
     lote.galpon || null
   ].filter(Boolean);
   return (
@@ -291,19 +277,6 @@ function Registros({ lote, registros, activo }: any) {
     </div>
   );
 }
-
-/* ------------------------------ Tiempo (provisional hasta Task 4) ------------------------------ */
-function Tiempo({ lote, vacunas, tareas, res, hoy }: any) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (ref.current) PlanCiclo.montar(ref.current); }, []);
-  return (
-    <div class="lt-tiempo" ref={ref}>
-      {res.g && vacunas.length ? <Html html={BotonFuente(fuentesVacunasPara(res.g, modoDe(res.g)), 'el calendario de vacunas')} /> : null}
-      <Html html={PlanCiclo.html(lote, tareas, vacunas, hoy)} />
-    </div>
-  );
-}
-declare function fuentesVacunasPara(g: any, modo: string): string[];
 
 /* ------------------------------ Pantalla ------------------------------ */
 function Menu({ lote, activo, abierto, cerrar, abridor }: any) {
@@ -380,10 +353,10 @@ function Lote({ params, lote, registros, vacunas, tareas }: any) {
       </div>
       <div class="lt-panel" id="lt-panel" role="tabpanel" aria-labelledby={'lt-tab-' + pestana}>
         {pestana === 'resumen' ? <Resumen lote={lote} registros={registros} res={res} hasta={hasta} activo={activo} alt={alt} /> : null}
-        {pestana === 'tiempo' ? <Tiempo lote={lote} vacunas={vacunas} tareas={tareas} res={res} hoy={hoy} /> : null}
+        {pestana === 'tiempo' ? <LineaTiempo lote={lote} vacunas={vacunas} tareas={tareas} hoy={hoy} /> : null}
         {pestana === 'registros' ? <Registros lote={lote} registros={registros} activo={activo} /> : null}
       </div>
-      {activo ? (
+      {activo && pestana !== 'tiempo' ? (
         <button type="button" class="lt-fab" data-foco="fab" data-accion="registrar-lote" onClick={() => { App.fijarLote(lote.id); App.ir('#/registrar/' + encodeURIComponent(lote.id)); }}>
           <Icono nombre="anotar" /><span>Anotar</span>
         </button>

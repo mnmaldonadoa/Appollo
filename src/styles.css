@@ -737,7 +737,6 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 
 /* ---------- Plan del ciclo (pestaña del detalle y hoja «Agregar labor») ---------- */
 .segmento-btn[aria-selected="true"] { background: var(--primario); color: var(--sobre-primario); border-color: var(--primario); }
-.pc-plan { display: grid; gap: var(--e4); min-width: 0; }
 .pc-retiro { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r); background: var(--t-coral); --secundario: var(--texto);
   border: 2px solid var(--alerta-viva); color: var(--texto); }
 .pc-retiro > .ic { flex: none; width: 28px; height: 28px; color: var(--alerta); }
@@ -745,21 +744,33 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .pc-retiro p { margin: 0; overflow-wrap: anywhere; }
 .pc-retiro p:last-child { color: var(--secundario); font-size: 1rem; }
 .pc-solo-lectura { margin: 0; padding: 12px 14px; border-radius: var(--r); background: var(--superficie-2); font-weight: 500; }
-.pc-seccion { display: grid; gap: 10px; min-width: 0; }
-.pc-sec-titulo { margin: 4px 0 0; }
-.pc-sec-atrasadas .pc-sec-titulo { color: var(--alerta); }
-.pc-item { display: grid; gap: 10px; padding: 12px 12px 12px 14px; border-radius: var(--r); background: var(--superficie);
-  border: 1px solid var(--linea); min-width: 0; }
-.pc-item:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
-.pc-atrasada { border-left: 6px solid var(--alerta-viva); }
-.pc-hoy { border-left: 6px solid var(--precaucion-viva); }
-.pc-hecha, .pc-omitida, .pc-quitada { background: var(--superficie-2); box-shadow: none; }
-.pc-item-cab { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
-.pc-item-cab .dl-fila-texto { flex: 1 1 auto; }
-.pc-item-cab .chip { justify-self: start; margin-top: 4px; color: var(--texto); }
-.pc-item-cab .chip-verde { color: var(--ok); }
-.pc-item-cab .chip-ambar { color: var(--precaucion); }
-.pc-item-cab .chip-rojo { color: var(--alerta); }
+/* Línea de tiempo: cada fila es «cuándo | punto con hilo | contenido»; las hechas y la rutina usan la misma fila. */
+.lt-linea { list-style: none; margin: 0; padding: 0; min-width: 0; }
+.lt-fila { display: flex; gap: 12px; min-height: 64px; min-width: 0; }
+.lt-fila:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.lt-cuando { flex: none; width: 84px; text-align: right; color: var(--secundario); padding-top: 2px; overflow-wrap: anywhere; }
+.lt-cuando .chip { padding-inline: 8px; color: var(--alerta); }
+.lt-punto { flex: none; width: 24px; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.lt-bola { flex: none; box-sizing: border-box; width: 20px; height: 20px; margin: 2px 0; border-radius: 50%; border: 2px solid var(--linea-fuerte); background: var(--fondo); }
+.lt-bola-hecha { width: 24px; height: 24px; margin: 0; border: 0; background: var(--primario-suave); color: var(--texto); display: flex; align-items: center; justify-content: center; }
+.lt-bola-hecha .ic { width: 18px; height: 18px; }
+.lt-bola-atraso { border-color: var(--alerta-viva); border-width: 3px; }
+.lt-bola-hoy { width: 24px; height: 24px; margin: 0; border: 0; background: var(--primario); box-shadow: 0 0 0 4px var(--primario-suave); }
+.lt-hilo { flex: 1; width: 2px; margin-top: 2px; background: var(--linea-fuerte); }
+.lt-cuerpo { flex: 1; min-width: 0; display: grid; gap: 4px; align-content: start; padding-bottom: 16px; }
+.lt-titulo-fila { font-weight: 500; overflow-wrap: anywhere; }
+.lt-detalle { color: var(--secundario); overflow-wrap: anywhere; }
+.pc-hecha .lt-titulo-fila, .pc-omitida .lt-titulo-fila, .pc-quitada .lt-titulo-fila { color: var(--secundario); }
+.lt-hoy .lt-cuando, .lt-hoy .lt-titulo-fila { color: var(--texto); font-weight: 700; }
+.lt-hoy .lt-cuerpo { gap: 6px; }
+.lt-linea .lt-linea { margin-top: 4px; }
+.lt-mas, .lt-fila .pc-det { min-width: 0; }
+.lt-cuerpo .pc-acciones { grid-template-columns: minmax(0, 1fr); }
+.lt-rutina .lt-cuando, .lt-rutina .lt-punto { display: none; }
+.lt-rutina .lt-fila { min-height: 0; }
+.lt-ver-hechas { justify-self: start; }
+.lt-tiempo > .lt-ver-hechas { justify-self: stretch; }
+.lt-hechas { padding-bottom: 4px; }
 .pc-detalle { margin: 0; color: var(--secundario); font-size: 1rem; overflow-wrap: anywhere; }
 .pc-quim { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--r-s); background: var(--huevo-suave); color: var(--texto); min-width: 0; }
 .pc-quim p { margin: 0; overflow-wrap: anywhere; }

@@ -177,14 +177,18 @@ def main():
         def quieto_plan():  # la barra de tiempo del toast (5 s) no cuenta
             esperar(pg, "document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity || (a.effect.target && a.effect.target.closest && a.effect.target.closest('#toast')))", 4000)
         def hoja_abierta(): pg.wait_for_selector(".hoja-capa:not(.cerrando) .hoja"); quieto_plan()
-        def toast(txt): esperar(pg, f"!document.querySelector('#toast').hidden && document.querySelector('#toast').textContent.includes({txt!r})", 4000)
-        def en_sec(sec, tid): return f"!!document.querySelector('#view [data-sec={sec}] [data-item=\"{tid}\"]')"
+        def toast(txt): esperar(pg, f"!!document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes({txt!r})", 4000)  # aviso con Deshacer
+        def en_linea(tid): return f"!!document.querySelector('#view .pc-plan [data-item=\"{tid}\"]')"
+        def en_hechas(tid): return f"!!document.querySelector('#view .lt-hechas [data-item=\"{tid}\"]')"
+        def en_quitadas(tid): return f"!!document.querySelector('#view .pc-quitadas [data-item=\"{tid}\"]')"
         def medir_plan(donde):
+            pg.evaluate("AppolloUI.cerrarAvisito()")  # el aviso con Deshacer (48 px) tiene su propia prueba
             quieto_plan()
             for t in ("claro", "oscuro"):
                 tema(t)
                 # La cabecera y las pestañas de la ficha miden 48 px (G4); todo lo demás sigue en 56.
-                chicos = [c for c in pg.evaluate(CHICOS) if not (c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Resumen", "Línea de tiempo", "Registros"))]
+                ficha = pg.evaluate("!!document.querySelector('#view .lt-pantalla')")
+                chicos = [c for c in pg.evaluate(CHICOS) if not (ficha and c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Resumen", "Línea de tiempo", "Registros"))]
                 check(f"[{donde}/{t}] controles >= 56 px", not chicos, chicos[:6])
                 check(f"[{donde}/{t}] sin desborde horizontal", not pg.evaluate(DESBORDE))
                 bajos = pg.evaluate(CONTRASTE_BAJO)
@@ -205,23 +209,24 @@ def main():
         pid = pg.evaluate("id => DB.listar('planTareas', {loteId: id}).then(f => (f.find(x => x.titulo === 'Revisar cortinas') || {}).id)", lid2)
         check("la labor propia queda guardada y a la vista", bool(pid) and pg.locator(f"#view [data-item='{pid}']").count() == 1)
         pg.click(f"#view [data-accion=pc-hecho][data-id='{pid}']"); hoja_abierta(); medir_plan("hoja hecho")
-        pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); toast("Labor hecha"); esperar(pg, en_sec("hechas", pid), 4000)
+        pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); toast("Labor hecha")
+        pg.click("#view .lt-ver-hechas"); esperar(pg, en_hechas(pid), 4000)
         check("hecho: una sola vez hecha y un registro 'plan'", len(fila(pid)["hechas"]) == 1
               and len(pg.evaluate("id => DB.listar('registros', {loteId: id, tipo: 'plan'})", lid2)) == 1)
-        pg.click("#toast [data-accion=deshacer]"); toast("Se deshizo el cambio"); esperar(pg, en_sec("semana", pid), 4000)
+        pg.click(".avisito .avisito-btn"); esperar(pg, en_linea(pid), 4000)
         pg.click(f"#view [data-accion=pc-menu][data-id='{pid}']"); pg.wait_for_selector(f"#pc-menu-{pid}:not([hidden])")
-        pg.click(f"#view [data-accion=pc-quitar][data-id='{pid}']"); toast("Labor quitada"); esperar(pg, en_sec("quitadas", pid), 4000)
+        pg.click(f"#view [data-accion=pc-quitar][data-id='{pid}']"); toast("Labor quitada"); esperar(pg, en_quitadas(pid), 4000)
         check("quitar: queda guardada como quitada", fila(pid)["estado"] == "quitada")
         pg.click("#view .pc-quitadas > summary"); medir_plan("plan con quitadas")
-        pg.click(f"#view [data-accion=pc-reactivar][data-id='{pid}']"); toast("Labor reactivada"); esperar(pg, en_sec("semana", pid), 4000)
-        check("reactivar: vuelve a Esta semana", fila(pid)["estado"] == "activa")
+        pg.click(f"#view [data-accion=pc-reactivar][data-id='{pid}']"); toast("Labor reactivada"); esperar(pg, en_linea(pid), 4000)
+        check("reactivar: vuelve a la línea", fila(pid)["estado"] == "activa")
         # química con retiro de huevo (el catálogo no trae ninguna con retiro > 0: se siembra la fila): aviso en el plan y en Alertas
         qid = pg.evaluate("""id => DB.guardar('planTareas', {loteId: id, origen:'catalogo', catalogoId:'prueba-quimica', categoria:'quimico',
           titulo:'Desparasitar (prueba)', detalle:'', desdeDia:0, fechaBase: hoyLocal(), estado:'activa', hechas:[], creado:new Date().toISOString(),
           quimico:{tipo:'Antiparasitario interno', ingredienteActivo:'Flubendazol', retiroHuevoDias:7, retiroCarneDias:14, advertencia: CATALOGO_AVISO_QUIMICO}}).then(f => f.id)""", lid2)
         pg.evaluate("App.refrescar()"); esperar(pg, f"!!document.querySelector('#view [data-item=\"{qid}\"]')", 4000)
         pg.click(f"#view [data-accion=pc-hecho][data-id='{qid}']"); hoja_abierta()
-        pg.fill("#pc-producto", "Flubenol"); pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); esperar(pg, en_sec("hechas", qid), 4000)
+        pg.fill("#pc-producto", "Flubenol"); pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); esperar(pg, f"!!document.querySelector('#view .lt-ver-hechas')", 4000)
         check("la química hecha muestra el retiro de huevo en el plan", cumple(lambda: esperar(pg, "document.querySelector('#view .pc-retiro') && document.querySelector('#view .pc-retiro').innerText.includes('No vender huevos hasta')", 4000)))
         pg.evaluate("App.ocultarToast()")
         ir("#/alertas-previa"); medir("alertas con retiro")
