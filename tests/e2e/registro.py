@@ -276,8 +276,8 @@ def main():
             r = pg.evaluate(REGS, "vacuna")
             check("Marcar aplicada escribe registro de vacuna", len(r) == 1 and r[0]["datos"]["nombre"] == "Newcastle", r)
             pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
-            pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
-            pg.click("#toast [data-accion=deshacer]")
+            pg.wait_for_selector(".avisito .avisito-btn")
+            pg.click(".avisito .avisito-btn")
             esperar(pg, "DB.obtener('vacunasPlan', 'V1').then(v => !v.fechaAplicada)", 3000)
             check("Deshacer vacuna desmarca el plan y borra el registro", len(pg.evaluate(REGS, "vacuna")) == 0)
 

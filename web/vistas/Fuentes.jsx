@@ -23,7 +23,7 @@ function Fuentes() {
     <section class="pantalla fuentes con-escena">
       <Html html={CabeceraEscena({ titulo: 'Fuentes y referencias', sub: 'De dónde sale cada dato de Appollo' })} />
       <div class="aj-seccion fr-intro">
-        <p>Las curvas, vacunas, labores y días de retiro de Appollo salen de las guías de cada genética y de normas técnicas. Toca <b>Fuente</b> junto a un dato para ver de dónde sale.</p>
+        <p>Las curvas, vacunas, tareas y días de retiro de Appollo salen de las guías de cada genética y de normas técnicas. Toca <b>Fuente</b> junto a un dato para ver de dónde sale.</p>
         <p class="aj-nota">{pieVersion()}.</p>
         <Html html={AvisoVeterinario()} />
       </div>

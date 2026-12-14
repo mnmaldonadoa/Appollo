@@ -20,7 +20,7 @@ let focoPendiente: string | null = null;         // data-foco que recibe el foco
 
 const TIPO: Record<string, [string, string]> = {
   mortalidad: ['Mortalidad', 'cruz'], alimento: ['Alimento', 'saco'], huevos: ['Huevos', 'huevo'], peso: ['Peso', 'balanza'],
-  vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Labor', 'hoja'], venta: ['Venta', 'grafico']
+  vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Tarea', 'hoja'], venta: ['Venta', 'grafico']
 };
 
 const fechaTxt = (f: any) => (typeof f === 'string' && f.length >= 10 ? f.slice(8, 10) + '/' + f.slice(5, 7) + '/' + f.slice(0, 4) : '—');
@@ -53,7 +53,7 @@ function valorReg(r: any): string {
     case 'huevos': return `${num(d.cantidad)} huevos${Number(d.rotos) > 0 ? ' · ' + num(d.rotos) + ' rotos' : ''}`;
     case 'peso': return `${formatoPeso(d.gramos)} por ave${Number(d.muestra) > 1 ? ` (promedio de ${num(d.muestra)})` : ''}`;
     case 'vacuna': return d.nombre || 'Vacuna';
-    case 'plan': return d.titulo || 'Labor del plan';
+    case 'plan': return d.titulo || 'Tarea del plan';
     case 'venta': {
       const u: any = ({ huevos: ['huevo', 'huevos'], cubetas: ['cubeta', 'cubetas'], aves: ['ave', 'aves'] } as any)[d.unidad || d.que] || ['', ''];
       return `${num(d.cantidad)} ${Number(d.cantidad) === 1 ? u[0] : u[1]} · $${formatoNumero(Number(d.total) || 0, 2)}`;
@@ -120,7 +120,7 @@ async function pedirBorrarLote(l: any, abridor: HTMLElement | null) {
   if (abridor) { try { abridor.focus({ preventScroll: true }); } catch (e) { /* sin foco */ } }
   App.abrirHoja({
     titulo: '¿Borrar este lote?',
-    contenido: `<p><b>${esc(l.nombre || 'Lote')}</b>: se borran también sus ${formatoNumero(c.registros)} registros, ${formatoNumero(c.vacunas)} vacunas y ${formatoNumero(c.tareas)} ${c.tareas === 1 ? 'labor' : 'labores'} del plan del ciclo. No se puede deshacer.</p>
+    contenido: `<p><b>${esc(l.nombre || 'Lote')}</b>: se borran también sus ${formatoNumero(c.registros)} registros, ${formatoNumero(c.vacunas)} vacunas y ${formatoNumero(c.tareas)} ${c.tareas === 1 ? 'tarea' : 'tareas'} del plan del ciclo. No se puede deshacer.</p>
     <div class="reg-pregunta-botones"><button type="button" class="btn btn-secundario" data-accion="cerrar-hoja"><span class="btn-texto">Cancelar</span></button>
     <button type="button" class="btn btn-peligro" data-accion="lt-borrar-lote-si" data-id="${esc(l.id)}"><span class="btn-texto">Sí, borrar lote</span></button></div>`
   });

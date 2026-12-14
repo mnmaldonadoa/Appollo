@@ -176,7 +176,7 @@ def prueba(br, url, ancho, alto):
     pg.click("#lt-tab-registros"); pg.wait_for_selector("#view .lt-registros")
     check(t + "cerrado: Borrar siempre visible, salvo en las labores del plan",
           pg.locator("#view .lt-reg", has_text="Mortalidad").locator("[data-accion=lt-borrar]").count() == 1
-          and pg.locator("#view .lt-reg", has_text="Labor").locator("[data-accion=lt-borrar]").count() == 0)
+          and pg.locator("#view .lt-reg", has_text="Tarea").locator("[data-accion=lt-borrar]").count() == 0)
     pg.click("#view [aria-label='Más opciones']"); pg.click("#view .lt-menu >> text=Reabrir lote")
     esperar(pg, "DB.obtener('lotes', 'LX').then(l => l.estado === 'activo')", 3000)
     pg.wait_for_selector(".avisito button")

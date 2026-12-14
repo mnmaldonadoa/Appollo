@@ -145,7 +145,7 @@ def main():
         pg.fill("#pc-nota", "todo bien")
         medir("hoja hecho")
         pg.evaluate("(() => { const b = document.querySelector('.hoja [data-accion=pc-hecho-guardar]'); b.click(); b.click(); })()")
-        sin_hoja(); toast("Labor hecha")
+        sin_hoja(); toast("Tarea hecha")
         esperar("document.querySelector('#view .lt-ver-hechas')")
         check("Hecho: sale de la línea y no se ve hasta tocar «Ver N tareas hechas»", not pg.evaluate(en_linea(atr)) and pg.locator("#view .lt-hechas").count() == 0)
         check("Hecho: «Ver N tareas hechas» sube a 3", "Ver 3 tareas hechas" in pg.inner_text("#view .lt-ver-hechas"), pg.inner_text("#view .lt-ver-hechas"))
@@ -161,29 +161,29 @@ def main():
               and len(pg.evaluate("id => DB.listar('registros', {loteId: id, tipo: 'plan'})", lid)) == 0)
         check("Deshacer: el foco vuelve al botón Hecho de la tarea", ok_espera(f"document.activeElement && document.activeElement.dataset.accion === 'pc-hecho' && document.activeElement.dataset.id === '{atr}'"),
               pg.evaluate("document.activeElement && document.activeElement.outerHTML.slice(0, 80)"))
-        pg.click(f"#view [data-accion=pc-hecho][data-id='{atr}']"); hoja(); pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Labor hecha")
+        pg.click(f"#view [data-accion=pc-hecho][data-id='{atr}']"); hoja(); pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Tarea hecha")
         ver_hechas(); esperar(en_hechas(atr))
         check("Ver hechas abre la lista arriba de la línea, con la tarea hecha", pg.get_attribute("#view .lt-ver-hechas", "aria-expanded") == "true"
               and pg.evaluate("document.querySelector('#view .lt-hechas').compareDocumentPosition(document.querySelector('#view .pc-plan')) & Node.DOCUMENT_POSITION_FOLLOWING") > 0)
         check("única ya hecha: sin Hecho ni Mover fecha", pg.locator(f"#view [data-accion=pc-hecho][data-id='{atr}']").count() == 0
               and pg.locator(f"#view [data-accion=pc-mover][data-id='{atr}']").count() == 0)
         pg.click("#lt-tab-registros"); pg.wait_for_selector("#view .lt-registros")
-        check("la labor hecha aparece en el historial", "Labor: Revisar cortinas" in pg.inner_text("#view .lt-registros"))
+        check("la labor hecha aparece en el historial", "Tarea: Revisar cortinas" in pg.inner_text("#view .lt-registros"))
         pg.click("#lt-tab-tiempo"); pg.wait_for_selector("#view .pc-plan")
 
         # ---------- Quitar + Deshacer, Quitar + Reactivar ----------
         menu(sem)
         check("el menú ofrece Mover fecha, Editar y Quitar", all(pg.is_visible(f"#view [data-accion={a}][data-id='{sem}']") for a in ("pc-mover", "pc-editar", "pc-quitar")))
-        pg.click(f"#view [data-accion=pc-quitar][data-id='{sem}']"); toast("Labor quitada")
+        pg.click(f"#view [data-accion=pc-quitar][data-id='{sem}']"); toast("Tarea quitada")
         esperar(en_quitadas(sem))
         check("Quitar: pasa a Quitadas (plegada) y queda guardada como quitada", fila(sem)["estado"] == "quitada"
               and pg.evaluate("!document.querySelector('#view .pc-quitadas').open"))
         check("Quitar: el foco no cae en body", pg.evaluate(FOCO_OK))
         deshacer(); esperar(en_linea(sem))
         check("Deshacer quitar la devuelve a la línea", fila(sem)["estado"] == "activa")
-        menu(sem); pg.click(f"#view [data-accion=pc-quitar][data-id='{sem}']"); toast("Labor quitada"); esperar(en_quitadas(sem))
+        menu(sem); pg.click(f"#view [data-accion=pc-quitar][data-id='{sem}']"); toast("Tarea quitada"); esperar(en_quitadas(sem))
         pg.click("#view .pc-quitadas > summary")
-        pg.click(f"#view [data-accion=pc-reactivar][data-id='{sem}']"); toast("Labor reactivada")
+        pg.click(f"#view [data-accion=pc-reactivar][data-id='{sem}']"); toast("Tarea reactivada")
         esperar(en_linea(sem))
         check("Reactivar desde Quitadas la devuelve a la línea", fila(sem)["estado"] == "activa")
         check("Reactivar: el foco va a la tarjeta de la tarea", ok_espera(f"document.activeElement && document.activeElement.dataset.item === '{sem}'"),
@@ -199,7 +199,7 @@ def main():
         deshacer(); esperar(f"document.querySelector('#view [data-item=\"{sem}\"] .lt-cuando').textContent.includes('sem. 5')")
         check("Deshacer mover vuelve a 13/11", "13/11" in pg.inner_text(f"#view [data-item='{sem}']"))
         menu(sem); pg.click(f"#view [data-accion=pc-editar][data-id='{sem}']"); hoja()
-        pg.fill("#pc-edit-titulo", "Pesar 50 aves"); pg.click(".hoja [data-accion=pc-editar-guardar]"); sin_hoja(); toast("Labor editada")
+        pg.fill("#pc-edit-titulo", "Pesar 50 aves"); pg.click(".hoja [data-accion=pc-editar-guardar]"); sin_hoja(); toast("Tarea editada")
         check("Editar cambia el título", fila(sem)["titulo"] == "Pesar 50 aves" and "Pesar 50 aves" in pg.inner_text(f"#view [data-item='{sem}']"))
 
         # ---------- Agregar labor: del catálogo (buscar) ----------
@@ -212,7 +212,7 @@ def main():
         check("buscar sin tildes encuentra la tarea que no estaba en el plan",
               ok_espera("!!document.querySelector('.hoja [data-cat-item=\"agua-analisis\"] [data-accion=pc-agregar-cat]')"))
         n0 = len(pg.evaluate("id => DB.listar('planTareas', {loteId: id})", lid))
-        pg.click(".hoja [data-cat-item='agua-analisis'] [data-accion=pc-agregar-cat]"); toast("Labor agregada")
+        pg.click(".hoja [data-cat-item='agua-analisis'] [data-accion=pc-agregar-cat]"); toast("Tarea agregada")
         esperar("!!document.querySelector('.hoja [data-cat-item=\"agua-analisis\"] .chip')")
         filas = pg.evaluate("id => DB.listar('planTareas', {loteId: id})", lid)
         check("del catálogo agrega una fila nueva y la marca En el plan", len(filas) == n0 + 1 and any(x.get("catalogoId") == "agua-analisis" for x in filas))
@@ -223,7 +223,7 @@ def main():
         rid = next(x["id"] for x in filas if x.get("catalogoId") == "agua-analisis")
         pg.evaluate("id => Plan.quitar(id)", rid); pg.fill("#pc-buscar", "analizala")
         esperar("!!document.querySelector('.hoja [data-cat-item=\"agua-analisis\"] [data-accion=pc-reactivar]')")
-        pg.click(".hoja [data-cat-item='agua-analisis'] [data-accion=pc-reactivar]"); toast("Labor reactivada")
+        pg.click(".hoja [data-cat-item='agua-analisis'] [data-accion=pc-reactivar]"); toast("Tarea reactivada")
         check("Reactivar desde el catálogo: avisito con Deshacer (no #toast), visible encima de la hoja, y la fila activa",
               pg.is_visible(".avisito .avisito-btn") and not pg.is_visible("#toast") and fila(rid)["estado"] == "activa"
               and pg.evaluate("(() => { const a = document.querySelector('.avisito'), r = a.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && !!e.closest('.avisito'); })()"))
@@ -238,7 +238,7 @@ def main():
         esperar("!document.querySelector('.hoja .pc-panel:not([hidden]) .reg-error').hidden")
         check("título vacío: mensaje claro y la hoja sigue abierta", "Escribe un título" in pg.inner_text(".hoja .pc-panel:not([hidden]) .reg-error") and pg.is_visible(".hoja"))
         pg.fill("#pc-titulo", XSS); pg.select_option("#pc-categoria", "limpieza")
-        pg.click(".hoja [data-accion=pc-propia-guardar]"); sin_hoja(); toast("Labor agregada")
+        pg.click(".hoja [data-accion=pc-propia-guardar]"); sin_hoja(); toast("Tarea agregada")
         pid = pg.evaluate(f"id => DB.listar('planTareas', {{loteId: id}}).then(f => (f.find(x => x.titulo === {XSS!r}) || {{}}).id)", lid)
         esperar(f"!!document.querySelector('#view [data-item=\"{pid}\"]')")
         check("título con HTML se muestra como texto", XSS in pg.inner_text(f"#view [data-item='{pid}'] b"))
@@ -263,7 +263,7 @@ def main():
         pg.locator(".hoja #pc-fecha").scroll_into_view_if_needed(); captura("hoja-hecho-quimico-oscuro.png")
         pg.emulate_media(color_scheme="light")
         # primer día registrado por error (06/11): retiro hasta el 13/11
-        pg.fill("#pc-fecha", "2026-11-06"); pg.fill("#pc-producto", "Flubenol"); pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Labor hecha")
+        pg.fill("#pc-fecha", "2026-11-06"); pg.fill("#pc-producto", "Flubenol"); pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Tarea hecha")
         ver_hechas(); esperar(en_hechas(qui))
         check("retiro contado desde la fecha registrada (06/11 + 7 = 13/11) y el aviso dice desde cuándo",
               "No vender huevos hasta el 13/11" in pg.inner_text("#view .pc-retiro") and "contado desde el último día de tratamiento registrado" in pg.inner_text("#view .pc-retiro"))
@@ -272,7 +272,7 @@ def main():
         # otra Hecho con el último día real (hoy) y días de la etiqueta en carne
         pg.click(f"#view [data-accion=pc-hecho][data-id='{qui}']"); hoja()
         pg.fill("#pc-etq-carne", "20"); pg.fill("#pc-producto", "Flubenol")
-        pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Labor hecha")
+        pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Tarea hecha")
         esperar(f"(async () => (await DB.obtener('planTareas', '{qui}')).hechas.length === 2)()")
         fq = fila(qui)
         check("la segunda hecha guarda el último día y los días de la etiqueta", fq["hechas"][1] == {"fecha": HOY, "etiquetaCarneDias": 20, "producto": "Flubenol"}, fq["hechas"])
@@ -288,7 +288,7 @@ def main():
         pg.evaluate("location.hash = '#/hoy'"); pg.wait_for_selector("#view .hoy-pantalla")
         check("Hoy muestra «No vender huevos hasta…»", ok_espera("document.querySelector('#view').innerText.includes('No vender huevos hasta el 17/11')"))
         pg.evaluate(f"location.hash = '#/lote/{lid}/plan'"); pg.wait_for_selector("#view .pc-plan")
-        menu(qui); pg.click(f"#view [data-accion=pc-quitar][data-id='{qui}']"); toast("Labor quitada"); esperar(en_quitadas(qui))
+        menu(qui); pg.click(f"#view [data-accion=pc-quitar][data-id='{qui}']"); toast("Tarea quitada"); esperar(en_quitadas(qui))
         check("quitar la química no apaga el aviso del plan", "No vender huevos hasta el 17/11" in pg.inner_text("#view .pc-retiro"))
         pg.evaluate("location.hash = '#/hoy'"); pg.wait_for_selector("#view .hoy-pantalla")
         check("ni el de Hoy", ok_espera("document.querySelector('#view').innerText.includes('No vender huevos hasta el 17/11')"))
@@ -309,14 +309,14 @@ def main():
         pg.click(f"#view [data-accion=pc-hecho][data-id='{amp}']"); hoja()
         check("sin etiqueta anotada la hoja trae los días vacíos", pg.input_value("#pc-etq-huevo") == "" and pg.input_value("#pc-etq-carne") == "")
         pg.fill("#pc-fecha", "2026-11-09"); pg.fill("#pc-etq-huevo", "10"); pg.fill("#pc-etq-carne", "10")
-        pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Labor hecha")
+        pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Tarea hecha")
         esperar("!document.querySelector('#view .pc-etiqueta')")
         check("con la etiqueta anotada desaparece el aviso «revisa en la etiqueta» y el retiro cuenta 09/11 + 10",
               pg.locator("#view .pc-etiqueta, #view .pc-etiqueta-tarea").count() == 0 and "No vender huevos hasta el 19/11" in pg.inner_text("#view .pc-retiro"), pg.inner_text("#view .pc-retiro"))
         pg.click(f"#view [data-accion=pc-hecho][data-id='{amp}']"); hoja()
         check("la siguiente Hecho trae los días de la etiqueta ya anotados", pg.input_value("#pc-etq-huevo") == "10" and pg.input_value("#pc-etq-carne") == "10")
         pg.fill("#pc-etq-huevo", ""); pg.fill("#pc-etq-carne", "")  # aunque se borren, la etiqueta anterior de la tarea sigue valiendo
-        pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Labor hecha")
+        pg.click(".hoja [data-accion=pc-hecho-guardar]"); sin_hoja(); toast("Tarea hecha")
         esperar("document.querySelector('#view .pc-retiro').innerText.includes('No vender huevos hasta el 20/11')")
         check("último día 10/11 sin reescribir la etiqueta: retiro hasta el 20/11 y sin aviso de revisar",
               "No vender huevos hasta el 20/11" in pg.inner_text("#view .pc-retiro") and pg.locator("#view .pc-etiqueta").count() == 0, pg.inner_text("#view .pc-retiro"))
@@ -353,12 +353,12 @@ def main():
         check("lote cerrado: el plan sigue a la vista", pg.locator("#view .pc-item").count() > 0)
         medir("plan cerrado")
         pg.click("#lt-tab-registros"); pg.wait_for_selector("#view .lt-registros")
-        labores = pg.locator("#view .lt-reg", has_text="Labor:")
+        labores = pg.locator("#view .lt-reg", has_text="Tarea:")
         check("lote cerrado: las labores del historial no tienen Borrar", labores.count() >= 1 and labores.locator("[data-accion=lt-borrar]").count() == 0, labores.count())
         ntar = len(pg.evaluate("id => DB.listar('planTareas', {loteId: id})", lid))
         pg.click("#view [aria-label='Más opciones']"); pg.click("#view .lt-menu >> text=Borrar lote"); pg.wait_for_selector("#capas .hoja")
         check("Borrar lote avisa que también se borran las labores del plan (con cuántas)",
-              f"{ntar} labores del plan del ciclo" in pg.inner_text("#capas .hoja"), pg.inner_text("#capas .hoja"))
+              f"{ntar} tareas del plan del ciclo" in pg.inner_text("#capas .hoja"), pg.inner_text("#capas .hoja"))
         pg.click("#capas .hoja >> text=Cancelar")
 
         # ---------- «Marcar aplicada»: doble toque = un solo registro (RF5), aviso con Deshacer ----------

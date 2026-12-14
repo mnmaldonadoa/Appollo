@@ -147,13 +147,13 @@ function alertaPlan(datos, hoy) {
     else if (f <= _sumaDias(hoy, 7)) { gravedad = 'info'; cuando = 'el ' + _ddmm(f); }
     else continue;
     out.push({ id: 'plan-' + t.id, tipo: 'plan', gravedad, loteId: l.id, tareaId: t.id,
-      texto: 'Labor · ' + l.nombre + ': ' + t.titulo + ' (' + cuando + ')',
+      texto: 'Tarea · ' + l.nombre + ': ' + t.titulo + ' (' + cuando + ')',
       accion: { etiqueta: 'Ver plan', ruta: _rutaLote(l) + '/tiempo' } });
   }
   const grupos = [...atrasadas].map(([id, n]) => {
     const l = activos.get(id);
     return { id: 'plan-atrasadas-' + id, tipo: 'plan', gravedad: 'ambar', loteId: id,
-      texto: n + (n === 1 ? ' labor atrasada · ' : ' labores atrasadas · ') + l.nombre,
+      texto: n + (n === 1 ? ' tarea atrasada · ' : ' tareas atrasadas · ') + l.nombre,
       accion: { etiqueta: 'Ver plan', ruta: _rutaLote(l) + '/tiempo' } };
   });
   return grupos.concat(out);

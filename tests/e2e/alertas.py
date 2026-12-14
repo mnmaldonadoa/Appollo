@@ -134,7 +134,7 @@ def main():
 
             # ---------- 3. Inventario: crear ----------
             ir("#/inventario"); quieto()
-            check("inventario vacío invita a agregar", "Nuevo ítem" in pg.inner_text("#view"))
+            check("inventario vacío invita a agregar", "Nuevo producto" in pg.inner_text("#view"))
             pg.click("#view [data-accion=inv-nuevo]"); pg.wait_for_selector(".hoja #inv-nombre")
             pg.click(".hoja [data-accion=inv-guardar]")
             check("nombre vacío: mensaje en español", "nombre" in pg.inner_text(".hoja .reg-error").lower() and pg.locator(".hoja").count() == 1)
@@ -216,15 +216,29 @@ def main():
             check("aviso de inventario con coma en Hoy", "1,25" in tv and "." not in tv.split("mínimo")[0], tv)
             ir("#/inventario"); quieto(); medir("inventario"); pg.screenshot(path=str(SDD / "t7-inventario.png"))
 
-            # ---------- 7. Eliminar + Deshacer ----------
+            # ---------- 7. Borrar producto + Deshacer ----------
             pg.click("#view [data-item=dec] [data-accion=inv-editar]"); pg.wait_for_selector(".hoja .inv-borrar")
-            pg.click(".hoja .inv-borrar"); pg.click(".hoja [data-accion=inv-borrar-si]")
+            pg.click(".hoja .inv-borrar")
             pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
-            pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
-            check("eliminar quita el ítem", pg.evaluate("DB.obtener('inventario', 'dec')") is None and pg.locator("#view [data-item=dec]").count() == 0)
-            pg.click("#toast [data-accion=deshacer]"); pg.wait_for_selector("#view [data-item=dec]")
+            pg.wait_for_selector(".avisito .avisito-btn")
+            check("Borrar producto no pide confirmación y avisa «Producto borrado» con Deshacer",
+                  pg.locator(".inv-confirmar, [data-accion=inv-borrar-si]").count() == 0 and "Producto borrado" in pg.inner_text(".avisito") and not pg.is_visible("#toast"))
+            check("borrar quita el producto", pg.evaluate("DB.obtener('inventario', 'dec')") is None and pg.locator("#view [data-item=dec]").count() == 0)
+            pg.click(".avisito .avisito-btn"); pg.wait_for_selector("#view [data-item=dec]")
             esperar("() => DB.obtener('inventario', 'dec').then(i => !!i)")
-            check("Deshacer restaura el ítem", pg.evaluate("DB.obtener('inventario', 'dec')")["cantidad"] == 1.25)
+            check("Deshacer restaura el producto idéntico (mismo id, cantidad y costo)", pg.evaluate("DB.obtener('inventario', 'dec')") == {"id": "dec", "nombre": "Vitamina", "categoria": "medicamento", "unidad": "litros", "cantidad": 1.25, "minimo": 2.5, "costo": 3})
+            # RF1: producto vinculado al alimento, borrado y devuelto con Deshacer, sigue descontando
+            pg.click(f"#view [data-item='{mid}'] [data-accion=inv-editar]"); pg.wait_for_selector(".hoja .inv-borrar")
+            antes_m = pg.evaluate("DB.obtener('inventario', '%s')" % mid)
+            pg.click(".hoja .inv-borrar"); pg.wait_for_selector(".avisito .avisito-btn")
+            check("borrado el producto vinculado ya no existe", pg.evaluate("DB.obtener('inventario', '%s')" % mid) is None)
+            pg.click(".avisito .avisito-btn"); esperar("() => DB.obtener('inventario', '%s').then(i => !!i)" % mid)
+            check("Deshacer devuelve el vinculado con el mismo id, cantidad y vínculo", pg.evaluate("DB.obtener('inventario', '%s')" % mid) == antes_m, antes_m)
+            pg.evaluate("async () => { const i = await DB.obtener('inventario', '%s'); i.cantidad = 20; i.unidad = 'kg'; delete i.kgPorUnidad; await DB.guardar('inventario', i); }" % mid)
+            ir("#/hoy"); registrar_kg(5)
+            esperar("() => DB.obtener('inventario', '%s').then(i => i.cantidad === 15)" % mid)
+            check("anotar alimento después sigue descontando del producto devuelto", pg.evaluate(INV, mid)["cantidad"] == 15)
+            pg.wait_for_selector(".avisito", state="detached", timeout=8000)
 
             # ---------- 8. descontarAlimento robusto ----------
             r = pg.evaluate("""async () => { const antes = (await DB.obtener('inventario', '%s')).cantidad;
@@ -357,8 +371,8 @@ def main():
                DB.guardar('planTareas', {id:'pa2', loteId: lid, origen:'propia', categoria:'agua', titulo:'Revisar cortinas', desdeDia:0, fechaBase:'2026-11-01', estado:'activa', hechas:[]}),
                DB.guardar('planTareas', {id:'pa3', loteId: lid, origen:'propia', categoria:'agua', titulo:'Muy vieja', desdeDia:0, fechaBase:'2026-09-20', estado:'activa', hechas:[]})])""", lid)
             hoy_listo()
-            g = fila("2 labores atrasadas")
-            check("atrasadas agrupadas: '2 labores atrasadas' con Ver plan y sin casilla ni Hecho (la de hace 45 días quedó omitida)",
+            g = fila("2 tareas atrasadas")
+            check("atrasadas agrupadas: '2 tareas atrasadas' con Ver plan y sin casilla ni Hecho (la de hace 45 días quedó omitida)",
                   g.count() == 1 and g.locator("button", has_text="Ver plan").count() == 1 and g.locator("input[type=checkbox]").count() == 0
                   and g.locator("button", has_text="Hecho").count() == 0
                   and pg.locator("#view", has_text="Lavar tanque").count() == 0 and pg.locator("#view", has_text="Muy vieja").count() == 0, pg.inner_text("#view"))

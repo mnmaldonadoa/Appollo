@@ -17,7 +17,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const m = momentoDelDia();
     return `<div class="bv-escena esc-${m}" data-il="est-bienvenida">${Paisaje({ tipo: 'postura', momento: m })}</div>
   <p class="eyebrow">Paso 1 de 2</p>
-  <h1>Bienvenido a Appollo</h1>
+  <h1>Tu granja en Appollo</h1>
   <p class="pantalla-texto">Lleva el control diario de tus aves, aunque no tengas internet.</p>
   <div class="reg-campo"><label class="reg-etiqueta" for="bv-nombre">¿Cómo se llama tu granja?</label>
     <input class="reg-texto" id="bv-nombre" type="text" autocomplete="organization" enterkeyhint="next" maxlength="60" placeholder="Ej.: Granja San José" value="${esc(st.nombre)}"></div>
