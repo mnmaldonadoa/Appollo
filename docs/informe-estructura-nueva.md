@@ -15,5 +15,5 @@ La cifra «avisos_inicio» (9,9 de media; 92 personas con 5 o más) cuenta filas
 ## Solo se puede verificar en un teléfono
 Ver `docs/android-widget.md`: el widget en 4×2, el aviso a las 6:00 y las alarmas a la hora exacta.
 
-## Quitado
-`tests/e2e/planificar_golden.py` era de la versión 1 de Planificar y fallaba siempre. Planificar lo cubren `tests/e2e/planificar.py` y `tests/e2e/estructura.py`.
+## Se queda
+`tests/e2e/planificar_golden.py` no es una prueba: es la herramienta que captura los valores de referencia de Appollo 1 para `planificar.golden.json`, que usa `planificar.py`. No se toca.
