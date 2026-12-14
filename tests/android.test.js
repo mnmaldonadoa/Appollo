@@ -52,6 +52,8 @@ const abrir = layout.match(/<TextView[^>]*@\+id\/widget_abrir[^>]*>/);
 assert.ok(abrir, 'falta widget_abrir');
 const alto = abrir[0].match(/android:layout_height="(\d+)dp"/);
 assert.ok(alto && +alto[1] >= 48, 'widget_abrir alto >= 48dp');
+const fila = layout.match(/<LinearLayout[^>]*>\s*<LinearLayout([^>]*)>/);
+assert.ok(fila && /layout_height="wrap_content"/.test(fila[1]) && /minHeight="48dp"/.test(fila[1]), 'la fila superior crece con fuentes grandes (minHeight 48dp)');
 assert.ok(!/<(Button|ImageButton|ConstraintLayout|FrameLayout\s+android:foreground)/.test(layout), 'solo vistas que acepta RemoteViews');
 
 // Manifiesto

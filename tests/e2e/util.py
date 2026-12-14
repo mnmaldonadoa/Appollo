@@ -127,7 +127,7 @@ def registrar_dia(pg, tipo, valor, modo=None, lote=None):
 # Simula el APK de Android para las pruebas del puente (add_init_script). androidBridge hace que el core de Capacitor decida «android»;
 # las llamadas a plugins se anotan en window.__nativo y los oyentes en window.__oyentes; window.__resp da las respuestas por 'Plugin.metodo'.
 MOCK_ANDROID = """(() => {
-  window.__nativo = []; window.__oyentes = []; window.__resp = {};
+  window.__nativo = []; window.__oyentes = []; window.__resp = {'LocalNotifications.checkPermissions': {display: 'granted'}};
   window.androidBridge = {postMessage() {}};
   const m = (name, rtype) => ({name, rtype});
   window.Capacitor = {

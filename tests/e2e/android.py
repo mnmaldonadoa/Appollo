@@ -65,6 +65,12 @@ def main():
         check("avisos a las 6 o a las 14 (hora local)", all(h in (6, 14) for h in horas), horas)
         check("hora exacta negada: isExactNotification false y nunca se abre la pantalla de alarmas",
               all(n["isExactNotification"] is False for n in sch) and not pg.evaluate("window.__nativo.some(x => x.m === 'changeExactNotificationSetting')"))
+        # permiso de Android retirado: no se programa ni se pide
+        pg.evaluate("() => { window.__resp['LocalNotifications.checkPermissions'] = {display: 'denied'}; window.__nativo.length = 0; }")
+        pg.evaluate("async () => { await DB.guardar('registros', {id: 'zz', loteId: 'L1', fecha: hoyLocal(), tipo: 'mortalidad', datos: {cantidad: 1}, creado: hoyLocal()}); App.actualizarAlertas(); }")
+        pg.wait_for_timeout(1500)
+        check("sin permiso de Android: no se programa y no se pide", not pg.evaluate("window.__nativo.some(x => x.m === 'schedule' || x.m === 'requestPermissions')"))
+        pg.evaluate("window.__resp['LocalNotifications.checkPermissions'] = {display: 'granted'}")
         # tocar un aviso lleva a Hoy
         pg.evaluate("location.hash = '#/granja'"); pg.wait_for_selector("#view .pantalla")
         pg.evaluate("window.__oyentes.find(o => o.m === 'addListener').cb({actionId: 'tap', notification: {extra: {ruta: '#/lotes'}}})")
@@ -111,7 +117,7 @@ def main():
                     pg.click(".hoy-oferta-avisos [data-accion='avisos-si']")
                     esperar(pg, "!document.querySelector('.hoy-oferta-avisos')", 3000)
                     check(d + "permiso negado: guarda 'no' y avisa", pg.evaluate("localStorage['appollo.v2.avisos']") == "no"
-                          and "Android no dio permiso. Puedes cambiarlo en Ajustes." in pg.evaluate("document.querySelector('.avisito').innerText"))
+                          and "Android no dio permiso. Puedes cambiarlo en los ajustes del teléfono." in pg.evaluate("document.querySelector('.avisito').innerText"))
                     # Ahora no
                     pg.evaluate("localStorage.removeItem('appollo.v2.avisos'); window.__nativo.length = 0")
                     pg.reload(); pg.wait_for_selector("#view .hoy-pantalla"); esperar(pg, OFERTA, 4000)
@@ -145,9 +151,9 @@ def main():
                     # encender con permiso negado: se queda en Apagados con la explicación
                     pg.evaluate("window.__resp['LocalNotifications.requestPermissions'] = {display: 'denied'}")
                     pg.click("[data-accion=aj-avisos][data-valor=si]")
-                    esperar(pg, "document.body.innerText.includes('Ábrelo en Ajustes del teléfono, Apps, Appollo, Notificaciones.')", 3000)
+                    esperar(pg, "document.body.innerText.includes('Ábrelo en los ajustes del teléfono, Apps, Appollo, Notificaciones.')", 3000)
                     check(d + "encender sin permiso: queda «Apagados» y explica", pg.evaluate("document.querySelector('[data-accion=aj-avisos][data-valor=no]').getAttribute('aria-pressed')") == "true"
-                          and "Android no dio permiso. Ábrelo en Ajustes del teléfono, Apps, Appollo, Notificaciones." in pg.evaluate("document.querySelector('#view').innerText"))
+                          and "Android no dio permiso. Ábrelo en los ajustes del teléfono, Apps, Appollo, Notificaciones." in pg.evaluate("document.querySelector('#view').innerText"))
                 check(d + "ningún error de página", not errores, errores)
                 ctx.close()
 

@@ -18,6 +18,10 @@ export function crearPuente({ esNativo, Preferences, LocalNotifications, guardad
     try { return (await LocalNotifications.checkExactNotificationSetting()).exact_alarm === 'granted'; } catch (e) { return false; }
   };
 
+  const permisoConcedido = async () => {
+    try { return (await LocalNotifications.checkPermissions()).display === 'granted'; } catch (e) { return false; }
+  };
+
   async function sincronizar(resumen, avisos) {
     if (!esNativo()) return;
     try {
@@ -29,13 +33,15 @@ export function crearPuente({ esNativo, Preferences, LocalNotifications, guardad
       }
     } catch (e) { /* el widget queda con el resumen anterior */ }
     try {
-      const activos = leerAvisos() === 'si';
+      // Sin el permiso de Android no se programa nada ni se pide aquí: el diálogo solo sale al tocar «Avisarme».
+      const activos = leerAvisos() === 'si' && await permisoConcedido();
       const lista = activos ? (avisos || []) : [];
-      const nueva = activos ? JSON.stringify(lista.map(a => [a.id, new Date(a.at).toISOString(), a.cuerpo])) : 'no';
+      const exacto = lista.length ? await exactoConcedido() : false;
+      const nueva = activos ? JSON.stringify([exacto, lista.map(a => [a.id, new Date(a.at).toISOString(), a.cuerpo])]) : 'no';
       if (nueva === firma) return;
       await cancelar();
       if (lista.length) {
-        const exacto = await exactoConcedido();
+        await LocalNotifications.createChannel({ id: CANAL, name: 'Tareas del día', importance: 4 });
         await LocalNotifications.schedule({ notifications: lista.map(a => ({
           id: a.id, title: a.titulo, body: a.cuerpo, schedule: { at: new Date(a.at), allowWhileIdle: true },
           channelId: CANAL, smallIcon: 'ic_stat_appollo', extra: { ruta: '#/hoy' }, isExactNotification: exacto
@@ -67,12 +73,15 @@ export function crearPuente({ esNativo, Preferences, LocalNotifications, guardad
 
   async function estadoAvisos() {
     if (!esNativo()) return { nativo: false, avisos: null, exacto: false };
-    return { nativo: true, avisos: leerAvisos(), exacto: await exactoConcedido() };
+    const guardada = leerAvisos();
+    const exacto = await exactoConcedido();
+    if (guardada === 'si' && !(await permisoConcedido())) return { nativo: true, avisos: 'no', sinPermiso: true, exacto };
+    return { nativo: true, avisos: guardada, exacto };
   }
 
   async function pedirHoraExacta() {
     if (!esNativo()) return false;
-    try { await LocalNotifications.changeExactNotificationSetting(); return await exactoConcedido(); } catch (e) { return false; }
+    try { await LocalNotifications.changeExactNotificationSetting(); firma = null; return await exactoConcedido(); } catch (e) { return false; }
   }
 
   function escuchar(ir) {

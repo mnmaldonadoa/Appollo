@@ -161,9 +161,12 @@ const App = (function () {
   }
 
   /* Cuenta de alertas en la barra: rojas y ámbar (las informativas no suman). */
-  async function actualizarAlertas() {
+  async function actualizarAlertas(ya) {
     const ins = $('#nav-insignia');
     if (typeof generarAlertas !== 'function') return 0;
+    let nativo = false;
+    try { nativo = typeof AppolloUI !== 'undefined' && !!AppolloUI.android && !!AppolloUI.android.nativo(); } catch (e) { nativo = false; }
+    if (!ins && !nativo) return 0; // navegador o PWA sin insignia: nada que leer
     let n = 0;
     try {
       const datos = {};
@@ -171,7 +174,7 @@ const App = (function () {
       datos.granja = estado.granja;
       const ahora = new Date();
       if (ins) n = generarAlertas(datos, ahora).filter(a => a.gravedad !== 'info').length;
-      try { sincronizarAndroid(datos, ahora); } catch (e) { /* Android no es crítico: la insignia ya está */ }
+      try { sincronizarAndroid(datos, ahora, ya === true); } catch (e) { /* Android no es crítico: la insignia ya está */ }
     } catch (e) { n = 0; }
     if (!ins) return n;
     ins.hidden = !n;
@@ -182,9 +185,10 @@ const App = (function () {
   /* Solo en la app instalada: entrega a Android el resumen de Hoy (widget) y los avisos. En el navegador termina en el primer if.
      Espera 800 ms y gana la última llamada, para no escribir en cada cambio seguido. */
   let esperaAndroid = null;
-  function sincronizarAndroid(datos, ahora) {
+  function sincronizarAndroid(datos, ahora, ya) {
     if (typeof AppolloUI === 'undefined' || !AppolloUI.android || !AppolloUI.android.nativo()) return;
     clearTimeout(esperaAndroid);
+    if (ya) { try { AppolloUI.android.sincronizar(resumenHoy(datos, ahora), avisosDeHoy(datos, ahora)); } catch (e) { /* no crítico */ } return; }
     esperaAndroid = setTimeout(() => {
       try { AppolloUI.android.sincronizar(resumenHoy(datos, ahora), avisosDeHoy(datos, ahora)); } catch (e) { /* el widget y los avisos no son críticos */ }
     }, 800);
@@ -291,7 +295,7 @@ const App = (function () {
     window.addEventListener('offline', franjaRed);
     franjaRed();
     if (typeof AppolloUI !== 'undefined' && AppolloUI.android) AppolloUI.android.escuchar(ir);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) actualizarAlertas(); });
+    document.addEventListener('visibilitychange', () => { actualizarAlertas(document.hidden); });
 
     try { estado.modo = (await DB.abrir()).modo; } catch (e) { estado.modo = 'memoria'; }
     if (estado.modo === 'memoria') { $('#franja-memoria').hidden = false; toast('No se pudo guardar en este dispositivo: tus datos se perderán al cerrar'); }

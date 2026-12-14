@@ -23,6 +23,7 @@ module.exports = (async () => {
       LocalNotifications: {
         schedule: reg('schedule', {}), cancel: reg('cancel', {}), createChannel: reg('createChannel', {}),
         requestPermissions: reg('requestPermissions', { display: permiso }),
+        checkPermissions: reg('checkPermissions', { display: permiso }),
         checkExactNotificationSetting: reg('checkExact', { exact_alarm: exacto }),
         changeExactNotificationSetting: reg('changeExact', { exact_alarm: 'granted' }),
         addListener: (e, cb) => { llamadas.push(['addListener', e]); oyentes.push(cb); return Promise.resolve({ remove() {} }); }
@@ -80,6 +81,42 @@ module.exports = (async () => {
     await f.p.sincronizar(res(), []);
     assert.strictEqual(f.de('schedule').length, 1, 'lista vacía: solo cancela');
     assert.strictEqual(f.de('cancel').length, 2); }
+
+  // Permiso de Android retirado: no se programa, se cancela y nunca se pide
+  { const f = falsos({ avisos: 'si', permiso: 'denied' });
+    await f.p.sincronizar(res(), [aviso(601, 6)]);
+    assert.strictEqual(f.de('schedule').length, 0, 'sin permiso no se programa');
+    assert.strictEqual(f.de('cancel').length, 1, 'se cancelan los ids');
+    assert.strictEqual(f.de('requestPermissions').length, 0, 'sincronizar nunca pide el permiso');
+    assert.deepStrictEqual(await f.p.estadoAvisos(), { nativo: true, avisos: 'no', sinPermiso: true, exacto: false });
+    assert.strictEqual(f.mem.get('appollo.v2.avisos'), 'si', 'la elección guardada no se toca'); }
+
+  // Canal antes de programar; hora exacta concedida después reprograma exacto
+  { const f = falsos({ avisos: 'si', exacto: 'denied' });
+    await f.p.sincronizar(res(), [aviso(601, 6)]);
+    const orden = f.llamadas.map(l => l[0]);
+    assert.ok(orden.indexOf('createChannel') >= 0 && orden.indexOf('createChannel') < orden.indexOf('schedule'), 'createChannel antes de schedule');
+    assert.strictEqual(f.de('schedule')[0][1].notifications[0].isExactNotification, false);
+    const g = falsos({ avisos: 'si', exacto: 'granted' });
+    await g.p.sincronizar(res(), [aviso(601, 6)]);
+    assert.strictEqual(g.de('schedule')[0][1].notifications[0].isExactNotification, true); }
+  { let ex = 'denied'; const f = falsos({ avisos: 'si' });
+    const lista = [aviso(601, 6)];
+    // mismo puente: tras conceder la hora exacta, la siguiente sincronización reprograma
+    const mem = new Map([['appollo.v2.avisos', 'si']]); const ll = [];
+    const p = m.crearPuente({ esNativo: () => true, Preferences: { set: async () => ({}) },
+      LocalNotifications: { schedule: async o => { ll.push(o); }, cancel: async () => {}, createChannel: async () => {},
+        checkPermissions: async () => ({ display: 'granted' }), checkExactNotificationSetting: async () => ({ exact_alarm: ex }),
+        changeExactNotificationSetting: async () => { ex = 'granted'; }, addListener: () => Promise.resolve() },
+      guardado: { get: k => mem.get(k) || null, set: (k, v) => mem.set(k, v) } });
+    await p.sincronizar(res(), lista);
+    assert.strictEqual(ll[0].notifications[0].isExactNotification, false);
+    await p.sincronizar(res(), lista);
+    assert.strictEqual(ll.length, 1, 'sin cambios no se reprograma');
+    assert.strictEqual(await p.pedirHoraExacta(), true);
+    await p.sincronizar(res(), lista);
+    assert.strictEqual(ll.length, 2, 'tras la hora exacta se reprograma');
+    assert.strictEqual(ll[1].notifications[0].isExactNotification, true); }
 
   // Con hora exacta concedida
   { const f = falsos({ avisos: 'si', exacto: 'granted' });

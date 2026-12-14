@@ -177,7 +177,7 @@ function Apariencia() {
 }
 
 /* Avisos de las 6:00 y las 14:00 (solo en la app instalada): encender pide el permiso de Android. */
-const PERMISO_NO = 'Android no dio permiso. Ábrelo en Ajustes del teléfono, Apps, Appollo, Notificaciones.';
+const PERMISO_NO = 'Android no dio permiso. Ábrelo en los ajustes del teléfono, Apps, Appollo, Notificaciones.';
 
 function Avisos() {
   const [estado, setEstado] = useState(null);
@@ -205,7 +205,7 @@ function Avisos() {
       <p class="reg-etiqueta" id="aj-avisos-et">Avisos de tareas</p>
       <Segmento opciones={[['si', 'Encendidos'], ['no', 'Apagados']]} valor={encendidos ? 'si' : 'no'} onCambio={cambiar} accion="aj-avisos" atributo="valor" etiquetaId="aj-avisos-et" />
       <p class="aj-nota">A las 6:00 y a las 14:00, solo si quedan tareas.</p>
-      {sinPermiso && !encendidos ? <p class="aj-nota" role="status">{PERMISO_NO}</p> : null}
+      {(sinPermiso || estado.sinPermiso) && !encendidos ? <p class="aj-nota" role="status">{PERMISO_NO}</p> : null}
       {encendidos && !estado.exacto ? (
         <>
           <p class="aj-nota">Android puede atrasar los avisos unos minutos.</p>

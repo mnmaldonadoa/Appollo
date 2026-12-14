@@ -200,7 +200,7 @@ function OfertaAvisos() {
     setOcupada(true);
     let r: string = 'no';
     try { r = await AppolloUI.android.activarAvisos(); } catch (e) { r = 'no'; }
-    avisar(r === 'si' ? 'Avisos encendidos' : 'Android no dio permiso. Puedes cambiarlo en Ajustes.');
+    avisar(r === 'si' ? 'Avisos encendidos' : 'Android no dio permiso. Puedes cambiarlo en los ajustes del teléfono.');
     cerrar();
   }
   function ahoraNoAvisos() {
