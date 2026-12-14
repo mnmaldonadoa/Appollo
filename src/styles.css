@@ -1026,6 +1026,11 @@ div.hoy-tarea { cursor: default; }
 body.con-avisito .hoy-fab { bottom: calc(var(--alto-nav) + var(--e4) + var(--alto-avisito, 48px) + 16px + env(safe-area-inset-bottom, 0px)); }
 body.sin-nav .hoy-fab { bottom: calc(var(--e4) + env(safe-area-inset-bottom, 0px)); }
 body.sin-nav.con-avisito .hoy-fab { bottom: calc(var(--e4) + var(--alto-avisito, 48px) + 16px + env(safe-area-inset-bottom, 0px)); }
+.hoy-oferta-avisos { display: grid; gap: var(--e2); padding: var(--e4); border-radius: var(--r-l); background: var(--superficie-2); border: 1px solid var(--linea); }
+.hoy-oferta-titulo { font-size: 1.125rem; font-weight: 500; }
+.hoy-oferta-texto { color: var(--secundario); font-size: 1rem; line-height: 1.3; }
+.hoy-oferta-botones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2); }
+.hoy-oferta-btn { min-height: 56px; }
 .hoy-vacia { justify-items: center; text-align: center; }
 .hoy-vacia .hoy-respaldo { justify-self: stretch; text-align: left; }
 .hoy-vacia .hoy-cabecera { justify-self: stretch; text-align: left; }

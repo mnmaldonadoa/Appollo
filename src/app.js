@@ -170,8 +170,8 @@ const App = (function () {
       for (const s of DB.STORES) datos[s] = await DB.listar(s);
       datos.granja = estado.granja;
       const ahora = new Date();
-      sincronizarAndroid(datos, ahora);
       if (ins) n = generarAlertas(datos, ahora).filter(a => a.gravedad !== 'info').length;
+      try { sincronizarAndroid(datos, ahora); } catch (e) { /* Android no es crítico: la insignia ya está */ }
     } catch (e) { n = 0; }
     if (!ins) return n;
     ins.hidden = !n;
