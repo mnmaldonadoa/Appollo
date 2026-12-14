@@ -1,20 +1,16 @@
-/* Appollo · «Lotes» (Preact): activos (con su paisaje) y cerrados como tarjetas tocables → #/lote/:id.
+/* Appollo · «Lotes» (Preact): activos y cerrados como tarjetas tocables → #/lote/:id.
    resumenLote, textoEdad y chipEstado viven en src/ui/lote-comun.js (los usan también Inicio y el detalle). */
 import { h } from 'preact';
-import { Boton, Html, registrarVista } from '../ui/base.jsx';
+import { Boton, Cabecera, Html, registrarVista } from '../ui/base.jsx';
 
 const orden = (a, b) => String(b.fechaLlegada || '').localeCompare(String(a.fechaLlegada || ''));
 
 function Tarjeta({ l, registros, vacunas, hoy }) {
   const activo = l.estado === 'activo';
   const r = resumenLote(l, registros, vacunas, activo ? hoy : (l.fechaCierre || hoy));
-  const m = momentoDelDia();
-  const alt = l.altitud !== null && l.altitud !== undefined && l.altitud !== '' ? l.altitud : App.estado.granja && App.estado.granja.altitud;
   return (
-    <button type="button" class={`lote-item ${activo ? 'lote-item-esc' : 'lote-item-il'}`} data-accion="ir" data-ruta={'#/lote/' + encodeURIComponent(l.id)}>
-      {activo
-        ? <span class={`lote-item-paisaje esc-${m}`}><Html tag="span" html={Paisaje({ tipo: tipoEscena(l.genetica), momento: m, genetica: l.genetica, altitud: alt, edadDias: r.edad })} /></span>
-        : <Html tag="span" html={Ilustracion(ilustracionDe('genetica', l.genetica), { tamano: 'mini' })} />}
+    <button type="button" class="lote-item lote-item-il" data-accion="ir" data-ruta={'#/lote/' + encodeURIComponent(l.id)}>
+      <Html tag="span" html={Ilustracion(ilustracionDe('genetica', l.genetica), { tamano: 'mini' })} />
       <span class="lote-item-texto">
         <span class="lote-cab"><b class="lote-nombre">{l.nombre || 'Lote'}</b>{activo && r.estado ? <Html tag="span" html={chipEstado(r.estado)} /> : null}</span>
         <span class="lote-gen">{r.g ? r.g.nombre : l.genetica || 'Genética desconocida'}</span>
@@ -40,9 +36,8 @@ function Lotes({ lotes, registros, vacunas }) {
     );
   }
   return (
-    <section class="pantalla con-escena">
-      <Html html={CabeceraEscena({ titulo: 'Lotes', sub: `${formatoNumero(activos.length)} ${activos.length === 1 ? 'activo' : 'activos'}`,
-        geneticas: activos.map(l => l.genetica), tipo: activos[0] ? tipoEscena(activos[0].genetica) : null })} />
+    <section class="pantalla">
+      <Cabecera titulo="Lotes" sub={`${formatoNumero(activos.length)} ${activos.length === 1 ? 'activo' : 'activos'}`} />
       {nuevo}
       <h2 class="seccion-titulo">Activos <span class="num">({activos.length})</span></h2>
       <div class="lotes-lista lotes-activos">{activos.length ? activos.map(t) : <p class="pantalla-texto">No hay lotes activos.</p>}</div>

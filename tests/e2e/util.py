@@ -7,11 +7,16 @@ RAIZ = Path(__file__).resolve().parents[2]
 
 CHICOS = """() => [...document.querySelectorAll('button, a, [role=button], select, input')].filter(e => {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !e.closest('[hidden]') && !e.closest('[inert]');
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !e.closest('[hidden]') && !e.closest('[inert]') && !e.classList.contains('pantalla-volver');
   }).map(e => ({t: (e.textContent || e.getAttribute('aria-label') || e.id || '').trim().slice(0, 24), h: Math.round(e.getBoundingClientRect().height)}))
   .filter(x => x.h < 56)"""
+# El Volver de la cabecera común (.pantalla-volver) mide 48 px: lo comprueba granja.py; aquí no cuenta para el mínimo de 56.
 # Pantalla Registrar con teclado (G3): Cerrar, Saltar y los chips miden 48 px (las teclas, 64); el resto de la app sigue en 56.
 CHICOS_48 = CHICOS.replace("x.h < 56", "x.h < 48")
+# Texto visible menor a 16 px en la vista (el texto de los SVG no cuenta, salvo <text>).
+CHICAS_16 = """() => [...document.querySelectorAll('#view *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+    && e.getBoundingClientRect().width > 0 && !e.closest('[hidden]') && !(e.closest('svg') && e.tagName !== 'text'))
+    .map(e => [e.textContent.trim().slice(0, 20), parseFloat(getComputedStyle(e).fontSize)]).filter(x => x[1] < 16)"""
 DESBORDE = "document.documentElement.scrollWidth > document.documentElement.clientWidth"
 SIN_NAN = "!/NaN|Infinity|undefined/.test(document.body.innerText)"
 

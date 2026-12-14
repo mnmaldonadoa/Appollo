@@ -1,0 +1,145 @@
+"""Cabecera común y paisajes (G5, Task 2): Granja y sus subpáginas sin paisaje, Volver a Granja, paisaje solo en bienvenida y vacíos.
+Uso: python3 tests/e2e/granja.py (después de npx vite build y python3 build.py). También lo amplían las Tasks 3 y 4."""
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from util import nuevo_contexto, servidor, esperar, CHICOS_48, CHICAS_16, CONTRASTE_BAJO, DESBORDE, SIN_NAN
+
+fallos = 0
+errores = []
+
+SIN_PAISAJE = "#view .paisaje, #view .cab-escena"
+SEMBRAR = """async () => {
+  const f = d => { const x = new Date(); x.setDate(x.getDate() + d); return hoyLocal(x); };
+  const g = {id: 'granja', nombre: 'Granja Los Pinos', tipo: 'postura', altitud: 2800, tema: 'auto'};
+  await DB.guardar('granja', g); App.estado.granja = g;
+  await DB.guardar('lotes', {id: 'L1', nombre: 'Lote Rojas', estado: 'activo', genetica: 'hyline-brown', avesInicio: 100, fechaLlegada: f(-30), edadLlegadaDias: 120, galpon: 'G1'});
+  await DB.guardar('lotes', {id: 'L2', nombre: 'Lote viejo', estado: 'cerrado', genetica: 'cobb500', avesInicio: 50, fechaLlegada: f(-90), fechaCierre: f(-20), edadLlegadaDias: 1});
+  await DB.guardar('registros', {id: 'r1', loteId: 'L1', fecha: f(-1), tipo: 'huevos', datos: {cantidad: 80, rotos: 0}, creado: f(-1) + 'T08:00:00.000Z'});
+  await DB.guardar('inventario', {id: 'i1', nombre: 'Balanceado ponedoras de postura inicial extra largo', unidad: 'kg', cantidad: 80, categoria: 'alimento'});
+}"""
+# pantalla, selector que indica que cargó, ¿lleva Volver?
+RUTAS = [("#/lotes", ".lote-item", False), ("#/granja", ".granja-fila", False), ("#/inventario", ".inv-grupo", True),
+         ("#/reportes", ".rep-cifras", True), ("#/fuentes", ".fuentes", True), ("#/ajustes", ".ajustes", True)]
+
+
+def check(nombre, cond, extra=""):
+    global fallos
+    print(("ok   " if cond else "FAIL ") + nombre + ("" if cond else f"  {extra}"))
+    if not cond: fallos += 1
+
+
+def ir(pg, ruta, sel):
+    pg.evaluate("(r) => { location.hash = r; }", ruta)
+    esperar(pg, f"location.hash === '{ruta}' && !!document.querySelector('#view {sel}')", 6000)
+    pg.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)", timeout=4000)
+
+
+def contexto(br, url, ancho, alto, sembrar=True):
+    ctx = nuevo_contexto(br, viewport={"width": ancho, "height": alto})
+    pg = ctx.new_page()
+    pg.on("pageerror", lambda e: errores.append(f"[{ancho}] pageerror: {e}"))
+    pg.on("console", lambda m: m.type == "error" and errores.append(f"[{ancho}] console: {m.text}"))
+    pg.goto(url + "#/lotes"); pg.wait_for_selector("#view .pantalla", timeout=6000)
+    if sembrar:
+        pg.evaluate(SEMBRAR); pg.reload(); pg.wait_for_selector("#view .pantalla", timeout=6000)
+    return ctx, pg
+
+
+def pantallas(br, url, ancho, alto):
+    ctx, pg = contexto(br, url, ancho, alto)
+    for ruta, sel, con_volver in RUTAS:
+        ir(pg, ruta, sel)
+        for tema in ("claro", "oscuro"):
+            pg.evaluate(f"document.documentElement.setAttribute('data-tema', '{tema}')")
+            d = f"[{ancho}px {ruta}/{tema}] "
+            check(d + "sin paisaje ni cabecera con escena", pg.locator(SIN_PAISAJE).count() == 0)
+            check(d + "una cabecera común con h1", pg.locator("#view header.pantalla-cab").count() == 1 and pg.locator("#view header.pantalla-cab > h1").count() == 1)
+            h1 = pg.evaluate("() => { const s = getComputedStyle(document.querySelector('#view .pantalla-cab h1')); return [s.fontSize, s.fontWeight, s.lineHeight]; }")
+            check(d + "título de 28 px, peso 400, línea de 36 px", h1 == ["28px", "400", "36px"], h1)
+            check(d + "sin texto menor a 16 px", not pg.evaluate(CHICAS_16), pg.evaluate(CHICAS_16)[:5])
+            chicos = [c for c in pg.evaluate(CHICOS_48) if "Archivo de respaldo" not in c["t"]]  # el <input type=file> oculto de Ajustes
+            check(d + "toques >= 48 px", not chicos, chicos[:5])
+            check(d + "texto >= 7:1", not pg.evaluate(CONTRASTE_BAJO), pg.evaluate(CONTRASTE_BAJO)[:5])
+            check(d + "sin desborde horizontal ni NaN", not pg.evaluate(DESBORDE) and pg.evaluate(SIN_NAN))
+            if con_volver:
+                v = pg.evaluate("() => { const b = document.querySelector('#view .pantalla-cab .pantalla-volver'); if (!b) return null; const r = b.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), b.getAttribute('aria-label'), b.dataset.ruta]; }")
+                check(d + "Volver de 48 px hacia #/granja", v == [48, 48, "Volver", "#/granja"], v)
+            else:
+                check(d + "sin botón Volver", pg.locator("#view .pantalla-volver").count() == 0)
+        pg.evaluate("document.documentElement.setAttribute('data-tema', 'claro')")
+    ir(pg, "#/lotes", ".lote-item")
+    check(f"[{ancho}px] Lotes: «Lotes» y «1 activo»; los activos llevan su ave, no paisaje",
+          pg.inner_text("#view .pantalla-cab h1") == "Lotes" and pg.inner_text("#view .pantalla-sub") == "1 activo"
+          and pg.locator("#view .lotes-activos .lote-item .ilustracion, #view .lotes-activos .lote-item svg.il").count() >= 1)
+    ir(pg, "#/granja", ".granja-fila")
+    check(f"[{ancho}px] Granja: el subtítulo es el nombre de la granja", pg.inner_text("#view .pantalla-sub") == "Granja Los Pinos", pg.inner_text("#view .pantalla-cab"))
+    ir(pg, "#/reportes", ".rep-cifras")
+    sub = pg.inner_text("#view .pantalla-sub")
+    check(f"[{ancho}px] Reportes: «<genética> · dd/mm al dd/mm»", __import__("re").fullmatch(r"Hy-Line Brown · \d\d/\d\d al \d\d/\d\d", sub) is not None, sub)
+    # Volver entrando por Granja: history.back (no suma entradas) y cae en Granja
+    for ruta, sel, con_volver in RUTAS:
+        if not con_volver: continue
+        ir(pg, "#/granja", ".granja-fila")
+        pg.click(f"#view .granja-fila[data-ruta='{ruta}']")
+        esperar(pg, f"location.hash === '{ruta}' && !!document.querySelector('#view .pantalla-volver')", 6000)
+        largo = pg.evaluate("history.length")
+        pg.click("#view .pantalla-volver")
+        esperar(pg, "location.hash === '#/granja' && !!document.querySelector('#view .granja-fila')", 6000)
+        check(f"[{ancho}px] Volver desde {ruta} (entrando por Granja) lleva a #/granja con history.back", pg.evaluate("history.length") == largo)
+    ctx.close()
+
+
+def directa(br, url, ancho, alto):
+    """Abriendo la URL directa no hay pantalla anterior: Volver reemplaza por #/granja (sin sumar historial)."""
+    for ruta, sel, con_volver in RUTAS:
+        if not con_volver: continue
+        ctx = nuevo_contexto(br, viewport={"width": ancho, "height": alto}); pg = ctx.new_page()
+        pg.on("pageerror", lambda e: errores.append(f"pageerror: {e}"))
+        pg.goto(url + "#/lotes"); pg.wait_for_selector("#view .pantalla", timeout=6000)
+        pg.evaluate(SEMBRAR)
+        pg.close(); pg = ctx.new_page()  # pestaña nueva: sin historial de la app
+        pg.on("pageerror", lambda e: errores.append(f"pageerror: {e}"))
+        pg.goto(url + ruta); pg.wait_for_selector("#view .pantalla-volver", timeout=6000)
+        largo = pg.evaluate("history.length")
+        check(f"[{ancho}px] {ruta} abierta directa: no hay pantalla anterior", pg.evaluate("!App.puedeVolver()"))
+        pg.click("#view .pantalla-volver")
+        esperar(pg, "location.hash === '#/granja' && !!document.querySelector('#view .granja-fila')", 6000)
+        check(f"[{ancho}px] Volver desde {ruta} abierta directa reemplaza por #/granja (sin sumar historial)", pg.evaluate("history.length") == largo, pg.evaluate("history.length"))
+        ctx.close()
+
+
+def paisajes_vacios(br, url, ancho, alto):
+    # Primera vez: la bienvenida en #/hoy, con su paisaje
+    ctx = nuevo_contexto(br, viewport={"width": ancho, "height": alto}); pg = ctx.new_page()
+    pg.goto(url + "#/hoy"); pg.wait_for_selector("#view .pantalla", timeout=6000)
+    check(f"[{ancho}px] bienvenida: un paisaje y sin «Bienvenido»", pg.locator("#view .paisaje").count() == 1 and "Bienvenido" not in pg.inner_text("#view"), pg.inner_text("#view")[:80])
+    pg.evaluate("() => { const g = {id: 'granja', nombre: 'Granja Vacía', tipo: 'postura', altitud: 0, tema: 'auto'}; return DB.guardar('granja', g).then(() => { App.estado.granja = g; }); }")
+    pg.evaluate("location.hash = '#/lotes'"); pg.wait_for_selector("#view .pantalla-vacia", timeout=6000)
+    check(f"[{ancho}px] Lotes sin lotes: ilustración de vacío, sin paisaje", pg.locator(SIN_PAISAJE).count() == 0)
+    pg.evaluate("location.hash = '#/hoy'")
+    esperar(pg, "document.querySelector('#view').textContent.includes('Todavía no tienes lotes')", 6000)
+    check(f"[{ancho}px] Hoy sin lotes: un paisaje", pg.locator("#view .paisaje").count() == 1)
+    ctx.close()
+    # Con lotes, Hoy no lleva paisaje
+    ctx, pg = contexto(br, url, ancho, alto)
+    ir(pg, "#/hoy", ".pantalla")
+    check(f"[{ancho}px] Hoy con lotes: sin paisaje", pg.locator("#view .paisaje").count() == 0)
+    ctx.close()
+
+
+def main():
+    with servidor() as url, sync_playwright() as pw:
+        br = pw.chromium.launch()
+        for ancho, alto in ((360, 760), (320, 700)):
+            pantallas(br, url, ancho, alto)
+            directa(br, url, ancho, alto)
+            paisajes_vacios(br, url, ancho, alto)
+        br.close()
+    for e in errores: print("FAIL " + e)
+    print(f"\n{fallos + len(errores)} fallos")
+    sys.exit(1 if fallos or errores else 0)
+
+
+main()

@@ -247,6 +247,8 @@ const App = (function () {
     refrescar();
   };
   ACCIONES.ir = el => ir(el.dataset.ruta || '#/hoy');
+  /* Volver de las subpáginas de Granja: atrás si hay una pantalla anterior de la app; si se abrió directo, va a la ruta. */
+  ACCIONES.volver = el => { if (puedeVolver()) history.back(); else reemplazar(el.dataset.ruta || '#/granja'); };
   ACCIONES['nuevo-lote'] = () => ir('#/nuevo-lote');
   ACCIONES['cerrar-hoja'] = () => cerrarHoja();
   ACCIONES['contador-mas'] = el => ajustarContador(el.dataset.para, 1);

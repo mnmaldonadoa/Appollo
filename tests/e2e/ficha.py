@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from util import nuevo_contexto, servidor, esperar, cumple, CHICOS_48, SIN_NAN
+from util import nuevo_contexto, servidor, esperar, cumple, CHICOS_48, CHICAS_16, SIN_NAN
 
 fallos = 0
 errores = []
@@ -55,9 +55,7 @@ def ir(pg, ruta, sel="#view .lt-pantalla"):
 
 
 def fuentes_chicas(pg):
-    return pg.evaluate("""() => [...document.querySelectorAll('#view *')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
-        && e.getBoundingClientRect().width > 0 && !e.closest('[hidden]') && !(e.closest('svg') && e.tagName !== 'text'))
-        .map(e => [e.textContent.trim().slice(0, 20), parseFloat(getComputedStyle(e).fontSize)]).filter(x => x[1] < 16)""")
+    return pg.evaluate(CHICAS_16)
 
 
 def pantalla(br, url, ancho, alto):

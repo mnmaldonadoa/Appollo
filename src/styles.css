@@ -938,20 +938,15 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 @keyframes pz-picotear { 0%, 64%, 100% { transform: rotate(0); } 72% { transform: rotate(9deg); } 78% { transform: rotate(2deg); } 84% { transform: rotate(8deg); } 90% { transform: rotate(0); } }
 @keyframes pz-saltito { 0%, 60%, 100% { transform: translateY(0); } 75% { transform: translateY(-5px); } }
 
-/* ---------- Cabecera con paisaje (Lotes, Alertas, Más, Ajustes, Inventario, Reportes) ---------- */
-.pantalla.con-escena { padding-top: 0; }
-.cab-escena { position: relative; display: grid; overflow: hidden; background: var(--esc-cielo); color: var(--esc-texto); border-radius: 0 0 28px 28px;
-  margin-inline: calc(-1 * max(var(--e4), env(safe-area-inset-right))) calc(-1 * max(var(--e4), env(safe-area-inset-left))); }
-/* El texto va arriba, sobre el cielo liso; el paisaje debajo, sin nada encima. */
-.cab-escena > .paisaje { order: 2; height: 128px; }
-.cab-escena-texto { order: 1; display: grid; gap: 2px; padding: calc(18px + env(safe-area-inset-top, 0px)) 18px 2px; }
-.cab-escena-texto h1 { color: inherit; font-size: 2rem; }
-.cab-escena-texto p { font-weight: 500; }
-@media (min-width: 600px) { .pantalla.con-escena { padding-top: 0; } .cab-escena > .paisaje { height: 168px; } }
-/* Lotes: cada lote activo con su paisaje arriba */
-.lote-item.lote-item-esc { display: grid; gap: 0; padding: 0; overflow: hidden; }
-.lote-item-paisaje { display: block; height: 120px; background: var(--esc-cielo); }
-.lote-item-esc .lote-item-texto { padding: 12px 16px 14px; }
+/* ---------- Cabecera común (cabeceraPantalla, Cabecera): título plano, subtítulo y Volver ---------- */
+.pantalla-cab { display: grid; gap: 4px; justify-items: start; }
+.pantalla-cab h1 { font-size: 1.75rem; line-height: 36px; font-weight: 400; letter-spacing: 0; overflow-wrap: anywhere; }
+.pantalla-sub { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--secundario); overflow-wrap: anywhere; }
+.pantalla-volver { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: -8px 0 0 -12px; padding: 0; border: 0; border-radius: 24px;
+  background: transparent; color: var(--texto); font: inherit; cursor: pointer; touch-action: manipulation; }
+.pantalla-volver .ic { width: 24px; height: 24px; }
+.pantalla-volver:active { background: var(--primario-suave); }
+.pantalla-volver:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
 /* Alertas: tarjetas suaves con borde del color del estado (sin franja) */
 
 /* ---------- Fuentes y referencias (fuentes.js, web/vistas/Fuentes.jsx) ---------- */

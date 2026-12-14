@@ -23,6 +23,7 @@ declare global {
   function aGramos(valor: any, unidad: string): number;
   function deGramos(g: number, unidad: string): number;
   function vibrar(ms: number): void;
+  function cabeceraPantalla(opciones: { titulo: string; sub?: string; volver?: string | null }): string;
   function momentoDelDia(...args: any[]): string;
   function proximaFecha(...args: any[]): string | null;
   function tipoEscena(...args: any[]): string;

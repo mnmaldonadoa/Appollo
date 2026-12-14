@@ -25,7 +25,18 @@ export function Boton({ texto, icono, variante, accion, clase, onClick, datos, .
   );
 }
 
-/* HTML ya armado por las funciones de JS puro (p. ej. CabeceraEscena). display: contents: el envoltorio
+/* Cabecera común (mismo HTML que cabeceraPantalla de src/ui/componentes.js). */
+export function Cabecera({ titulo, sub = '', volver = '' }) {
+  return (
+    <header class="pantalla-cab">
+      {volver ? <button type="button" class="pantalla-volver" aria-label="Volver" data-accion="volver" data-ruta={volver}><Icono nombre="atras" /></button> : null}
+      <h1>{titulo}</h1>
+      {sub ? <p class="pantalla-sub">{sub}</p> : null}
+    </header>
+  );
+}
+
+/* HTML ya armado por las funciones de JS puro (p. ej. cabeceraPantalla). display: contents: el envoltorio
    no cambia la maqueta. */
 export function Html({ html, tag = 'div' }) {
   return h(tag, { class: 'html-crudo', style: { display: 'contents' }, dangerouslySetInnerHTML: { __html: html } });

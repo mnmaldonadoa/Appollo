@@ -122,12 +122,19 @@ def recorrido(br, url, ancho):
     pg.click("#view [data-accion=aj-animar][data-valor=no]")
     check(f"[{ancho}px] Ajustes: animaciones apagadas", pg.evaluate("document.documentElement.dataset.animar") == "no"
           and pg.evaluate("localStorage.getItem('appollo.v2.animar')") == "no")
-    ir("#/lotes"); pg.wait_for_selector("#view .lote-item-paisaje .paisaje")
-    check(f"[{ancho}px] paisaje quieto con animaciones apagadas", not pg.evaluate(corriendo))
+    # El paisaje solo sale en la bienvenida y en el vacío de Hoy: se mira en una granja nueva, sin lotes.
+    ctx2 = nuevo_contexto(br, viewport={"width": ancho, "height": 740}); p2 = ctx2.new_page()
+    p2.goto(url + "#/lotes"); p2.wait_for_selector("#view .pantalla", timeout=6000)
+    p2.evaluate("() => { const g = {id: 'granja', nombre: 'Granja Prueba', tipo: 'postura', altitud: 0, tema: 'auto'}; return DB.guardar('granja', g).then(() => { App.estado.granja = g; }); }")
+    p2.evaluate("location.hash = '#/ajustes'"); p2.wait_for_selector("#view .ajustes", timeout=6000)
+    p2.click("#view [data-accion=aj-animar][data-valor=no]")
+    p2.evaluate("location.hash = '#/hoy'"); p2.wait_for_selector("#view .hoy-escena .paisaje", timeout=6000)
+    check(f"[{ancho}px] paisaje quieto con animaciones apagadas", not p2.evaluate(corriendo))
+    p2.evaluate("location.hash = '#/ajustes'"); p2.wait_for_selector("#view .ajustes"); p2.click("#view [data-accion=aj-animar][data-valor=si]")
+    p2.evaluate("location.hash = '#/hoy'"); p2.wait_for_selector("#view .hoy-escena .paisaje", timeout=6000)
+    check(f"[{ancho}px] paisaje en movimiento con animaciones encendidas", p2.evaluate(corriendo))
+    ctx2.close()
     ir("#/ajustes"); pg.click("#view [data-accion=aj-animar][data-valor=si]")
-    ir("#/lotes"); pg.wait_for_selector("#view .lote-item-paisaje .paisaje")
-    check(f"[{ancho}px] paisaje en movimiento con animaciones encendidas", pg.evaluate(corriendo))
-    ir("#/ajustes")
 
     # Planificar: proyección y comparar
     ir("#/plan/genetica"); pg.click("#view [data-accion=plan-genetica][data-id=hyline-brown]")

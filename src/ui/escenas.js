@@ -118,14 +118,3 @@ function Paisaje({ tipo = 'postura', momento, genetica = null, geneticas = null,
     + `<path d="M150 220 Q184 192 234 178 Q252 173 264 170 L276 172 Q252 184 228 198 Q210 210 206 220Z" ${f('camino')}/>`
     + cerca(8, 134, 170) + granja + nido + aves + `</svg>`;
 }
-
-/* Cabecera con paisaje para las pantallas principales: título y subtítulo sobre el cielo (el contenedor pinta el
-   cielo de fondo: el texto siempre tiene contraste). Altitud y genéticas: las de la granja si no se dan. */
-function CabeceraEscena({ titulo, sub = '', geneticas = null, tipo = null, altitud, extra = '' } = {}) {
-  const granja = (typeof App !== 'undefined' && App.estado && App.estado.granja) || {};
-  const m = momentoDelDia();
-  const t = tipo || (granja.tipo === 'carne' ? 'carne' : 'postura');
-  const alt = altitud !== undefined ? altitud : granja.altitud;
-  return `<header class="cab-escena esc-${m}">${Paisaje({ tipo: t, momento: m, geneticas, altitud: alt })}
-  <div class="cab-escena-texto"><h1>${esc(titulo)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${extra}</header>`;
-}

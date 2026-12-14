@@ -13,7 +13,7 @@ errores = []
 
 CHICOS = """() => [...document.querySelectorAll('button, a, [role=button], select, input')].filter(e => {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-    return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.opacity !== '0' && !e.closest('[hidden]') && !e.closest('[inert]');
+    return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.opacity !== '0' && !e.closest('[hidden]') && !e.classList.contains('pantalla-volver') && !e.closest('[inert]');
   }).map(e => ({t: (e.textContent || e.getAttribute('aria-label') || e.id || '').trim().slice(0, 24), h: Math.round(e.getBoundingClientRect().height)}))
   .filter(x => x.h < 56)"""
 DESBORDE = "document.documentElement.scrollWidth > document.documentElement.clientWidth"

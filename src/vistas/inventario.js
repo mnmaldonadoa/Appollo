@@ -48,7 +48,7 @@ var Inventario = {
       return l.length ? `<section class="inv-grupo"><h2 class="seccion-titulo">${Ilustracion(ilustracionDe('inventario', id), { tamano: 'mini' })} ${tit} <span class="num">${formatoNumero(l.length)}</span></h2>
   <ul class="dl-lista">${l.map(fila).join('')}</ul></section>` : '';
     }).join('');
-    return `<section class="pantalla con-escena">${CabeceraEscena({ titulo: 'Inventario', sub: 'Alimento, vacunas y medicinas' })}
+    return `<section class="pantalla">${cabeceraPantalla({ titulo: 'Inventario', sub: 'Alimento, vacunas y medicinas', volver: '#/granja' })}
   ${Boton({ texto: 'Nuevo producto', icono: 'mas', variante: 'primario', accion: 'inv-nuevo', clase: 'btn-ancho' })}
   ${grupos || `<div class="vacia-ilustracion" aria-hidden="true">${Ilustracion(ilustracionDe('estado', 'sin-inventario'), { tamano: 'grande' })}</div>
   <p class="pantalla-texto">Aún no tienes nada guardado. Agrega tu alimento, vacunas y medicinas para que Appollo te avise cuando se acaben.</p>`}</section>`;

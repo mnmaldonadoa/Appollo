@@ -2,7 +2,7 @@
    agrupada por tema en lenguaje simple. Los enlaces se muestran como texto para copiarlos: abrirlos
    necesita internet. */
 import { h } from 'preact';
-import { Html, registrarVista } from '../ui/base.jsx';
+import { Cabecera, Html, registrarVista } from '../ui/base.jsx';
 
 function Fuente({ clave, f }) {
   const extra = [f.anio, f.version].filter(Boolean).join(' · ');
@@ -20,8 +20,8 @@ function Fuente({ clave, f }) {
 function Fuentes() {
   const claves = Object.keys(FUENTES);
   return (
-    <section class="pantalla fuentes con-escena">
-      <Html html={CabeceraEscena({ titulo: 'Fuentes y referencias', sub: 'De dónde sale cada dato de Appollo' })} />
+    <section class="pantalla fuentes">
+      <Cabecera titulo="Fuentes y referencias" sub="De dónde sale cada dato" volver="#/granja" />
       <div class="aj-seccion fr-intro">
         <p>Las curvas, vacunas, tareas y días de retiro de Appollo salen de las guías de cada genética y de normas técnicas. Toca <b>Fuente</b> junto a un dato para ver de dónde sale.</p>
         <p class="aj-nota">{pieVersion()}.</p>
