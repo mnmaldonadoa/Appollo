@@ -157,8 +157,11 @@ def inventario_reportes(br, url, ancho, alto):
           pg.locator("#view .inv-grupo .il, #view .inv-grupo .ilustracion").count() == 0 and pg.locator("#view .inv-fila.tarjeta, #view .tarjeta").count() == 0)
     sec = pg.evaluate("() => { const s = getComputedStyle(document.querySelector('#view .inv-grupo .seccion-titulo')); return [s.fontSize, s.fontWeight]; }")
     check(f"[{ancho}px] inventario: título de sección 16 px / 500", sec == ["16px", "500"], sec)
-    check(f"[{ancho}px] inventario: la segunda línea trae «· mínimo M» y el botón de editar se llama «Editar <nombre>»",
-          pg.evaluate("() => [...document.querySelectorAll('#view .inv-fila')].every(f => /^\\d.* · mínimo \\d/.test(f.querySelector('.inv-cant').textContent) && f.querySelector('[data-accion=inv-editar]').getAttribute('aria-label') === 'Editar ' + f.querySelector('.inv-nombre').textContent)"))
+    check(f"[{ancho}px] inventario: la segunda línea trae «· mínimo M»",
+          pg.evaluate("() => [...document.querySelectorAll('#view .inv-fila')].every(f => /^\\d.* · mínimo \\d/.test(f.querySelector('.inv-cant').textContent))"))
+    nombres = pg.evaluate("() => [...document.querySelectorAll('#view .inv-fila')].map(f => { const b = f.querySelector('[data-accion=inv-editar]'); const cant = f.querySelector('.inv-cant').textContent.trim(); return [b.getAttribute('aria-label'), f.querySelector('.inv-nombre').textContent, cant, !!f.querySelector('.chip-ambar')]; })")
+    check(f"[{ancho}px] inventario: el nombre accesible de Editar incluye cantidad, mínimo y «queda poco»",
+          nombres and all(n[0] == 'Editar ' + n[1] + ', ' + n[2].replace(' · mínimo', ', mínimo') + (', queda poco' if n[3] else '') for n in nombres) and any(n[3] and n[0].endswith(', queda poco') for n in nombres), nombres)
     check(f"[{ancho}px] inventario: cada fila ofrece Entrada y Editar", pg.locator("#view .inv-fila [data-accion=inv-entrada]").count() == len(filas) and pg.locator("#view .inv-fila [data-accion=inv-editar]").count() == len(filas))
     ir(pg, "#/reportes", ".rep-cifras")
     texto = pg.inner_text("#view")

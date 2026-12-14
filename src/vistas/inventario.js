@@ -26,14 +26,16 @@ var Inventario = {
   const UNIDADES = ['kg', 'sacos', 'dosis', 'frascos', 'unidades', 'litros'];
   const copia = o => JSON.parse(JSON.stringify(o));
   const num = x => formatoNumero(Number(x));
-  const bajo = i => Number(i.cantidad) < Number(i.minimo);
+  const conMinimo = i => i.minimo !== undefined && i.minimo !== null && i.minimo !== '' && Number.isFinite(Number(i.minimo));
+  const bajo = i => conMinimo(i) && Number(i.cantidad) < Number(i.minimo);
   const $c = s => document.querySelector('#capas ' + s);
 
   function fila(i) {
     const b = bajo(i);
+    const nombreAcc = `Editar ${i.nombre}, ${num(i.cantidad)} ${i.unidad}${conMinimo(i) ? ', mínimo ' + num(i.minimo) : ''}${b ? ', queda poco' : ''}`;
     return `<li class="inv-fila${b ? ' inv-bajo' : ''}" data-item="${esc(i.id)}">
-  <button type="button" class="inv-info" data-accion="inv-editar" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.nombre)}"><b class="inv-nombre">${esc(i.nombre)}</b>
-    <span class="inv-cant num">${num(i.cantidad)} ${esc(i.unidad)}${i.minimo === undefined || i.minimo === null || !Number.isFinite(Number(i.minimo)) ? '' : ' · mínimo ' + num(i.minimo)}</span>${b ? '<span class="chip chip-ambar"><span class="chip-punto" aria-hidden="true"></span>Queda poco</span>' : ''}</button>
+  <button type="button" class="inv-info" data-accion="inv-editar" data-id="${esc(i.id)}" aria-label="${esc(nombreAcc)}"><b class="inv-nombre">${esc(i.nombre)}</b>
+    <span class="inv-cant num">${num(i.cantidad)} ${esc(i.unidad)}${conMinimo(i) ? ' · mínimo ' + num(i.minimo) : ''}</span>${b ? '<span class="chip chip-ambar"><span class="chip-punto" aria-hidden="true"></span>Queda poco</span>' : ''}</button>
   ${Boton({ texto: 'Entrada', icono: 'mas', variante: 'primario', accion: 'inv-entrada', datos: { id: i.id }, clase: 'inv-entrada' })}
 </li>`;
   }
