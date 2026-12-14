@@ -48,7 +48,7 @@ function cabeceraPantalla({ titulo, sub = '', volver = null } = {}) {
 
 const _ESTADOS = { verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' };
 
-/* Tarjeta de dato (Bento). `insignia` opcional: {texto, estado} reemplaza la palabra del chip de estado
+/* Tarjeta de dato. `insignia` opcional: {texto, estado} reemplaza la palabra del chip de estado
    (p. ej. «Sobre el estándar»). `extra` es HTML ya armado (p. ej. una Sparkline) que va bajo la cifra.
    `clase`: clases extra del <article>. Con ícono e ilustración a la vez, manda el ícono (las tarjetas de datos usan íconos). */
 function Tarjeta({ titulo, cifra, unidad, estado, icono: ic, ilustracion: il, pie, insignia, extra, clase } = {}) {

@@ -1,7 +1,8 @@
-/* Appollo 3 · Sistema visual «Bento Grid Técnico» (AgriTech)
-   Gris piedra, tarjetas blancas, verde bosque y estados semánticos; las ilustraciones conservan su pastel.
-   Todo par de texto/fondo cumple WCAG >= 7:1 (claro y oscuro). Los tonos "-viva" son
-   solo decoración (franjas, puntos, líneas) y nunca llevan texto encima salvo --huevo. */
+/* Appollo · Sistema visual
+   Roboto y los íconos del sprite Material Symbols; un solo verde de acento (--primario) para lo que se toca y lo que
+   está bien; rojo (--alerta) solo para lo urgente; ámbar (--precaucion, --huevo) para los retiros. Tokens claro y
+   oscuro abajo: todo par de texto/fondo cumple WCAG >= 7:1 (tests/paleta.test.js). Los tonos "-viva" son solo
+   decoración (franjas, puntos, líneas) y nunca llevan texto encima salvo --huevo. Las ilustraciones conservan su pastel. */
 
 /* ---------- Tipografía (las @font-face las inserta build.py) ---------- */
 :root {
@@ -21,11 +22,11 @@
   --t-toque: 120ms;
 }
 
-/* ---------- Tema claro (por defecto): Bento Grid Técnico ----------
-   Fondo gris piedra, tarjetas blancas con borde de 1 px, verde bosque como acción. Los tonos "-viva" (#10B981,
-   #F59E0B, #EF4444) son solo decoración (bordes, puntos, líneas) y nunca llevan texto. El texto de estado usa el
-   tono profundo (--ok, --precaucion, --alerta) sobre su fondo suave (--t-salvia, --t-durazno, --t-coral).
-   Las ilustraciones conservan su pastel (--p-*, --ave-*, --il-*). tests/paleta.test.js valida cada par (>= 7:1). */
+/* ---------- Tema claro (por defecto) ----------
+   Fondo verdoso muy claro, superficies blancas con borde de 1 px, verde como acción. Los tonos "-viva" son solo
+   decoración (bordes, puntos, líneas) y nunca llevan texto. El texto de estado usa el tono profundo (--ok,
+   --precaucion, --alerta) sobre su fondo suave. Las ilustraciones conservan su pastel (--p-*, --ave-*, --il-*).
+   tests/paleta.test.js valida cada par (>= 7:1). */
 :root, [data-tema="claro"] {
   --fondo: #F6FBF3;
   --superficie: #FFFFFF;
@@ -316,8 +317,6 @@ button { cursor: pointer; }
 .granja-titulo { font-size: 1.125rem; font-weight: 500; line-height: 1.2; }
 .granja-ayuda { font-size: 1rem; line-height: 1.3; color: var(--secundario); }
 .granja-ir { flex: none; width: 24px; height: 24px; color: var(--secundario); }
-.btn-lista { justify-content: flex-start; min-height: 64px; padding-inline: 18px; color: var(--texto); border-color: var(--linea-fuerte); }
-.btn-lista .ic { color: var(--ok); }
 
 .vista-error { justify-items: center; text-align: center; padding-top: 48px; }
 .vista-error-icono { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%;
@@ -446,14 +445,13 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 :root[data-animar="no"] { --presion: 1; }
 
 /* ---------- Pantallas de gestión (Task 6) ---------- */
-[hidden].btn, .dl-confirmar[hidden] { display: none !important; }
+[hidden].btn { display: none !important; }
 .paso-de, .plan-etq, .plan-heroe-titulo { color: var(--secundario); font-size: 1rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; }
 .seccion-titulo .il { display: inline-block; vertical-align: middle; }
 .seccion-titulo { margin-top: 8px; display: flex; align-items: baseline; gap: 8px; }
 .seccion-titulo .num { color: var(--secundario); font-family: var(--f-texto); font-size: 1rem; }
 
 .bienvenida { padding-top: 32px; }
-.bv-ilustracion { display: grid; place-items: center; width: 168px; margin-bottom: var(--e1); }
 .bv-opcion { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; min-height: 72px; }
 .bv-opcion-texto { display: grid; gap: 2px; }
 
@@ -522,9 +520,6 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .lt-reg { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 10px 10px 14px; border-radius: var(--r);
   background: var(--superficie); border: 1px solid var(--linea); }
 .dl-hechas summary { display: flex; align-items: center; min-height: 56px; padding: 0 4px; font-weight: 500; color: var(--ok); cursor: pointer; }
-.dl-confirmar { display: grid; gap: 12px; padding: 14px; border-radius: var(--r); background: var(--huevo-suave); color: var(--texto); }
-
-/* ---- Alertas e inventario (tarea 7) ---- */
 
 .inv-grupo { display: grid; gap: 4px; }
 .inv-grupo .seccion-titulo { align-items: center; gap: 8px; margin: 8px 0 0; font-family: var(--f-texto); font-size: 1rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--primario); }
@@ -564,7 +559,6 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .aj-nota { color: var(--secundario); font-size: 1rem; }
 .aj-campo-error { border-color: var(--alerta-viva); }
 .aj-ok { color: var(--ok); font-weight: 500; }
-.aj-acerca { text-align: center; color: var(--secundario); padding: 8px 0 16px; }
 .aj-acerca-version { font-weight: 500; }
 .aviso-vet-pie { display: inline-block; margin-top: 4px; color: var(--secundario); }
 .aj-respaldo-texto { min-height: 160px; max-height: 32vh; font-size: .875rem; word-break: break-all; }
@@ -703,7 +697,6 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 
 .lotes-cerrados .lote-item { box-shadow: none; }
 .hoja { border-radius: var(--r-xl) var(--r-xl) 0 0; border-top: 1px solid var(--linea); }
-.reg-pregunta, .dl-confirmar, .rep-aviso { }
 /* Con franja visible ella ya reserva la zona segura superior: no se duplica. */
 .franjas:has(.franja:not([hidden])) ~ .vista { padding-top: 0; }
 @media (min-width: 600px) { .pantalla { padding-top: var(--e6); } }
@@ -802,8 +795,7 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .pc-etq-fila.pc-etq-una { grid-template-columns: minmax(0, 1fr); }
 .pc-etq .reg-texto { min-width: 0; width: 100%; }
 
-/* ---------- Uso sencillo: Inicio «Hoy», plegables y menú Más en botones grandes ---------- */
-/* Patrón tomado de las apps de granja mejor valoradas: lo diario a un toque en la primera pantalla, lo demás plegado. */
+/* ---------- Plegables ---------- */
 
 .plegable { border-radius: var(--r); }
 .plegable > summary { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 4px; font-weight: 500; color: var(--ok); cursor: pointer; list-style: none; }
@@ -865,9 +857,9 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff !important; color: #2D3142 !important; }
-  #nav, #toast, #franjas, #capas, .btn, .segmento, select, .plan-pasos, .plan-cab button, .skip { display: none !important; }
+  #nav, #toast, #franjas, #capas, .btn, .segmento, select, .plan-pasos, .plan-cab button { display: none !important; }
   .vista { padding: 0 !important; min-height: 0 !important; }
-  .tarjeta, .rep-tarjeta, section > table { break-inside: avoid; }
+  .tarjeta, section > table { break-inside: avoid; }
   * { box-shadow: none !important; animation: none !important; transition: none !important; }
 }
 .reg-venta-btn { margin-top: 12px; }
@@ -879,17 +871,13 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .plan-cmp-tabla tbody th { text-align: left; font-weight: 500; color: var(--texto); }
 .plan-cmp-mejor { font-weight: 500; color: var(--ok); }
 .plan-cmp-marca { display: block; font-size: 1rem; font-weight: 500; color: var(--ok); }
-/* Pantallas angostas (320 px): el título de la tarjeta no se aprieta; la píldora de estado baja de línea. */
 
 /* ---------- Inicio: gráfica corta (spark) ---------- */
 
-.hero-spark { display: grid; gap: 4px; margin-top: 10px; }
-.hero-spark-txt { color: var(--secundario); font-size: 1rem; font-weight: 500; }
 .spark { display: block; width: 100%; height: auto; overflow: visible; }
 .spark-real { stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .spark-estandar { stroke: var(--secundario); stroke-width: 1.5; opacity: .7; }
 .spark-ultimo { fill: var(--ok); stroke: var(--superficie); stroke-width: 2; }
-
 
 /* ---------- Paisajes ilustrados (ui/escenas.js) ----------
    Colores por momento del día; el contenedor pinta su fondo con el cielo para que el texto encima tenga

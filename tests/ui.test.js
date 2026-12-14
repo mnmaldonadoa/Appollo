@@ -80,7 +80,7 @@ assert.ok(g.includes('stroke-dasharray'), 'estándar es discontinua');
 assert.ok(!g.includes('<1>'));
 assert.ok(/Real/.test(g) && /Estándar/.test(g), 'leyenda con texto');
 
-// Sparkline (Bento): sin 2 puntos reales no dibuja nada; con nulos corta la línea; nunca NaN
+// Sparkline: sin 2 puntos reales no dibuja nada; con nulos corta la línea; nunca NaN
 assert.strictEqual(c.Sparkline({}), '');
 assert.strictEqual(c.Sparkline({ serieReal: [null, 5, null] }), '');
 for (const args of [{ serieReal: [3, 3, 3], serieEstandar: [3, 3, 3] }, { serieReal: [80, null, 82, 85], serieEstandar: [90, 90, null, 89] }]) {

@@ -53,7 +53,7 @@ function Grafico({ serieReal, serieEstandar, etiquetas, leyendaReal, leyendaEsta
 </figure>`;
 }
 
-/* Sparkline del Bento: línea de tendencia sin ejes (real continua, estándar discontinua). Decorativa: la tarjeta
+/* Sparkline: línea de tendencia sin ejes (real continua, estándar discontinua). Decorativa: la tarjeta
    ya dice la cifra en texto. Sin al menos 2 puntos reales devuelve ''. */
 function Sparkline({ serieReal, serieEstandar } = {}) {
   const W = 240, H = 48, P = 4;
