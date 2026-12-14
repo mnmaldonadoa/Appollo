@@ -135,8 +135,8 @@ def main():
         ir("#/lotes")  # las aves vivas ya no están en Hoy: viven en la tarjeta del lote
         check("lotes muestra 98 aves vivas", cumple(lambda: esperar(pg, "[...document.querySelectorAll('#view .lote-datos .num')].some(n => n.textContent.trim() === '98')", 4000)))
 
-        # ---------- 3. Alertas, Más, Inventario ----------
-        ir("#/alertas-previa"); medir("alertas")
+        # ---------- 3. Hoy, Más, Inventario ----------
+        ir("#/hoy"); medir("hoy")
         ir("#/lotes"); medir("lotes")
         ir("#/lote/" + lid); medir("detalle con datos")
         ir("#/granja"); medir("granja")
@@ -229,8 +229,8 @@ def main():
         pg.fill("#pc-producto", "Flubenol"); pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); esperar(pg, f"!!document.querySelector('#view .lt-ver-hechas')", 4000)
         check("la química hecha muestra el retiro de huevo en el plan", cumple(lambda: esperar(pg, "document.querySelector('#view .pc-retiro') && document.querySelector('#view .pc-retiro').innerText.includes('No vender huevos hasta')", 4000)))
         pg.evaluate("App.ocultarToast()")
-        ir("#/alertas-previa"); medir("alertas con retiro")
-        check("Alertas muestra «No vender huevos hasta…»", cumple(lambda: esperar(pg, "document.querySelector('#view').innerText.includes('No vender huevos hasta')", 4000)))
+        ir("#/hoy"); medir("hoy con retiro")
+        check("Hoy muestra «No vender huevos hasta…»", cumple(lambda: esperar(pg, "document.querySelector('#view').innerText.includes('No vender huevos hasta')", 4000)))
         # respaldo: exportar -> alterar -> importar -> el plan vuelve idéntico
         antes = pg.evaluate("DB.listar('planTareas').then(f => f.sort((a, b) => a.id < b.id ? -1 : 1))")
         ir("#/ajustes")
@@ -254,17 +254,17 @@ def main():
         # ---------- 6. Sin conexión ----------
         pg.evaluate("navigator.serviceWorker.ready.then(() => 0)")
         esperar(pg, "navigator.serviceWorker.controller !== null", 8000)
-        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v22'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
+        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v23'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
             return lista.filter(p => !ks.includes('/' + p)); }""", [p for p in precache if p])
-        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and pg.evaluate("caches.open('appollo-v22').then(c => c.keys()).then(k => k.length)") == len(precache), faltan)
-        check("el caché 'appollo-v22' es el único", pg.evaluate("caches.keys()") == ["appollo-v22"], pg.evaluate("caches.keys()"))
+        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and pg.evaluate("caches.open('appollo-v23').then(c => c.keys()).then(k => k.length)") == len(precache), faltan)
+        check("el caché 'appollo-v23' es el único", pg.evaluate("caches.keys()") == ["appollo-v23"], pg.evaluate("caches.keys()"))
         ctx.set_offline(True)
         pg.reload(); pg.wait_for_selector("#view .pantalla, #view .vista-error", timeout=8000)
         check("sin conexión: la app carga desde el service worker", pg.locator("#view .vista-error").count() == 0 and pg.title() == "Appollo")
         check("sin conexión: aparece la franja 'Sin conexión'", cumple(lambda: pg.wait_for_selector("#franja-offline", state="visible", timeout=4000)))
         check("sin conexión: los datos siguen ahí (2 lotes)", pg.evaluate("DB.listar('lotes').then(l => l.length)") == 2)
         check("sin conexión: tipografías cargadas", pg.evaluate("document.fonts.ready.then(() => [...document.fonts].filter(f => f.status === 'error').length === 0 && [...document.fonts].some(f => f.status === 'loaded'))"))
-        for h in ["#/lotes", "#/alertas", "#/alertas-previa", "#/granja", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/plan/genetica"]:
+        for h in ["#/lotes", "#/alertas", "#/hoy", "#/granja", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/plan/genetica"]:
             ir(h)
         ir("#/lote/" + lid2 + "/tiempo")
         check("sin conexión: el Plan del ciclo se ve con sus labores", pg.locator("#view .pc-plan .pc-item").count() > 0)

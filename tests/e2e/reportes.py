@@ -206,7 +206,7 @@ def main():
             def sano(donde):
                 txt = pg.inner_text("#view")
                 check(f"[{donde}] sin 'Algo salió mal' ni NaN/undefined/Infinity", "Algo salió mal" not in txt and pg.evaluate(SIN_NAN), txt[:200])
-            for h in ("#/inicio", "#/lotes", "#/lote/h1", "#/lote/h2", "#/lote/h3", "#/alertas", "#/alertas-previa", "#/granja", "#/reportes"):
+            for h in ("#/inicio", "#/lotes", "#/lote/h1", "#/lote/h2", "#/lote/h3", "#/alertas", "#/hoy", "#/granja", "#/reportes"):
                 ir(h); pg.wait_for_timeout(300); sano(h)
             for lote in ("h1", "h2", "h3"):
                 for per in ("semana", "mes", "ciclo"):

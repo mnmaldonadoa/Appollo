@@ -285,13 +285,13 @@ def main():
         check("aviso de retiro arriba del plan", "No vender huevos hasta el 17/11" in pg.inner_text("#view .pc-retiro"))
         pg.evaluate("App.ocultarToast()"); pg.locator(f"#view [data-item='{qui}']").scroll_into_view_if_needed()
         captura("plan-retiro-claro.png")
-        pg.evaluate("location.hash = '#/alertas-previa'"); pg.wait_for_selector("#view .pantalla")
-        check("Alertas muestra «No vender huevos hasta…»", ok_espera("document.querySelector('#view').innerText.includes('No vender huevos hasta el 17/11')"))
+        pg.evaluate("location.hash = '#/hoy'"); pg.wait_for_selector("#view .hoy-pantalla")
+        check("Hoy muestra «No vender huevos hasta…»", ok_espera("document.querySelector('#view').innerText.includes('No vender huevos hasta el 17/11')"))
         pg.evaluate(f"location.hash = '#/lote/{lid}/plan'"); pg.wait_for_selector("#view .pc-plan")
         menu(qui); pg.click(f"#view [data-accion=pc-quitar][data-id='{qui}']"); toast("Labor quitada"); esperar(en_quitadas(qui))
         check("quitar la química no apaga el aviso del plan", "No vender huevos hasta el 17/11" in pg.inner_text("#view .pc-retiro"))
-        pg.evaluate("location.hash = '#/alertas-previa'"); pg.wait_for_selector("#view .pantalla")
-        check("ni el de Alertas", ok_espera("document.querySelector('#view').innerText.includes('No vender huevos hasta el 17/11')"))
+        pg.evaluate("location.hash = '#/hoy'"); pg.wait_for_selector("#view .hoy-pantalla")
+        check("ni el de Hoy", ok_espera("document.querySelector('#view').innerText.includes('No vender huevos hasta el 17/11')"))
         pg.evaluate(f"location.hash = '#/lote/{lid}/plan'"); pg.wait_for_selector("#view .pc-plan")
 
         # ---------- químico que reciben las aves sin retiro conocido: aviso ámbar «revisa en la etiqueta» ----------

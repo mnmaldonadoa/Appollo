@@ -87,7 +87,7 @@ ${Boton({ texto: 'Venta de huevos o aves', icono: 'grafico', variante: 'secundar
     const t = st.tipo, p = predeterminado(t), vivas = vivasHoy();
     let campos = '', guardar = 'Guardar';
     if (t === 'mortalidad') {
-      campos = campo('Aves muertas hoy', Contador({ id: 'reg-valor', valor: p.valor, min: 1, max: vivas >= 1 ? vivas : null, paso: 1, etiqueta: 'Aves muertas' })) +
+      campos = campo('Aves muertas hoy', Contador({ id: 'reg-valor', valor: p.valor, min: 0, max: vivas >= 1 ? vivas : null, paso: 1, etiqueta: 'Aves muertas' })) +
         `<div class="reg-campo"><label class="reg-etiqueta" for="reg-causa">Causa (opcional)</label>
   <select class="reg-select" id="reg-causa"><option value="">Sin indicar</option>${CAUSAS.map(c => `<option>${c}</option>`).join('')}</select></div>`;
     } else if (t === 'alimento') {

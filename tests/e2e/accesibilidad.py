@@ -42,7 +42,7 @@ def main():
           await DB.guardar('vacunasPlan', {id: 'V1', loteId: 'LA', vacunaId: 'v_ref', nombre: 'Refuerzo de Newcastle', via: 'Agua', fechaPrevista: hoyLocal(), fechaAplicada: null});
           await DB.guardar('registros', {loteId: 'LA', fecha: '2026-11-20', tipo: 'huevos', datos: {cantidad: 80}}); }""")
         pg.reload(); pg.wait_for_selector("#view .pantalla")
-        for h in ["#/hoy", "#/inicio", "#/lotes", "#/lote/LA", "#/alertas", "#/alertas-previa", "#/granja", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/fuentes",
+        for h in ["#/hoy", "#/inicio", "#/lotes", "#/lote/LA", "#/alertas", "#/granja", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/fuentes",
                   "#/plan/genetica", "#/nuevo-lote"]:
             pg.evaluate(f"location.hash = '{h}'"); esperar(pg, f"location.hash === '{h}' && !!document.querySelector('#view .pantalla')", 5000)
             pg.wait_for_timeout(400)

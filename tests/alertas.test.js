@@ -99,14 +99,14 @@ let p = de(as, 'plan');
 // atrasadas: ámbar (no tapan las rojas) y una sola alerta por lote
 assert.strictEqual(p.length, 1); assert.strictEqual(p[0].gravedad, 'ambar'); assert.strictEqual(p[0].id, 'plan-atrasadas-L1');
 assert.strictEqual(p[0].texto, '1 labor atrasada · A');
-assert.deepStrictEqual(JSON.parse(JSON.stringify(p[0].accion)), { etiqueta: 'Ver plan', ruta: '#/lote/L1/plan' });
+assert.deepStrictEqual(JSON.parse(JSON.stringify(p[0].accion)), { etiqueta: 'Ver plan', ruta: '#/lote/L1/tiempo' });
 assert.strictEqual(p[0].loteId, 'L1'); assert.strictEqual(p[0].tareaId, undefined, 'la agrupada no lleva tarea (sin Hecho)');
 as = gen({ planTareas: [tar('t1', { fechaBase: '2026-10-30' }), tar('t1b', { fechaBase: '2026-10-25' }), tar('t1c', { fechaBase: '2026-11-01', cadaDias: 7 }),
   { ...tar('o1', { fechaBase: '2026-10-30' }), loteId: 'L2' }], lotes: [lote, { ...lote, id: 'L2', nombre: 'B' }] });
 p = de(as, 'plan');
 assert.strictEqual(p.map(a => a.id).join(), 'plan-atrasadas-L1,plan-atrasadas-L2');
 assert.strictEqual(p[0].texto, '2 labores atrasadas · A', 'la rutina semanal (t1c) no cuenta'); assert.strictEqual(p[1].texto, '1 labor atrasada · B');
-assert.strictEqual(p[1].accion.ruta, '#/lote/L2/plan');
+assert.strictEqual(p[1].accion.ruta, '#/lote/L2/tiempo');
 assert.ok(p.every(a => a.gravedad === 'ambar'));
 // única sin hastaDia que pasó 30 días sin hacerse: omitida, ya no se acumula
 as = gen({ planTareas: [tar('t0', { fechaBase: '2026-10-03' })] });
@@ -146,7 +146,7 @@ r = de(as, 'retiro').filter(a => a.id.startsWith('retiro-plan'));
 assert.strictEqual(r.map(a => a.id).join(), 'retiro-plan-huevo-L1,retiro-plan-carne-L1');
 assert.strictEqual(r[0].texto, 'No vender huevos hasta el 06/11 · A');
 assert.strictEqual(r[1].texto, 'No vender carne hasta el 11/11 · A');
-assert.ok(r.every(a => a.gravedad === 'rojo' && a.loteId === 'L1' && a.accion.ruta === '#/lote/L1/plan'));
+assert.ok(r.every(a => a.gravedad === 'rojo' && a.loteId === 'L1' && a.accion.ruta === '#/lote/L1/tiempo'));
 as = gen({ planTareas: [quim('q2', { estado: 'quitada' })] });
 assert.strictEqual(de(as, 'retiro').filter(a => a.id.startsWith('retiro-plan')).length, 2, 'retiro vigente aunque la tarea esté quitada');
 as = gen({ planTareas: [quim('q3', { quimico: { retiroHuevoDias: 5 } })] });
@@ -177,7 +177,7 @@ let e = de(as, 'etiqueta');
 assert.strictEqual(e.length, 1);
 assert.strictEqual(e[0].id, 'etiqueta-e1'); assert.strictEqual(e[0].gravedad, 'ambar'); assert.strictEqual(e[0].loteId, 'L1');
 assert.strictEqual(e[0].texto, 'Aplicaste Amprolin el 21/10: revisa en la etiqueta el retiro en huevos y carne antes de venderlos · A');
-assert.deepStrictEqual(JSON.parse(JSON.stringify(e[0].accion)), { etiqueta: 'Ver plan', ruta: '#/lote/L1/plan' });
+assert.deepStrictEqual(JSON.parse(JSON.stringify(e[0].accion)), { etiqueta: 'Ver plan', ruta: '#/lote/L1/tiempo' });
 assert.strictEqual(de(gen({ planTareas: [amp('e2', { hechas: [{ fecha: '2026-10-20' }] })] }), 'etiqueta').length, 1, '14 días: 20/10 -> 03/11');
 assert.strictEqual(de(gen({ planTareas: [amp('e3', { hechas: [{ fecha: '2026-10-19' }] })] }), 'etiqueta').length, 0, '15 días: ya no');
 assert.strictEqual(de(gen({ planTareas: [amp('e4', { hechas: [{ fecha: '2026-10-21', etiquetaHuevoDias: 0, etiquetaCarneDias: 0 }] })] }), 'etiqueta').length, 0, 'etiqueta anotada');

@@ -63,7 +63,7 @@ def main():
         pg.evaluate("location.hash = '#/registrar'"); pg.wait_for_selector("#view .reg-tecla")
         foto("registrar"); pg.evaluate("history.back()")
 
-        ir("#/inicio"); foto("inicio", completa=True)
+        ir("#/hoy"); foto("hoy", completa=True)
         ir("#/alertas"); foto("alertas", completa=True)
         ir("#/lotes"); foto("lotes")
         ir("#/lote/" + lid); foto("detalle", completa=True)

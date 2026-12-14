@@ -223,4 +223,15 @@ assert.deepStrictEqual(Array.from(r.momentos, m => m.desde + '-' + m.hasta), ['5
 // Ruling G: «0 muertes» es un registro hecho (la fila «Anotar muertes» queda hecha)
 r = c.tareasDeHoy(base({ registros: [{ id: 'm0', loteId: 'L1', fecha: HOY, tipo: 'mortalidad', datos: { cantidad: 0 } }] }), a(16));
 assert.strictEqual(r.momentos.find(m => m.id === 'tarde').tareas.find(t => t.registro === 'muertes').hecha, true, 'registro de 0 muertes = fila hecha');
+// Respaldo: con registros de hace 8 dias y sin respaldo, sale como fila de Manana (nunca protagonista ni frena «todo hecho»)
+const viejo = { id: 'rv', loteId: 'L1', fecha: '2026-12-05', tipo: 'huevos', datos: { cantidad: 10 } };
+r = c.tareasDeHoy(base({ registros: [viejo], ultimoRespaldo: null }), a(7));
+const resp = enFilas(r).find(t => t.id === 'respaldo');
+assert.ok(resp, 'fila de respaldo');
+assert.ok(/^Aún no guardas un respaldo/.test(resp.titulo), resp.titulo);
+assert.strictEqual(resp.accion.ruta, '#/ajustes');
+assert.ok(r.momentos.find(m => m.id === 'manana').tareas.some(t => t.id === 'respaldo'), 'en Mañana');
+assert.ok(!r.protagonista || r.protagonista.id !== 'respaldo', 'no es protagonista');
+r = c.tareasDeHoy(base({ registros: [viejo], ultimoRespaldo: '2026-12-12' }), a(7));
+assert.ok(!todas(r).some(t => t.id === 'respaldo'), 'respaldo reciente: sin fila');
 console.log('hoy.test.js OK');

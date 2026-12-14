@@ -1,5 +1,5 @@
 /* Appollo · Ficha del lote (Preact): cabecera, pestañas Resumen / Línea de tiempo / Registros.
-   Reemplaza a src/vistas/detalleLote.js. Resumen: la cifra de la semana, la curva real contra el estándar (por semana) y la
+   Reemplaza a la vista vieja del detalle (JS sin Preact). Resumen: la cifra de la semana, la curva real contra el estándar (por semana) y la
    tabla «Tu lote / Estándar». Registros: historial con Corregir → Borrar + Deshacer. Cerrar y Reabrir avisan con Deshacer;
    Borrar lote conserva su hoja de confirmación (no se puede deshacer). Línea de tiempo: LineaTiempo.tsx (con su propio botón «Agregar tarea» en lugar de Anotar).
    Los cálculos salen de src/ficha.js; las escrituras, de LoteDatos, RegistroDia y Vacunas. Cada refresco vuelve a montar

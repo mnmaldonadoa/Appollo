@@ -59,6 +59,7 @@ export interface TareaHoy {
   quimico?: boolean;
   vacunaId?: string;
   avisoPlan?: boolean;
+  suave?: boolean;
   registro?: 'huevos' | 'muertes' | 'alimento' | 'peso';
 }
 
