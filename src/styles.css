@@ -177,7 +177,6 @@ button { cursor: pointer; }
 .tarjeta-verde .chip, .tarjeta-ambar .chip, .tarjeta-rojo .chip { color: var(--texto); }
 .lote-item.lote-item-il { display: flex; align-items: center; gap: 12px; }
 .lote-item-texto { display: grid; gap: 4px; min-width: 0; flex: 1; }
-.dl-cab-il { margin-bottom: var(--e2); }
 .cab-il-texto { display: grid; gap: 2px; min-width: 0; }
 .tarjeta-icono {
   display: grid; place-items: center; width: 40px; height: 40px; flex: none;
@@ -534,9 +533,6 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .dl-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .lt-reg { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 10px 10px 14px; border-radius: var(--r);
   background: var(--superficie); border: 1px solid var(--linea); }
-.dl-fila-texto { display: grid; gap: 2px; flex: 1 1 140px; min-width: 0; }
-.dl-fila-texto b { overflow-wrap: anywhere; }
-.dl-fila-texto span { color: var(--secundario); font-size: 1rem; }
 .dl-hechas summary { display: flex; align-items: center; min-height: 56px; padding: 0 4px; font-weight: 500; color: var(--ok); cursor: pointer; }
 .dl-confirmar { display: grid; gap: 12px; padding: 14px; border-radius: var(--r); background: var(--huevo-suave); color: var(--texto); }
 h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weight: 500; letter-spacing: -.01em; text-transform: none; color: var(--texto); }
@@ -728,6 +724,7 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .lt-fila:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
 .lt-cuando { flex: none; width: 64px; text-align: right; color: var(--secundario); padding-top: 2px; overflow-wrap: anywhere; }
 .lt-cuando .chip { padding-inline: 8px; color: var(--alerta); white-space: nowrap; margin-left: -12px; }
+.lt-cuando .chip-ambar { color: var(--precaucion); }
 .lt-punto { flex: none; width: 24px; display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
 .lt-bola { flex: none; box-sizing: border-box; width: 20px; height: 20px; margin: 2px 0; border-radius: 50%; border: 2px solid var(--linea-fuerte); background: var(--fondo); }
 .lt-bola-hecha { width: 24px; height: 24px; margin: 0; border: 0; background: var(--primario-suave); color: var(--texto); display: flex; align-items: center; justify-content: center; }
@@ -771,7 +768,6 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .pc-menu-btn[aria-expanded="true"] { border-color: var(--ok); background: var(--primario-suave); }
 .pc-quitar { color: var(--alerta); border-color: var(--alerta); }
 .pc-det { display: grid; gap: 10px; }
-.pc-det > .pc-lista { margin-top: 4px; }
 .pc-quitadas summary .num { margin-left: 8px; color: var(--secundario); font-weight: 500; }
 .pc-hoja-tarea { margin: 0; overflow-wrap: anywhere; }
 .pc-area { min-height: 112px; resize: vertical; }

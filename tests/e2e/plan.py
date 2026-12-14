@@ -376,6 +376,19 @@ def main():
         check("Deshacer vuelve la vacuna a la línea, pendiente, sin registro", len(pg.evaluate("id => DB.listar('registros', {loteId: id, tipo: 'vacuna'})", lid)) == 0
               and pg.locator(f"#view [data-item='{vid}'] [data-accion=dl-aplicar]").count() == 1)
 
+        # ---------- vacuna «sin dato» (lote que ya había llegado): ámbar, nunca roja, y con su botón ----------
+        orig = pg.evaluate("id => DB.obtener('vacunasPlan', id)", vid)
+        pg.evaluate("v => DB.guardar('vacunasPlan', Object.assign({}, v, {fechaPrevista: '2026-11-01', sinDato: true}))", orig)
+        pg.evaluate("App.refrescar()"); esperar(f"!!document.querySelector('#view [data-item=\"{vid}\"] .chip-ambar')")
+        pg.evaluate("AppolloUI.cerrarAvisito()")
+        sd = f"#view [data-item='{vid}']"
+        check("vacuna sin dato pasada: chip ámbar «Sin dato», sin chip rojo ni bola de atraso",
+              pg.inner_text(sd + " .lt-cuando").strip() == "Sin dato" and pg.locator(sd + " .chip-rojo").count() == 0 and pg.locator(sd + " .lt-bola-atraso").count() == 0,
+              pg.inner_text(sd + " .lt-cuando"))
+        check("vacuna sin dato pasada: sigue ofreciendo «Marcar aplicada»", pg.locator(sd + " [data-accion=dl-aplicar]").count() == 1)
+        pg.evaluate("v => DB.guardar('vacunasPlan', v)", orig)
+        pg.evaluate("App.refrescar()"); esperar(f"!!document.querySelector('#view [data-item=\"{vid}\"]')")
+
         # ---------- fase del alimento: Hy-Line de 15 semanas muestra «Cambiar a alimento de …» ----------
         hl = pg.evaluate("NuevoLote.crear({genetica:'hyline-brown', avesInicio:100, altitud:2800, galpon:'HL', edadDias:105}).then(l => l.id)")
         pg.evaluate(f"location.hash = '#/lote/{hl}/tiempo'"); pg.wait_for_selector("#view .pc-plan")

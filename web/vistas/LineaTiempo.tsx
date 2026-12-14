@@ -23,6 +23,7 @@ const clave = (lote: any, k: string) => lote.id + '|' + k;
 const refrescar = async () => { try { await App.refrescar(); } catch (e) { /* se vuelve a dibujar al navegar */ } };
 
 /* «Marcar aplicada»: un solo registro aunque se toque dos veces; Deshacer devuelve la vacuna y borra el registro. */
+const ACCIONES: Record<string, (...args: any[]) => any> = (window as any).ACCIONES || ((window as any).ACCIONES = {});
 ACCIONES['dl-aplicar'] = async (el: HTMLButtonElement) => {
   const id = el.dataset.id || '';
   const k = 'vac-' + id;
@@ -50,7 +51,7 @@ function Plegable({ lote, id, clase, resumen, hijos, onAbrir }: any) {
   );
 }
 
-function Fila({ it, lote, activo, modo, hoy, hecha }: any) {
+function Fila({ it, lote, activo, modo, hoy }: any) {
   const est = it.estado;
   let titulo: string, detalle: string, cuerpo: any = null, acciones: any = null;
   if (it.tipo === 'tarea') {
@@ -68,7 +69,7 @@ function Fila({ it, lote, activo, modo, hoy, hecha }: any) {
           <details class="plegable pc-info"><summary>{t.quimico ? 'Producto y retiro' : 'Cómo hacerlo'}</summary><Html html={info} /></details>
         ) : null}
         {ret.length ? <p class="pc-retiro-tarea"><Icono nombre="aviso" /><span>{ret.join(' · ')}</span></p> : null}
-        {etq.map((a) => <p class="pc-etiqueta-tarea"><Icono nombre="aviso" /><span>{a.texto}</span></p>)}
+        {etq.map((a, i) => <p key={i} class="pc-etiqueta-tarea"><Icono nombre="aviso" /><span>{a.texto}</span></p>)}
         {t.hechas && t.hechas.length ? <Html html={PlanCiclo.hechasHtml(t)} /> : null}
       </>
     );
@@ -97,18 +98,18 @@ function Fila({ it, lote, activo, modo, hoy, hecha }: any) {
   } else if (it.tipo === 'vacuna') {
     const v = it.dato;
     titulo = 'Vacuna: ' + v.nombre;
-    const cuando = v.fechaAplicada ? 'aplicada el ' + PlanCiclo.ddmm(v.fechaAplicada) : est === 'atrasada' ? 'prevista el ' + PlanCiclo.ddmm(v.fechaPrevista) : est === 'hoy' ? 'hoy' : PlanCiclo.diaTxt(v.fechaPrevista);
+    const cuando = v.fechaAplicada ? 'aplicada el ' + PlanCiclo.ddmm(v.fechaAplicada) : est === 'atrasada' || est === 'sindato' ? 'prevista el ' + PlanCiclo.ddmm(v.fechaPrevista) : est === 'hoy' ? 'hoy' : PlanCiclo.diaTxt(v.fechaPrevista);
     detalle = (v.via ? v.via + ' · ' : '') + cuando;
     if (!v.fechaAplicada && activo) acciones = <div class="pc-acciones pc-acciones-una"><Boton texto="Marcar aplicada" icono="jeringa" variante="secundario" accion="dl-aplicar" datos={{ id: v.id }} /></div>;
   } else {
     titulo = it.titulo;
     detalle = 'Desde el ' + PlanCiclo.diaTxt(it.fecha);
   }
-  const atrasada = est === 'atrasada';
+  const atrasada = est === 'atrasada', sinDato = est === 'sindato';
   const hecho = est === 'hecha' || est === 'omitida';
   return (
     <li class={'lt-fila pc-item pc-' + est + (it.tipo === 'vacuna' ? ' pc-vacuna' : '') + (it.tipo === 'fase' ? ' lt-fase' : '') + (it.dato && it.dato.quimico ? ' pc-quimico' : '')} data-item={it.id} tabIndex={-1}>
-      <span class="lt-cuando">{atrasada ? <span class="chip chip-rojo">Atrasada</span> : it.semana === null ? '—' : 'sem. ' + formatoNumero(it.semana)}</span>
+      <span class="lt-cuando">{atrasada ? <span class="chip chip-rojo">Atrasada</span> : sinDato ? <span class="chip chip-ambar">Sin dato</span> : it.semana === null ? '—' : 'sem. ' + formatoNumero(it.semana)}</span>
       <span class="lt-punto" aria-hidden="true">
         <span class={'lt-bola' + (hecho ? ' lt-bola-hecha' : atrasada ? ' lt-bola-atraso' : '')}>{hecho ? <Icono nombre="check" /> : null}</span>
         <span class="lt-hilo" />
@@ -150,13 +151,13 @@ export function LineaTiempo({ lote, tareas, vacunas, hoy }: { lote: any; tareas:
       {ret.length ? (
         <div class="pc-retiro" role="note">
           <Html tag="span" html={Ilustracion('san-retiro', { tamano: 'mini' })} />
-          <div>{ret.map((x: string) => <p><b>{x}</b></p>)}<p>Por productos aplicados en este lote, contado desde el último día de tratamiento registrado (el día indicado incluido).</p></div>
+          <div>{ret.map((x: string, i: number) => <p key={i}><b>{x}</b></p>)}<p>Por productos aplicados en este lote, contado desde el último día de tratamiento registrado (el día indicado incluido).</p></div>
         </div>
       ) : null}
       {etq.length ? (
         <div class="pc-etiqueta" role="note">
           <Html tag="span" html={Ilustracion('al-etiqueta', { tamano: 'mini' })} />
-          <div>{etq.map((a) => <p><b>{a.texto}</b></p>)}<p>Este producto no trae retiro en la lista. Si la etiqueta trae días de retiro, anótalos con «Hecho» en esa tarea.</p></div>
+          <div>{etq.map((a, i) => <p key={i}><b>{a.texto}</b></p>)}<p>Este producto no trae retiro en la lista. Si la etiqueta trae días de retiro, anótalos con «Hecho» en esa tarea.</p></div>
         </div>
       ) : null}
       {!activo ? <p class="pc-solo-lectura">Lote cerrado: el plan es de solo lectura.</p> : null}

@@ -104,5 +104,28 @@ const fases = l3.filas.filter(i => i.tipo === 'fase');
 assert.ok(fases.length > 0);
 assert.ok(/^Cambiar a alimento de /.test(fases[0].titulo));
 assert.ok(fases.every(i => i.fecha > dia('2026-01-01', 15 * 7)));
-// Lote cerrado: mismas listas
-assert.deepStrictEqual(J(c.lineaTiempo({ ...postura, estado: 'cerrado' }, [tar('x')], [], H).filas.map(i => i.id)), J(c.lineaTiempo(postura, [tar('x')], [], H).filas.map(i => i.id)));
+// Lote cerrado: mismas listas de tareas y vacunas, sin filas de cambio de alimento (el ciclo ya no sigue)
+const abierto = c.lineaTiempo(joven, [tar('x')], [], dia('2026-01-01', 15 * 7));
+const cerrado = c.lineaTiempo({ ...joven, estado: 'cerrado' }, [tar('x')], [], dia('2026-01-01', 15 * 7));
+assert.ok(abierto.filas.some(i => i.tipo === 'fase'), 'el lote activo sí tiene filas de fase');
+assert.ok(!cerrado.filas.some(i => i.tipo === 'fase'), 'el lote cerrado no tiene filas de fase');
+assert.deepStrictEqual(J(cerrado.filas.map(i => i.id)), J(abierto.filas.filter(i => i.tipo !== 'fase').map(i => i.id)));
+assert.ok(!c.lineaTiempo({ ...postura, estado: 'cerrado' }, [tar('x')], [], H).filas.some(i => i.tipo === 'fase'));
+// Vacuna «sin dato» pasada: estado propio, nunca atrasada; con dato sigue atrasada
+const vsd = [{ id: 'sd', loteId: 'L1', nombre: 'Marek', fechaPrevista: '2026-05-01', sinDato: true }, { id: 'at', loteId: 'L1', nombre: 'Viruela', fechaPrevista: '2026-05-02' },
+  { id: 'sdf', loteId: 'L1', nombre: 'Futura', fechaPrevista: '2026-05-20', sinDato: true }];
+const l4 = c.lineaTiempo(postura, [], vsd, H);
+const est = id => l4.filas.find(i => i.id === id).estado;
+assert.strictEqual(est('sd'), 'sindato'); assert.strictEqual(est('at'), 'atrasada'); assert.strictEqual(est('sdf'), 'proxima');
+// Traspatio con muertas: lo esperado usa las aves vivas, no las iniciales
+{
+  const trasp = { ...criolla, avesInicio: 12 };
+  const rg = [reg('L3', '2026-06-01', 'mortalidad', { cantidad: 2 }), reg('L3', '2026-06-02', 'huevos', { cantidad: 3 })];
+  const vivas = c.estandarDia(trasp, '2026-06-02', undefined, 10).huevos, todas = c.estandarDia(trasp, '2026-06-02').huevos;
+  assert.ok(vivas > 0 && vivas < todas, 'precondición: el esperado depende de las aves');
+  const cm = c.cifraProtagonista(trasp, rg, '2026-06-02');
+  assert.ok(Math.abs(cm.esperado - vivas) < 1e-9, 'cifra: esperado con 10 vivas, no con 12 (' + cm.esperado + ')');
+  const n = Math.floor(c.edadDias(trasp, '2026-06-02') / 7) + 1, fin = dia('2026-01-01', n * 7 - 1);
+  const sm = c.serieSemanal(trasp, rg, '2026-06-02');
+  assert.strictEqual(sm.estandar[sm.estandar.length - 1], Math.round(c.estandarDia(trasp, fin, undefined, 10).huevos * 10) / 10, 'serie: estándar con vivas');
+}

@@ -126,6 +126,7 @@ async function pedirBorrarLote(l: any, abridor: HTMLElement | null) {
   });
 }
 
+const ACCIONES: Record<string, (...args: any[]) => any> = (window as any).ACCIONES || ((window as any).ACCIONES = {});
 ACCIONES['lt-borrar-lote-si'] = async (el: HTMLButtonElement) => {
   const id = el.dataset.id || '';
   if (pendientes.has('lote-' + id)) return;
@@ -137,7 +138,7 @@ ACCIONES['lt-borrar-lote-si'] = async (el: HTMLButtonElement) => {
   App.actualizarAlertas();
   // El aviso se pone ya en Lotes: cambiar de ruta cierra cualquier aviso anterior.
   window.addEventListener('hashchange', () => window.setTimeout(() => avisar('Lote borrado'), 0), { once: true });
-  App.ir('#/lotes');
+  App.reemplazar('#/lotes');
 };
 
 /* Restaura en el Planificador la proyección que el lote guardó en la v1 (mismo estado que usa el Planificador). */
@@ -163,9 +164,11 @@ function fmtEsperado(unidad: string, v: number): string {
   return unidad === '%' ? dec(v) + ' %' : unidad === 'g' ? formatoNumero(Math.round(v)) + ' g' : dec(v) + ' huevos';
 }
 
-function Cifra({ c }: { c: any }) {
+function Cifra({ c, activo }: { c: any; activo: boolean }) {
   let linea: any;
-  if (c.valor === null) linea = <span class="lt-dif-texto">Aún no hay datos de esta semana</span>;
+  const semana = activo ? 'esta semana' : 'la última semana';   // el lote cerrado se mira hasta su fecha de cierre
+  const etiqueta = c.etiqueta === 'Postura de esta semana' ? 'Postura de ' + semana : c.etiqueta;
+  if (c.valor === null) linea = <span class="lt-dif-texto">Aún no hay datos de {semana}</span>;
   else if (c.diferencia === null) linea = <span class="lt-dif-texto">Sin estándar para comparar</span>;
   else if (Math.abs(c.diferencia) < 0.5) linea = <span class="lt-dif-texto">Igual a lo esperado</span>;
   else {
@@ -175,7 +178,7 @@ function Cifra({ c }: { c: any }) {
   }
   return (
     <section class="lt-cifra-bloque" aria-label="Cifra de la semana">
-      <p class="lt-cifra-etiqueta">{c.etiqueta}</p>
+      <p class="lt-cifra-etiqueta">{etiqueta}</p>
       <p class="lt-cifra num">{c.valor === null ? '—' : fmtCifra(c.unidad, c.valor)}</p>
       <p class="lt-dif">{linea}</p>
     </section>
@@ -186,6 +189,7 @@ function celda(id: string, unidad: string, v: number | null): string {
   if (v === null || v === undefined) return '—';
   if (id === 'conversion') return formatoNumero(Math.round(v * 100) / 100);
   if (id === 'peso') return v >= 1000 ? formatoNumero(Math.round(v / 10) / 100) + ' kg' : formatoNumero(Math.round(v)) + ' g';
+  if (id === 'alimento') return formatoNumero(Math.round(v)) + ' g/día';
   if (unidad === '%') return formatoNumero(Math.round(v * 10) / 10) + ' %';
   return formatoNumero(Math.round(v)) + ' ' + unidad;
 }
@@ -204,11 +208,8 @@ function Resumen({ lote, registros, res, hasta, activo, alt }: any) {
   // El Grafico trae su propio role=img: aquí la figura de la ficha lleva la etiqueta y el interior queda como dibujo.
   const g = Grafico({ serieReal: serie.real, serieEstandar: serie.estandar, etiquetas: serie.etiquetas, leyendaReal: 'Tu lote', leyendaEstandar: 'Estándar' })
     .replace(/ role="img" aria-label="[^"]*"/, '');
-  const cicloDias = res.g ? (modo === 'carne' ? res.g.carne && res.g.carne.ciclo : res.g.postura && res.g.postura.fin * 7) : null;
-  const semana = res.edad === null || res.edad === undefined ? null : Math.floor(res.edad / 7) + 1;
   const partes = [
     activo ? null : 'Lote cerrado' + (lote.fechaCierre ? ' el ' + fechaTxt(lote.fechaCierre) : ''),
-    semana !== null && cicloDias > 0 ? `Semana ${formatoNumero(semana)} de ${formatoNumero(Math.round(cicloDias / 7))} del ciclo` : null,
     res.edad === null || res.edad === undefined ? null : formatoNumero(res.edad) + (res.edad === 1 ? ' día' : ' días'),
     'llegó el ' + fechaTxt(lote.fechaLlegada),
     Number(lote.avesInicio) > 0 ? 'de ' + formatoNumero(Number(lote.avesInicio)) + ' iniciales' : null,
@@ -216,7 +217,7 @@ function Resumen({ lote, registros, res, hasta, activo, alt }: any) {
   ].filter(Boolean);
   return (
     <div class="lt-resumen">
-      <Cifra c={c} />
+      <Cifra c={c} activo={activo} />
       <div class="lt-curva">
         <figure class="lt-grafica" role="img" aria-label={aria}><Html html={g} /></figure>
         {res.g ? <Html html={BotonFuente(FUENTES_GENETICA[res.g.id], 'la curva de ' + res.g.nombre)} /> : null}

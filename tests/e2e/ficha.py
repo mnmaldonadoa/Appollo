@@ -90,6 +90,7 @@ def prueba(br, url, ancho, alto):
             const c = f.querySelectorAll('td'); return [c[0].textContent.trim(), c[1].textContent.trim()]; }""")[0] == "2 %"
           and pg.evaluate("""() => { const f = [...document.querySelectorAll('#view .lt-tabla tbody tr')].find(r => r.textContent.includes('Mortalidad acumulada'));
             return f.querySelectorAll('td')[1].textContent.trim(); }""") not in ("—", ""))
+    check(t + "alimento por ave lleva su unidad g/día", "g/día" in pg.locator("#view .lt-tabla tbody tr", has_text="Alimento por ave").inner_text() or "—" in pg.locator("#view .lt-tabla tbody tr", has_text="Alimento por ave").locator(".lt-tu").inner_text())
     check(t + "la tabla tiene Indicador / Tu lote / Estándar", [x.strip() for x in pg.locator("#view .lt-tabla thead th").all_inner_texts()] == ["Indicador", "Tu lote", "Estándar"])
     check(t + "gráfica: aria-label «Postura semanal» y dos trazos", pg.get_attribute("#view .lt-grafica", "aria-label").startswith("Postura semanal de Galpon Hy contra el estándar de Hy-Line Brown")
           and pg.locator("#view .lt-grafica svg path.grafico-real").count() == 1 and pg.locator("#view .lt-grafica svg path.grafico-estandar").count() == 1,
@@ -165,6 +166,8 @@ def prueba(br, url, ancho, alto):
     # ---------- Lote cerrado (RF2) ----------
     ir(pg, "#/lote/LX")
     check(t + "cerrado: sin Anotar", pg.locator("#view .lt-fab").count() == 0)
+    check(t + "cerrado: la cifra no dice «esta semana»", "esta semana" not in pg.inner_text("#view .lt-cifra-bloque") and "la última semana" in pg.inner_text("#view .lt-cifra-bloque"), pg.inner_text("#view .lt-cifra-bloque"))
+    check(t + "cerrado: el Resumen no repite «Semana N del ciclo» en la línea de datos", "Semana" not in pg.inner_text("#view .lt-info"), pg.inner_text("#view .lt-info"))
     pg.click("#view [aria-label='Más opciones']")
     check(t + "cerrado: menú con «Reabrir lote» y sin Cerrar", pg.locator("#view .lt-menu >> text=Reabrir lote").count() == 1 and pg.locator("#view .lt-menu >> text=Cerrar lote").count() == 0)
     pg.keyboard.press("Escape")
@@ -194,6 +197,8 @@ def prueba(br, url, ancho, alto):
     pg.wait_for_function("location.hash === '#/lotes'", timeout=4000)
     pg.wait_for_selector(".avisito")
     check(t + "Sí, borrar lote borra, vuelve a Lotes y avisa", pg.evaluate("DB.obtener('lotes', 'LV')") is None and "Lote borrado" in pg.inner_text(".avisito"))
+    pg.go_back(); pg.wait_for_timeout(300)
+    check(t + "Atrás tras borrar no vuelve al lote borrado", "#/lote/LV" not in pg.evaluate("location.hash"), pg.evaluate("location.hash"))
 
     # ---------- Corregir → Borrar → Deshacer (alimento + inventario) y doble toque (RF5) ----------
     ir(pg, "#/lote/LA/registros", "#view .lt-registros")

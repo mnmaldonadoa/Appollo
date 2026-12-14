@@ -107,7 +107,7 @@ def main():
             check("la protagonista ofrece «Ya la puse» y «Ver lote»",
                   prota.locator("button", has_text="Ya la puse").count() == 1 and prota.locator(".hoy-texto-btn").inner_text().strip() == "Ver lote")
             check("[hoy] sin desborde horizontal y sin NaN/Infinity/undefined", not pg.evaluate(DESBORDE) and pg.evaluate(SIN_NAN))
-            prota.locator(".hoy-texto-btn").click(); pg.wait_for_function("location.hash === '#/lote/%s'" % lid)
+            prota.locator(".hoy-texto-btn").click(); pg.wait_for_function("location.hash === '#/lote/%s/tiempo'" % lid)
             ir("#/hoy")
 
             # ---------- 2. Ya la puse / Deshacer ----------

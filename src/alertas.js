@@ -31,13 +31,13 @@ function alertaVacunas(datos, hoy) {
     if (!gravedad) continue;
     out.push({ id: 'vacuna-' + v.id, tipo: 'vacuna', gravedad, loteId: l.id,
       texto: 'Vacuna ' + v.nombre + ' · ' + l.nombre + ': ' + cuando,
-      accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) } });
+      accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) + '/tiempo' } });
   }
   for (const [id, n] of sinDato) {
     const l = activos.get(id);
     out.push({ id: 'vacunas-sin-dato-' + id, tipo: 'vacuna', gravedad: 'ambar', loteId: id,
       texto: n + (n === 1 ? ' vacuna sin dato · ' : ' vacunas sin dato · ') + l.nombre,
-      accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) } });
+      accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) + '/tiempo' } });
   }
   return out;
 }

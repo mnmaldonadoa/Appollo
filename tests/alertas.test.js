@@ -15,6 +15,7 @@ const de = (as, tipo) => as.filter(a => a.tipo === tipo);
 let as = gen({ vacunasPlan: [{ id: 'v1', loteId: 'L1', nombre: 'Newcastle', fechaPrevista: '2026-11-02', via: 'ocular' }] });
 assert.strictEqual(de(as, 'vacuna')[0].gravedad, 'rojo');
 assert.strictEqual(de(as, 'vacuna')[0].id, 'vacuna-v1');
+assert.strictEqual(de(as, 'vacuna')[0].accion.ruta, '#/lote/L1/tiempo', 'vacuna: lleva a la Línea de tiempo');
 as = gen({ vacunasPlan: [{ id: 'v2', loteId: 'L1', nombre: 'Newcastle', fechaPrevista: '2026-11-04', via: 'ocular' }] });
 assert.strictEqual(de(as, 'vacuna')[0].gravedad, 'ambar');
 as = gen({ vacunasPlan: [{ id: 'v3', loteId: 'L1', nombre: 'N', fechaPrevista: '2026-11-02', fechaAplicada: '2026-11-02', via: 'ocular' }] });
@@ -212,6 +213,7 @@ assert.strictEqual(de(as, 'sin-registro').length, 1, 'venta no cuenta como regis
 // Vacunas «sin dato» (lote que ya llegó, sin marcar): un solo aviso ámbar por lote, ninguna roja
 as = gen({ vacunasPlan: ['a', 'b', 'c'].map(k => ({ id: 's' + k, loteId: 'L1', nombre: 'N' + k, fechaPrevista: '2026-10-2' + 'abc'.indexOf(k), via: 'x', sinDato: true })) });
 assert.strictEqual(de(as, 'vacuna').length, 1); assert.strictEqual(de(as, 'vacuna')[0].gravedad, 'ambar');
+assert.strictEqual(de(as, 'vacuna')[0].accion.ruta, '#/lote/L1/tiempo', 'sin dato: lleva a la Línea de tiempo');
 assert.strictEqual(de(as, 'vacuna')[0].id, 'vacunas-sin-dato-L1'); assert.strictEqual(de(as, 'vacuna')[0].texto, '3 vacunas sin dato · A');
 console.log('alertas.test.js OK');
 

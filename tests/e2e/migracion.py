@@ -67,7 +67,7 @@ def main():
         dato = pg.inner_text(".lt-sub")
         check("detalle: 280 días de edad son la semana 41 del ciclo", "sem. 41" in dato, dato)
         info = pg.inner_text(".lt-info")
-        check("detalle: la línea del Resumen dice 280 días y la semana 41 del ciclo", "280 días" in info and "Semana 41 de" in info, info)
+        check("detalle: la línea del Resumen dice 280 días y no repite la semana del subtítulo", "280 días" in info and "Semana 41" not in info, info)
         check("detalle sin NaN y sin desborde", pg.evaluate(SIN_NAN) and not pg.evaluate(DESBORDE))
 
         # ---------- 2. Abrir en Planificador ----------

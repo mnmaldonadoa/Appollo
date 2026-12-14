@@ -12,9 +12,9 @@ const _fRedondea = x => (x === null ? null : Math.round(x * 10) / 10);
 const _fMedia = xs => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 const _fRegs = (lote, registros, tipo) => (Array.isArray(registros) ? registros : []).filter(r => r && r.loteId === lote.id && r.tipo === tipo && fechaValida(r.fecha));
 const _fGen = lote => (lote ? GENETICAS.find(g => g.id === lote.genetica) || null : null);
-const _fEstandar = (lote, fecha, altitud) => {
+const _fEstandar = (lote, fecha, altitud, aves) => {
   if (!_fGen(lote) || !fechaValida(fecha)) return null;
-  try { return estandarDia(lote, fecha, altitud); } catch (e) { return null; }
+  try { return estandarDia(lote, fecha, altitud, aves); } catch (e) { return null; }
 };
 const _fEsPostura = modo => modo === 'postura' || modo === 'traspatio';
 
@@ -63,7 +63,8 @@ function cifraProtagonista(lote, registros, fecha, altitud) {
     const r = post ? pctPostura(lote, registros, f) : _fHuevosDia(lote, registros, f);
     if (_fNum(r) === null) continue;
     reales.push(r);
-    const e = _fEstandar(lote, f, altitud);
+    // Traspatio: los huevos esperados son de las aves vivas ese día, no de las que llegaron.
+    const e = _fEstandar(lote, f, altitud, modo === 'traspatio' ? avesVivas(lote, registros, f) : undefined);
     const x = e ? (post ? e.hdPct : e.huevos) : null;
     if (_fNum(x) !== null) esp.push(x);
   }
@@ -96,7 +97,7 @@ function serieSemanal(lote, registros, hasta, altitud) {
       }
       real = _fMedia(xs);
     }
-    const e = _fEstandar(lote, fin, altitud);
+    const e = _fEstandar(lote, fin, altitud, modo === 'traspatio' ? avesVivas(lote, registros, fin > hasta ? hasta : fin) : undefined);
     const std = e ? (modo === 'carne' ? e.pesoG : modo === 'postura' ? e.hdPct : e.huevos) : null;
     out.real.push(_fRedondea(_fNum(real)));
     out.estandar.push(_fRedondea(_fNum(std)));
@@ -177,11 +178,11 @@ function lineaTiempo(lote, tareas, vacunas, hoy) {
     if (!v) continue;
     if (v.fechaAplicada) { out.hechas.push(item('vacuna', v.id, v.nombre, v.fechaAplicada, 'hecha', v)); continue; }
     if (!fechaValida(v.fechaPrevista)) continue;
-    out.filas.push(item('vacuna', v.id, v.nombre, v.fechaPrevista, v.fechaPrevista < hoy ? 'atrasada' : v.fechaPrevista === hoy ? 'hoy' : 'proxima', v));
+    out.filas.push(item('vacuna', v.id, v.nombre, v.fechaPrevista, v.fechaPrevista < hoy ? (v.sinDato ? 'sindato' : 'atrasada') : v.fechaPrevista === hoy ? 'hoy' : 'proxima', v));
   }
   // Cambios de alimento por venir, hasta el fin del ciclo.
   const g = _fGen(lote);
-  if (g && fechaValida(lote.fechaLlegada)) {
+  if (g && fechaValida(lote.fechaLlegada) && lote.estado !== 'cerrado') {
     const modo = modoDe(g);
     const fin = modo === 'carne' ? Number(g.carne && g.carne.ciclo) : Number(g.postura && g.postura.fin) * 7;
     if (isFinite(fin)) {
