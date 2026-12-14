@@ -32,8 +32,8 @@ var Inventario = {
   function fila(i) {
     const b = bajo(i);
     return `<li class="inv-fila${b ? ' inv-bajo' : ''}" data-item="${esc(i.id)}">
-  <button type="button" class="inv-info" data-accion="inv-editar" data-id="${esc(i.id)}"><b class="inv-nombre">${esc(i.nombre)}</b>
-    <span class="inv-cant num">${num(i.cantidad)} ${esc(i.unidad)}</span>${b ? '<span class="chip chip-ambar"><span class="chip-punto" aria-hidden="true"></span>Queda poco</span>' : ''}</button>
+  <button type="button" class="inv-info" data-accion="inv-editar" data-id="${esc(i.id)}" aria-label="Editar ${esc(i.nombre)}"><b class="inv-nombre">${esc(i.nombre)}</b>
+    <span class="inv-cant num">${num(i.cantidad)} ${esc(i.unidad)}${i.minimo === undefined || i.minimo === null || !Number.isFinite(Number(i.minimo)) ? '' : ' · mínimo ' + num(i.minimo)}</span>${b ? '<span class="chip chip-ambar"><span class="chip-punto" aria-hidden="true"></span>Queda poco</span>' : ''}</button>
   ${Boton({ texto: 'Entrada', icono: 'mas', variante: 'primario', accion: 'inv-entrada', datos: { id: i.id }, clase: 'inv-entrada' })}
 </li>`;
   }

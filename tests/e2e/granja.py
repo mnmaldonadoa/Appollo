@@ -17,7 +17,7 @@ SEMBRAR = """async () => {
   await DB.guardar('lotes', {id: 'L1', nombre: 'Lote Rojas', estado: 'activo', genetica: 'hyline-brown', avesInicio: 100, fechaLlegada: f(-30), edadLlegadaDias: 120, galpon: 'G1'});
   await DB.guardar('lotes', {id: 'L2', nombre: 'Lote viejo', estado: 'cerrado', genetica: 'cobb500', avesInicio: 50, fechaLlegada: f(-90), fechaCierre: f(-20), edadLlegadaDias: 1});
   await DB.guardar('registros', {id: 'r1', loteId: 'L1', fecha: f(-1), tipo: 'huevos', datos: {cantidad: 80, rotos: 0}, creado: f(-1) + 'T08:00:00.000Z'});
-  await DB.guardar('inventario', {id: 'i1', nombre: 'Balanceado ponedoras de postura inicial extra largo', unidad: 'kg', cantidad: 80, categoria: 'alimento'});
+  await DB.guardar('inventario', {id: 'i1', nombre: 'Balanceado ponedoras de postura inicial extra largo', unidad: 'kg', cantidad: 80, minimo: 20, categoria: 'alimento'});
 }"""
 # pantalla, selector que indica que cargó, ¿lleva Volver?
 RUTAS = [("#/lotes", ".lote-item", False), ("#/granja", ".granja-fila", False), ("#/inventario", ".inv-grupo", True),
@@ -157,6 +157,8 @@ def inventario_reportes(br, url, ancho, alto):
           pg.locator("#view .inv-grupo .il, #view .inv-grupo .ilustracion").count() == 0 and pg.locator("#view .inv-fila.tarjeta, #view .tarjeta").count() == 0)
     sec = pg.evaluate("() => { const s = getComputedStyle(document.querySelector('#view .inv-grupo .seccion-titulo')); return [s.fontSize, s.fontWeight]; }")
     check(f"[{ancho}px] inventario: título de sección 16 px / 500", sec == ["16px", "500"], sec)
+    check(f"[{ancho}px] inventario: la segunda línea trae «· mínimo M» y el botón de editar se llama «Editar <nombre>»",
+          pg.evaluate("() => [...document.querySelectorAll('#view .inv-fila')].every(f => /^\\d.* · mínimo \\d/.test(f.querySelector('.inv-cant').textContent) && f.querySelector('[data-accion=inv-editar]').getAttribute('aria-label') === 'Editar ' + f.querySelector('.inv-nombre').textContent)"))
     check(f"[{ancho}px] inventario: cada fila ofrece Entrada y Editar", pg.locator("#view .inv-fila [data-accion=inv-entrada]").count() == len(filas) and pg.locator("#view .inv-fila [data-accion=inv-editar]").count() == len(filas))
     ir(pg, "#/reportes", ".rep-cifras")
     texto = pg.inner_text("#view")

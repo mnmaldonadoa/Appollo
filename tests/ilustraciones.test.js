@@ -168,8 +168,7 @@ assert.deepStrictEqual([null, '', 'x', 0, 499, 500, 2199, 2200, 3400].map(c.zona
   for (const k of ['pz-nube', 'pz-ola', 'pz-ave', 'pz-pollito']) assert.ok(css.includes(':root:not([data-animar="no"]) .' + k + ' {'), 'animación apagable: ' + k);
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8').includes("setAttribute('data-animar',a)"), 'build.py fija data-animar antes del primer dibujo');
 }
-assert.strictEqual(c.tipoEscena('cobb500'), 'carne'); assert.strictEqual(c.tipoEscena('criolla'), 'traspatio');
-assert.strictEqual(c.tipoEscena('hyline-brown'), 'postura'); assert.strictEqual(c.tipoEscena('no-existe'), 'postura');
+assert.strictEqual(typeof c.tipoEscena, 'undefined', 'tipoEscena ya no existe (nadie lo usaba)');
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 7)), 'manana'); assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 15)), 'tarde');
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 21)), 'noche');
 for (const f of ['bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaje('), f + ': cabecera con paisaje');

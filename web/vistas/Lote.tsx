@@ -167,7 +167,7 @@ function fmtEsperado(unidad: string, v: number): string {
 function Cifra({ c, activo }: { c: any; activo: boolean }) {
   let linea: any;
   const semana = activo ? 'esta semana' : 'la última semana';   // el lote cerrado se mira hasta su fecha de cierre
-  const etiqueta = c.etiqueta === 'Postura de esta semana' ? 'Postura de ' + semana : c.etiqueta;
+  const etiqueta = activo ? c.etiqueta : c.etiquetaCerrado;
   if (c.valor === null) linea = <span class="lt-dif-texto">Aún no hay datos de {semana}</span>;
   else if (c.diferencia === null) linea = <span class="lt-dif-texto">Sin estándar para comparar</span>;
   else if (Math.abs(c.diferencia) < 0.5) linea = <span class="lt-dif-texto">Igual a lo esperado</span>;
@@ -286,7 +286,18 @@ function Menu({ lote, activo, abierto, cerrar, abridor }: any) {
     if (!abierto) return;
     const primero = ref.current && ref.current.querySelector<HTMLElement>('button');
     if (primero) primero.focus({ preventScroll: true });
-    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); cerrar(true); } };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); cerrar(true); return; }
+      // Tab no se queda en el menú: lo cierra y el foco sigue desde el botón «Más opciones».
+      if (e.key === 'Tab') { cerrar(true); return; }
+      const items = ref.current ? Array.prototype.slice.call(ref.current.querySelectorAll('[role="menuitem"]')) as HTMLElement[] : [];
+      if (!items.length || ['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) < 0) return;
+      e.preventDefault();
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      const n = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+        : e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1);
+      items[n].focus({ preventScroll: true });
+    };
     const fuera = (e: Event) => { const t = e.target as Element; if (ref.current && !ref.current.contains(t) && !(abridor.current && abridor.current.contains(t))) cerrar(false); };
     document.addEventListener('keydown', tecla);
     document.addEventListener('click', fuera, true);
@@ -324,7 +335,8 @@ function Lote({ params, lote, registros, vacunas, tareas }: any) {
   const alt = lote.altitud !== null && lote.altitud !== undefined && lote.altitud !== '' ? lote.altitud : g && g.altitud;
   const res = resumenLote(lote, registros, vacunas, hasta);
   const semana = res.edad === null || res.edad === undefined ? null : Math.floor(res.edad / 7) + 1;
-  const sub = [res.g ? res.g.nombre : lote.genetica || 'Genética desconocida', semana === null ? null : 'sem. ' + formatoNumero(semana),
+  const ciclo = semanasCiclo(lote);
+  const sub = [res.g ? res.g.nombre : lote.genetica || 'Genética desconocida', semana === null ? null : 'sem. ' + formatoNumero(semana) + (ciclo ? ' de ' + formatoNumero(ciclo) : ''),
     res.vivas === null ? null : formatoNumero(res.vivas) + (res.vivas === 1 ? ' ave' : ' aves')].filter(Boolean).join(' · ');
   const cerrarMenu = (foco: boolean) => { setMenu(false); if (foco && abridor.current) abridor.current.focus({ preventScroll: true }); };
   const teclaTab = (e: KeyboardEvent, i: number) => {

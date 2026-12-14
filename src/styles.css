@@ -1037,6 +1037,7 @@ body.con-avisito .hoy-fab { bottom: calc(var(--alto-nav) + var(--e4) + var(--alt
 body.sin-nav .hoy-fab { bottom: calc(var(--e4) + env(safe-area-inset-bottom, 0px)); }
 body.sin-nav.con-avisito .hoy-fab { bottom: calc(var(--e4) + var(--alto-avisito, 48px) + 16px + env(safe-area-inset-bottom, 0px)); }
 .hoy-vacia { justify-items: center; text-align: center; }
+.hoy-vacia .hoy-respaldo { justify-self: stretch; text-align: left; }
 .hoy-vacia .hoy-cabecera { justify-self: stretch; text-align: left; }
 .hoy-escena { width: 100%; height: 200px; overflow: hidden; border-radius: var(--r-l); background: var(--esc-cielo); }
 .hoy-escena svg { display: block; width: 100%; height: 100%; }
@@ -1114,7 +1115,7 @@ body.sin-nav.con-avisito .hoy-fab { bottom: calc(var(--e4) + var(--alto-avisito,
 .lt-menu-item:active { background: var(--primario-suave); }
 .lt-menu-peligro { color: var(--alerta); }
 .lt-tabs { display: flex; border-bottom: 1px solid var(--linea); }
-.lt-tab { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 2px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--secundario); font: inherit; font-weight: 500; line-height: 1.25;
+.lt-tab { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 8px; white-space: nowrap; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--secundario); font: inherit; font-weight: 500; line-height: 1.25;
   cursor: pointer; touch-action: manipulation; }
 .lt-tab[aria-selected="true"] { color: var(--primario); border-bottom-color: var(--primario); }
 .lt-tab:active { background: var(--primario-suave); }

@@ -60,9 +60,9 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
         f('ventas', 'Ventas', dinero(s.ventas), '', s.avesVendidas ? `Lo que anotaste · ${formatoNumero(s.avesVendidas)} aves` : 'Lo que anotaste como venta'),
         f('ventasMenosAlimento', 'Ventas − alimento', dinero(s.ventasMenosAlimento), '', s.ventasMenosAlimento === null ? 'Falta el precio del alimento' : 'Lo que te queda tras el alimento')])
     ];
-    return `<div class="rep-prota" data-cifra="${prota.id}"><span class="rep-prota-nombre">${prota.t}</span>
+    return `<div class="rep-prota" data-cifra="${prota.id}"><span class="rep-prota-nombre">${esc(prota.t)}</span>
   <span class="rep-prota-valor"><span class="rep-prota-cifra num">${val(prota.c, '')}</span>${prota.c === null ? '' : ` <span class="rep-prota-unidad">${prota.u}</span>`}</span>
-  <span class="rep-nota">${prota.n}</span></div>
+  <span class="rep-nota">${esc(prota.n)}</span></div>
   <table class="rep-tabla rep-cifras" role="table"><tbody role="rowgroup">${filas.join('')}</tbody></table>`;
   }
 

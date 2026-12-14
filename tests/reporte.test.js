@@ -179,3 +179,10 @@ console.log('reporte (sin llegada) ok');
     assert.strictEqual(ok(mal).ok, false, JSON.stringify(mal));
 }
 console.log('ventas OK');
+
+// reportes.js: el título y la nota de la cifra protagonista pasan por esc()
+{
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'vistas', 'reportes.js'), 'utf8');
+  assert.ok(src.includes('${esc(prota.t)}') && src.includes('${esc(prota.n)}'), 'prota.t y prota.n con esc()');
+  assert.ok(!/\$\{prota\.[tn]\}/.test(src), 'prota.t / prota.n sin esc()');
+}

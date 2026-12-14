@@ -223,7 +223,11 @@ const App = (function () {
     /* Con Deshacer: un solo componente (AppolloUI.avisar), tras volver a dibujar la pantalla si se deshace. */
     if (deshacer && typeof AppolloUI !== 'undefined' && AppolloUI.avisar) {
       clearTimeout(toastT); ocultarToast();
-      AppolloUI.avisar(msg, async () => { await deshacer(); try { await refrescar(); } catch (e) { /* se redibuja al navegar */ } });
+      AppolloUI.avisar(msg, async () => {
+        await deshacer();
+        try { await refrescar(); } catch (e) { /* se redibuja al navegar */ }
+        AppolloUI.avisar('Se deshizo el cambio');   // sin Deshacer: no hay ciclo
+      });
       return;
     }
     if (typeof AppolloUI !== 'undefined' && AppolloUI.cerrarAvisito) AppolloUI.cerrarAvisito(); // un solo aviso con Deshacer a la vez

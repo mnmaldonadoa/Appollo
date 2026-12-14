@@ -82,6 +82,7 @@ export type ModoFicha = 'postura' | 'carne' | 'traspatio';
 export interface Cifra {
   modo: ModoFicha | null;
   etiqueta: string;
+  etiquetaCerrado: string;
   valor: number | null;
   unidad: '%' | 'g' | 'huevos';
   esperado: number | null;

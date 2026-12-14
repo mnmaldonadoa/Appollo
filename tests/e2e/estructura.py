@@ -146,6 +146,22 @@ def hoy_pantalla(br, url):
     pg.click("#view button:has-text('Agregar lote')")
     esperar(pg, "location.hash === '#/nuevo-lote'", 3000)
     check("«Agregar lote» abre #/nuevo-lote", pg.evaluate("location.hash") == "#/nuevo-lote")
+    # RF3: solo un lote cerrado, registros de hace 8 días y sin respaldo: estado vacío + fila de respaldo
+    pg.evaluate("""async () => {
+      localStorage.removeItem('appollo.v2.ultimoRespaldo');
+      await DB.guardar('lotes', { id: 'L-CER', nombre: 'Viejo', genetica: 'hyline-brown', avesInicio: 100, fechaLlegada: '2026-09-01', edadLlegadaDias: 0, estado: 'cerrado', fechaCierre: '2026-12-06', creado: new Date().toISOString() });
+      await DB.guardar('registros', { id: 'R-CER', loteId: 'L-CER', fecha: '2026-12-05', tipo: 'huevos', datos: { cantidad: 10 }, creado: '2026-12-05T08:00:00.000Z' }); }""")
+    pg.evaluate("() => { location.hash = '#/lotes'; }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => { location.hash = '#/hoy'; }")
+    esperar(pg, "document.querySelector('#view').textContent.includes('Todavía no tienes lotes')", 4000)
+    check("solo un lote cerrado: Hoy vacío muestra «Aún no guardas un respaldo» con enlace a #/ajustes",
+          "Aún no guardas un respaldo" in pg.inner_text("#view") and pg.locator("#view .hoy-respaldo button", has_text="Guardar respaldo").count() == 1)
+    pg.click("#view .hoy-respaldo button")
+    esperar(pg, "location.hash === '#/ajustes'", 3000)
+    check("la fila de respaldo lleva a #/ajustes", pg.evaluate("location.hash") == "#/ajustes")
+    pg.evaluate("async () => { await DB.borrar('registros', 'R-CER'); await DB.borrar('lotes', 'L-CER'); location.hash = '#/hoy'; }")
+    esperar(pg, "document.querySelector('#view').textContent.includes('Todavía no tienes lotes')", 4000)
+    check("sin registros viejos no hay fila de respaldo", "respaldo" not in pg.inner_text("#view"))
     # Con un lote y una rutina de Mañana
     pg.evaluate("""async () => {
       await DB.guardar('lotes', { id: 'L-HOY', nombre: 'Galpón 1', genetica: 'hyline-brown', avesInicio: 100, fechaLlegada: '2026-10-01', edadLlegadaDias: 0, galpon: 'G1', estado: 'activo', creado: new Date().toISOString() });

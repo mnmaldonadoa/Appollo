@@ -226,6 +226,8 @@ def main():
             check("borrar quita el producto", pg.evaluate("DB.obtener('inventario', 'dec')") is None and pg.locator("#view [data-item=dec]").count() == 0)
             pg.click(".avisito .avisito-btn"); pg.wait_for_selector("#view [data-item=dec]")
             esperar("() => DB.obtener('inventario', 'dec').then(i => !!i)")
+            check("Deshacer por el aviso común dice «Se deshizo el cambio» una vez y sin otro Deshacer (no hay ciclo)",
+                  "Se deshizo el cambio" in pg.inner_text(".avisito") and pg.locator(".avisito .avisito-btn").count() == 0 and pg.locator(".avisito").count() == 1, pg.inner_text(".avisito"))
             check("Deshacer restaura el producto idéntico (mismo id, cantidad y costo)", pg.evaluate("DB.obtener('inventario', 'dec')") == {"id": "dec", "nombre": "Vitamina", "categoria": "medicamento", "unidad": "litros", "cantidad": 1.25, "minimo": 2.5, "costo": 3})
             # RF1: producto vinculado al alimento, borrado y devuelto con Deshacer, sigue descontando
             pg.click(f"#view [data-item='{mid}'] [data-accion=inv-editar]"); pg.wait_for_selector(".hoja .inv-borrar")

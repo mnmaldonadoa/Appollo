@@ -166,7 +166,7 @@ def simular(pg, url, p):
     m["alertas_rojas"] = sum(1 for a in al if a["g"] == "al-rojo")
     m["vacunas_vencidas"] = sum(1 for a in al if "vencida" in a["t"])
     m["labores_atrasadas"] = sum(int(a["t"].split(" ")[0]) for a in al if "atrasada" in a["t"] and a["t"].split(" ")[0].isdigit())
-    m["rutina_como_aviso"] = sum(1 for a in al if a["t"].startswith("Labor") and "(hoy)" in a["t"])
+    m["rutina_como_aviso"] = sum(1 for a in al if a["t"].startswith("Tarea") and "(hoy)" in a["t"])
     m["alertas_pantallas"] = round(pg.evaluate("document.documentElement.scrollHeight / innerHeight"), 1)
     # Anotar el dato del día desde la pantalla principal: toques hasta que queda guardado.
     # «toques_anotar» cuenta la cifra como un solo toque (igual que antes con el contador: comparable);

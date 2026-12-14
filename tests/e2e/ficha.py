@@ -79,6 +79,9 @@ def prueba(br, url, ancho, alto):
     check(t + "no hay paisaje ni cabecera con escena", pg.locator("#view .paisaje, #view .cab-escena, #view .cabecera-escena, #view .dl-escena").count() == 0)
     check(t + "tres pestañas con role=tab y un tabpanel", pg.locator("#view [role=tab]").count() == 3 and pg.locator("#view [role=tabpanel]").count() == 1
           and pg.get_attribute("#lt-tab-resumen", "aria-selected") == "true")
+    check(t + "subtítulo: «sem. N de 80» (semanas del ciclo)", "de 80" in pg.inner_text("#view .lt-sub"), pg.inner_text("#view .lt-sub"))
+    tabs = pg.evaluate("() => [...document.querySelectorAll('#view .lt-tab')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.height), parseFloat(getComputedStyle(b).fontSize), b.scrollWidth <= b.clientWidth + 1, r.right <= innerWidth + 1]; })")
+    check(t + "cada pestaña cabe en una línea (alto < 60 px, letra >= 16 px, sin recorte ni desborde)", len(tabs) == 3 and all(h < 60 and f >= 16 and ok and dentro for h, f, ok, dentro in tabs), tabs)
     check(t + "etiqueta de la cifra: Postura de esta semana", "Postura de esta semana" in pg.inner_text("#view .lt-cifra-etiqueta"))
     cifra = pg.inner_text("#view .lt-cifra")
     check(t + "la cifra es un porcentaje sin NaN", "%" in cifra and "NaN" not in cifra, cifra)
@@ -161,9 +164,34 @@ def prueba(br, url, ancho, alto):
     esperar(pg, "DB.obtener('lotes', 'LH').then(l => l.estado === 'activo')", 3000)
     check(t + "doble toque en Cerrar + Deshacer: una sola operación, vuelve a activo", pg.evaluate("DB.obtener('lotes', 'LH')").get("fechaCierre") is None)
 
+    # ---------- Menú con teclado (RF4): flechas, Inicio/Fin, Escape, Tab ----------
+    pg.evaluate("DB.guardar('lotes', {id: 'LM', nombre: 'Con plan', estado: 'activo', genetica: 'hyline-brown', avesInicio: 50, fechaLlegada: hoyLocal(), edadLlegadaDias: 120, planV1: {}})")
+    ir(pg, "#/lote/LM")
+    pg.click("#view [aria-label='Más opciones']")
+    nombre_foco = "() => document.activeElement && document.activeElement.textContent.trim()"
+    n_items = pg.locator("#view .lt-menu [role=menuitem]").count()
+    check(t + "menú: abre con el foco en el primer elemento", n_items == 3 and pg.evaluate(nombre_foco) == "Cerrar lote", pg.evaluate(nombre_foco))
+    pg.keyboard.press("ArrowDown"); pg.keyboard.press("ArrowDown")
+    check(t + "menú: ↓ ↓ llega al último (Borrar lote)", pg.evaluate(nombre_foco) == "Borrar lote", pg.evaluate(nombre_foco))
+    pg.keyboard.press("ArrowDown")
+    check(t + "menú: ↓ ↓ ↓ vuelve al primero (circular)", pg.evaluate(nombre_foco) == "Cerrar lote", pg.evaluate(nombre_foco))
+    pg.keyboard.press("ArrowUp")
+    check(t + "menú: ↑ desde el primero va al último", pg.evaluate(nombre_foco) == "Borrar lote", pg.evaluate(nombre_foco))
+    pg.keyboard.press("Home")
+    check(t + "menú: Inicio va al primero", pg.evaluate(nombre_foco) == "Cerrar lote", pg.evaluate(nombre_foco))
+    pg.keyboard.press("End")
+    check(t + "menú: Fin va a «Borrar lote»", pg.evaluate(nombre_foco) == "Borrar lote", pg.evaluate(nombre_foco))
+    pg.keyboard.press("Escape")
+    check(t + "menú: Escape lo cierra y el foco vuelve a «Más opciones»", pg.locator("#view .lt-menu").count() == 0
+          and pg.evaluate("document.activeElement && document.activeElement.getAttribute('aria-label')") == "Más opciones")
+    pg.click("#view [aria-label='Más opciones']"); pg.keyboard.press("Tab")
+    check(t + "menú: Tab lo cierra y el foco no queda atrapado ni se pierde", pg.locator("#view .lt-menu").count() == 0
+          and pg.evaluate("document.activeElement && document.activeElement !== document.body && !document.activeElement.closest('.lt-menu')"))
+
     # ---------- Lote cerrado (RF2) ----------
     ir(pg, "#/lote/LX")
     check(t + "cerrado: sin Anotar", pg.locator("#view .lt-fab").count() == 0)
+    check(t + "cerrado: etiqueta «Postura de la última semana»", "Postura de la última semana" in pg.inner_text("#view .lt-cifra-etiqueta"), pg.inner_text("#view .lt-cifra-etiqueta"))
     check(t + "cerrado: la cifra no dice «esta semana»", "esta semana" not in pg.inner_text("#view .lt-cifra-bloque") and "la última semana" in pg.inner_text("#view .lt-cifra-bloque"), pg.inner_text("#view .lt-cifra-bloque"))
     check(t + "cerrado: el Resumen no repite «Semana N del ciclo» en la línea de datos", "Semana" not in pg.inner_text("#view .lt-info"), pg.inner_text("#view .lt-info"))
     pg.click("#view [aria-label='Más opciones']")

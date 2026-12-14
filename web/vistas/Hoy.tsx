@@ -209,6 +209,12 @@ function Hoy({ datos }: { datos: any }) {
   const activos = datos.lotes.filter((l: any) => l.estado === 'activo');
   if (!activos.length) {
     const m = momentoDelDia(ahora);
+    // Un lote cerrado deja registros: el aviso de respaldo sigue valiendo aunque no haya lotes activos.
+    const respaldo: TareaHoy[] = (() => {
+      try {
+        return alertaRespaldo({ registros: datos.registros || [], lotes: datos.lotes }, hoyLocal(ahora)).map((a: any) => ({ id: a.id, tipo: 'alerta', loteId: '', titulo: a.texto, detalle: '', hecha: false, gravedad: 'info', accion: a.accion, suave: true } as any));
+      } catch (e) { return []; }
+    })();
     return (
       <section class="pantalla hoy-pantalla hoy-vacia">
         {cab}
@@ -216,6 +222,7 @@ function Hoy({ datos }: { datos: any }) {
         <h2 class="hoy-prota-titulo">Todavía no tienes lotes</h2>
         <p class="pantalla-texto">Agrega el primero y aquí verás qué toca cada día.</p>
         <button type="button" class="btn btn-primario btn-ancho btn-grande" onClick={() => ir('#/nuevo-lote')}><Icono nombre="mas" /><span class="btn-texto">Agregar lote</span></button>
+        {respaldo.length ? <ul class="hoy-lista hoy-respaldo">{respaldo.map(t => <Fila key={t.id} t={t} />)}</ul> : null}
       </section>
     );
   }

@@ -13,15 +13,6 @@ function momentoDelDia(fecha) {
   return h >= 5 && h < 12 ? 'manana' : h >= 12 && h < 18 ? 'tarde' : 'noche';
 }
 
-/* Tipo de escena de un lote: carne, traspatio (criollas y doble propósito) o postura. */
-function tipoEscena(genetica) {
-  const g = typeof GENETICAS !== 'undefined' ? GENETICAS.find(x => x.id === genetica) : null;
-  if (!g) return 'postura';
-  if (g.tipo === 'carne') return 'carne';
-  if (g.tipo === 'criolla' || g.tipo === 'doble') return 'traspatio';
-  return 'postura';
-}
-
 /* Zona por altitud en metros: 'costa' | 'valle' | 'sierra'. Sin dato válido: 'valle'. */
 function zonaPorAltitud(altitud) {
   const a = altitud === null || altitud === undefined || altitud === '' ? NaN : Number(altitud);

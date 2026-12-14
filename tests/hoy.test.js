@@ -234,4 +234,15 @@ assert.ok(r.momentos.find(m => m.id === 'manana').tareas.some(t => t.id === 'res
 assert.ok(!r.protagonista || r.protagonista.id !== 'respaldo', 'no es protagonista');
 r = c.tareasDeHoy(base({ registros: [viejo], ultimoRespaldo: '2026-12-12' }), a(7));
 assert.ok(!todas(r).some(t => t.id === 'respaldo'), 'respaldo reciente: sin fila');
+// Rojas antes que ámbar: una vacuna vencida (roja) y un producto bajo el mínimo (ámbar) en Mañana
+const maiz = { id: 'i1', nombre: 'Maíz', categoria: 'alimento', unidad: 'sacos', cantidad: 3, minimo: 5 };
+r = c.tareasDeHoy(base({ vacunasPlan: [vacunaVencida], inventario: [maiz] }), a(7));
+assert.strictEqual(r.protagonista.gravedad, 'rojo', 'la roja es la protagonista');
+const lista = enFilas(r);
+const iRoja = lista.findIndex(t => t.gravedad === 'rojo'), iAmbar = lista.findIndex(t => t.gravedad === 'ambar');
+assert.ok(iAmbar === -1 || iRoja === -1 || iRoja < iAmbar, 'ninguna ámbar antes de una roja');
+const inv = todas(r).find(t => t.accion && t.accion.ruta === '#/inventario');
+assert.ok(inv, 'fila de inventario bajo el mínimo');
+assert.strictEqual(inv.titulo, 'Maíz: quedan 3 sacos (mínimo 5)');
+assert.strictEqual(inv.accion.ruta, '#/inventario');
 console.log('hoy.test.js OK');
