@@ -40,3 +40,5 @@ Android no deja instalar la versión final encima de la de prueba (están firmad
 4. Ajustes → **Importar respaldo**.
 
 Desde ahí, cada versión final nueva se instala encima sin perder datos.
+
+Para el widget y los avisos, mira [android-widget.md](android-widget.md).
