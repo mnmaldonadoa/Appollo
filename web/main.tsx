@@ -47,3 +47,4 @@ import './vistas/Hoy.tsx';
 import './vistas/Lote.tsx';
 import './vistas/Lotes.jsx';
 import './vistas/Registrar.tsx';
+export { android } from './android.js';
