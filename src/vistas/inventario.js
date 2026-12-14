@@ -32,12 +32,9 @@ var Inventario = {
   function fila(i) {
     const b = bajo(i);
     return `<li class="inv-fila${b ? ' inv-bajo' : ''}" data-item="${esc(i.id)}">
-  <div class="inv-info"><b class="inv-nombre">${esc(i.nombre)}</b>
-    <span class="inv-cant num">${num(i.cantidad)} ${esc(i.unidad)}</span>
-    <span class="inv-min">Mínimo: ${num(i.minimo)} ${esc(i.unidad)}</span></div>
-  ${b ? '<span class="chip chip-ambar"><span class="chip-punto" aria-hidden="true"></span>Bajo</span>' : ''}
-  <div class="inv-botones">${Boton({ texto: 'Entrada', icono: 'mas', variante: 'primario', accion: 'inv-entrada', datos: { id: i.id } })}
-    ${Boton({ texto: 'Editar', variante: 'secundario', accion: 'inv-editar', datos: { id: i.id } })}</div>
+  <button type="button" class="inv-info" data-accion="inv-editar" data-id="${esc(i.id)}"><b class="inv-nombre">${esc(i.nombre)}</b>
+    <span class="inv-cant num">${num(i.cantidad)} ${esc(i.unidad)}</span>${b ? '<span class="chip chip-ambar"><span class="chip-punto" aria-hidden="true"></span>Queda poco</span>' : ''}</button>
+  ${Boton({ texto: 'Entrada', icono: 'mas', variante: 'primario', accion: 'inv-entrada', datos: { id: i.id }, clase: 'inv-entrada' })}
 </li>`;
   }
 
@@ -45,8 +42,8 @@ var Inventario = {
     const items = (await DB.listar('inventario')).sort((a, b) => String(a.nombre).localeCompare(String(b.nombre), 'es'));
     const grupos = CATS.map(([id, tit, ic]) => {
       const l = items.filter(i => (CATS.some(c => c[0] === i.categoria) ? i.categoria : 'otro') === id);
-      return l.length ? `<section class="inv-grupo"><h2 class="seccion-titulo">${Ilustracion(ilustracionDe('inventario', id), { tamano: 'mini' })} ${tit} <span class="num">${formatoNumero(l.length)}</span></h2>
-  <ul class="dl-lista">${l.map(fila).join('')}</ul></section>` : '';
+      return l.length ? `<section class="inv-grupo"><h2 class="seccion-titulo">${icono(ic)}<span>${tit}</span> <span class="num">${formatoNumero(l.length)}</span></h2>
+  <ul class="dl-lista inv-lista">${l.map(fila).join('')}</ul></section>` : '';
     }).join('');
     return `<section class="pantalla">${cabeceraPantalla({ titulo: 'Inventario', sub: 'Alimento, vacunas y medicinas', volver: '#/granja' })}
   ${Boton({ texto: 'Nuevo producto', icono: 'mas', variante: 'primario', accion: 'inv-nuevo', clase: 'btn-ancho' })}

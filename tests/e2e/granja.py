@@ -129,6 +129,49 @@ def paisajes_vacios(br, url, ancho, alto):
     ctx.close()
 
 
+def inventario_reportes(br, url, ancho, alto):
+    """Task 3: Inventario (filas planas de 64 px, nombre de 60 caracteres, «Queda poco») y Reportes (importes largos) sin desborde, claro y oscuro."""
+    ctx, pg = contexto(br, url, ancho, alto)
+    pg.evaluate("""async () => {
+      await DB.guardar('inventario', {id: 'i2', nombre: 'Vitamina para ponedoras de altura con nombre larguísimo 1234567890', unidad: 'litros', cantidad: 1, minimo: 5, categoria: 'medicamento'});
+      const g = Object.assign({}, App.estado.granja, {precios: {cubeta: 1234567.89, kgAlimento: 98765.43}}); await DB.guardar('granja', g); App.estado.granja = g;
+    }""")
+    pg.reload(); pg.wait_for_selector("#view .pantalla", timeout=6000)
+    ir(pg, "#/inventario", ".inv-grupo")
+    nombre = pg.evaluate("DB.listar('inventario')")
+    largo = next(i for i in nombre if i["id"] == "i2")["nombre"]
+    check(f"[{ancho}px] inventario: el nombre de prueba tiene 60+ caracteres", len(largo) >= 60, len(largo))
+    for tema in ("claro", "oscuro"):
+        pg.evaluate(f"document.documentElement.setAttribute('data-tema', '{tema}')")
+        d = f"[{ancho}px inventario/{tema}] "
+        check(d + "#view sin desborde horizontal", pg.evaluate("() => { const v = document.querySelector('#view'); return v.scrollWidth <= v.clientWidth; }"))
+        check(d + "sin texto menor a 16 px", not pg.evaluate(CHICAS_16), pg.evaluate(CHICAS_16)[:5])
+        check(d + "toques >= 48 px", not pg.evaluate(CHICOS_48), pg.evaluate(CHICOS_48)[:5])
+        check(d + "texto >= 7:1", not pg.evaluate(CONTRASTE_BAJO), pg.evaluate(CONTRASTE_BAJO)[:5])
+    filas = pg.evaluate("() => [...document.querySelectorAll('#view .inv-fila')].map(f => [f.textContent, Math.round(f.getBoundingClientRect().height)])")
+    check(f"[{ancho}px] inventario: todas las filas miden >= 64 px", filas and all(h >= 64 for _, h in filas), filas)
+    bajo = pg.locator("#view .inv-fila[data-item='i2']")
+    check(f"[{ancho}px] inventario: la fila bajo el mínimo dice «Queda poco»", "Queda poco" in bajo.inner_text() and bajo.locator(".chip-ambar").count() == 1, bajo.inner_text())
+    check(f"[{ancho}px] inventario: la fila con stock suficiente no lo dice", "Queda poco" not in pg.locator("#view .inv-fila[data-item='i1']").inner_text())
+    check(f"[{ancho}px] inventario: títulos de sección sin ilustración mini y sin tarjetas",
+          pg.locator("#view .inv-grupo .il, #view .inv-grupo .ilustracion").count() == 0 and pg.locator("#view .inv-fila.tarjeta, #view .tarjeta").count() == 0)
+    sec = pg.evaluate("() => { const s = getComputedStyle(document.querySelector('#view .inv-grupo .seccion-titulo')); return [s.fontSize, s.fontWeight]; }")
+    check(f"[{ancho}px] inventario: título de sección 16 px / 500", sec == ["16px", "500"], sec)
+    check(f"[{ancho}px] inventario: cada fila ofrece Entrada y Editar", pg.locator("#view .inv-fila [data-accion=inv-entrada]").count() == len(filas) and pg.locator("#view .inv-fila [data-accion=inv-editar]").count() == len(filas))
+    ir(pg, "#/reportes", ".rep-cifras")
+    texto = pg.inner_text("#view")
+    check(f"[{ancho}px] reportes: hay importes de 7 cifras con puntos de miles", __import__("re").search(r"\$\d{1,3}(\.\d{3}){2,}", texto) is not None, texto[:300])
+    for tema in ("claro", "oscuro"):
+        pg.evaluate(f"document.documentElement.setAttribute('data-tema', '{tema}')")
+        d = f"[{ancho}px reportes/{tema}] "
+        check(d + "#view sin desborde horizontal", pg.evaluate("() => { const v = document.querySelector('#view'); return v.scrollWidth <= v.clientWidth; }"))
+        check(d + "sin texto menor a 16 px", not pg.evaluate(CHICAS_16), pg.evaluate(CHICAS_16)[:5])
+        check(d + "toques >= 48 px", not pg.evaluate(CHICOS_48), pg.evaluate(CHICOS_48)[:5])
+        check(d + "texto >= 7:1", not pg.evaluate(CONTRASTE_BAJO), pg.evaluate(CONTRASTE_BAJO)[:5])
+        check(d + "sin tarjetas de cifras: tabla + protagonista", pg.locator("#view table.rep-tabla.rep-cifras").count() == 1 and pg.locator("#view .rep-prota").count() == 1)
+    ctx.close()
+
+
 def main():
     with servidor() as url, sync_playwright() as pw:
         br = pw.chromium.launch()
@@ -136,6 +179,7 @@ def main():
             pantallas(br, url, ancho, alto)
             directa(br, url, ancho, alto)
             paisajes_vacios(br, url, ancho, alto)
+            inventario_reportes(br, url, ancho, alto)
         br.close()
     for e in errores: print("FAIL " + e)
     print(f"\n{fallos + len(errores)} fallos")

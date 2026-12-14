@@ -308,9 +308,9 @@ button { cursor: pointer; }
 .btn-grande { min-height: 64px; font-size: 1.125rem; border-radius: 14px; }
 /* Granja: filas de 64 px con ícono, título y una línea de ayuda. */
 .granja-pantalla { display: grid; gap: 16px; align-content: start; }
-.granja-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.granja-fila { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 8px 16px; margin: 0;
-  border: 1px solid var(--linea); border-radius: var(--r); background: var(--superficie); color: var(--texto);
+.granja-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.granja-fila { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 8px 0; margin: 0;
+  border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: transparent; color: var(--texto);
   font: inherit; text-align: left; touch-action: manipulation; }
 .granja-fila:active { background: var(--superficie-2); }
 .granja-ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--primario-suave); color: var(--ok); }
@@ -512,13 +512,6 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .selector-btn { flex: none; min-height: 56px; max-width: 70vw; padding: 8px 18px; border-radius: 999px; font-weight: 500; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; background: var(--superficie); color: var(--texto); border: 2px solid var(--linea-fuerte); touch-action: manipulation; }
 .selector-btn[aria-pressed="true"] { background: var(--primario); color: var(--sobre-primario); border-color: var(--primario); }
-.ini-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ini-celda { min-width: 0; display: grid; }
-.ini-celda:not(.ini-ancha) .tarjeta { padding: 14px; }
-.ini-celda:not(.ini-ancha) .tarjeta-cifra { font-size: 2.25rem; }
-.ini-celda:not(.ini-ancha) .tarjeta-icono { width: 36px; height: 36px; border-radius: 10px; }
-.ini-celda:not(.ini-ancha) .tarjeta-icono .ic { width: 20px; height: 20px; }
-.ini-celda:not(.ini-ancha) .tarjeta-cab { flex-direction: column; align-items: flex-start; gap: 6px; }
 
 .lotes-lista { display: grid; gap: 12px; }
 .lote-item { position: relative; display: grid; gap: 4px; width: 100%; min-height: 96px; padding: 14px 16px 14px 20px; text-align: left;
@@ -539,16 +532,17 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 
 /* ---- Alertas e inventario (tarea 7) ---- */
 
-.inv-grupo { display: grid; gap: 8px; }
-.inv-grupo .seccion-titulo { align-items: center; }
-.inv-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 12px 12px 14px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); }
-.inv-bajo { border-color: var(--precaucion-viva); background: var(--huevo-suave); }
-.inv-info { display: grid; gap: 2px; flex: 1 1 140px; min-width: 0; }
-.inv-nombre { overflow-wrap: anywhere; }
-.inv-cant { font-family: var(--f-titulo); font-size: 1.4rem; font-weight: 500; }
-.inv-min { color: var(--secundario); }
-.inv-botones { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
-.inv-botones .btn { flex: 1 1 120px; }
+.inv-grupo { display: grid; gap: 4px; }
+.inv-grupo .seccion-titulo { align-items: center; gap: 8px; margin: 8px 0 0; font-family: var(--f-texto); font-size: 1rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--primario); }
+.inv-grupo .seccion-titulo .ic { flex: none; width: 24px; height: 24px; }
+.inv-lista { gap: 0; }
+.inv-fila { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.inv-info { display: grid; justify-items: start; gap: 2px; flex: 1 1 0; min-width: 0; min-height: 56px; margin: 0; padding: 0; border: 0; background: transparent;
+  color: var(--texto); font: inherit; text-align: left; touch-action: manipulation; cursor: pointer; }
+.inv-info:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.inv-nombre { font-size: 1rem; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.inv-cant { font-family: var(--f-texto); font-size: 1rem; font-weight: 400; color: var(--secundario); }
+.inv-entrada { flex: none; min-height: 56px; border-radius: 24px; }
 .inv-form { display: grid; gap: 14px; }
 .inv-form [hidden] { display: none !important; }
 
@@ -559,6 +553,18 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .rep-copia[hidden] { display: none; }
 .rep-texto { min-height: 160px; resize: vertical; font-size: 1rem; }
 .rep-grafica { min-width: 0; }
+.rep-prota { display: grid; gap: 4px; padding: 8px 0 16px; border-bottom: 1px solid var(--linea); }
+.rep-prota-nombre { font-size: 1rem; font-weight: 500; color: var(--primario); }
+.rep-prota-valor { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; min-width: 0; }
+.rep-prota-cifra { font-family: var(--f-titulo); font-size: 2.8125rem; line-height: 1.1; font-weight: 400; font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
+.rep-prota-unidad { font-size: 1rem; font-weight: 500; color: var(--secundario); }
+.rep-nota { font-size: 1rem; line-height: 1.3; color: var(--secundario); overflow-wrap: anywhere; }
+.rep-tabla { width: 100%; border-collapse: collapse; }
+.rep-tabla tbody { display: block; }
+.rep-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: baseline; min-height: 64px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.rep-fila th { grid-column: 1; text-align: left; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; }
+.rep-fila .rep-valor { grid-column: 2; text-align: right; font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums lining-nums; max-width: 100%; overflow-wrap: anywhere; }
+.rep-fila .rep-nota { grid-column: 1 / -1; }
 .aj-seccion { display: grid; gap: 14px; padding: 16px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); }
 .aj-seccion > h2 { font-size: 1.25rem; }
 .aj-nota { color: var(--secundario); font-size: 1rem; }
@@ -883,11 +889,8 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .plan-cmp-marca { display: block; font-size: 1rem; font-weight: 500; color: var(--ok); }
 /* Pantallas angostas (320 px): el título de la tarjeta no se aprieta; la píldora de estado baja de línea. */
 
-/* ---------- Bento Grid Técnico: Inicio ---------- */
+/* ---------- Inicio: gráfica corta (spark) ---------- */
 
-.bento-hero { padding: 18px; }
-.bento-hero .tarjeta-cab { flex-wrap: wrap; row-gap: 8px; }
-.bento-hero .tarjeta-cifra { font-size: 3rem; }
 .hero-spark { display: grid; gap: 4px; margin-top: 10px; }
 .hero-spark-txt { color: var(--secundario); font-size: 1rem; font-weight: 500; }
 .spark { display: block; width: 100%; height: auto; overflow: visible; }
@@ -895,8 +898,6 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .spark-estandar { stroke: var(--secundario); stroke-width: 1.5; opacity: .7; }
 .spark-ultimo { fill: var(--ok); stroke: var(--superficie); stroke-width: 2; }
 
-/* Muy angosto (< 340 px): una columna, para que las cifras grandes no se aprieten. */
-@media (max-width: 339px) { .ini-rejilla { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Paisajes ilustrados (ui/escenas.js) ----------
    Colores por momento del día; el contenedor pinta su fondo con el cielo para que el texto encima tenga

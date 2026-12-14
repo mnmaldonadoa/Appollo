@@ -250,7 +250,7 @@ assert.ok(src('../web/vistas/LineaTiempo.tsx').includes("'san-retiro'") && src('
 assert.strictEqual(c.tieneIlustracion('itemRecomendacion', 't_vent'), true);
 assert.strictEqual(c.tieneIlustracion('itemRecomendacion', 'w_lib'), false);
 assert.strictEqual(c.tieneIlustracion('raro', 'x'), false);
-assert.ok(src('vistas/inventario.js').includes("ilustracionDe('inventario', id)"), 'Inventario: mini por grupo');
+assert.ok(!src('vistas/inventario.js').includes("ilustracionDe('inventario'") && /seccion-titulo">\$\{icono\(ic\)\}/.test(src('vistas/inventario.js')) && src('vistas/inventario.js').includes("ilustracionDe('estado', 'sin-inventario')"), 'Inventario: ícono Material por grupo (sin mini) y la ilustración solo en el estado vacío');
 assert.ok(src('vistas/planManejo.js').includes("ilustracionDe('recomendacion', c.id)") && src('vistas/planManejo.js').includes("tieneIlustracion('itemRecomendacion'"), 'Planificar: recomendaciones ilustradas');
 assert.ok(src('vistas/bienvenida.js').includes("ilustracionDe('bienvenida', t.id)"), 'Bienvenida: ave por tipo de granja');
 assert.ok(/\.grafico-real \{ stroke: var\(--ok\)/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8')), 'gráfica: serie real en --ok');

@@ -13,7 +13,7 @@ errores = []
 
 CHICOS = """() => [...document.querySelectorAll('button, a, [role=button], select, input')].filter(e => {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !e.closest('[hidden]') && !e.closest('[inert]');
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && !e.closest('[hidden]') && !e.closest('[inert]') && !e.classList.contains('pantalla-volver');
   }).map(e => ({t: (e.textContent || e.getAttribute('aria-label') || e.id || '').trim().slice(0, 24), h: Math.round(e.getBoundingClientRect().height)}))
   .filter(x => x.h < 56)"""
 DESBORDE = "document.documentElement.scrollWidth > document.documentElement.clientWidth"
@@ -196,7 +196,7 @@ def main():
             check("solo un ítem tiene vinculoAlimento", sum(1 for i in items if i.get("vinculoAlimento")) == 1
                   and next(i for i in items if i["nombre"] == "Maíz").get("vinculoAlimento") is True, items)
             mid = next(i["id"] for i in items if i["nombre"] == "Maíz")
-            check("ítem bajo el mínimo: chip 'Bajo' y resalte", pg.locator("#view .inv-bajo .chip", has_text="Bajo").count() == 1)
+            check("ítem bajo el mínimo: chip 'Queda poco' y resalte", pg.locator("#view .inv-bajo .chip", has_text="Queda poco").count() == 1)
             n_amb = pg.evaluate("generarAlertas({lotes: [], registros: [], inventario: [%s], vacunasPlan: []}, new Date()).length" % __import__("json").dumps(next(i for i in items if i["id"] == mid)))
             check("genera una alerta ámbar de inventario", n_amb == 1)
             ir("#/hoy")

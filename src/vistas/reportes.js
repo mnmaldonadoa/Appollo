@@ -40,25 +40,30 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
       Grafico({ serieReal: real, serieEstandar: est, etiquetas: dias.map(ddmm) })}</article>`;
   }
 
-  function tarjetas(s) {
-    const t = (titulo, ic, cifra, unidad, pie) => `<div class="ini-celda">${Tarjeta({ titulo, icono: ic, cifra, unidad: cifra === null ? '' : unidad, pie })}</div>`;
+  /* Cifras del período: una protagonista (% de postura, o peso en pie en carne) y una tabla con el resto, una fila por indicador. */
+  function filasReporte(s) {
+    const val = (cifra, unidad) => cifra === null || cifra === undefined ? '—' : esc(typeof cifra === 'number' ? formatoNumero(cifra) : cifra) + (unidad ? ' ' + esc(unidad) : '');
+    const f = (id, titulo, cifra, unidad, nota) => `<tr class="rep-fila" data-cifra="${id}" role="row"><th scope="row" role="rowheader">${esc(titulo)}</th><td class="rep-valor num" role="cell">${val(cifra, unidad)}</td><td class="rep-nota" role="cell">${esc(nota)}</td></tr>`;
     const m = s.mortalidad === 1 ? 'ave' : 'aves';
-    return [
-      t('Viabilidad', 'escudo', r1(s.viabilidad), '%', 'Aves que siguen vivas'),
-      t('Mortalidad', 'cruz', s.mortalidad, m, 'En este período'),
-      s.carne ? t('Peso en pie', 'balanza', r1(s.produccion), 'kg', 'Estimado: peso × aves vivas')
-        : t('Huevos', 'huevo', s.produccion, 'huevos', s.cubetas === null ? 'Sin huevos registrados' : `${formatoNumero(r1(s.cubetas))} cubetas de 30`),
-      s.carne ? t('Alimento', 'saco', r1(s.alimentoKg), 'kg', 'Dado en el período')
-        : t('% de postura', 'grafico', r1(s.pctPostura), '%', 'Huevos ÷ aves vivas'),
-      t('Conversión', 'balanza', s.conversion === null ? null : Math.round(s.conversion * 100) / 100, 'kg/kg',
-        s.carne ? 'Alimento ÷ peso en pie' : 'Alimento ÷ kg de huevo'),
-      t('Costo de alimento', 'saco', dinero(s.costoAlimento), '', s.costoAlimento === null ? 'Falta el precio o el alimento' : `${formatoNumero(r1(s.alimentoKg))} kg`),
-      t('Ingreso', 'huevo', dinero(s.ingreso), '', s.ingreso === null ? 'Falta el precio o la producción' : s.carne ? 'Estimado: peso en pie × precio del kg' : 'Estimado: cubetas × precio'),
-      t('Margen', 'grafico', dinero(s.margen), '', 'Ingreso − alimento'),
+    const prota = s.carne ? { id: 'produccion', t: 'Peso en pie', c: r1(s.produccion), u: 'kg', n: 'Estimado: peso × aves vivas' }
+      : { id: 'postura', t: '% de postura', c: r1(s.pctPostura), u: '%', n: 'Huevos ÷ aves vivas' };
+    const filas = [
+      f('viabilidad', 'Viabilidad', r1(s.viabilidad), '%', 'Aves que siguen vivas'),
+      f('mortalidad', 'Mortalidad', s.mortalidad, m, 'En este período'),
+      s.carne ? f('alimento', 'Alimento', r1(s.alimentoKg), 'kg', 'Dado en el período')
+        : f('produccion', 'Huevos', s.produccion, 'huevos', s.cubetas === null ? 'Sin huevos registrados' : `${formatoNumero(r1(s.cubetas))} cubetas de 30`),
+      f('conversion', 'Conversión', s.conversion === null ? null : Math.round(s.conversion * 100) / 100, 'kg/kg', s.carne ? 'Alimento ÷ peso en pie' : 'Alimento ÷ kg de huevo'),
+      f('costo', 'Costo de alimento', dinero(s.costoAlimento), '', s.costoAlimento === null ? 'Falta el precio o el alimento' : `${formatoNumero(r1(s.alimentoKg))} kg`),
+      f('ingreso', 'Ingreso', dinero(s.ingreso), '', s.ingreso === null ? 'Falta el precio o la producción' : s.carne ? 'Estimado: peso en pie × precio del kg' : 'Estimado: cubetas × precio'),
+      f('margen', 'Margen', dinero(s.margen), '', 'Ingreso − alimento'),
       ...(s.ventas === null || s.ventas === undefined ? [] : [
-        t('Ventas', 'huevo', dinero(s.ventas), '', s.avesVendidas ? `Lo que anotaste · ${formatoNumero(s.avesVendidas)} aves` : 'Lo que anotaste como venta'),
-        t('Ventas − alimento', 'grafico', dinero(s.ventasMenosAlimento), '', s.ventasMenosAlimento === null ? 'Falta el precio del alimento' : 'Lo que te queda tras el alimento')])
-    ].join('');
+        f('ventas', 'Ventas', dinero(s.ventas), '', s.avesVendidas ? `Lo que anotaste · ${formatoNumero(s.avesVendidas)} aves` : 'Lo que anotaste como venta'),
+        f('ventasMenosAlimento', 'Ventas − alimento', dinero(s.ventasMenosAlimento), '', s.ventasMenosAlimento === null ? 'Falta el precio del alimento' : 'Lo que te queda tras el alimento')])
+    ];
+    return `<div class="rep-prota" data-cifra="${prota.id}"><span class="rep-prota-nombre">${prota.t}</span>
+  <span class="rep-prota-valor"><span class="rep-prota-cifra num">${val(prota.c, '')}</span>${prota.c === null ? '' : ` <span class="rep-prota-unidad">${prota.u}</span>`}</span>
+  <span class="rep-nota">${prota.n}</span></div>
+  <table class="rep-tabla rep-cifras" role="table"><tbody role="rowgroup">${filas.join('')}</tbody></table>`;
   }
 
   VISTAS.reportes = async function () {
@@ -94,7 +99,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   <div class="reg-campo"><label class="reg-etiqueta" for="rep-lote">Lote</label><select class="reg-select" id="rep-lote">${opciones}</select></div>
   <div class="segmento" role="group" aria-label="Período">${PERIODOS.map(([id, t]) =>
     `<button type="button" class="segmento-btn" data-accion="rep-periodo" data-periodo="${id}" aria-pressed="${id === periodo}">${t}</button>`).join('')}</div>
-  <div class="ini-rejilla rep-cifras">${tarjetas(s)}</div>
+  ${filasReporte(s)}
   ${sinPrecios ? `<div class="rep-aviso"><p>Escribe tus precios para ver el costo, el ingreso y el margen.</p>${Boton({ texto: 'Poner precios', icono: 'ajustes', variante: 'secundario', accion: 'ir', datos: { ruta: '#/ajustes' }, clase: 'btn-ancho' })}</div>` : ''}
   ${grafica(l, regs, s, g)}
   <div class="rep-acciones">${Boton({ texto: 'Copiar reporte', icono: 'copiar', variante: 'primario', accion: 'rep-copiar', clase: 'btn-ancho btn-grande' })}${
