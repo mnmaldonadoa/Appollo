@@ -28,3 +28,6 @@ export function Prueba({ texto }) {
 
 export const version = '1';
 export { h, render };
+
+/* Pantallas ya migradas (se registran en VISTAS al cargar). */
+import './vistas/Ajustes.jsx';

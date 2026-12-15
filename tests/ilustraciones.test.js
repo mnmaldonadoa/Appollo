@@ -159,7 +159,10 @@ assert.deepStrictEqual([null, '', 'x', 0, 499, 500, 2199, 2200, 3400].map(c.zona
   assert.ok(c.Paisaje({ edadDias: 40 }).includes('pz-ave'), 'lote mayor: aves adultas');
 }
 // Animaciones: interruptor en Ajustes, arranque en build.py y CSS que respeta data-animar="no"
-assert.ok(src('vistas/ajustes.js').includes("data-accion=\"aj-animar\"") && src('vistas/ajustes.js').includes('fijarAnimaciones(si)'), 'Ajustes: interruptor de animaciones');
+{ // Ajustes está en Preact (web/vistas/Ajustes.jsx)
+  const aj = fs.readFileSync(path.join(__dirname, '..', 'web', 'vistas', 'Ajustes.jsx'), 'utf8');
+  assert.ok(aj.includes('accion="aj-animar"') && aj.includes("fijarAnimaciones(v === 'si')"), 'Ajustes: interruptor de animaciones');
+}
 {
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');
   for (const k of ['pz-nube', 'pz-ola', 'pz-ave', 'pz-pollito']) assert.ok(css.includes(':root:not([data-animar="no"]) .' + k + ' {'), 'animación apagable: ' + k);
@@ -170,7 +173,7 @@ assert.strictEqual(c.tipoEscena('hyline-brown'), 'postura'); assert.strictEqual(
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 7)), 'manana'); assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 15)), 'tarde');
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 21)), 'noche');
 for (const f of ['inicio.js', 'detalleLote.js', 'bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaje('), f + ': cabecera con paisaje');
-for (const f of ['lotes.js', 'alertas.js', 'mas.js', 'ajustes.js', 'inventario.js', 'reportes.js']) assert.ok(src('vistas/' + f).includes('CabeceraEscena({'), f + ': cabecera con paisaje');
+for (const f of ['vistas/lotes.js', 'vistas/alertas.js', 'vistas/mas.js', '../web/vistas/Ajustes.jsx', 'vistas/inventario.js', 'vistas/reportes.js']) assert.ok(src(f).includes('CabeceraEscena({'), f + ': cabecera con paisaje');
 {
   const cab = c.CabeceraEscena({ titulo: 'Lotes <x>', sub: '2 activos', altitud: 0 });
   assert.ok(cab.startsWith('<header class="cab-escena esc-') && cab.includes('<h1>Lotes &lt;x&gt;</h1>') && cab.includes('data-zona="costa"'), 'CabeceraEscena: título escapado y paisaje de la zona');

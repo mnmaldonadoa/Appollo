@@ -33,6 +33,19 @@ def main():
             AppolloUI.montar(d, AppolloUI.Prueba, { texto: 'Hola granja' }); const t = d.textContent;
             AppolloUI.desmontar(d); const vacio = d.textContent === ''; d.remove(); return [t, vacio]; }""")
         check("un componente Preact se dibuja y se desmonta", texto == ["Hola granja", True], texto)
+        # Etapa 2: Ajustes es la primera pantalla en Preact.
+        pg.evaluate("location.hash = '#/ajustes'")
+        esperar(pg, "!!document.querySelector('#view .ajustes .aj-seccion')", 5000)
+        check("Ajustes la dibuja Preact", pg.evaluate("Object.keys(document.querySelector('#view .vista-raiz')).some(k => k.startsWith('__'))"))
+        pg.click("#view [data-accion=aj-tema][data-tema=oscuro]")
+        check("tocar un botón de Preact actualiza aria-pressed",
+              pg.get_attribute("#view [data-accion=aj-tema][data-tema=oscuro]", "aria-pressed") == "true" and
+              pg.get_attribute("html", "data-tema") == "oscuro")
+        pg.click("#view [data-accion=aj-guardar-granja]")
+        check("guardar sin nombre avisa en español", "Escribe el nombre" in pg.inner_text("#aj-granja-msg"))
+        pg.fill("#aj-nombre", "Granja Prueba"); pg.click("#view [data-accion=aj-guardar-granja]")
+        esperar(pg, "document.querySelector('#aj-granja-msg').textContent.includes('guardada')", 3000)
+        check("guardar la granja llega a IndexedDB", pg.evaluate("DB.obtener('granja','granja').then(g => g.nombre)") == "Granja Prueba")
         check("la app no pide nada a internet", not externas, externas)
         check("sin errores de JavaScript", not errores, errores)
         # Sin conexión: recarga desde el service worker y el puente sigue ahí.
