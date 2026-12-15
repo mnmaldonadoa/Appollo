@@ -12,7 +12,6 @@ const AVISO_VETERINARIO = 'Appollo orienta, pero no reemplaza al médico veterin
 /* Pie de reportes y pantallas de confianza: «Appollo 2.1.0 · datos técnicos revisados en diciembre de 2026». */
 function pieVersion() { return `Appollo ${APP_VERSION} · datos técnicos revisados en ${DATOS_REVISADOS.texto}`; }
 
-
 /* Zonas de altitud de Ecuador (metros): las mismas en Nuevo lote y en Planificar. */
 const ZONAS_ALTITUD = [[0, 'Costa'], [500, 'Amazonía'], [1500, 'Valle'], [2800, 'Sierra'], [3500, 'Páramo']];
 
@@ -26,7 +25,7 @@ const GENETICAS = [
     postura: { w50: 20.6, pico: 95.7, k: 1.15, plat: 33, dec: 0.26, m: 0.0008, cons: 110, ew0: 54.5, ewMax: 65.0, ewc: 0.095, fin: 80 },
     cria: { factor: 1.0, viab: 98, peso17: 1.58 },
     campo: 0.96,
-    fuente: 'Hy-Line Brown, estándares internacionales de rendimiento (2024)'
+    fuente: 'Hy-Line Brown, estándares de rendimiento (2025)'
   },
   {
     id: 'lohmann-brown', facil: 'Gallina roja ponedora · huevo marrón', nombre: 'Lohmann Brown-Classic', tipo: 'postura', rasgo: 'Huevo marrón',
@@ -232,8 +231,8 @@ const ENFERMEDADES = [
       { id: 'h_cama', n: 'Cambiar la cama húmeda', det: 'Retirar las zonas apelmazadas y añadir viruta o cascarilla de arroz seca.', ev: 'Medida de manejo con efecto comprobado.', mit: 0.3 }
     ],
     quimicos: [
-      { id: 'q_amp', n: 'Amprolio 20 %', det: '125–250 mg de amprolio por litro de agua (≈0,6–1,2 g de producto/L) durante 5–7 días.', retiro: 'Revisar la etiqueta; varias presentaciones se permiten en postura.', mit: 0.75 },
-      { id: 'q_tol', n: 'Toltrazuril 2,5 %', det: '7 mg/kg de peso al día, 2 días seguidos (≈1 ml de producto por litro de agua durante 48 h).', retiro: 'Retiro en carne según la etiqueta. No usar en gallinas que producen huevo para consumo.', mit: 0.85, noPostura: true }
+      { id: 'q_amp', n: 'Amprolio 20 %', det: 'Anticoccidial en el agua de bebida. Dosis y días: según la etiqueta y tu veterinario.', retiro: 'Revisar la etiqueta; varias presentaciones se permiten en postura.', mit: 0.75 },
+      { id: 'q_tol', n: 'Toltrazuril 2,5 %', det: 'Anticoccidial en el agua de bebida, tratamiento corto. Dosis: según la etiqueta y tu veterinario.', retiro: 'Retiro en carne según la etiqueta. No usar en gallinas que producen huevo para consumo.', mit: 0.85, noPostura: true }
     ]
   },
   {
@@ -245,9 +244,9 @@ const ENFERMEDADES = [
       { id: 'h_vent', n: 'Ventilar y bajar el amoníaco', det: 'Abrir cortinas en horas templadas y retirar la cama mojada. Si el olor pica los ojos, hay exceso de amoníaco.', ev: 'Medida de manejo con efecto comprobado.', mit: 0.25 }
     ],
     quimicos: [
-      { id: 'q_til', n: 'Tilosina soluble', det: '0,5 g de tilosina por litro de agua durante 3–5 días.', retiro: 'Revisar retiro de carne y huevo en la etiqueta.', mit: 0.7 },
-      { id: 'q_dox', n: 'Doxiciclina', det: '10–20 mg/kg de peso al día en el agua, 3–5 días.', retiro: 'Retiro en carne según etiqueta; consultar su uso en postura.', mit: 0.7 },
-      { id: 'q_enr', n: 'Enrofloxacina', det: '10 mg/kg de peso al día, 3–5 días.', retiro: 'No usar en gallinas en postura. Antibiótico de importancia crítica: solo con diagnóstico y receta.', mit: 0.75, noPostura: true }
+      { id: 'q_til', n: 'Tilosina soluble', det: 'Antibiótico en el agua de bebida. Solo con diagnóstico; dosis y días según la receta.', retiro: 'Revisar retiro de carne y huevo en la etiqueta.', mit: 0.7 },
+      { id: 'q_dox', n: 'Doxiciclina', det: 'Antibiótico en el agua de bebida. Solo con diagnóstico; dosis y días según la receta.', retiro: 'Retiro en carne según etiqueta; consultar su uso en postura.', mit: 0.7 },
+      { id: 'q_enr', n: 'Enrofloxacina', det: 'Antibiótico de importancia crítica. Solo con diagnóstico y receta veterinaria.', retiro: 'No usar en gallinas en postura. Antibiótico de importancia crítica: solo con diagnóstico y receta.', mit: 0.75, noPostura: true }
     ]
   },
   {
@@ -259,8 +258,8 @@ const ENFERMEDADES = [
       { id: 'h_ajo', n: 'Ajo machacado en el agua', det: '2 o 3 dientes por litro, renovar a diario.', ev: 'Evidencia limitada.', mit: 0.05 }
     ],
     quimicos: [
-      { id: 'q_sulfa', n: 'Sulfa + trimetoprim', det: '25–30 mg/kg de peso al día (combinación) durante 5 días.', retiro: 'Según etiqueta; muchas presentaciones no se permiten en postura.', mit: 0.7 },
-      { id: 'q_otc', n: 'Oxitetraciclina', det: '25–50 mg/kg de peso al día durante 5 días.', retiro: 'Según etiqueta para carne y huevo.', mit: 0.6 }
+      { id: 'q_sulfa', n: 'Sulfa + trimetoprim', det: 'Antibacteriano en el agua de bebida. Solo con diagnóstico; dosis y días según la receta.', retiro: 'Según etiqueta; muchas presentaciones no se permiten en postura.', mit: 0.7 },
+      { id: 'q_otc', n: 'Oxitetraciclina', det: 'Antibiótico en el agua o el alimento. Solo con diagnóstico; dosis y días según la receta.', retiro: 'Según etiqueta para carne y huevo.', mit: 0.6 }
     ],
     nota: 'Se previene con la vacuna de coriza a las 8–10 y 14–16 semanas.'
   },
@@ -273,9 +272,9 @@ const ENFERMEDADES = [
       { id: 'h_rotar', n: 'Rotar el área de pastoreo', det: 'Dejar descansar el potrero 3–4 semanas para cortar el ciclo del parásito.', ev: 'Medida de manejo con efecto comprobado.', mit: 0.2 }
     ],
     quimicos: [
-      { id: 'q_flub', n: 'Flubendazol', det: '30 ppm en el alimento (30 g de principio activo por tonelada) durante 7 días.', retiro: 'Varias marcas lo permiten en postura sin retiro de huevo; confirmar en la etiqueta.', mit: 0.85 },
-      { id: 'q_lev', n: 'Levamisol', det: '20–30 mg/kg de peso, dosis única en el agua; repetir a los 21 días si hay reinfestación.', retiro: 'Retiro según etiqueta.', mit: 0.75 },
-      { id: 'q_pip', n: 'Piperazina', det: '100–200 mg/kg de peso, dosis única. Solo actúa contra áscaris.', retiro: 'Retiro según etiqueta.', mit: 0.55 }
+      { id: 'q_flub', n: 'Flubendazol', det: 'Desparasitante en el alimento. Dosis y días: según la etiqueta.', retiro: 'Varias marcas lo permiten en postura sin retiro de huevo; confirmar en la etiqueta.', mit: 0.85 },
+      { id: 'q_lev', n: 'Levamisol', det: 'Desparasitante en el agua. Dosis y cuándo repetir: según la etiqueta.', retiro: 'Retiro según etiqueta.', mit: 0.75 },
+      { id: 'q_pip', n: 'Piperazina', det: 'Desparasitante solo contra áscaris (lombriz redonda). Dosis: según la etiqueta.', retiro: 'Retiro según etiqueta.', mit: 0.55 }
     ]
   },
   {
@@ -300,8 +299,8 @@ const ENFERMEDADES = [
       { id: 'h_vin', n: 'Vinagre de manzana', det: '5 ml por litro de agua, 3 a 5 días.', ev: 'Evidencia limitada.', mit: 0.05 }
     ],
     quimicos: [
-      { id: 'q_amox', n: 'Amoxicilina', det: '15–20 mg/kg de peso al día durante 3–5 días.', retiro: 'Según etiqueta; consultar su uso en postura.', mit: 0.7 },
-      { id: 'q_sulfa', n: 'Sulfa + trimetoprim', det: '25–30 mg/kg de peso al día durante 5 días.', retiro: 'Según etiqueta.', mit: 0.65 }
+      { id: 'q_amox', n: 'Amoxicilina', det: 'Antibiótico en el agua de bebida. Solo con diagnóstico; dosis y días según la receta.', retiro: 'Según etiqueta; consultar su uso en postura.', mit: 0.7 },
+      { id: 'q_sulfa', n: 'Sulfa + trimetoprim', det: 'Antibacteriano en el agua de bebida. Solo con diagnóstico; dosis y días según la receta.', retiro: 'Según etiqueta.', mit: 0.65 }
     ]
   },
   {

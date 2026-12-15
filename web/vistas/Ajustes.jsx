@@ -213,6 +213,7 @@ function Ajustes({ granja }) {
         <p class="aj-acerca-version">Versión {APP_VERSION}</p>
         <p class="aj-nota">Datos técnicos revisados en {DATOS_REVISADOS.texto}.</p>
         <Html html={AvisoVeterinario()} />
+        <Boton texto="Fuentes y referencias" icono="libro" accion="ir" datos={{ ruta: '#/fuentes' }} clase="btn-ancho" />
       </Seccion>
     </section>
   );

@@ -23,7 +23,7 @@ FUENTES = [
     ("Plus Jakarta Sans", 700, "plus-jakarta-sans-latin-700-normal.woff2"),
     ("Plus Jakarta Sans", 800, "plus-jakarta-sans-latin-800-normal.woff2"),
 ]
-SCRIPTS = ("vendor/driver.js.iife.js", "gen/appollo-ui.js", "data.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "db.js", "plan.js",
+SCRIPTS = ("vendor/driver.js.iife.js", "gen/appollo-ui.js", "data.js", "fuentes.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "db.js", "plan.js",
            "ui/componentes.js", "ui/ilustraciones.js", "ui/escenas.js", "ui/grafico.js", "ui/animar.js", "ui/voz.js", "ui/guia.js")
 
 

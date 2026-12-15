@@ -70,7 +70,7 @@ const PlanManejo = (function () {
       } else if (!enf.quimicos.length) {
         body += enf.alerta ? aviso(`No existe tratamiento. ${esc(enf.alerta)}`) : nota(`No hay tratamiento químico eficaz. ${enf.nota || ''}`);
       } else {
-        body += aviso('Úsalos solo con diagnóstico y receta de un médico veterinario. Respeta el tiempo de retiro: no vendas ni consumas huevos o carne durante ese período. Dosis de referencia; confirma siempre en la etiqueta.');
+        body += aviso('Úsalos solo con diagnóstico y receta de un médico veterinario. Respeta el tiempo de retiro: no vendas ni consumas huevos o carne durante ese período. Appollo no da dosis: confirma producto, dosis y retiro con la etiqueta y tu veterinario.');
         body += `<div class="plan-items">${enf.quimicos.map(it => {
           const bloq = it.noPostura && enPostura;
           return itemHTML(it, sel, `${bloq ? tag('alto', 'No apto en postura') : ''}${tag('ev', 'Retiro: ' + it.retiro)}`, bloq);
@@ -81,6 +81,10 @@ const PlanManejo = (function () {
       body += `<div class="plan-items">${c.items.map(it => itemHTML(it, sel)).join('')}</div>`;
     }
     if (c.notas) body += c.notas.map(nota).join('');
+    const enfSel = ENFERMEDADES.find(e => e.id === st.enf);
+    const fuentesCat = c.id === 'vac' ? fuentesVacunasPara(st.g, st.modo) : c.id === 'quim' && enfSel ? FUENTES_ENFERMEDAD[enfSel.id]
+      : c.id === 'casero' ? FUENTES_CASEROS : null;
+    if (fuentesCat) body += BotonFuente(fuentesCat, c.id === 'vac' ? 'el calendario de vacunas' : c.id === 'quim' ? 'los productos y retiros' : 'los remedios caseros');
     const n = cuenta(c, sel, st);
     return `<section class="tarjeta plan-cat" id="cat-${esc(c.id)}">
       <header class="tarjeta-cab"><span class="tarjeta-il">${Ilustracion(ilustracionDe('recomendacion', c.id), { tamano: 'media' })}</span><h2 class="tarjeta-titulo plan-cat-titulo">${esc(c.n)}</h2><span class="plan-cuenta num" data-cuenta="${esc(c.id)}">${n}</span></header>
