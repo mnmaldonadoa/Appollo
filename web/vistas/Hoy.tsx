@@ -1,6 +1,6 @@
 /* Appollo · «Hoy» (Preact): lo que toca hacer, por momento del día, con una tarea protagonista.
    Los datos y las reglas salen de tareasDeHoy (src/hoy.js); aquí solo se dibujan y se marcan.
-   Casillas reales (input oculto + .hoy-caja); «Anotar» abre Registrar; marcar avisa con Deshacer. */
+   Casillas reales (input oculto + .hoy-caja); «Anotar» abre Registrar (#/registrar/<lote>/<tipo>); marcar avisa con Deshacer. */
 import { h } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { Icono, Html, registrarVista } from '../ui/base.jsx';
@@ -105,9 +105,11 @@ function ahoraNo(t: TareaHoy) {
   refrescar().then(() => devolverFoco([]));
 }
 
+/* «Anotar» abre la pantalla Registrar en el paso de esa tarea: #/registrar/<lote>/<tipo> (sin tarea: el asistente completo). */
 function anotar(t?: TareaHoy) {
   if (t && t.loteId) App.fijarLote(t.loteId);
-  Registrar.abrir(t && t.registro ? TIPO_REGISTRAR[t.registro] : undefined);
+  const tipo = t && t.registro ? TIPO_REGISTRAR[t.registro] : '';
+  App.ir(t && t.loteId && tipo ? '#/registrar/' + encodeURIComponent(t.loteId) + '/' + tipo : '#/registrar');
 }
 
 const ir = (ruta: string) => App.ir(ruta);
@@ -139,7 +141,7 @@ function Fila({ t }: { t: TareaHoy }) {
         </div>
       )}
       {t.tipo === 'registro' && !t.hecha ? (
-        <button type="button" class="hoy-pildora hoy-anotar" onClick={() => anotar(t)} aria-label={t.titulo + ': anotar'}>Anotar</button>
+        <button type="button" class="hoy-pildora hoy-anotar" data-foco={'a-' + t.id} onClick={() => anotar(t)} aria-label={t.titulo + ': anotar'}>Anotar</button>
       ) : null}
       {t.vacunaId && !t.hecha ? (
         <button type="button" class="hoy-pildora" data-foco={'f-' + t.id} onClick={(e) => yaLaPuse(t, e.currentTarget)} aria-label={'Ya la puse: ' + t.titulo}>Ya la puse</button>
@@ -159,7 +161,7 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
     return (
       <section class="hoy-protagonista hoy-listo" aria-label="Lo más importante ahora">
         <span class="hoy-listo-ic" aria-hidden="true"><Icono nombre="check" /></span>
-        <h2 class="hoy-prota-titulo">{r.todoHecho ? 'Listo por hoy' : 'No hay tareas por ahora'}</h2>
+        <h2 class="hoy-prota-titulo">{r.todoHecho ? 'Listo por hoy' : 'Nada urgente por ahora'}</h2>
         {sig ? <p class="hoy-prota-detalle">Mañana: {sig}</p> : null}
       </section>
     );
@@ -229,7 +231,7 @@ function Hoy({ datos }: { datos: any }) {
           <ul class="hoy-lista">{m.tareas.map(t => <Fila key={t.id} t={t} />)}</ul>
         </section>
       ))}
-      <button type="button" class="hoy-fab" data-accion="registrar"><Icono nombre="mas" /><span>Anotar</span></button>
+      <button type="button" class="hoy-fab" data-foco="fab" data-accion="registrar"><Icono nombre="mas" /><span>Anotar</span></button>
     </section>
   );
 }

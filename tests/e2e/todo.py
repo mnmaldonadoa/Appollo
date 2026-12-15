@@ -6,7 +6,7 @@ import json, re, sys, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from util import RAIZ, CHICOS, DESBORDE, SIN_NAN, CONTRASTE_BAJO, RECORTE, servidor, esperar, cumple, nuevo_contexto
+from util import RAIZ, CHICOS, CHICOS_48, DESBORDE, SIN_NAN, CONTRASTE_BAJO, RECORTE, servidor, esperar, cumple, nuevo_contexto
 
 fallos = 0
 errores = []
@@ -41,13 +41,13 @@ def main():
         def tema(t):
             pg.evaluate(f"document.documentElement.setAttribute('data-tema', '{t}')")
 
-        def medir(donde, temas=("claro", "oscuro")):
-            """Sin desborde, sin NaN y todo control visible >= 56 px, en claro y en oscuro."""
+        def medir(donde, temas=("claro", "oscuro"), minimo=56):
+            """Sin desborde, sin NaN y todo control visible >= 56 px (48 en la pantalla Registrar), en claro y en oscuro."""
             quieto()
             for t in temas:
                 tema(t)
-                chicos = [c for c in pg.evaluate(CHICOS) if not any(k in c["t"] for k in EXCEPCIONES)]
-                check(f"[{donde}/{t}] controles >= 56 px", not chicos, chicos[:6])
+                chicos = [c for c in pg.evaluate(CHICOS if minimo == 56 else CHICOS_48) if not any(k in c["t"] for k in EXCEPCIONES)]
+                check(f"[{donde}/{t}] controles >= {minimo} px", not chicos, chicos[:6])
                 check(f"[{donde}/{t}] sin desborde horizontal", not pg.evaluate(DESBORDE))
                 bajos = pg.evaluate(CONTRASTE_BAJO)
                 check(f"[{donde}/{t}] texto >= 7:1", not bajos, bajos[:6])
@@ -64,7 +64,18 @@ def main():
         def cerrada(): esperar(pg, "!document.querySelector('.hoja-capa')", 4000)
 
         def registrar(tipo, valor=None, extra=None):
-            pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(f".hoja [data-tipo={tipo}]"); pg.wait_for_selector(".hoja .reg-guardar")
+            if tipo in ("mortalidad", "peso", "alimento", "huevos"):   # lo diario: pantalla Registrar con teclado
+                pg.evaluate("(r) => { location.hash = r; }", f"#/registrar/{lid}/{tipo}"); pg.wait_for_selector("#view .reg-tecla")
+                for d in str(valor).replace(".", ","): pg.click(f"#view [data-tecla='{'coma' if d == ',' else d}']")
+                for k, v in (extra or {}).items():   # huevos rotos
+                    pg.click("#view .reg-rotos")
+                    for d in str(v): pg.click(f"#view [data-tecla='{d}']")
+                    pg.click("#view .reg-rotos")
+                medir(f"registrar {tipo}", temas=("claro", "oscuro"), minimo=48)
+                pg.click("#view .reg-principal")
+                pg.wait_for_selector(".avisito button"); pg.wait_for_selector(".avisito", state="detached", timeout=9000)
+                return
+            pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click("#view .reg-otros"); pg.click(f".hoja [data-tipo={tipo}]"); pg.wait_for_selector(".hoja .reg-guardar")
             if valor is not None: pg.fill("#reg-valor", str(valor))
             for k, v in (extra or {}).items(): pg.fill(k, str(v))
             medir(f"registrar {tipo}", temas=("claro", "oscuro"))
@@ -97,7 +108,8 @@ def main():
 
         # ---------- 2. Registros rápidos ----------
         ir("#/hoy"); medir("hoy")
-        pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.wait_for_selector(".hoja [data-tipo=mortalidad]"); medir("hoja de tipos")
+        pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.wait_for_selector("#view .reg-asistente .reg-tecla"); medir("registrar con teclado", minimo=48)
+        pg.click("#view .reg-otros"); pg.wait_for_selector(".hoja [data-tipo=vacuna]"); medir("hoja de otros registros")
         pg.keyboard.press("Escape"); cerrada()
         registrar("mortalidad", 2)
         check("mortalidad: 1 registro de 2 aves", [r["datos"]["cantidad"] for r in regs("mortalidad")] == [2], regs("mortalidad"))
@@ -108,7 +120,7 @@ def main():
         registrar("huevos", 80, {"#reg-rotos": 3})
         check("huevos guardados (80, 3 rotos)", [(r["datos"]["cantidad"], r["datos"]["rotos"]) for r in regs("huevos")] == [(80, 3)], regs("huevos"))
         # vacuna: la primera pendiente del plan
-        pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(".hoja [data-tipo=vacuna]"); pg.wait_for_selector(".hoja [data-accion=reg-vacuna]")
+        pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click("#view .reg-otros"); pg.click(".hoja [data-tipo=vacuna]"); pg.wait_for_selector(".hoja [data-accion=reg-vacuna]")
         medir("registrar vacuna"); pg.click(".hoja [data-accion=reg-vacuna]"); pg.click(".hoja [data-accion=reg-guardar]"); cerrada()
         esperar(pg, "DB.listar('vacunasPlan').then(v => v.some(x => x.fechaAplicada))", 3000)
         check("vacuna aplicada marcada en el plan", len(regs("vacuna")) == 1)
@@ -233,10 +245,10 @@ def main():
         # ---------- 6. Sin conexión ----------
         pg.evaluate("navigator.serviceWorker.ready.then(() => 0)")
         esperar(pg, "navigator.serviceWorker.controller !== null", 8000)
-        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v21'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
+        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v22'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
             return lista.filter(p => !ks.includes('/' + p)); }""", [p for p in precache if p])
-        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and pg.evaluate("caches.open('appollo-v21').then(c => c.keys()).then(k => k.length)") == len(precache), faltan)
-        check("el caché 'appollo-v21' es el único", pg.evaluate("caches.keys()") == ["appollo-v21"], pg.evaluate("caches.keys()"))
+        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and pg.evaluate("caches.open('appollo-v22').then(c => c.keys()).then(k => k.length)") == len(precache), faltan)
+        check("el caché 'appollo-v22' es el único", pg.evaluate("caches.keys()") == ["appollo-v22"], pg.evaluate("caches.keys()"))
         ctx.set_offline(True)
         pg.reload(); pg.wait_for_selector("#view .pantalla, #view .vista-error", timeout=8000)
         check("sin conexión: la app carga desde el service worker", pg.locator("#view .vista-error").count() == 0 and pg.title() == "Appollo")

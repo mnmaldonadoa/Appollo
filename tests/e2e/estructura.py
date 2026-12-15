@@ -172,8 +172,8 @@ def hoy_pantalla(br, url):
       return !(f.right <= a.left || f.left >= a.right || f.bottom <= a.top || f.top >= a.bottom); }""")
     check("con el avisito abierto el botón flotante no queda tapado", solapan is False, solapan)
     pg.click(".hoy-fab")
-    esperar(pg, "!!document.querySelector('.hoja-capa')", 3000)
-    check("abrir una hoja cierra el avisito", pg.locator(".avisito").count() == 0)
+    esperar(pg, "!!document.querySelector('#view .reg-asistente')", 3000)
+    check("abrir Registrar cierra el avisito", pg.locator(".avisito").count() == 0)
     pg.evaluate("() => App.toast('Guardado', { deshacer: () => {} })")
     pg.evaluate("() => AppolloUI.avisar('Otro aviso', () => {})")
     esperar(pg, "!!document.querySelector('.avisito')", 2000)
@@ -182,7 +182,7 @@ def hoy_pantalla(br, url):
     pg.evaluate("() => App.toast('Guardado', { deshacer: () => {} })")
     cuantos = pg.evaluate("() => document.querySelectorAll('.avisito').length + (document.querySelector('#toast') && !document.querySelector('#toast').hidden ? 1 : 0)")
     check("App.toast() cierra el avisito: un solo aviso", cuantos == 1, cuantos)
-    pg.keyboard.press("Escape"); esperar(pg, "!document.querySelector('.hoja-capa')", 3000)
+    pg.evaluate("() => { history.back(); }"); esperar(pg, "location.hash === '#/hoy' && !!document.querySelector('#view .hoy-fab')", 4000)
     pg.evaluate("() => App.ocultarToast()")
     pg.locator("#view label.hoy-tarea", has_text="Dar alimento").click()  # desmarca: la casilla queda como estaba
     esperar(pg, "!!document.querySelector('.avisito')", 3000)
@@ -191,14 +191,14 @@ def hoy_pantalla(br, url):
     fab = pg.evaluate("() => { const f = document.querySelector('.hoy-fab'), n = document.querySelector('#nav'); if (!f) return null; const a = f.getBoundingClientRect(); return [Math.round(a.width), Math.round(a.height), a.bottom <= n.getBoundingClientRect().top + 1]; }")
     check("el botón flotante «Anotar» mide 56 px o más y queda sobre la barra", fab and fab[0] >= 56 and fab[1] >= 56 and fab[2], fab)
     pg.click(".hoy-fab")
-    esperar(pg, "!!document.querySelector('.hoja-capa')", 3000)
-    check("el botón flotante abre Registrar", pg.locator(".hoja-capa .hoja-titulo").inner_text().strip() == "¿Qué registras?")
-    pg.keyboard.press("Escape"); esperar(pg, "!document.querySelector('.hoja-capa')", 3000)
-    # «Anotar» de una tarea de registro abre Registrar con el tipo
+    esperar(pg, "!!document.querySelector('#view .reg-asistente')", 3000)
+    check("el botón flotante abre la pantalla Registrar (#/registrar)", pg.evaluate("location.hash") == "#/registrar" and pg.locator("#view .reg-tecla").count() >= 12)
+    pg.evaluate("() => { history.back(); }"); esperar(pg, "location.hash === '#/hoy' && !!document.querySelector('#view .hoy-fab')", 4000)
+    # «Anotar» de una tarea de registro abre Registrar con el lote y el tipo
     pg.locator("#view .hoy-fila .hoy-anotar").first.click()
-    esperar(pg, "!!document.querySelector('.hoja-capa .reg-guardar')", 4000)
-    check("«Anotar» en una tarea de registro abre Registrar en ese tipo", pg.locator(".hoja-capa .reg-guardar").count() == 1)
-    pg.keyboard.press("Escape"); esperar(pg, "!document.querySelector('.hoja-capa')", 3000)
+    esperar(pg, "!!document.querySelector('#view .reg-asistente .reg-tecla')", 4000)
+    check("«Anotar» en una tarea de registro abre Registrar en ese lote y tipo", __import__("re").fullmatch(r"#/registrar/L-HOY/(huevos|mortalidad|alimento|peso)", pg.evaluate("location.hash")) is not None, pg.evaluate("location.hash"))
+    pg.evaluate("() => { history.back(); }"); esperar(pg, "location.hash === '#/hoy' && !!document.querySelector('#view .hoy-fab')", 4000)
     # Revisión 1 · foco, doble toque, químico, «Ya la puse», «Elegir tareas»
     cajaA = pg.locator("#view label.hoy-tarea", has_text="Dar alimento").locator("input[type=checkbox]")
     cajaA.focus(); pg.keyboard.press("Space")
@@ -254,6 +254,45 @@ def hoy_pantalla(br, url):
     ctx.close()
 
 
+def hoy_detalles(br, url):
+    """Task 4 (G3): pendientes de G2 en Hoy, a 320 px."""
+    ctx = nuevo_contexto(br, viewport={"width": 320, "height": 640})
+    ctx.clock.set_fixed_time("2026-12-13T07:00:00-05:00")
+    pg = ctx.new_page()
+    pg.goto(url + "#/hoy")
+    esperar(pg, "document.querySelector('#view') && document.querySelector('#view').children.length > 0", 5000)
+    pg.evaluate("""async () => { const g = await DB.obtener('granja', 'granja'); g.nombre = 'Granja Dos'; await DB.guardar('granja', g); App.estado.granja = g; }""")
+    pg.evaluate("""async () => { await DB.guardar('lotes', { id: 'L-D', nombre: 'Galpón 1', genetica: 'hyline-brown', avesInicio: 100, fechaLlegada: '2026-10-01', edadLlegadaDias: 0, galpon: 'G1', estado: 'activo', creado: new Date().toISOString() }); }""")
+    pg.evaluate("""async () => { for (const [t, d] of [['huevos', { cantidad: 80, rotos: 0 }], ['mortalidad', { cantidad: 0 }], ['alimento', { kg: 10 }], ['peso', { gramos: 1500 }]])
+      await DB.guardar('registros', { id: 'R-D-' + t, loteId: 'L-D', fecha: '2026-12-13', tipo: t, datos: d, creado: '2026-12-13T15:30:00-05:00' }); }""")
+    pg.evaluate("() => { location.hash = '#/lotes'; }"); pg.wait_for_timeout(200)
+    pg.evaluate("() => { location.hash = '#/hoy'; }")
+    esperar(pg, "document.querySelector('#view').textContent.includes('Elegir las tareas del ciclo')", 4000)
+    prota = pg.inner_text(".hoy-protagonista")
+    check("solo «Elegir las tareas del ciclo» pendiente: «Nada urgente por ahora»", "Nada urgente por ahora" in prota and "No hay tareas por ahora" not in prota, prota)
+    # Muchas tareas: la última fila queda sobre el botón flotante al bajar del todo
+    pg.evaluate("""async () => { for (let i = 0; i < 12; i++) await DB.guardar('planTareas', { id: 'T-' + i, loteId: 'L-D', origen: 'propia', categoria: 'agua', titulo: 'Labor número ' + i, detalle: '', momento: 'tarde',
+        cadaDias: 1, desdeDia: 0, fechaBase: '2026-12-13', estado: 'activa', hechas: [], creado: '2026-01-0' + (i % 9 + 1) + 'T00:00:00.000Z' }); App.refrescar(); }""")
+    esperar(pg, "document.querySelectorAll('#view .hoy-fila').length >= 10", 4000)
+    pg.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)"); pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { const f = document.querySelector('.hoy-fab').getBoundingClientRect(), u = [...document.querySelectorAll('#view .hoy-fila')].pop().getBoundingClientRect();
+      return [Math.round(u.bottom), Math.round(f.top)]; }""")
+    check("a 320 px la última fila queda por encima del botón flotante al bajar del todo", r[0] <= r[1], r)
+    # Aviso de dos líneas: ni se toca con el botón flotante ni se corta
+    pg.evaluate("() => AppolloUI.avisar('Revisar el agua del galpón quedó hecha por hoy', () => {})")
+    esperar(pg, "!!document.querySelector('.avisito')", 3000); pg.wait_for_timeout(300)
+    d = pg.evaluate("""() => { const f = document.querySelector('.hoy-fab').getBoundingClientRect(), a = document.querySelector('.avisito').getBoundingClientRect();
+      return { alto: Math.round(a.height), solapan: !(f.right <= a.left || f.left >= a.right || f.bottom <= a.top || f.top >= a.bottom), vacio: Math.round(a.top - f.bottom),
+               v: getComputedStyle(document.documentElement).getPropertyValue('--alto-avisito').trim() }; }""")
+    check("el aviso mide más de una línea a 320 px", d["alto"] > 56, d)
+    check("con un aviso de dos líneas el botón flotante y el aviso no se tocan", not d["solapan"] and d["vacio"] >= 0, d)
+    check("--alto-avisito sigue el alto del aviso", abs(float(d["v"][:-2] or -99) - d["alto"]) <= 1, d)
+    pg.evaluate("() => AppolloUI.cerrarAvisito()"); pg.wait_for_timeout(300)
+    v = pg.evaluate("() => getComputedStyle(document.documentElement).getPropertyValue('--alto-avisito').trim()")
+    check("al cerrar el aviso --alto-avisito vuelve a 0", v in ("", "0", "0px"), v)
+    ctx.close()
+
+
 def main():
     with servidor() as url, sync_playwright() as pw:
         br = pw.chromium.launch()
@@ -267,6 +306,7 @@ def main():
         barra_y_rutas(pg, url)
         check("sin errores de JavaScript", not errores, errores)
         hoy_pantalla(br, url)
+        hoy_detalles(br, url)
         br.close()
     print("OK" if not fallos else f"{fallos} fallo(s)")
     sys.exit(1 if fallos else 0)

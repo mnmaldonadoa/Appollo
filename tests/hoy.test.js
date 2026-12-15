@@ -220,4 +220,7 @@ assert.strictEqual(vt.detalle, 'Galpón 1');
 // Item 7: los encabezados coinciden con los límites de momentoDeHora
 r = c.tareasDeHoy(base(), a(7));
 assert.deepStrictEqual(Array.from(r.momentos, m => m.desde + '-' + m.hasta), ['5:00-11:00', '14:00-19:00']);
+// Ruling G: «0 muertes» es un registro hecho (la fila «Anotar muertes» queda hecha)
+r = c.tareasDeHoy(base({ registros: [{ id: 'm0', loteId: 'L1', fecha: HOY, tipo: 'mortalidad', datos: { cantidad: 0 } }] }), a(16));
+assert.strictEqual(r.momentos.find(m => m.id === 'tarde').tareas.find(t => t.registro === 'muertes').hecha, true, 'registro de 0 muertes = fila hecha');
 console.log('hoy.test.js OK');

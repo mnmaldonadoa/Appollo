@@ -11,7 +11,7 @@ const Guia = (function () {
   const vista = () => { try { return localStorage.getItem(K) === '1'; } catch (e) { return true; } };
   const marcar = () => { try { localStorage.setItem(K, '1'); } catch (e) { /* sin almacenamiento */ } };
   const PASOS = [
-    ['#view .hoy-fab', 'Anota lo de cada día', 'Toca Anotar, elige Muertes, Huevos o Alimento y pon el número. Tres toques y listo.'],
+    ['#view .hoy-fab', 'Anota lo de cada día', 'Toca Anotar y pon el número con el teclado grande. Una pregunta por pantalla.'],
     ['#view .hoy-protagonista', 'Lo primero', 'Aquí ves lo más importante de hoy. Abajo, las demás tareas por momento del día.'],
     ['#nav [data-nav=hoy]', 'Hoy', 'Lo que toca hacer hoy en tu granja, en orden.'],
     ['#nav [data-nav=lotes]', 'Lotes', 'Tus galpones y sus aves, uno por uno.'],

@@ -6,14 +6,25 @@ export interface Lote {
   id: string;
   nombre: string;
   estado?: string;
-  [campo: string]: any;
+  genetica?: string;
+  avesInicio?: number;
+  fechaLlegada?: string;
 }
 
 export interface Registro {
   id?: string | number;
   loteId: string;
   fecha: string;
-  [campo: string]: any;
+  tipo?: string;
+  datos?: Record<string, any>;
+  creado?: string;
+  editado?: string;
+}
+
+export interface PasoRegistro {
+  tipo: 'huevos' | 'mortalidad' | 'alimento' | 'peso';
+  pregunta: string;
+  unidades: string[];
 }
 
 export interface PlanTarea {
