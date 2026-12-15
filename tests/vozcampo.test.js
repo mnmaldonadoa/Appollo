@@ -24,6 +24,9 @@ const reglas = [
   [/(?<![\p{L}])[Íí]tem/u, 'di «producto», no «ítem»']
 ];
 
+// Textos de Android: strings.xml.
+lista.push(path.join(raiz, 'android', 'app', 'src', 'main', 'res', 'values', 'strings.xml'));
+
 const malas = [];
 for (const f of lista) {
   // Comentarios fuera: bloques y // de línea (sin tocar https://).

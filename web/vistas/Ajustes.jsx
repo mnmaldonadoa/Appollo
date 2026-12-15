@@ -176,6 +176,46 @@ function Apariencia() {
   );
 }
 
+/* Avisos de las 6:00 y las 14:00 (solo en la app instalada): encender pide el permiso de Android. */
+const PERMISO_NO = 'Android no dio permiso. Ábrelo en los ajustes del teléfono, Apps, Appollo, Notificaciones.';
+
+function Avisos() {
+  const [estado, setEstado] = useState(null);
+  const [sinPermiso, setSinPermiso] = useState(false);
+  const leer = async () => { try { setEstado(await AppolloUI.android.estadoAvisos()); } catch (e) { setEstado({ nativo: true, avisos: null, exacto: false }); } };
+  useEffect(() => { leer(); }, []);
+  if (!estado || !estado.nativo) return null;
+  async function cambiar(v) {
+    if (v === 'si') {
+      const r = await AppolloUI.android.activarAvisos();
+      setSinPermiso(r !== 'si');
+      App.toast(r === 'si' ? 'Avisos encendidos' : 'Avisos apagados');
+    } else {
+      await AppolloUI.android.apagarAvisos();
+      setSinPermiso(false);
+      App.toast('Avisos apagados');
+    }
+    await leer();
+    App.actualizarAlertas();
+  }
+  async function exacto() { try { await AppolloUI.android.pedirHoraExacta(); } catch (e) { /* queda como estaba */ } await leer(); App.actualizarAlertas(); }
+  const encendidos = estado.avisos === 'si';
+  return (
+    <Seccion titulo="Avisos">
+      <p class="reg-etiqueta" id="aj-avisos-et">Avisos de tareas</p>
+      <Segmento opciones={[['si', 'Encendidos'], ['no', 'Apagados']]} valor={encendidos ? 'si' : 'no'} onCambio={cambiar} accion="aj-avisos" atributo="valor" etiquetaId="aj-avisos-et" />
+      <p class="aj-nota">A las 6:00 y a las 14:00, solo si quedan tareas.</p>
+      {(sinPermiso || estado.sinPermiso) && !encendidos ? <p class="aj-nota" role="status">{PERMISO_NO}</p> : null}
+      {encendidos && !estado.exacto ? (
+        <>
+          <p class="aj-nota">Android puede atrasar los avisos unos minutos.</p>
+          <Boton texto="Avisar a la hora exacta" icono="aviso" accion="aj-avisos-exacto" clase="btn-ancho" onClick={exacto} />
+        </>
+      ) : null}
+    </Seccion>
+  );
+}
+
 function Respaldo() {
   const [m, setM] = useState(null);
   const [, setVuelta] = useState(0);
@@ -281,6 +321,7 @@ function Ajustes({ granja }) {
           onClick={() => { if (typeof Guia !== 'undefined') Guia.reiniciar(); App.ir('#/hoy'); }} />
       </Seccion>
       <Apariencia />
+      <Avisos />
       <Respaldo />
       <InformeFallas />
       <Seccion titulo="Acerca de Appollo">

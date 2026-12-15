@@ -122,3 +122,21 @@ def registrar_dia(pg, tipo, valor, modo=None, lote=None):
     if modo: pg.click(f"#view [data-modo='{modo}']")
     pg.click("#view .reg-principal")
     esperar(pg, "!document.querySelector('#view .reg-asistente') && !!document.querySelector('.avisito')", 5000)
+
+
+# Simula el APK de Android para las pruebas del puente (add_init_script). androidBridge hace que el core de Capacitor decida «android»;
+# las llamadas a plugins se anotan en window.__nativo y los oyentes en window.__oyentes; window.__resp da las respuestas por 'Plugin.metodo'.
+MOCK_ANDROID = """(() => {
+  window.__nativo = []; window.__oyentes = []; window.__resp = {'LocalNotifications.checkPermissions': {display: 'granted'}};
+  window.androidBridge = {postMessage() {}};
+  const m = (name, rtype) => ({name, rtype});
+  window.Capacitor = {
+    PluginHeaders: [
+      {name: 'Preferences', methods: ['get', 'set', 'remove'].map(n => m(n, 'promise'))},
+      {name: 'LocalNotifications', methods: ['schedule', 'cancel', 'checkPermissions', 'requestPermissions', 'createChannel',
+        'checkExactNotificationSetting', 'changeExactNotificationSetting'].map(n => m(n, 'promise')).concat([m('addListener', 'callback')])}
+    ],
+    nativePromise(p, mt, o) { window.__nativo.push({p, m: mt, o}); return Promise.resolve(window.__resp[p + '.' + mt] || {}); },
+    nativeCallback(p, mt, o, cb) { window.__oyentes.push({p, m: mt, o, cb}); return 'x'; }
+  };
+})();"""

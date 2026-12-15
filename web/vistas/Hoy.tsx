@@ -2,7 +2,7 @@
    Los datos y las reglas salen de tareasDeHoy (src/hoy.js); aquí solo se dibujan y se marcan.
    Casillas reales (input oculto + .hoy-caja); «Anotar» abre Registrar (#/registrar/<lote>/<tipo>); marcar avisa con Deshacer. */
 import { h } from 'preact';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { Icono, Html, registrarVista } from '../ui/base.jsx';
 import { avisar } from '../ui/Avisito';
 import type { TareaHoy, HoyResultado } from '../tipos';
@@ -187,6 +187,38 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
   );
 }
 
+/* Oferta de avisos (solo en la app instalada, con lotes activos y sin respuesta guardada): «Avisarme» pide el permiso de Android. */
+const avisosSinRespuesta = () => { try { const v = localStorage.getItem('appollo.v2.avisos'); return v !== 'si' && v !== 'no'; } catch (e) { return false; } };
+
+function OfertaAvisos() {
+  const [ocupada, setOcupada] = useState(false);
+  const [vista, setVista] = useState(true);
+  if (!vista) return null;
+  const cerrar = () => { setVista(false); window.setTimeout(() => { devolverFoco(['fab']); }, 60); App.actualizarAlertas(); };
+  async function avisarme() {
+    if (ocupada) return;
+    setOcupada(true);
+    let r: string = 'no';
+    try { r = await AppolloUI.android.activarAvisos(); } catch (e) { r = 'no'; }
+    avisar(r === 'si' ? 'Avisos encendidos' : 'Android no dio permiso. Puedes cambiarlo en los ajustes del teléfono.');
+    cerrar();
+  }
+  function ahoraNoAvisos() {
+    try { localStorage.setItem('appollo.v2.avisos', 'no'); } catch (e) { /* sin almacenamiento */ }
+    cerrar();
+  }
+  return (
+    <section class="hoy-oferta-avisos" aria-labelledby="hoy-oferta-titulo">
+      <h2 id="hoy-oferta-titulo" class="hoy-oferta-titulo">Avisos de tareas</h2>
+      <p class="hoy-oferta-texto">Te aviso a las 6:00 y a las 14:00 si quedan tareas.</p>
+      <div class="hoy-oferta-botones">
+        <button type="button" class="btn btn-primario hoy-oferta-btn" data-accion="avisos-si" data-foco="avisos-si" disabled={ocupada} onClick={avisarme}><span class="btn-texto">Avisarme</span></button>
+        <button type="button" class="hoy-texto-btn" data-accion="avisos-no" onClick={ahoraNoAvisos}>Ahora no</button>
+      </div>
+    </section>
+  );
+}
+
 declare const Guia: any;
 declare const PlanCiclo: any;
 
@@ -231,6 +263,7 @@ function Hoy({ datos }: { datos: any }) {
     <section class="pantalla hoy-pantalla">
       {cab}
       <Protagonista r={r} datos={datos} ahora={ahora} />
+      {typeof AppolloUI !== 'undefined' && AppolloUI.android && AppolloUI.android.nativo() && avisosSinRespuesta() ? <OfertaAvisos /> : null}
       {r.momentos.map(m => (
         <section class="hoy-momento" key={m.id}>
           <h2 class="hoy-momento-titulo"><Icono nombre={ICONO_MOMENTO[m.id] || 'sol'} /><span>{m.titulo}</span><span class="hoy-horas"> · {m.desde} a {m.hasta}</span></h2>

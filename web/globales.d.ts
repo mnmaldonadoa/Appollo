@@ -2,6 +2,17 @@
 import type { Cifra, FilaTabla, HoyResultado, LineaTiempo, ModoFicha, PasoRegistro, Registro, SerieSemanal } from './tipos';
 
 declare global {
+  /* Puente a Android (web/puenteAndroid.js): sin Capacitor no hace nada. */
+  interface PuenteAndroid {
+    sincronizar(resumen: any, avisos: any[]): Promise<void>;
+    activarAvisos(): Promise<'si' | 'no'>;
+    apagarAvisos(): Promise<void>;
+    nativo(): boolean;
+    estadoAvisos(): Promise<{ nativo: boolean; avisos: 'si' | 'no' | null; exacto: boolean; sinPermiso?: boolean }>;
+    pedirHoraExacta(): Promise<boolean>;
+    escuchar(ir: (ruta: string) => void): void;
+  }
+  const AppolloUI: { android: PuenteAndroid; [k: string]: any };
   const DB: any;
   const Plan: any;
   const App: any;
