@@ -27,8 +27,8 @@ export function Boton({ texto, icono, variante, accion, clase, onClick, datos, .
 
 /* HTML ya armado por las funciones de JS puro (p. ej. CabeceraEscena). display: contents: el envoltorio
    no cambia la maqueta. */
-export function Html({ html }) {
-  return <div class="html-crudo" style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />;
+export function Html({ html, tag = 'div' }) {
+  return h(tag, { class: 'html-crudo', style: { display: 'contents' }, dangerouslySetInnerHTML: { __html: html } });
 }
 
 /* Grupo de botones excluyentes (.segmento) con aria-pressed. */
@@ -55,9 +55,13 @@ export function Mensaje({ id, m, rol = 'alert' }) {
    carga los datos y dibuja el componente dentro de .vista-raiz. */
 export function registrarVista(nombre, Componente, cargar) {
   const VISTAS = window.VISTAS || (window.VISTAS = {});
-  const vista = async () => '';
+  // Los datos se cargan en el paso de la vista (el enrutador muestra siluetas si tarda más de 250 ms
+  // y conserva la pantalla anterior hasta tenerlos); montar solo dibuja.
+  let pendientes = null;
+  const vista = async params => { pendientes = cargar ? await cargar(params) : {}; return ''; };
   vista.montar = async (raiz, params) => {
-    const datos = cargar ? await cargar(params) : {};
+    const datos = pendientes || (cargar ? await cargar(params) : {});
+    pendientes = null;
     window.AppolloUI.montar(raiz, Componente, Object.assign({ params }, datos));
   };
   VISTAS[nombre] = vista;

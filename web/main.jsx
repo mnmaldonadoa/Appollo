@@ -40,3 +40,5 @@ export { h, render };
 /* Pantallas ya migradas (se registran en VISTAS al cargar). */
 import './vistas/Ajustes.jsx';
 import './vistas/Fuentes.jsx';
+import './vistas/Mas.jsx';
+import './vistas/Lotes.jsx';
