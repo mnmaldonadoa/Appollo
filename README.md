@@ -56,7 +56,7 @@ src/
   sw.js          Service worker: guarda la app para usarla sin conexión
 web/             Pantallas nuevas en Preact (JSX). vite build las compila a src/gen/appollo-ui.js (se sube al repo)
 vite.config.js   Compila web/ a un solo archivo para navegadores de 2017 en adelante
-build.py         Une todo en dist/ y artifact.html
+build.py         Une todo en dist/ y artifact.html y lo compacta con tools/compactar.mjs (--sin-compactar para leerlo)
 tests/           Pruebas unitarias (Node) y de extremo a extremo (Python + Playwright)
 tools/simular_usuarios.py  Simula 100 personas (traspatio, pequeños, medianos, grandes, curiosos) en la app real y mide avisos, toques y vencidas
 dist/            App lista para publicar (index.html, manifest, sw.js, fuentes, íconos)
@@ -189,3 +189,8 @@ Todo dura menos de un cuarto de segundo, usa lo que trae el navegador (CSS y Web
 - Si una pantalla tarda más de 250 ms en cargar, se ven siluetas grises en lugar de la pantalla anterior.
 - Celebraciones discretas, una sola vez cada una y sin puntos (`src/ui/celebrar.js`): primeros huevos del lote, una semana entera sin muertes anotando cada día y lote cerrado. Una tarjeta pequeña arriba que se va sola y no tapa el «Deshacer».
 - Vibración corta al guardar, que se apaga en Ajustes → Vibrar al guardar.
+
+## Compilación compacta y APK final
+
+- `python3 build.py` compacta el JavaScript y el CSS de `dist/index.html` (de ~680 KB a ~540 KB; ~150 KB comprimido) con `tools/compactar.mjs` (minificador de oxc y lightningcss, que ya vienen con Vite). No renombra ni quita nombres globales: las vistas los comparten. `--sin-compactar` deja el archivo legible para depurar.
+- El CI compila además la **versión final firmada** (`Appollo-apk-final`) cuando el repositorio tiene la clave; sin clave, igual comprueba que compila con una clave temporal que no se publica. Pasos para crear la clave y migrar los teléfonos: `docs/apk-final.md`.

@@ -2,12 +2,13 @@
    dist/            -> app instalable (PWA) lista para subir a un hosting
    artifact.html    -> versión de una sola página para vista previa
    dist/_kit.html   -> muestrario del sistema visual (con --kit)
-Uso: python3 build.py [--kit]
+Uso: python3 build.py [--kit] [--sin-compactar]
 """
 import base64
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -164,7 +165,18 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 {scripts}
 """
     (RAIZ / "artifact.html").write_text(artefacto, encoding="utf-8")
+    compactar(DIST / "index.html", RAIZ / "artifact.html")
     print("Listo: dist/ y artifact.html")
+
+
+def compactar(*archivos):
+    """Compacta JS y CSS con tools/compactar.mjs (necesita `npm ci`). Sin node o con --sin-compactar, queda legible."""
+    if "--sin-compactar" in sys.argv[1:]:
+        return
+    if not (RAIZ / "node_modules" / "rolldown").exists() or shutil.which("node") is None:
+        print("Aviso: sin node_modules no se compacta (corre npm ci)")
+        return
+    subprocess.run(["node", str(RAIZ / "tools" / "compactar.mjs"), *map(str, archivos)], check=True)
 
 
 def construir_kit():
