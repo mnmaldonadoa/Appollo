@@ -1082,3 +1082,5 @@ h2.ini-titulo-sec { margin-bottom: 8px; }
 .fr-meta { color: var(--secundario); }
 .fr-url { color: var(--secundario); overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
 .fr-url-et { font-weight: 700; }
+.aj-ultimo { font-weight: 700; }
+.aj-trae { font-size: 1.05rem; }

@@ -98,7 +98,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   ${sinPrecios ? `<div class="rep-aviso"><p>Escribe tus precios para ver el costo, el ingreso y el margen.</p>${Boton({ texto: 'Poner precios', icono: 'ajustes', variante: 'secundario', accion: 'ir', datos: { ruta: '#/ajustes' }, clase: 'btn-ancho' })}</div>` : ''}
   ${grafica(l, regs, s, g)}
   <div class="rep-acciones">${Boton({ texto: 'Copiar reporte', icono: 'copiar', variante: 'primario', accion: 'rep-copiar', clase: 'btn-ancho btn-grande' })}${
-    comp ? Boton({ texto: 'Compartir', icono: 'sig', variante: 'secundario', accion: 'rep-compartir', clase: 'btn-ancho btn-grande' }) : ''}${BotonPDF()}</div>
+    comp ? Boton({ texto: 'Compartir', icono: 'sig', variante: 'secundario', accion: 'rep-compartir', clase: 'btn-ancho btn-grande' }) : ''}${BotonPDF('rep-pdf')}</div>
   <div class="rep-copia" hidden><label class="reg-etiqueta" for="rep-texto">Selecciona y copia el reporte</label><textarea class="reg-texto rep-texto" id="rep-texto" rows="8" readonly></textarea></div>
   ${AvisoVeterinario({ pie: true })}
 </section>`;
@@ -132,6 +132,8 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     ta.scrollIntoView({ block: 'center' }); ta.focus(); ta.select();
     App.toast('Copia el texto de la caja');
   };
+
+  ACCIONES['rep-pdf'] = () => { if (actual) guardarPDF({ titulo: actual.titulo, texto: actual.texto, nombre: `appollo-reporte-${hoyLocal()}.pdf` }); };
 
   ACCIONES['rep-compartir'] = async () => {
     if (!actual || typeof navigator.share !== 'function') return;

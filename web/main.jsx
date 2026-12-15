@@ -27,6 +27,14 @@ export function Prueba({ texto }) {
 }
 
 export const version = '1';
+
+import { pdfDesdeTexto } from './pdf.js';
+import { guardarArchivo, esNativo } from './nativo.js';
+export { pdfDesdeTexto, guardarArchivo, esNativo };
+/* Crea un PDF a partir del texto de un reporte y lo comparte o descarga. */
+export async function pdfDeTexto({ titulo, texto, nombre }) {
+  return guardarArchivo({ nombre: nombre || 'appollo.pdf', contenido: pdfDesdeTexto({ titulo, texto }), tipo: 'application/pdf', titulo });
+}
 export { h, render };
 
 /* Pantallas ya migradas (se registran en VISTAS al cargar). */

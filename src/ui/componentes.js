@@ -104,16 +104,20 @@ function Esqueleto(n) {
   return `<div class="esqueleto" role="status"><span class="solo-lector">Cargando…</span>${b}</div>`;
 }
 
-/* «Guardar PDF»: el diálogo de impresión del navegador permite guardar en PDF. En el APK (Capacitor) no existe: sin botón. */
 /* Aviso fijo «no reemplaza al veterinario» (texto en data.js). `pie`: añade la versión y la fecha de los datos. */
 function AvisoVeterinario({ pie } = {}) {
   return `<div class="plan-aviso plan-aviso-suave aviso-vet" role="note">${icono('info')}<span>${esc(AVISO_VETERINARIO)}${pie ? `<br><span class="aviso-vet-pie">${esc(pieVersion())}</span>` : ''}</span></div>`;
 }
 
-function puedeImprimir() {
-  return typeof window !== 'undefined' && typeof window.print === 'function' && !window.Capacitor;
+/* «Guardar PDF»: también en la app instalada. `accion` es la de la vista, que arma el texto y llama a guardarPDF(). */
+function BotonPDF(accion) {
+  return Boton({ texto: 'Guardar PDF', icono: 'libro', variante: 'secundario', accion, clase: 'btn-ancho' });
 }
-function BotonPDF() {
-  return puedeImprimir() ? Boton({ texto: 'Guardar PDF', variante: 'secundario', accion: 'imprimir', clase: 'btn-ancho' }) : '';
+/* Crea el PDF sin internet (web/pdf.js) y lo comparte (APK) o lo descarga (navegador). Avisa el resultado. */
+async function guardarPDF({ titulo, texto, nombre }) {
+  try {
+    const r = await AppolloUI.pdfDeTexto({ titulo, texto, nombre });
+    if (r === 'descargado') App.toast('PDF guardado en Descargas');
+    else if (r === 'compartido') App.toast('PDF listo');
+  } catch (e) { App.toast('No se pudo crear el PDF. Usa «Copiar».'); }
 }
-if (typeof window !== 'undefined') (window.ACCIONES || (window.ACCIONES = {})).imprimir = () => { try { window.print(); } catch (e) { /* sin impresión */ } };

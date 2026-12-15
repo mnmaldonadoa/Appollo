@@ -47,7 +47,7 @@ const existe = k => Object.prototype.hasOwnProperty.call(ESCENAS, k);
 
 // Mapeo completo: cada dato real de la app da una clave existente
 const tiposAlerta = [...new Set([...src('alertas.js').matchAll(/tipo: '([a-z-]+)'/g)].map(m => m[1]))];
-assert.strictEqual(tiposAlerta.length, 9, 'alertas.js tiene 9 tipos');
+assert.strictEqual(tiposAlerta.length, 10, 'alertas.js tiene 10 tipos');
 for (const t of tiposAlerta) { const k = ilustracionDe('alerta', t); assert.strictEqual(k, 'al-' + t); assert.ok(existe(k), k); }
 const tiposRegistro = [...src('vistas/registrar.js').matchAll(/\{ id: '([a-z]+)', texto:/g)].map(m => m[1]);
 assert.strictEqual(tiposRegistro.length, 7, 'seis de la rejilla y venta');
@@ -86,7 +86,7 @@ for (const e of ['sin-lotes', 'sin-alertas', 'sin-inventario', 'sin-registros', 
 }
 assert.deepStrictEqual(['alimento', 'vacuna', 'medicamento', 'otro'].map(x => ilustracionDe('inventario', x)), ['man-alimento', 'san-vacuna', 'san-quimico', 'man-registros']);
 assert.deepStrictEqual(['postura', 'carne', 'ambas'].map(x => ilustracionDe('bienvenida', x)), ['gen-hyline-brown', 'gen-ross308', 'gen-rhode-island']);
-assert.strictEqual(Object.keys(ESCENAS).length, 54, '54 escenas del inventario');
+assert.strictEqual(Object.keys(ESCENAS).length, 55, '55 escenas del inventario (al-respaldo, entrega C)');
 
 // Respaldos
 assert.strictEqual(ilustracionDe('genetica', 'xyz'), 'gen-generica');
