@@ -135,7 +135,7 @@ def main():
         pg.fill("#aj-pegado", json.dumps(resp))
         pg.click(".hoja [data-accion=aj-pegar-revisar]"); pg.wait_for_selector(".hoja [data-accion=aj-reemplazar]")
         pg.click(".hoja [data-accion=aj-reemplazar]")
-        pg.wait_for_function("location.hash === '#/inicio'")
+        pg.wait_for_function("location.hash === '#/hoy'")
         ir(pg, "#/lote/5"); pg.wait_for_selector(".detalle-lote")
         check("#/lote/5 abre el lote importado con id numérico", "Numerico" in pg.inner_text("#view") and "19 / 20" in pg.inner_text("#view"), pg.inner_text("#view")[:300])
         check("sin NaN ni desborde en Ajustes/Detalle", pg.evaluate(SIN_NAN) and not pg.evaluate(DESBORDE))

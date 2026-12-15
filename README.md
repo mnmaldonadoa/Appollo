@@ -52,7 +52,7 @@ src/
   vistas/        Una pantalla por archivo (inicio, lotes, nuevoLote, detalleLote, registrar, alertas, inventario, reportes, planificar*); Ajustes ya está en web/vistas/Ajustes.jsx
   styles.css     Sistema visual: tokens de color, espacio y radios, tema claro y oscuro
   body.html      Íconos (sprite SVG) y contenedores de la app
-  fonts/         Tipografías incluidas (Atkinson Hyperlegible, Plus Jakarta Sans): no se pide nada a internet
+  fonts/         Tipografías incluidas (Roboto 400 y 500): no se pide nada a internet
   sw.js          Service worker: guarda la app para usarla sin conexión
 web/             Pantallas nuevas en Preact (JSX). vite build las compila a src/gen/appollo-ui.js (se sube al repo)
 vite.config.js   Compila web/ a un solo archivo para navegadores de 2017 en adelante
@@ -69,8 +69,8 @@ docs/superpowers/  Especificación y plan de esta versión
 «Bento Grid Técnico» (AgriTech): fondo gris piedra, tarjetas blancas con borde de 1 px y radio de 20 px, verde bosque como color de acción y estados semánticos (verde, ámbar, rojo) siempre con palabra además del color. Sin sombras difusas. Las ilustraciones conservan el estilo «Minimalist Flat Vector» pastel (bienvenida, genéticas, pantallas vacías); las tarjetas de datos usan íconos.
 
 - **Tokens** en `src/styles.css`, en claro y oscuro. Los pasteles puros (`--p-*`, `--ave-*`, `--il-fondo-*`) nunca llevan texto. Donde hay texto se usan los tintes `--t-*` con texto `--texto`. Los acentos profundos (`--alerta`, `--ok`, `--precaucion`) van solo como texto, borde o botón de acción. `tests/paleta.test.js` calcula el contraste de cada par.
-- **Tipografías:** Plus Jakarta Sans en títulos y cifras (cifras tabulares); Atkinson Hyperlegible en el cuerpo.
-- **Íconos:** Lucide (SVG, ISC) en el sprite de `body.html`; la gallina es propia.
+- **Tipografías:** Roboto (400 y 500) en todo; cifras tabulares. Íconos: Material Symbols Outlined (se regeneran con `node tools/iconos.mjs`).
+- **Íconos:** Material Symbols Outlined (Apache 2.0) en el sprite de `body.html`; la gallina es propia.
 - **Paisajes:** `src/ui/escenas.js` dibuja la cabecera según la altitud (costa < 500 m con mar, valle, sierra ≥ 2200 m con páramo), la hora y las genéticas de los lotes (pollitos si el lote tiene menos de 4 semanas). Nubes, olas y aves se mueven; se apagan en Ajustes, solas en teléfonos de 2 núcleos o 2 GB, y con movimiento reducido.
 - **Ilustraciones:**
   - Las piezas `p-*` viven una sola vez en el sprite de `src/body.html`. Se generan con `python3 tools/piezas_ilustracion.py src/body.html`.

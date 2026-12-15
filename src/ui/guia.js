@@ -1,5 +1,5 @@
 /* =========================================================================
-   APPOLLO · Guía del primer uso: 4 globos que señalan lo importante del Inicio, una sola vez.
+   APPOLLO · Guía del primer uso: globos que señalan lo importante del Inicio y la barra, una sola vez.
    Usa driver.js (vendor/, MIT) con el estilo de Appollo (styles.css, «Guía del primer uso»).
    Guia.iniciar() la muestra si no se vio; Guia.vista() -> bool; Guia.reiniciar() la vuelve a mostrar (Ajustes).
    ========================================================================= */
@@ -13,8 +13,9 @@ const Guia = (function () {
   const PASOS = [
     ['#view [data-t=registro]', 'Anota lo de cada día', 'Toca Muertes, Huevos o Alimento y pon el número. Tres toques y listo.'],
     ['#view [data-t=sanitario]', 'Para hoy', 'Aquí ves lo que toca hacer hoy, lo más urgente primero. Toca el parlante para escucharlo.'],
-    ['#nav .nav-registrar', 'Registrar', 'Este botón está en todas las pantallas: vacunas, sanidad, peso y más.'],
-    ['#nav [data-nav=alertas]', 'Alertas', 'Si algo necesita tu atención, aquí aparece un número.']
+    ['#nav [data-nav=hoy]', 'Hoy', 'Lo que toca hacer hoy en tu granja, en orden.'],
+    ['#nav [data-nav=lotes]', 'Lotes', 'Tus galpones y sus aves, uno por uno.'],
+    ['#nav [data-nav=granja]', 'Granja', 'Inventario, reportes, planificar y ajustes.']
   ];
   let activo = null;
 

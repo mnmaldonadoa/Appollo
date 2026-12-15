@@ -86,7 +86,7 @@ def main():
               pg.locator("#view [role=tab]").count() == 2 and pg.get_attribute("#dl-tab-resumen", "aria-selected") == "true"
               and pg.locator("#view .dl-datos").count() == 1)
         pg.click("#dl-tab-plan"); pg.wait_for_selector("#view .pc-plan")
-        check("Plan del ciclo: la ruta pasa a /plan sin sumar historial", pg.evaluate("location.hash") == f"#/lote/{lid}/plan")
+        check("Plan del ciclo: la ruta pasa a /tiempo sin sumar historial", pg.evaluate("location.hash") == f"#/lote/{lid}/tiempo")
         check("Plan del ciclo: el foco sigue en la pestaña", pg.evaluate("document.activeElement && document.activeElement.id") == "dl-tab-plan")
         secs = pg.evaluate("[...document.querySelectorAll('#view .pc-seccion')].map(s => s.dataset.sec)")
         check("muestra Atrasadas, Esta semana y Próximas", all(s in secs for s in ("atrasadas", "semana", "proximas")), secs)
@@ -234,12 +234,12 @@ def main():
         check("aviso de retiro arriba del plan", "No vender huevos hasta el 17/11" in pg.inner_text("#view .pc-retiro"))
         pg.evaluate("App.ocultarToast()"); pg.locator(f"#view [data-item='{qui}']").scroll_into_view_if_needed()
         captura("plan-retiro-claro.png")
-        pg.evaluate("location.hash = '#/alertas'"); pg.wait_for_selector("#view .pantalla")
+        pg.evaluate("location.hash = '#/alertas-previa'"); pg.wait_for_selector("#view .pantalla")
         check("Alertas muestra «No vender huevos hasta…»", ok_espera("document.querySelector('#view').innerText.includes('No vender huevos hasta el 17/11')"))
         pg.evaluate(f"location.hash = '#/lote/{lid}/plan'"); pg.wait_for_selector("#view .pc-plan")
         menu(qui); pg.click(f"#view [data-accion=pc-quitar][data-id='{qui}']"); toast("Labor quitada"); esperar(en_sec("quitadas", qui))
         check("quitar la química no apaga el aviso del plan", "No vender huevos hasta el 17/11" in pg.inner_text("#view .pc-retiro"))
-        pg.evaluate("location.hash = '#/alertas'"); pg.wait_for_selector("#view .pantalla")
+        pg.evaluate("location.hash = '#/alertas-previa'"); pg.wait_for_selector("#view .pantalla")
         check("ni el de Alertas", ok_espera("document.querySelector('#view').innerText.includes('No vender huevos hasta el 17/11')"))
         pg.evaluate(f"location.hash = '#/lote/{lid}/plan'"); pg.wait_for_selector("#view .pc-plan")
 

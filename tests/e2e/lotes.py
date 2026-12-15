@@ -150,7 +150,7 @@ def main():
             check("altitud recordada", pg.evaluate("localStorage.getItem('appollo.v2.altitud')") == "2800")
 
             # ---------- 3. Inicio ----------
-            pg.click("#nav [data-nav=inicio]")
+            pg.click("#nav [data-nav=hoy]")
             check("Inicio muestra aves vivas 100", cifra(pg, "aves", "100"), pg.evaluate(CIFRA, "aves"))
             check("Inicio muestra mortalidad 0 %", cifra(pg, "mortalidad", "0") and "%" in pg.inner_text("#view [data-t=mortalidad]"))
             check("estado sanitario verde", pg.get_attribute("#view [data-t=sanitario]", "data-estado") == "verde")
@@ -158,14 +158,14 @@ def main():
             check("gráfica vacía dice 'Aún no hay datos'", "Aún no hay datos" in (pg.text_content("#view [data-t=grafica]") or ''))
             check("Inicio sin NaN ni Infinity", pg.evaluate(SIN_NAN))
             check("nombre de la granja escapado", pg.locator("#view h1").inner_text().startswith("Granja <b>"))
-            pg.click("#nav [data-accion=registrar]"); pg.click(".hoja [data-tipo=mortalidad]"); pg.wait_for_selector("#reg-valor")
+            pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.click(".hoja [data-tipo=mortalidad]"); pg.wait_for_selector("#reg-valor")
             pg.fill("#reg-valor", "3"); pg.click(".hoja [data-accion=reg-guardar]")
             pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
             check("tras 3 muertes Inicio muestra 97 aves", cifra(pg, "aves", "97"), pg.evaluate(CIFRA, "aves"))
             check("tras 3 muertes mortalidad 3 %", cifra(pg, "mortalidad", "3"), pg.evaluate(CIFRA, "mortalidad"))
             check("3 % de muertes en un día pone el estado en rojo", pg.get_attribute("#view [data-t=sanitario]", "data-estado") == "rojo")
             # Con la rutina fuera de los avisos, «Ver los N avisos» solo sale con más de 3: si no, la barra lleva a Alertas.
-            pg.click("#view [data-t=alertas]" if pg.locator("#view [data-t=alertas]").count() else "#nav [data-nav=alertas]")
+            pg.click("#view [data-t=alertas]" if pg.locator("#view [data-t=alertas]").count() else "#view .ini-campana")
             check("tarjeta de alertas lleva a #/alertas", cumple(lambda: pg.wait_for_function("location.hash === '#/alertas'")))
 
             # Segundo lote: el selector suma con "Todos"
@@ -178,7 +178,7 @@ def main():
                   and pg.locator("#view [data-accion=nl-altitud][data-valor='2800'][aria-pressed=true]").count() == 1)
             pg.click("#view [data-accion=nl-crear]"); pg.wait_for_function("location.hash.startsWith('#/lote/')", timeout=4000)
             lid2 = pg.evaluate("location.hash.split('/')[2]")
-            pg.click("#nav [data-nav=inicio]"); pg.wait_for_selector("#view [data-accion=ini-lote][data-id=todos]")
+            pg.click("#nav [data-nav=hoy]"); pg.wait_for_selector("#view [data-accion=ini-lote][data-id=todos]")
             check("selector con Todos y 2 lotes", pg.locator("#view [data-accion=ini-lote]").count() == 3)
             pg.click("#view [data-accion=ini-lote][data-id=todos]")
             check("Todos suma las aves (97 + 50)", cifra(pg, "aves", "147"), pg.evaluate(CIFRA, "aves"))

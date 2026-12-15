@@ -41,7 +41,7 @@ def main():
         ctx.set_offline(True)
 
         # Recordatorio de respaldo en Alertas (registros de hace más de 7 días y nunca un respaldo)
-        pg.evaluate("location.hash = '#/alertas'"); esperar(pg, "!!document.querySelector('#view .pantalla')", 5000)
+        pg.evaluate("location.hash = '#/alertas-previa'"); esperar(pg, "!!document.querySelector('#view .pantalla')", 5000)
         pg.wait_for_timeout(300)
         check("Alertas recuerda guardar un respaldo", "Aún no guardas un respaldo" in pg.inner_text("#view"))
 
@@ -84,11 +84,11 @@ def main():
         Path("/tmp/otro-respaldo.json").write_text(json.dumps(otro), encoding="utf-8")
         pg.set_input_files("#aj-archivo", "/tmp/otro-respaldo.json"); pg.wait_for_selector(".hoja .aj-trae")
         check("antes de reemplazar dice qué trae", "Trae 2 lotes y 3 registros" in pg.inner_text(".hoja .aj-trae"), pg.inner_text(".hoja"))
-        pg.click(".hoja [data-accion=aj-reemplazar]"); esperar(pg, "location.hash === '#/inicio'", 4000)
+        pg.click(".hoja [data-accion=aj-reemplazar]"); esperar(pg, "location.hash === '#/hoy'", 4000)
         check("se importó (3 registros)", pg.evaluate("DB.listar('registros').then(r => r.length)") == 3)
         pg.evaluate("location.hash = '#/ajustes'"); pg.wait_for_selector("#view [data-accion=aj-deshacer-restaurar]")
         pg.click("#view [data-accion=aj-deshacer-restaurar]"); pg.wait_for_selector(".hoja [data-accion=aj-deshacer-si]")
-        pg.click(".hoja [data-accion=aj-deshacer-si]"); esperar(pg, "location.hash === '#/inicio'", 4000)
+        pg.click(".hoja [data-accion=aj-deshacer-si]"); esperar(pg, "location.hash === '#/hoy'", 4000)
         check("deshacer la restauración devuelve los 40 registros", pg.evaluate("DB.listar('registros').then(r => r.length)") == 40)
         pg.evaluate("location.hash = '#/ajustes'"); pg.wait_for_selector("#aj-ultimo")
         check("tras deshacer ya no se ofrece deshacer otra vez", pg.locator("#view [data-accion=aj-deshacer-restaurar]").count() == 0)

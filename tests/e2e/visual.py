@@ -107,17 +107,17 @@ def main():
 
             # 4. Tipografía
             fam = pg.evaluate("getComputedStyle(document.body).fontFamily")
-            check("body usa Atkinson Hyperlegible", fam.strip('"\' ').startswith("Atkinson"), fam)
+            check("body usa Roboto", fam.strip('"\' ').startswith("Roboto"), fam)
             check("texto base 18 px", pg.evaluate("getComputedStyle(document.body).fontSize") == "18px")
             hfam = pg.evaluate("getComputedStyle(document.querySelector('h1, h2')).fontFamily")
-            check("títulos usan Plus Jakarta Sans", hfam.strip('"\' ').startswith("Plus Jakarta Sans"), hfam)
+            check("títulos usan Roboto", hfam.strip('"\' ').startswith("Roboto"), hfam)
             cifra = pg.evaluate("getComputedStyle(document.querySelector('.tarjeta-cifra')).fontFamily")
-            check("cifras usan Plus Jakarta Sans", cifra.strip('"\' ').startswith("Plus Jakarta Sans"), cifra)
+            check("cifras usan Roboto", cifra.strip('"\' ').startswith("Roboto"), cifra)
             cargadas = pg.evaluate("""() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, '') + ' ' + f.weight)""")
-            check("fuentes cargadas: Atkinson 400/700, Plus Jakarta Sans 700/800",
-                  all(x in cargadas for x in ("Atkinson Hyperlegible 400", "Atkinson Hyperlegible 700", "Plus Jakarta Sans 700", "Plus Jakarta Sans 800")), cargadas)
-            check("document.fonts.check Atkinson y Plus Jakarta Sans", pg.evaluate(
-                "document.fonts.check('18px \"Atkinson Hyperlegible\"') && document.fonts.check('800 32px \"Plus Jakarta Sans\"')"))
+            check("fuentes cargadas: Roboto 400/500",
+                  all(x in cargadas for x in ("Roboto 400", "Roboto 500")), cargadas)
+            check("document.fonts.check Roboto", pg.evaluate(
+                "document.fonts.check('18px \"Roboto\"') && document.fonts.check('500 32px \"Roboto\"')"))
             minimo = pg.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => __c.visible(e) &&
                 [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
               .map(e => [e.textContent.trim().slice(0, 20), parseFloat(getComputedStyle(e).fontSize)]).filter(x => x[1] < 16)""")

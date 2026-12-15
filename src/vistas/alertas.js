@@ -64,7 +64,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   }
   VISTAS.alertas.montar = raiz => {
     const a = document.activeElement;
-    if (!ultimo || location.hash !== '#/alertas' || App.hojaAbierta() || (a && a !== document.body && document.contains(a))) return;
+    if (!ultimo || location.hash !== '#/alertas-previa' || App.hojaAbierta() || (a && a !== document.body && document.contains(a))) return;
     const q = x => raiz.querySelector(x), cands = [];
     if (ultimo.id) cands.push(q(`[data-accion="${cssq(ultimo.accion)}"][data-id="${cssq(ultimo.id)}"]`));
     cands.push(q('.al-card .btn'), q('h1'));

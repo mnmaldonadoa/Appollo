@@ -47,7 +47,7 @@ def recorrido(br, url, ancho):
         pg.wait_for_selector("#view .pantalla, #view .vista-error"); pg.wait_for_timeout(150)
 
     def hoja(tipo):
-        pg.click("#nav [data-accion=registrar]")
+        pg.evaluate("() => ACCIONES.registrar(document.body)")
         pg.click(f".hoja [data-tipo={tipo}]" if tipo != "venta" else ".hoja .reg-venta-btn")
         pg.wait_for_selector(".hoja .reg-guardar")
 
@@ -140,7 +140,7 @@ def recorrido(br, url, ancho):
     except Exception: hay = False
     check(f"[{ancho}px] la guía aparece la primera vez", hay)
     if hay:
-        for i in range(4):
+        for i in range(5):  # 2 globos de la pantalla + los 3 destinos de la barra
             caja = pg.evaluate("(() => { const r = document.querySelector('.driver-popover').getBoundingClientRect(); return [r.left, r.right, innerWidth]; })()")
             check(f"[{ancho}px] globo {i + 1} dentro de la pantalla", caja[0] >= 0 and caja[1] <= caja[2] + 0.5, caja)
             pg.locator(".driver-popover-next-btn").click(); pg.wait_for_timeout(350)

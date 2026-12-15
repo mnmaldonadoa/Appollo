@@ -15,7 +15,7 @@ export default defineConfig({
     copyPublicDir: false,
     minify: true,
     lib: {
-      entry: 'web/main.jsx',
+      entry: 'web/main.tsx',
       name: 'AppolloUI',
       formats: ['iife'],
       fileName: () => 'appollo-ui.js'

@@ -2,7 +2,7 @@
    componentes de src/ui/componentes.js (Boton, icono), así el estilo y las pruebas no cambian. */
 import { h } from 'preact';
 
-export function Icono({ nombre, clase }) {
+export function Icono({ nombre, clase = '' }) {
   if (!nombre) return null;
   return (
     <svg class={'ic' + (clase ? ' ' + clase : '')} aria-hidden="true" focusable="false">
