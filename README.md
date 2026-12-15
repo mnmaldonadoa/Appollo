@@ -194,3 +194,8 @@ Todo dura menos de un cuarto de segundo, usa lo que trae el navegador (CSS y Web
 
 - `python3 build.py` compacta el JavaScript y el CSS de `dist/index.html` (de ~680 KB a ~540 KB; ~150 KB comprimido) con `tools/compactar.mjs` (minificador de oxc y lightningcss, que ya vienen con Vite). No renombra ni quita nombres globales: las vistas los comparten. `--sin-compactar` deja el archivo legible para depurar.
 - El CI compila además la **versión final firmada** (`Appollo-apk-final`) cuando el repositorio tiene la clave; sin clave, igual comprueba que compila con una clave temporal que no se publica. Pasos para crear la clave y migrar los teléfonos: `docs/apk-final.md`.
+
+## Accesibilidad y fallas
+
+- `tests/e2e/accesibilidad.py` pasa axe-core (WCAG 2.1 A y AA, solo en las pruebas: no entra en la app) por todas las pantallas y hojas principales en tema claro y oscuro, y falla con cualquier problema serio. El contraste lo mide aparte, con la meta más alta de 7:1, `CONTRASTE_BAJO`.
+- `src/ui/fallas.js` anota en el teléfono las últimas 30 fallas de JavaScript (fecha, versión, pantalla, mensaje). Nada se envía solo: si hay fallas, Ajustes muestra **Informe de fallas** con **Copiar informe** y **Borrar el informe**. Prueba: `tests/e2e/fallas.py`.

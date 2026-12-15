@@ -162,7 +162,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     /* Chips de estado sobre el paisaje: estado, edad y genética (o cuántos lotes). */
     const estChip = a.estado || (alertas.length ? (rojas ? 'rojo' : 'ambar') : 'verde');
     const chip = (cls, il, et, val) => `<div class="ini-chip ${cls}"><span class="ini-chip-il">${Ilustracion(il, { tamano: 'mini' })}</span><span class="ini-chip-texto"><span>${et}</span><b>${val}</b></span></div>`;
-    const chips = `<div class="ini-chips" data-t="chips">${chip('ini-chip-' + estChip, estChip === 'verde' ? 'est-sin-alertas' : 'reg-sanidad', 'Estado', { verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[estChip])}
+    const chips = `<div class="ini-chips" data-t="chips" role="group" aria-label="Estado del lote" tabindex="0">${chip('ini-chip-' + estChip, estChip === 'verde' ? 'est-sin-alertas' : 'reg-sanidad', 'Estado', { verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' }[estChip])}
       ${uno ? chip('ini-chip-cielo', 'man-registros', 'Edad', esc(textoEdad(uno.res.edad).split(' · ').slice(0, 2).join(' · '))) : chip('ini-chip-cielo', 'man-registros', 'Lotes', formatoNumero(activos.length) + ' activos')}
       ${chip('ini-chip-durazno', ilustracionDe('genetica', uno ? uno.l.genetica : null), uno ? 'Genética' : 'Aves vivas', uno ? esc(uno.res.g ? uno.res.g.nombre : 'Lote') : formatoNumero(a.vivas))}</div>`;
     /* Tus lotes: tarjetas ilustradas que se deslizan; cada una lleva a su lote. */

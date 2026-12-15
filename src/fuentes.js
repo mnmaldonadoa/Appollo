@@ -137,7 +137,7 @@ function BotonFuente(claves, tema) {
   if (!ks.length) return '';
   const f = FUENTES[ks[0]], mas = ks.length - 1;
   const corto = `${f.org}${f.anio ? ', ' + f.anio : ''}${mas ? ` y ${mas} más` : ''}`;
-  return `<button type="button" class="fuente-btn" data-accion="ver-fuente" data-claves="${esc(ks.join(','))}" data-tema="${esc(tema || '')}" aria-label="De dónde sale${tema ? ' ' + esc(tema) : ''}: ${esc(corto)}">${icono('libro')}<span class="fuente-btn-texto">Fuente: ${esc(corto)}</span></button>`;
+  return `<button type="button" class="fuente-btn" data-accion="ver-fuente" data-claves="${esc(ks.join(','))}" data-tema="${esc(tema || '')}" aria-label="Fuente: ${esc(corto)}${tema ? '. De dónde sale ' + esc(tema) : ''}">${icono('libro')}<span class="fuente-btn-texto">Fuente: ${esc(corto)}</span></button>`;
 }
 
 function HojaFuentes(claves, tema) {

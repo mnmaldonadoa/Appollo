@@ -86,6 +86,7 @@ const App = (function () {
     } catch (e) {
       if (mio !== turno) return;
       console.warn('Error de vista', r.nombre, e);
+      if (typeof Fallas !== 'undefined') Fallas.anotar('Vista ' + r.nombre + ': ' + (e && e.message || e), 'render');
       html = fallo();
     }
     clearTimeout(espera);
@@ -99,6 +100,7 @@ const App = (function () {
       try { await montar(vista.firstElementChild, r.params); } catch (e) {
         if (mio !== turno) return;
         console.warn('Error al montar la vista', r.nombre, e);
+        if (typeof Fallas !== 'undefined') Fallas.anotar('Montar ' + r.nombre + ': ' + (e && e.message || e), 'montar');
         vista.innerHTML = `<div class="vista-raiz">${fallo()}</div>`;
       }
     }
