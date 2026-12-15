@@ -3,6 +3,8 @@
    sin llamar a deshacer. Un contenedor propio en document.body, montado una sola vez. */
 import { h, render } from 'preact';
 
+declare const App: any;
+
 export const DURACION_MS = 5000;
 
 type Deshacer = () => Promise<void> | void;
@@ -34,8 +36,12 @@ function pintar() {
     window.addEventListener('hashchange', () => cerrar());
   }
   const a = actual;
+  document.body.classList.toggle('con-avisito', !!a); // la casilla flotante de Hoy se sube mientras hay aviso
   render(a ? <Avisito key={a.n} texto={a.texto} deshacer={a.deshacer} onDeshacer={() => usarDeshacer(a)} /> : null, contenedor);
 }
+
+/* Cierra el aviso sin deshacer nada (la hoja o el toast de la app toman su lugar). */
+export function cerrarAvisito(): void { cerrar(); }
 
 function cerrar() {
   clearTimeout(temporizador);
@@ -52,6 +58,8 @@ async function usarDeshacer(a: Estado) {
 /* `ms` solo existe para las pruebas; por defecto son 5 s. */
 export function avisar(texto: string, deshacer?: Deshacer, opciones?: { ms?: number }): void {
   clearTimeout(temporizador);
+  // Solo un aviso con Deshacer a la vez: el toast de la app se oculta.
+  if (typeof App !== 'undefined' && App.ocultarToast) App.ocultarToast();
   const ms = opciones && opciones.ms ? opciones.ms : DURACION_MS;
   actual = { texto, deshacer, ms, n: ++contador };
   pintar();

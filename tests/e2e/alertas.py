@@ -115,7 +115,7 @@ def main():
 
             # estado vacío
             pg.evaluate("DB.borrar('vacunasPlan', 'vp1')"); pg.evaluate("location.reload()"); pg.wait_for_selector("#view .pantalla")
-            ir("#/inicio"); ir("#/alertas-previa")
+            ir("#/hoy"); ir("#/alertas-previa")
             check("sin alertas: 'Todo en orden'", "Todo en orden" in pg.inner_text("#view") and pg.locator("#view .vacia-ilustracion").count() == 1, pg.inner_text("#view"))
             medir("alertas vacío")
 
@@ -152,7 +152,7 @@ def main():
                 pg.click(".hoja [data-accion=reg-guardar]")
                 pg.wait_for_function("!document.querySelector('.hoja-capa')", timeout=3000)
                 pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
-            ir("#/inicio")
+            ir("#/hoy")
             registrar_kg(50)
             inv_es(aid, 150)
             check("registrar 50 kg con 200 kg deja 150 kg", pg.evaluate(INV, aid)["cantidad"] == 150)
@@ -171,7 +171,7 @@ def main():
             it = pg.evaluate(INV, aid)
             check("edición guarda sacos con kgPorUnidad 40", it["unidad"] == "sacos" and it["kgPorUnidad"] == 40 and it["cantidad"] == 10, it)
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
-            ir("#/inicio"); registrar_kg(50)
+            ir("#/hoy"); registrar_kg(50)
             inv_es(aid, 8.75)
             check("50 kg bajan 1,25 sacos (de 10 a 8,75)", pg.evaluate(INV, aid)["cantidad"] == 8.75)
             pg.click("#toast [data-accion=deshacer]"); inv_es(aid, 10)
@@ -232,7 +232,7 @@ def main():
                 pg.evaluate("DB.listar('registros').then(rs => Promise.all(rs.filter(r => r.tipo === 'alimento').map(r => DB.borrar('registros', r.id))))")
                 pg.wait_for_selector("#toast", state="hidden", timeout=8000)
             def desc(v): esperar(f"() => DB.listar('registros').then(rs => rs.some(r => r.tipo === 'alimento' && r.datos.descontadoKg === {v}))")
-            ir("#/inicio"); limpiar(); poner(20)
+            ir("#/hoy"); limpiar(); poner(20)
             registrar_kg(50)
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 0)")
             desc(20)
@@ -254,7 +254,7 @@ def main():
                   stock() == 0 and pg.evaluate(REGS, "alimento")[0]["datos"]["descontadoKg"] == 20)
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
             # Sumar y deshacer
-            ir("#/inicio"); limpiar(); poner(20)
+            ir("#/hoy"); limpiar(); poner(20)
             registrar_kg(10)
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 10)")
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
@@ -272,7 +272,7 @@ def main():
             check("Deshacer Sumar vuelve al stock original (10) y a descontadoKg 10", stock() == 10 and r["kg"] == 10 and r["descontadoKg"] == 10, r)
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
             # registro anterior al vínculo
-            ir("#/inicio"); limpiar(); poner(20, vinculo=False)
+            ir("#/hoy"); limpiar(); poner(20, vinculo=False)
             registrar_kg(30)
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
             check("sin vínculo no guarda descontadoKg", "descontadoKg" not in pg.evaluate(REGS, "alimento")[0]["datos"])
@@ -288,31 +288,21 @@ def main():
             # ---------- 9b. Plan del ciclo: alertas con Hecho/Deshacer y aviso 'Elegir tareas del ciclo' ----------
             CAP = Path("/tmp/claude-0/-home-claude/b1ccecc4-68b0-5c48-8f90-0cece85f2c0c/scratchpad/t9"); CAP.mkdir(parents=True, exist_ok=True)
             AV = f"appollo.v2.planAvisado:{lid}"
-            def inicio_listo():
-                if pg.evaluate("location.hash") == "#/inicio": pg.evaluate("App.refrescar()")  # misma ruta: no hay hashchange
-                ir("#/inicio"); pg.wait_for_selector("#view .ini-rejilla"); quieto()
+            def hoy_listo():
+                if pg.evaluate("location.hash") == "#/hoy": pg.evaluate("App.refrescar()")  # misma ruta: no hay hashchange
+                ir("#/hoy"); pg.wait_for_selector("#view .hoy-pantalla"); quieto()
             pg.evaluate("DB.listar('planTareas').then(fs => Promise.all(fs.map(f => DB.borrar('planTareas', f.id))))")
             pg.evaluate("k => localStorage.removeItem(k)", AV)
             pg.evaluate("DB.guardar('lotes', {id:'cerr', nombre:'Viejo', estado:'cerrado', genetica:'hyline-brown', avesInicio:10, fechaLlegada:'2026-01-01', edadLlegadaDias:0, galpon:'G9'})")
-            inicio_listo(); pg.wait_for_selector("#view [data-t=plan-aviso]")
-            check("lote sin plan: una sola tarjeta 'Elegir tareas del ciclo' (sin lote cerrado)",
-                  pg.locator("#view [data-t=plan-aviso]").count() == 1 and "Elegir tareas del ciclo" in pg.inner_text("#view [data-t=plan-aviso]")
-                  and "Viejo" not in pg.inner_text("#view [data-t=plan-aviso]"), pg.inner_text("#view"))
-            medir("inicio con aviso de plan"); pg.screenshot(path=str(CAP / "inicio-aviso.png"))
-            pg.click("#view [data-accion=ini-elegir-plan]"); pg.wait_for_function("location.hash === '#/lote/%s/plan'" % lid)
-            pg.wait_for_selector("#view [role=tab][aria-selected=true]")
-            check("abrir la tarjeta lleva a la pestaña Plan y marca el aviso",
-                  pg.evaluate("k => localStorage.getItem(k)", AV) == "1" and pg.locator("#view [role=tab][aria-selected=true]", has_text="Plan").count() == 1)
-            inicio_listo()
-            check("la tarjeta no vuelve a salir", pg.locator("#view [data-t=plan-aviso]").count() == 0)
-            pg.evaluate("k => localStorage.removeItem(k)", AV); inicio_listo(); pg.wait_for_selector("#view [data-t=plan-aviso]")
-            pg.click("#view [data-accion=ini-plan-despues]"); pg.wait_for_function("!document.querySelector('#view [data-t=plan-aviso]')")
-            check("'Ahora no' descarta el aviso y queda marcado", pg.evaluate("k => localStorage.getItem(k)", AV) == "1")
+            # La tarjeta «Elegir tareas del ciclo» era de Inicio y no existe en Hoy: Hoy con un lote sin plan sigue mostrando su registro del día.
+            hoy_listo()
+            check("lote sin plan: Hoy muestra solo registros (sin casillas de plan) y sin el lote cerrado",
+                  pg.locator("#view .hoy-fila").count() > 0 and pg.locator("#view label.hoy-tarea").count() == 0 and "Viejo" not in pg.inner_text("#view"), pg.inner_text("#view"))
+            medir("hoy sin plan"); pg.screenshot(path=str(CAP / "hoy-sin-plan.png"))
             # sin localStorage la página sigue funcionando
-            pg.evaluate("k => localStorage.removeItem(k)", AV)
             pg.evaluate("() => { Storage.prototype._g = Storage.prototype.getItem; Storage.prototype.getItem = function () { throw new Error('bloqueado'); }; }")
-            inicio_listo(); pg.wait_for_selector("#view [data-t=plan-aviso]")
-            check("con localStorage bloqueado Inicio sigue mostrando la tarjeta sin errores", pg.locator("#view [data-t=plan-aviso]").count() == 1)
+            hoy_listo()
+            check("con localStorage bloqueado Hoy sigue mostrando sus tareas sin errores", pg.locator("#view .hoy-fila").count() > 0 and pg.locator("#view .vista-error").count() == 0)
             pg.evaluate("() => { Storage.prototype.getItem = Storage.prototype._g; }")
             pg.evaluate("k => localStorage.setItem(k, '1')", AV)
 
@@ -320,9 +310,10 @@ def main():
             pg.evaluate("""lid => DB.guardar('planTareas', {id:'pt1', loteId: lid, origen:'propia', categoria:'manejo', titulo:'Desparasitar <b>x</b>',
                desdeDia:0, fechaBase:'2026-11-04', estado:'activa', hechas:[]})""", lid)
             pg.evaluate("location.reload()"); pg.wait_for_selector("#view .pantalla")
-            inicio_listo()
-            check("Inicio muestra la labor en «Para hoy»", "Desparasitar <b>x</b>" in pg.inner_text("#view [data-t=sanitario] .ini-pend-lista"), pg.inner_text("#view [data-t=sanitario]"))
-            pg.screenshot(path=str(CAP / "inicio-plan.png"))
+            hoy_listo()
+            fila = pg.locator("#view label.hoy-tarea", has_text="Desparasitar <b>x</b>")
+            check("Hoy muestra la labor con casilla, con el texto escapado", fila.count() == 1 and fila.locator("b").count() == 0 and not fila.locator("input").is_checked(), pg.inner_text("#view"))
+            pg.screenshot(path=str(CAP / "hoy-plan.png"))
             ir("#/alertas-previa"); quieto()
             card = pg.locator("#view [data-alerta=plan-pt1]")
             check("labor de hoy: alerta ámbar 'Atención' con texto escapado y botones Ver plan / Hecho",
@@ -419,11 +410,12 @@ def main():
             check("a las 19:00 aparece el aviso 'sin registro' etiquetado 'Aviso'",
                   card.count() == 1 and "Aviso" in card.inner_text() and "aún no hay registros" in card.inner_text(), p2.inner_text("#view"))
             check("el aviso informativo no cuenta entre las urgentes", p2.evaluate(URGENTES) == 0)
-            p2.evaluate("location.hash = '#/inicio'"); p2.wait_for_selector("#view [data-t=recordatorio]", timeout=5000)
-            check("a las 19:00 Inicio pide «Anota lo de hoy» con un botón que abre el registro",
-                  "Anota lo de hoy" in p2.inner_text("#view [data-t=recordatorio]"))
-            p2.click("#view [data-accion=ini-anotar]"); p2.wait_for_selector(".hoja [data-accion=reg-tipo]", timeout=3000)
-            check("«Anotar ahora» abre ¿Qué registras?", p2.locator(".hoja [data-accion=reg-tipo]").count() == 7, "6 tipos y la venta")
+            p2.evaluate("location.hash = '#/hoy'"); p2.wait_for_selector("#view .hoy-protagonista", timeout=5000)
+            check("a las 19:00 Hoy sigue mostrando Tarde con «Anotar muertes» y su botón Anotar",
+                  p2.locator("#view .hoy-momento", has_text="Tarde").locator(".hoy-fila", has_text="Anotar muertes").locator(".hoy-anotar").count() == 1, p2.inner_text("#view"))
+            p2.locator("#view .hoy-fila", has_text="Anotar muertes").locator(".hoy-anotar").click()
+            p2.wait_for_selector(".hoja #reg-valor", timeout=3000)
+            check("«Anotar» de las muertes abre Registrar en Mortalidad", p2.locator(".hoja .hoja-titulo").inner_text().strip() == "Mortalidad", p2.locator(".hoja .hoja-titulo").inner_text())
             ctx2.close()
             check("sin errores de consola", not errores, errores[:5])
             ctx.close(); br.close()

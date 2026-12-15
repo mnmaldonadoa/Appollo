@@ -22,7 +22,7 @@ FUENTES = [
     ("Roboto", 400, "roboto-latin-400-normal.woff2"),
     ("Roboto", 500, "roboto-latin-500-normal.woff2"),
 ]
-SCRIPTS = ("ui/fallas.js", "vendor/driver.js.iife.js", "gen/appollo-ui.js", "data.js", "fuentes.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "db.js", "plan.js",
+SCRIPTS = ("ui/fallas.js", "vendor/driver.js.iife.js", "gen/appollo-ui.js", "data.js", "fuentes.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "hoy.js", "db.js", "plan.js",
            "ui/componentes.js", "ui/ilustraciones.js", "ui/escenas.js", "ui/grafico.js", "ui/lote-comun.js", "ui/animar.js", "ui/celebrar.js", "ui/voz.js", "ui/guia.js")
 
 

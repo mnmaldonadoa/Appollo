@@ -96,7 +96,7 @@ def main():
         pg.wait_for_selector("#view .pantalla"); medir("detalle de lote")
 
         # ---------- 2. Registros rápidos ----------
-        ir("#/inicio"); medir("inicio")
+        ir("#/hoy"); medir("hoy")
         pg.evaluate("() => ACCIONES.registrar(document.body)"); pg.wait_for_selector(".hoja [data-tipo=mortalidad]"); medir("hoja de tipos")
         pg.keyboard.press("Escape"); cerrada()
         registrar("mortalidad", 2)
@@ -115,8 +115,10 @@ def main():
         pg.wait_for_selector("#toast", state="hidden", timeout=9000)
         registrar("sanidad", None, {"#reg-enfermedad": "Coriza", "#reg-tratamiento": "Reposo"})
         check("sanidad guardada", len(regs("sanidad")) == 1)
-        ir("#/inicio"); medir("inicio con datos")
-        check("inicio muestra 98 aves vivas", cumple(lambda: esperar(pg, "(document.querySelector('#view [data-t=aves] .tarjeta-cifra')||{}).textContent?.trim() === '98'", 4000)))
+        ir("#/hoy"); medir("hoy con datos")
+        check("hoy muestra las tareas del día con su protagonista", cumple(lambda: esperar(pg, "!!document.querySelector('#view .hoy-protagonista') && document.querySelectorAll('#view .hoy-fila').length > 0", 4000)))
+        ir("#/lotes")  # las aves vivas ya no están en Hoy: viven en la tarjeta del lote
+        check("lotes muestra 98 aves vivas", cumple(lambda: esperar(pg, "[...document.querySelectorAll('#view .lote-datos .num')].some(n => n.textContent.trim() === '98')", 4000)))
 
         # ---------- 3. Alertas, Más, Inventario ----------
         ir("#/alertas-previa"); medir("alertas")
@@ -231,10 +233,10 @@ def main():
         # ---------- 6. Sin conexión ----------
         pg.evaluate("navigator.serviceWorker.ready.then(() => 0)")
         esperar(pg, "navigator.serviceWorker.controller !== null", 8000)
-        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v20'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
+        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v21'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
             return lista.filter(p => !ks.includes('/' + p)); }""", [p for p in precache if p])
-        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and len(precache) >= 9, faltan)
-        check("el caché 'appollo-v20' es el único", pg.evaluate("caches.keys()") == ["appollo-v20"], pg.evaluate("caches.keys()"))
+        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and pg.evaluate("caches.open('appollo-v21').then(c => c.keys()).then(k => k.length)") == len(precache), faltan)
+        check("el caché 'appollo-v21' es el único", pg.evaluate("caches.keys()") == ["appollo-v21"], pg.evaluate("caches.keys()"))
         ctx.set_offline(True)
         pg.reload(); pg.wait_for_selector("#view .pantalla, #view .vista-error", timeout=8000)
         check("sin conexión: la app carga desde el service worker", pg.locator("#view .vista-error").count() == 0 and pg.title() == "Appollo")
@@ -248,7 +250,7 @@ def main():
         pg.click("#view [data-accion=pc-agregar]"); pg.wait_for_selector(".hoja .pc-cat"); pg.keyboard.press("Escape"); cerrada()
         medir("plan sin conexión")
         medir("ajustes sin conexión", temas=("claro", "oscuro"))
-        ir("#/inicio")
+        ir("#/hoy")
         # importar el respaldo deja sin lote activo y el orden de los lotes no está fijado: se elige el nuevo (sin mortalidad hoy),
         # para que no salga la pregunta Sumar/Reemplazar del lote 1
         pg.evaluate("id => App.fijarLote(id)", lid2)
