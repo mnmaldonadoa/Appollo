@@ -46,7 +46,10 @@ def main():
             quieto()
             for t in temas:
                 tema(t)
-                chicos = [c for c in pg.evaluate(CHICOS if minimo == 56 else CHICOS_48) if not any(k in c["t"] for k in EXCEPCIONES)]
+                # En la ficha del lote, la cabecera y las pestañas miden 48 px (G4); todo lo demás sigue en 56.
+                ficha = pg.evaluate("!!document.querySelector('#view .lt-pantalla')")
+                chicos = [c for c in pg.evaluate(CHICOS if minimo == 56 else CHICOS_48) if not any(k in c["t"] for k in EXCEPCIONES)
+                          and not (ficha and c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Opciones", "Resumen", "Línea de tiempo", "Registros"))]
                 check(f"[{donde}/{t}] controles >= {minimo} px", not chicos, chicos[:6])
                 check(f"[{donde}/{t}] sin desborde horizontal", not pg.evaluate(DESBORDE))
                 bajos = pg.evaluate(CONTRASTE_BAJO)
@@ -132,8 +135,8 @@ def main():
         ir("#/lotes")  # las aves vivas ya no están en Hoy: viven en la tarjeta del lote
         check("lotes muestra 98 aves vivas", cumple(lambda: esperar(pg, "[...document.querySelectorAll('#view .lote-datos .num')].some(n => n.textContent.trim() === '98')", 4000)))
 
-        # ---------- 3. Alertas, Más, Inventario ----------
-        ir("#/alertas-previa"); medir("alertas")
+        # ---------- 3. Hoy, Más, Inventario ----------
+        ir("#/hoy"); medir("hoy")
         ir("#/lotes"); medir("lotes")
         ir("#/lote/" + lid); medir("detalle con datos")
         ir("#/granja"); medir("granja")
@@ -174,13 +177,18 @@ def main():
         def quieto_plan():  # la barra de tiempo del toast (5 s) no cuenta
             esperar(pg, "document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity || (a.effect.target && a.effect.target.closest && a.effect.target.closest('#toast')))", 4000)
         def hoja_abierta(): pg.wait_for_selector(".hoja-capa:not(.cerrando) .hoja"); quieto_plan()
-        def toast(txt): esperar(pg, f"!document.querySelector('#toast').hidden && document.querySelector('#toast').textContent.includes({txt!r})", 4000)
-        def en_sec(sec, tid): return f"!!document.querySelector('#view [data-sec={sec}] [data-item=\"{tid}\"]')"
+        def toast(txt): esperar(pg, f"!!document.querySelector('.avisito') && document.querySelector('.avisito').textContent.includes({txt!r})", 4000)  # aviso con Deshacer
+        def en_linea(tid): return f"!!document.querySelector('#view .pc-plan [data-item=\"{tid}\"]')"
+        def en_hechas(tid): return f"!!document.querySelector('#view .lt-hechas [data-item=\"{tid}\"]')"
+        def en_quitadas(tid): return f"!!document.querySelector('#view .pc-quitadas [data-item=\"{tid}\"]')"
         def medir_plan(donde):
+            pg.evaluate("AppolloUI.cerrarAvisito()")  # el aviso con Deshacer (48 px) tiene su propia prueba
             quieto_plan()
             for t in ("claro", "oscuro"):
                 tema(t)
-                chicos = pg.evaluate(CHICOS)
+                # La cabecera y las pestañas de la ficha miden 48 px (G4); todo lo demás sigue en 56.
+                ficha = pg.evaluate("!!document.querySelector('#view .lt-pantalla')")
+                chicos = [c for c in pg.evaluate(CHICOS) if not (ficha and c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Opciones", "Resumen", "Línea de tiempo", "Registros"))]
                 check(f"[{donde}/{t}] controles >= 56 px", not chicos, chicos[:6])
                 check(f"[{donde}/{t}] sin desborde horizontal", not pg.evaluate(DESBORDE))
                 bajos = pg.evaluate(CONTRASTE_BAJO)
@@ -192,7 +200,7 @@ def main():
         fila = lambda tid: pg.evaluate("id => DB.obtener('planTareas', id)", tid)
         n_plan = len(pg.evaluate("id => DB.listar('planTareas', {loteId: id})", lid2))
         check("el lote nuevo guardó su plan del ciclo (labores del catálogo)", n_plan >= 10, n_plan)
-        pg.click("#dl-tab-plan"); pg.wait_for_selector("#view .pc-plan"); medir_plan("plan del ciclo")
+        pg.click("#lt-tab-tiempo"); pg.wait_for_selector("#view .pc-plan"); medir_plan("plan del ciclo")
         check("Plan del ciclo: la ruta pasa a /tiempo", pg.evaluate("location.hash") == f"#/lote/{lid2}/tiempo")
         pg.click("#view [data-accion=pc-agregar]"); hoja_abierta()
         pg.click(".hoja [data-accion=pc-hoja-pestana][data-id=propia]"); pg.fill("#pc-titulo", "Revisar cortinas")
@@ -201,27 +209,28 @@ def main():
         pid = pg.evaluate("id => DB.listar('planTareas', {loteId: id}).then(f => (f.find(x => x.titulo === 'Revisar cortinas') || {}).id)", lid2)
         check("la labor propia queda guardada y a la vista", bool(pid) and pg.locator(f"#view [data-item='{pid}']").count() == 1)
         pg.click(f"#view [data-accion=pc-hecho][data-id='{pid}']"); hoja_abierta(); medir_plan("hoja hecho")
-        pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); toast("Labor hecha"); esperar(pg, en_sec("hechas", pid), 4000)
+        pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); toast("Labor hecha")
+        pg.click("#view .lt-ver-hechas"); esperar(pg, en_hechas(pid), 4000)
         check("hecho: una sola vez hecha y un registro 'plan'", len(fila(pid)["hechas"]) == 1
               and len(pg.evaluate("id => DB.listar('registros', {loteId: id, tipo: 'plan'})", lid2)) == 1)
-        pg.click("#toast [data-accion=deshacer]"); toast("Se deshizo el cambio"); esperar(pg, en_sec("semana", pid), 4000)
+        pg.click(".avisito .avisito-btn"); esperar(pg, en_linea(pid), 4000)
         pg.click(f"#view [data-accion=pc-menu][data-id='{pid}']"); pg.wait_for_selector(f"#pc-menu-{pid}:not([hidden])")
-        pg.click(f"#view [data-accion=pc-quitar][data-id='{pid}']"); toast("Labor quitada"); esperar(pg, en_sec("quitadas", pid), 4000)
+        pg.click(f"#view [data-accion=pc-quitar][data-id='{pid}']"); toast("Labor quitada"); esperar(pg, en_quitadas(pid), 4000)
         check("quitar: queda guardada como quitada", fila(pid)["estado"] == "quitada")
         pg.click("#view .pc-quitadas > summary"); medir_plan("plan con quitadas")
-        pg.click(f"#view [data-accion=pc-reactivar][data-id='{pid}']"); toast("Labor reactivada"); esperar(pg, en_sec("semana", pid), 4000)
-        check("reactivar: vuelve a Esta semana", fila(pid)["estado"] == "activa")
+        pg.click(f"#view [data-accion=pc-reactivar][data-id='{pid}']"); toast("Labor reactivada"); esperar(pg, en_linea(pid), 4000)
+        check("reactivar: vuelve a la línea", fila(pid)["estado"] == "activa")
         # química con retiro de huevo (el catálogo no trae ninguna con retiro > 0: se siembra la fila): aviso en el plan y en Alertas
         qid = pg.evaluate("""id => DB.guardar('planTareas', {loteId: id, origen:'catalogo', catalogoId:'prueba-quimica', categoria:'quimico',
           titulo:'Desparasitar (prueba)', detalle:'', desdeDia:0, fechaBase: hoyLocal(), estado:'activa', hechas:[], creado:new Date().toISOString(),
           quimico:{tipo:'Antiparasitario interno', ingredienteActivo:'Flubendazol', retiroHuevoDias:7, retiroCarneDias:14, advertencia: CATALOGO_AVISO_QUIMICO}}).then(f => f.id)""", lid2)
         pg.evaluate("App.refrescar()"); esperar(pg, f"!!document.querySelector('#view [data-item=\"{qid}\"]')", 4000)
         pg.click(f"#view [data-accion=pc-hecho][data-id='{qid}']"); hoja_abierta()
-        pg.fill("#pc-producto", "Flubenol"); pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); esperar(pg, en_sec("hechas", qid), 4000)
+        pg.fill("#pc-producto", "Flubenol"); pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); esperar(pg, f"!!document.querySelector('#view .lt-ver-hechas')", 4000)
         check("la química hecha muestra el retiro de huevo en el plan", cumple(lambda: esperar(pg, "document.querySelector('#view .pc-retiro') && document.querySelector('#view .pc-retiro').innerText.includes('No vender huevos hasta')", 4000)))
         pg.evaluate("App.ocultarToast()")
-        ir("#/alertas-previa"); medir("alertas con retiro")
-        check("Alertas muestra «No vender huevos hasta…»", cumple(lambda: esperar(pg, "document.querySelector('#view').innerText.includes('No vender huevos hasta')", 4000)))
+        ir("#/hoy"); medir("hoy con retiro")
+        check("Hoy muestra «No vender huevos hasta…»", cumple(lambda: esperar(pg, "document.querySelector('#view').innerText.includes('No vender huevos hasta')", 4000)))
         # respaldo: exportar -> alterar -> importar -> el plan vuelve idéntico
         antes = pg.evaluate("DB.listar('planTareas').then(f => f.sort((a, b) => a.id < b.id ? -1 : 1))")
         ir("#/ajustes")
@@ -245,17 +254,17 @@ def main():
         # ---------- 6. Sin conexión ----------
         pg.evaluate("navigator.serviceWorker.ready.then(() => 0)")
         esperar(pg, "navigator.serviceWorker.controller !== null", 8000)
-        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v22'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
+        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v23'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
             return lista.filter(p => !ks.includes('/' + p)); }""", [p for p in precache if p])
-        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and pg.evaluate("caches.open('appollo-v22').then(c => c.keys()).then(k => k.length)") == len(precache), faltan)
-        check("el caché 'appollo-v22' es el único", pg.evaluate("caches.keys()") == ["appollo-v22"], pg.evaluate("caches.keys()"))
+        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and pg.evaluate("caches.open('appollo-v23').then(c => c.keys()).then(k => k.length)") == len(precache), faltan)
+        check("el caché 'appollo-v23' es el único", pg.evaluate("caches.keys()") == ["appollo-v23"], pg.evaluate("caches.keys()"))
         ctx.set_offline(True)
         pg.reload(); pg.wait_for_selector("#view .pantalla, #view .vista-error", timeout=8000)
         check("sin conexión: la app carga desde el service worker", pg.locator("#view .vista-error").count() == 0 and pg.title() == "Appollo")
         check("sin conexión: aparece la franja 'Sin conexión'", cumple(lambda: pg.wait_for_selector("#franja-offline", state="visible", timeout=4000)))
         check("sin conexión: los datos siguen ahí (2 lotes)", pg.evaluate("DB.listar('lotes').then(l => l.length)") == 2)
         check("sin conexión: tipografías cargadas", pg.evaluate("document.fonts.ready.then(() => [...document.fonts].filter(f => f.status === 'error').length === 0 && [...document.fonts].some(f => f.status === 'loaded'))"))
-        for h in ["#/lotes", "#/alertas", "#/alertas-previa", "#/granja", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/plan/genetica"]:
+        for h in ["#/lotes", "#/alertas", "#/hoy", "#/granja", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/plan/genetica"]:
             ir(h)
         ir("#/lote/" + lid2 + "/tiempo")
         check("sin conexión: el Plan del ciclo se ve con sus labores", pg.locator("#view .pc-plan .pc-item").count() > 0)

@@ -82,5 +82,37 @@ const RegistroDia = (function () {
     return todos;
   }
 
-  return { existente, sumar, guardar, guardarVarios };
+  /* Borra un registro del historial y devuelve la función que lo restaura todo, o {mensaje} si no se puede.
+     Alimento: devuelve al inventario lo descontado. Vacuna con planId: la vacuna vuelve a pendiente.
+     Labor del plan: la tarea deja de constar como hecha ese día (y no se borra en un lote cerrado). */
+  async function borrar(id) {
+    const r = await DB.obtener('registros', id);
+    if (!r) return { mensaje: 'Ese registro ya no está' };
+    if (r.tipo === 'plan') {
+      const lr = await DB.obtener('lotes', r.loteId);
+      if (!lr || lr.estado !== 'activo') return { mensaje: 'El lote está cerrado' };
+    }
+    const previo = copia(r), kg = r.tipo === 'alimento' ? descontado(r) : 0;
+    const plan = r.tipo === 'vacuna' && r.datos && r.datos.planId ? await DB.obtener('vacunasPlan', r.datos.planId) : null;
+    const planPrevio = plan ? copia(plan) : null;
+    const tarea = r.tipo === 'plan' && r.datos && r.datos.tareaId ? await DB.obtener('planTareas', r.datos.tareaId) : null;
+    const tareaPrevia = tarea ? copia(tarea) : null;
+    await DB.borrar('registros', r.id);
+    if (tarea) {
+      const t = copia(tarea), i = (t.hechas || []).findIndex(h => h.fecha === r.fecha);
+      if (i >= 0) t.hechas.splice(i, 1);
+      await DB.guardar('planTareas', t);
+    }
+    if (plan) { const p = copia(plan); delete p.fechaAplicada; await DB.guardar('vacunasPlan', p); }
+    await inventario(-kg);
+    return async () => {
+      await DB.guardar('registros', previo);
+      if (planPrevio) await DB.guardar('vacunasPlan', planPrevio);
+      if (tareaPrevia) await DB.guardar('planTareas', tareaPrevia);
+      const ap = await inventario(kg);
+      if (kg && ap !== kg) await DB.guardar('registros', Object.assign({}, previo, { datos: conDescontado(previo.datos, ap) }));
+    };
+  }
+
+  return { existente, sumar, guardar, guardarVarios, borrar };
 })();

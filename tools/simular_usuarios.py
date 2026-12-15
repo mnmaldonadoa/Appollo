@@ -156,13 +156,11 @@ def simular(pg, url, p):
     m["contador_tipo"] = tipo
     pg.click("#view button[aria-label=Cerrar]")
     pg.wait_for_function("location.hash === '#/hoy'", timeout=5000)
-    # Alertas
-    pg.evaluate("location.hash = '#/alertas-previa'")  # la pantalla de tarjetas de alertas (Hoy las junta con las tareas)
-    pg.wait_for_selector("#view h1", timeout=5000)
-    esperar(pg, "document.querySelector('#view h1') && document.querySelector('#view h1').textContent.length > 0")
-    al = pg.evaluate("""() => [...document.querySelectorAll('#view .al-card')].map(c => ({
-        g: [...c.classList].find(x => x.startsWith('al-') && x !== 'al-card'), t: c.querySelector('.al-texto').innerText,
-        visible: !c.closest('details') }))""")
+    # Alertas: la pantalla vieja ya no existe; se miden las mismas alertas desde sus datos (generarAlertas) y la altura de Hoy, que las muestra.
+    pg.evaluate("location.hash = '#/hoy'")
+    pg.wait_for_selector("#view .hoy-protagonista", timeout=6000)
+    al = pg.evaluate("""async () => { const d = {}; for (const st of DB.STORES) d[st] = await DB.listar(st); d.granja = await DB.obtener('granja', 'granja');
+        return generarAlertas(d, new Date()).map(a => ({ g: 'al-' + a.gravedad, t: a.texto, visible: a.gravedad !== 'info' })); }""")
     m["alertas"] = al
     m["alertas_visibles"] = sum(1 for a in al if a["visible"])
     m["alertas_rojas"] = sum(1 for a in al if a["g"] == "al-rojo")

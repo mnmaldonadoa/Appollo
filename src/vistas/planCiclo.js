@@ -1,50 +1,22 @@
 /* =========================================================================
-   APPOLLO · Pestaña «Plan del ciclo» del detalle del lote y hoja «Agregar labor».
-   PlanCiclo.html(lote, tareas, vacunas, hoy) -> HTML de la pestaña (secciones Atrasadas / Esta semana /
-   Próximas / Hechas / Quitadas). Las vacunas del lote (vacunasPlan) salen en las mismas secciones con el botón
-   `dl-aplicar` del detalle. Lote cerrado: solo lectura. Todo texto de la persona o del catálogo pasa por esc().
-   Acciones: pc-hecho, pc-quitar, pc-reactivar, pc-mover, pc-editar, pc-agregar (+ sus pasos en la hoja).
+   APPOLLO · Hojas y acciones del plan del ciclo (la pestaña «Línea de tiempo» la dibuja web/vistas/LineaTiempo.tsx).
+   Hojas: Marcar hecha (con el químico y su retiro), Mover fecha, Editar, Agregar tarea (catálogo / propia).
+   Acciones: pc-hecho, pc-quitar, pc-reactivar, pc-mover, pc-editar, pc-agregar (+ sus pasos en la hoja). Quitar, Reactivar,
+   Hecho, Mover y Editar avisan con AppolloUI.avisar y Deshacer. Todo texto de la persona o del catálogo pasa por esc().
    ========================================================================= */
 var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
 
 const PlanCiclo = (function () {
   'use strict';
-  const SEMANA = 7, VISIBLES = 8, DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-  const masDias = (f, n) => { const d = fechaADate(f); d.setDate(d.getDate() + n); return hoyLocal(d); };
+  const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
   const ddmm = f => (typeof f === 'string' && f.length >= 10 ? f.slice(8, 10) + '/' + f.slice(5, 7) : '—');
   const diaTxt = f => (fechaValida(f) ? DIAS[fechaADate(f).getDay()] + ' ' + ddmm(f) : '—');
   const cadaTxt = n => (Number(n) === 1 ? 'cada día' : 'cada ' + formatoNumero(Number(n)) + ' días');
   const catDe = id => CATEGORIAS_PLAN.find(c => c.id === id) || { nombre: 'Otra labor', icono: 'hoja' };
-  const ultimaHecha = t => ((t.hechas || []).map(h => h && h.fecha).filter(fechaValida).sort().pop() || null);
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const gen = l => (l && typeof GENETICAS !== 'undefined' ? GENETICAS.find(g => g.id === l.genetica) || null : null);
   const noSirve = (t, g) => !!(g && bloqueadaEnModo(t, modoDe(g)));
   const modoLote = l => { const g = gen(l); return g ? modoDe(g) : null; };
-
-  /* ------------------------------ Secciones (puro) ------------------------------ */
-  /* -> {atrasadas, semana, proximas, hechas, quitadas}: cada elemento {tipo:'tarea'|'vacuna', dato, estado, fecha}. */
-  function secciones(tareas, vacunas, hoy) {
-    const s = { atrasadas: [], semana: [], proximas: [], hechas: [], quitadas: [] }, limite = masDias(hoy, SEMANA);
-    const pendiente = (it, f) => { (f < hoy ? s.atrasadas : f <= limite ? s.semana : s.proximas).push(it); };
-    for (const t of tareas || []) {
-      const estado = estadoTarea(t, hoy), it = { tipo: 'tarea', dato: t, estado, fecha: null };
-      if (estado === 'quitada') { it.fecha = String(t.quitadaEn || '').slice(0, 10); s.quitadas.push(it); }
-      else if (estado === 'hecha' || estado === 'omitida') { it.fecha = ultimaHecha(t); s.hechas.push(it); }
-      else { it.fecha = proximaFecha(t, hoy); pendiente(it, it.fecha); }
-    }
-    for (const v of vacunas || []) {
-      const it = { tipo: 'vacuna', dato: v, estado: v.fechaAplicada ? 'hecha' : '', fecha: v.fechaAplicada || v.fechaPrevista };
-      if (v.fechaAplicada) { s.hechas.push(it); continue; }
-      if (!fechaValida(v.fechaPrevista)) continue;
-      it.estado = v.fechaPrevista < hoy ? 'atrasada' : v.fechaPrevista === hoy ? 'hoy' : 'proxima';
-      pendiente(it, v.fechaPrevista);
-    }
-    const titulo = it => String(it.tipo === 'tarea' ? it.dato.titulo : it.dato.nombre);
-    const asc = (a, b) => String(a.fecha).localeCompare(String(b.fecha)) || (a.tipo === b.tipo ? 0 : a.tipo === 'tarea' ? -1 : 1) || titulo(a).localeCompare(titulo(b));
-    const desc = (a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')) || titulo(a).localeCompare(titulo(b));
-    s.atrasadas.sort(asc); s.semana.sort(asc); s.proximas.sort(asc); s.hechas.sort(desc); s.quitadas.sort(desc);
-    return s;
-  }
 
   /* Tareas del catálogo para la hoja: -> [{t, estado:'nueva'|'enplan'|'quitada'|'nosirve', filaId?}]. */
   function catalogo(g, edad, filas, texto) {
@@ -70,12 +42,6 @@ const PlanCiclo = (function () {
   }
   const textoRetiro = r => [r.huevo ? 'No vender huevos hasta el ' + ddmm(r.huevo) : '', r.carne ? 'No vender carne hasta el ' + ddmm(r.carne) : ''].filter(Boolean);
 
-  const CHIP = { atrasada: ['rojo', 'Atrasada'], hoy: ['ambar', 'Hoy'], hecha: ['verde', 'Hecha'], omitida: ['', 'Omitida'], quitada: ['', 'Quitada'] };
-  const chip = estado => {
-    const c = CHIP[estado];
-    return c ? `<span class="chip${c[0] ? ' chip-' + c[0] : ''}">${c[0] ? '<span class="chip-punto" aria-hidden="true"></span>' : ''}${c[1]}</span>` : '';
-  };
-
   function cuandoTarea(it) {
     const t = it.dato, cada = Number(t.cadaDias) > 0 ? ' · ' + cadaTxt(t.cadaDias) : '';
     switch (it.estado) {
@@ -95,89 +61,6 @@ const PlanCiclo = (function () {
     const etq = h => [Number.isInteger(h.etiquetaHuevoDias) ? 'huevo ' + retiroDias(h.etiquetaHuevoDias) : '', Number.isInteger(h.etiquetaCarneDias) ? 'carne ' + retiroDias(h.etiquetaCarneDias) : ''].filter(Boolean).join(', ');
     const fila = h => `<li>${t.quimico ? 'Último día' : 'Hecha el'} ${esc(ddmm(h.fecha))}${h.producto ? ' · producto: ' + esc(h.producto) : ''}${etq(h) ? ' · retiro en la etiqueta: ' + esc(etq(h)) : ''}${h.nota ? ' · ' + esc(h.nota) : ''}</li>`;
     return `<ul class="pc-hechas">${hs.slice(0, 3).map(fila).join('')}${hs.length > 3 ? `<li>y ${formatoNumero(hs.length - 3)} más</li>` : ''}</ul>`;
-  }
-
-  function tareaHtml(it, hoy, activo, modo) {
-    const t = it.dato, c = catDe(t.categoria), id = t.id, unicaHecha = it.estado === 'hecha'; // única hecha o serie terminada: nada que mover
-    // Un químico ya hecho admite otra «Hecho» para anotar el último día real del tratamiento (el retiro cuenta desde ahí).
-    const conHecho = !unicaHecha || !!t.quimico;
-    const ret = t.quimico ? textoRetiro(retiroVigente([t], [], hoy)) : [];
-    const etq = t.quimico ? avisosEtiqueta([t], hoy, modo) : [];
-    let acciones = '';
-    if (activo) {
-      if (it.estado === 'quitada') {
-        acciones = `<div class="pc-acciones pc-acciones-una">${Boton({ texto: 'Reactivar', icono: 'mas', variante: 'secundario', accion: 'pc-reactivar', datos: { id } })}</div>`;
-      } else {
-        const menu = [
-          !unicaHecha && it.estado !== 'omitida' ? Boton({ texto: 'Mover fecha', variante: 'secundario', accion: 'pc-mover', datos: { id } }) : '',
-          Boton({ texto: 'Editar', variante: 'secundario', accion: 'pc-editar', datos: { id } }),
-          Boton({ texto: 'Quitar', icono: 'cruz', variante: 'secundario', accion: 'pc-quitar', datos: { id }, clase: 'pc-quitar' }),
-        ].join('');
-        const mid = 'pc-menu-' + esc(id);
-        acciones = `<div class="pc-acciones${conHecho ? '' : ' pc-acciones-una'}">
-    ${conHecho ? Boton({ texto: 'Hecho', icono: 'sig', variante: unicaHecha ? 'secundario' : 'primario', accion: 'pc-hecho', datos: { id } }) : ''}
-    <button type="button" class="btn btn-secundario pc-menu-btn" data-accion="pc-menu" data-id="${esc(id)}" aria-expanded="false" aria-controls="${mid}">${icono('menu')}<span class="btn-texto">Opciones</span></button>
-  </div>
-  <div class="pc-menu" id="${mid}" hidden>${menu}</div>`;
-      }
-    }
-    const cat = t.catalogoId ? CATALOGO.find(x => x.id === t.catalogoId) : null, fte = cat ? fuentesDeTexto(cat.fuente) : [];
-    return `<li class="pc-item pc-${esc(it.estado)}${t.quimico ? ' pc-quimico' : ''}" data-item="${esc(id)}" tabindex="-1">
-  <div class="pc-item-cab">${Ilustracion(ilustracionDe('categoriaPlan', t.categoria), { tamano: 'mini' })}
-    <div class="dl-fila-texto"><b>${esc(t.titulo)}</b><span>${t.origen === 'propia' ? 'Propia · ' : ''}${esc(c.nombre)} · ${esc(cuandoTarea(it))}</span>${chip(it.estado)}</div></div>
-  ${t.detalle || t.quimico || fte.length ? `<details class="plegable pc-info"><summary>${t.quimico ? 'Producto y retiro' : 'Cómo hacerlo'}</summary>
-  ${t.detalle ? `<p class="pc-detalle">${esc(t.detalle)}</p>` : ''}
-  ${t.quimico ? quimicoHtml(t.quimico) : ''}${BotonFuente(fte, 'esta labor')}</details>` : ''}
-  ${ret.length ? `<p class="pc-retiro-tarea">${icono('aviso')}<span>${ret.map(esc).join(' · ')}</span></p>` : ''}
-  ${etq.map(a => `<p class="pc-etiqueta-tarea">${icono('aviso')}<span>${esc(a.texto)}</span></p>`).join('')}
-  ${hechasHtml(t)}
-  ${acciones}
-</li>`;
-  }
-
-  function vacunaHtml(it, hoy, activo) {
-    const v = it.dato, est = it.estado;
-    const cuando = v.fechaAplicada ? 'aplicada el ' + ddmm(v.fechaAplicada) : est === 'atrasada' ? 'prevista el ' + ddmm(v.fechaPrevista) : est === 'hoy' ? 'hoy' : diaTxt(v.fechaPrevista);
-    const ch = v.fechaAplicada ? chip('hecha').replace('Hecha', 'Aplicada') : est === 'atrasada' ? chip('atrasada').replace('Atrasada', 'Vencida') : chip(est);
-    return `<li class="pc-item pc-vacuna pc-${esc(est)}" data-item="${esc(v.id)}" tabindex="-1">
-  <div class="pc-item-cab">${Ilustracion(ilustracionDe('categoriaPlan', 'vacuna'), { tamano: 'mini' })}
-    <div class="dl-fila-texto"><b>Vacuna: ${esc(v.nombre)}</b><span>${v.via ? esc(v.via) + ' · ' : ''}${esc(cuando)}</span>${ch}</div></div>
-  ${!v.fechaAplicada && activo ? `<div class="pc-acciones pc-acciones-una">${Boton({ texto: 'Marcar aplicada', icono: 'jeringa', variante: 'secundario', accion: 'dl-aplicar', datos: { id: v.id } })}</div>` : ''}
-</li>`;
-  }
-
-  /* Las labores de cada día son siempre las mismas: van juntas y plegadas para que «Esta semana» muestre lo que cambia. */
-  const diaria = it => it.tipo === 'tarea' && Number(it.dato.cadaDias) === 1 && it.estado !== 'atrasada';
-  const abiertos = new Set(); // <details> abiertos ('loteId|clave'): sobreviven al redibujo
-  function html(lote, tareas, vacunas, hoy) {
-    if (!fechaValida(hoy)) hoy = hoyLocal();
-    const activo = !!lote && lote.estado === 'activo', s = secciones(tareas, vacunas, hoy), lid = lote ? lote.id : '';
-    const modo = modoLote(lote);
-    const item = it => (it.tipo === 'tarea' ? tareaHtml(it, hoy, activo, modo) : vacunaHtml(it, hoy, activo));
-    const lista = its => `<ul class="dl-lista pc-lista">${its.map(item).join('')}</ul>`;
-    const det = (clave, resumen, cuerpo, clase) => `<details class="dl-hechas pc-det${clase ? ' ' + clase : ''}" data-det="${esc(clave)}"${abiertos.has(lid + '|' + clave) ? ' open' : ''}><summary>${resumen}</summary>${cuerpo}</details>`;
-    const seccion = (clave, titulo, its, corte) => {
-      if (!its.length) return '';
-      const vis = corte ? its.slice(0, VISIBLES) : its, resto = corte ? its.slice(VISIBLES) : [];
-      return `<section class="pc-seccion pc-sec-${clave}" data-sec="${clave}" aria-labelledby="pc-t-${clave}">
-  <h2 class="seccion-titulo pc-sec-titulo" id="pc-t-${clave}" tabindex="-1">${titulo} <span class="num">${formatoNumero(its.length)}</span></h2>
-  ${lista(vis)}${resto.length ? det(clave + '-mas', `Ver ${formatoNumero(resto.length)} más`, lista(resto)) : ''}</section>`;
-    };
-    const ret = textoRetiro(retiroVigente(tareas, [], hoy)), etq = avisosEtiqueta(tareas, hoy, modo);
-    const vacio = !s.atrasadas.length && !s.semana.length && !s.proximas.length && !s.hechas.length;
-    return `<div class="pc-plan">
-  ${ret.length ? `<div class="pc-retiro" role="note">${Ilustracion('san-retiro', { tamano: 'mini' })}<div>${ret.map(x => `<p><b>${esc(x)}</b></p>`).join('')}<p>Por productos aplicados en este lote, contado desde el último día de tratamiento registrado (el día indicado incluido).</p></div></div>` : ''}
-  ${etq.length ? `<div class="pc-etiqueta" role="note">${Ilustracion('al-etiqueta', { tamano: 'mini' })}<div>${etq.map(a => `<p><b>${esc(a.texto)}</b></p>`).join('')}<p>Este producto no trae retiro en la lista. Si la etiqueta trae días de retiro, anótalos con «Hecho» en esa labor.</p></div></div>` : ''}
-  ${activo ? Boton({ texto: 'Agregar labor', icono: 'mas', variante: 'secundario', accion: 'pc-agregar', datos: { id: lid }, clase: 'btn-ancho' })
-    : '<p class="pc-solo-lectura">Lote cerrado: el plan es de solo lectura.</p>'}
-  ${vacio ? `<p class="pantalla-texto">Aún no hay labores en el plan${activo ? '. Usa «Agregar labor» para elegir del catálogo o escribir una propia.' : '.'}</p>` : ''}
-  ${seccion('atrasadas', 'Atrasadas', s.atrasadas)}
-  ${seccion('semana', 'Esta semana', s.semana.filter(it => !diaria(it)))}
-  ${s.semana.some(diaria) ? `<section class="pc-seccion pc-sec-rutina" data-sec="rutina">${det('rutina', `Rutina de cada día <span class="num">${formatoNumero(s.semana.filter(diaria).length)}</span>`, lista(s.semana.filter(diaria)), 'plegable')}</section>` : ''}
-  ${seccion('proximas', 'Próximas', s.proximas, true)}
-  ${seccion('hechas', 'Hechas', s.hechas, true)}
-  ${s.quitadas.length ? `<section class="pc-seccion pc-sec-quitadas" data-sec="quitadas">${det('quitadas', `Quitadas <span class="num">${formatoNumero(s.quitadas.length)}</span>`, lista(s.quitadas), 'pc-quitadas')}</section>` : ''}
-</div>`;
   }
 
   /* ------------------------------ Foco ------------------------------ */
@@ -213,19 +96,12 @@ const PlanCiclo = (function () {
       if (d) cands.push(d.querySelector('summary'));
     }
     if (ultimo.sec) { const s = q(`[data-sec="${cssq(ultimo.sec)}"]`); if (s) cands.push(s.querySelector('h2, summary')); }
-    cands.push(q('[role=tab][aria-selected=true]'));
+    if (ultimo.accion === 'pc-hecho') cands.push(q('.lt-ver-hechas')); // la tarea hecha se pliega: el foco sigue en «Ver N tareas hechas»
+    cands.push(document.querySelector('#view [role=tab][aria-selected=true]'));
     restaurando = true;
     try { for (const el of cands) if (visible(el) && enfocar(el)) return; } finally { restaurando = false; }
   }
-  function montar(raiz) {
-    raiz.addEventListener('toggle', e => {
-      const d = e.target, lid = location.hash.split('/')[2] || '';
-      if (!d.dataset || !d.dataset.det) return;
-      const k = decodeURIComponent(lid) + '|' + d.dataset.det;
-      if (d.open) abiertos.add(k); else abiertos.delete(k);
-    }, true);
-    restaurarFoco(raiz);
-  }
+  function montar(raiz) { restaurarFoco(raiz); }
 
   /* ------------------------------ Hojas ------------------------------ */
   let ocupado = false; // una operación a la vez: un doble toque no duplica hechas
@@ -237,12 +113,17 @@ const PlanCiclo = (function () {
   const pie = (accion, id, texto) => `<p class="reg-error" role="alert" hidden></p>
 <div class="reg-acciones">${Boton({ texto: 'Cancelar', variante: 'secundario', accion: 'cerrar-hoja' })}${Boton({ texto, variante: 'primario', accion, datos: { id }, clase: 'reg-guardar' })}</div>`;
 
+  /* Aviso con Deshacer: la operación devuelve su deshacer; al usarlo se vuelve a dibujar la pantalla. */
+  function avisarConDeshacer(msg, r) {
+    AppolloUI.avisar(msg, typeof r === 'function' ? async () => { await r(); try { await App.refrescar(); } catch (e) { /* se redibuja al navegar */ } } : undefined);
+  }
+
   /* Ejecuta una escritura desde la hoja: bloquea los controles, muestra el mensaje si se rechaza; si va bien
      cierra la hoja, redibuja y ofrece Deshacer cuando la operación lo permite. */
   async function desdeHoja(fn, msg) {
     if (ocupado) return;
     ocupado = true;
-    App.ocultarToast(); // el Deshacer anterior ya no vale
+    AppolloUI.cerrarAvisito(); // el Deshacer anterior ya no vale
     const cuerpo = $h('.hoja-cuerpo'), ctrls = cuerpo ? [...cuerpo.querySelectorAll('button, input, select, textarea')] : [];
     ctrls.forEach(b => { b.disabled = true; });
     let r;
@@ -255,27 +136,27 @@ const PlanCiclo = (function () {
     }
     App.cerrarHoja();
     await App.refrescar();
-    App.toast(msg, typeof r === 'function' ? { deshacer: r } : undefined);
+    avisarConDeshacer(msg, r);
   }
   /* Escritura con un toque desde la pestaña (Quitar, Reactivar). */
   async function desdeVista(el, fn, msg) {
     if (ocupado) return;
     ocupado = true;
     el.disabled = true;
-    App.ocultarToast();
+    AppolloUI.cerrarAvisito();
     let r;
     try { r = await fn(); } catch (e) { r = { mensaje: 'No se pudo guardar. Intenta de nuevo.' }; }
     ocupado = false;
-    if (r && r.mensaje) { el.disabled = false; App.toast(r.mensaje); return; }
+    if (r && r.mensaje) { el.disabled = false; AppolloUI.avisar(r.mensaje); return; }
     await App.refrescar();
-    App.toast(msg, typeof r === 'function' ? { deshacer: r } : undefined);
+    avisarConDeshacer(msg, r);
   }
 
   async function cargarTarea(id) {
     const t = await DB.obtener('planTareas', id);
     const l = t ? await DB.obtener('lotes', t.loteId) : null;
-    if (!t || !l) { App.toast('La tarea ya no existe'); App.refrescar(); return null; }
-    if (l.estado !== 'activo') { App.toast('El lote está cerrado'); App.refrescar(); return null; }
+    if (!t || !l) { AppolloUI.avisar('La tarea ya no existe'); App.refrescar(); return null; }
+    if (l.estado !== 'activo') { AppolloUI.avisar('El lote está cerrado'); App.refrescar(); return null; }
     return { t, l };
   }
 
@@ -351,7 +232,7 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
     await trasCatalogo(el, r, 'Labor reactivada');
   };
 
-  /* ---------- Hoja «Agregar labor»: pestañas Del catálogo / Propia ---------- */
+  /* ---------- Hoja «Agregar tarea»: pestañas Del catálogo / Propia ---------- */
   let hojaLote = null; // {lote, g, edad}
   async function pintarCatalogo() {
     const caja = $h('.pc-cat-resultados');
@@ -386,12 +267,12 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
   }
   async function trasCatalogo(el, r, msg) {
     const id = el.closest('[data-cat-item]') ? el.closest('[data-cat-item]').dataset.catItem : '';
-    if (r && r.mensaje) { el.disabled = false; App.toast(r.mensaje); return; }
+    if (r && r.mensaje) { el.disabled = false; AppolloUI.avisar(r.mensaje); return; }
     await App.refrescar();
     await pintarCatalogo();
     const it = id ? $h(`[data-cat-item="${cssq(id)}"]`) : null;
     if (it) enfocar(it.querySelector('button') || it);
-    App.toast(msg, typeof r === 'function' ? { deshacer: r } : undefined); // Reactivar devuelve su deshacer
+    avisarConDeshacer(msg, r); // Reactivar devuelve su deshacer; el avisito va por encima de la hoja
   }
 
   ACCIONES['pc-agregar'] = async el => {
@@ -401,7 +282,7 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
     const g = gen(lote), hoy = hoyLocal();
     hojaLote = { lote, g, edad: edadDias(lote, hoy) };
     const pest = (id, texto, sel) => `<button type="button" class="segmento-btn" role="tab" id="pc-tab-${id}" aria-controls="pc-panel-${id}" aria-selected="${sel}" data-accion="pc-hoja-pestana" data-id="${id}">${texto}</button>`;
-    App.abrirHoja({ titulo: 'Agregar labor', contenido: `<div class="segmento pc-hoja-pestanas" role="tablist" aria-label="Origen de la labor">${pest('catalogo', 'Del catálogo', true)}${pest('propia', 'Propia', false)}</div>
+    App.abrirHoja({ titulo: 'Agregar tarea', contenido: `<div class="segmento pc-hoja-pestanas" role="tablist" aria-label="Origen de la labor">${pest('catalogo', 'Del catálogo', true)}${pest('propia', 'Propia', false)}</div>
 <div class="pc-panel" id="pc-panel-catalogo" role="tabpanel" aria-labelledby="pc-tab-catalogo">
   ${campo('pc-buscar', 'Buscar en el catálogo', '<input class="reg-texto" id="pc-buscar" type="search" autocomplete="off" placeholder="Ej.: agua, cama, piojos">')}
   <div class="pc-cat-resultados"></div>
@@ -412,7 +293,7 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
   ${campo('pc-propia-fecha', 'Fecha', `<input class="reg-texto" id="pc-propia-fecha" type="date" value="${hoy}">`)}
   ${campo('pc-cada', 'Repetir cada (días, opcional)', '<input class="reg-texto" id="pc-cada" type="number" inputmode="numeric" min="1" max="365" step="1" placeholder="Vacío: una sola vez">')}
   ${campo('pc-detalle', 'Nota (opcional)', '<input class="reg-texto" id="pc-detalle" type="text" maxlength="200" autocomplete="off">')}
-  ${pie('pc-propia-guardar', lote.id, 'Agregar labor')}
+  ${pie('pc-propia-guardar', lote.id, 'Agregar tarea')}
 </div>` });
     const b = $h('#pc-buscar');
     if (b) b.addEventListener('input', () => { pintarCatalogo(); });
@@ -445,5 +326,5 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
     }, 'Labor agregada');
   };
 
-  return { html, secciones, catalogo, montar, abrirHecho };
+  return { catalogo, montar, abrirHecho, restaurarFoco, quimicoHtml, hechasHtml, textoRetiro, cuandoTarea, catDe, diaTxt, ddmm };
 })();

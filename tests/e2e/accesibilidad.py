@@ -42,14 +42,17 @@ def main():
           await DB.guardar('vacunasPlan', {id: 'V1', loteId: 'LA', vacunaId: 'v_ref', nombre: 'Refuerzo de Newcastle', via: 'Agua', fechaPrevista: hoyLocal(), fechaAplicada: null});
           await DB.guardar('registros', {loteId: 'LA', fecha: '2026-11-20', tipo: 'huevos', datos: {cantidad: 80}}); }""")
         pg.reload(); pg.wait_for_selector("#view .pantalla")
-        for h in ["#/hoy", "#/inicio", "#/lotes", "#/lote/LA", "#/alertas", "#/alertas-previa", "#/granja", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/fuentes",
+        for h in ["#/hoy", "#/inicio", "#/lotes", "#/lote/LA", "#/alertas", "#/granja", "#/mas", "#/inventario", "#/reportes", "#/ajustes", "#/fuentes",
                   "#/plan/genetica", "#/nuevo-lote"]:
             pg.evaluate(f"location.hash = '{h}'"); esperar(pg, f"location.hash === '{h}' && !!document.querySelector('#view .pantalla')", 5000)
             pg.wait_for_timeout(400)
             revisar(pg, h)
         # Plan del ciclo (pestaña del lote) y hojas
-        pg.evaluate("location.hash = '#/lote/LA'"); pg.wait_for_selector("#view [data-accion=dl-pestana][data-id=plan]")
-        pg.click("#view [data-accion=dl-pestana][data-id=plan]"); pg.wait_for_timeout(400); revisar(pg, "plan del ciclo")
+        pg.evaluate("location.hash = '#/lote/LA'"); pg.wait_for_selector("#lt-tab-tiempo")
+        pg.click("#lt-tab-tiempo"); pg.wait_for_timeout(400); revisar(pg, "plan del ciclo")
+        pg.click("#lt-tab-registros"); pg.wait_for_selector("#view .lt-registros"); pg.wait_for_timeout(300); revisar(pg, "registros del lote")
+        pg.click("#view [data-accion=lt-corregir]"); pg.wait_for_selector("#view [data-accion=lt-borrar]"); revisar(pg, "registros del lote en Corregir")
+        pg.click("#view [aria-label='Más opciones']"); pg.wait_for_selector("#view .lt-menu"); revisar(pg, "menú del lote"); pg.keyboard.press("Escape")
         # Registrar con teclado: pasos de huevos (con «Rotos»), muertes con causas y alimento con unidades
         for ruta, paso in (("#/registrar/LA/huevos", "huevos"), ("#/registrar/LA/alimento", "alimento"), ("#/registrar/LA/mortalidad", "muertes")):
             pg.evaluate(f"location.hash = '{ruta}'"); pg.wait_for_selector("#view .reg-tecla"); pg.wait_for_timeout(300)

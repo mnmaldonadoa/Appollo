@@ -73,6 +73,19 @@ def main():
                 pg.evaluate(f"location.hash = '{h}'"); pg.wait_for_function(f"location.hash === '{h}'")
                 pg.wait_for_selector("#view .pantalla, #view .vista-error"); pg.wait_for_timeout(150)
 
+            def fila(txt):
+                """La tarea de Hoy con ese texto: la protagonista o una fila (según lo que toque primero)."""
+                return pg.locator(".hoy-protagonista, .hoy-fila", has_text=txt).first
+
+            def hecho_de(txt):
+                """Marca la labor `txt` en Hoy: casilla de la fila o «Hecho» de la protagonista."""
+                f = fila(txt)
+                if f.locator("input[type=checkbox]").count(): f.locator("input[type=checkbox]").click()
+                else: f.locator("button", has_text="Hecho").click()
+
+            def deshacer():
+                pg.locator(".avisito button", has_text="Deshacer").click()
+
             try: esperar("() => Promise.resolve(false)", 200); espera_ok = False
             except AssertionError: espera_ok = True
             check("el helper esperar() espera de verdad (no retorna con una Promesa que da false)", espera_ok)
@@ -87,37 +100,37 @@ def main():
             # ---------- 1. Alerta roja y contador ----------
             # La insignia de la barra se fue con la pestaña Alertas: el mismo conteo (rojas y ámbar) se lee de generarAlertas.
             check("hay 1 o más alertas urgentes (rojas o ámbar) y la barra ya no lleva insignia", pg.evaluate(URGENTES) >= 1 and pg.locator("#nav-insignia").count() == 0, pg.evaluate(URGENTES))
-            ir("#/alertas-previa"); quieto()
-            check("hay una alerta roja de vacuna con chip 'Urgente'",
-                  pg.locator("#view .al-rojo").count() >= 1 and "Urgente" in pg.inner_text("#view .al-rojo")
-                  and "Newcastle" in pg.inner_text("#view .al-rojo"), pg.inner_text("#view"))
-            check("botón de acción grande 'Ver lote'", pg.locator("#view .al-rojo [data-accion=ir]").inner_text().strip() == "Ver lote")
-            medir("alertas")
-            pg.screenshot(path=str(SDD / "t7-alertas.png"))
-            pg.click("#view .al-rojo [data-accion=ir]"); pg.wait_for_function("location.hash === '#/lote/%s'" % lid)
-            ir("#/alertas-previa")
+            ir("#/hoy"); quieto()
+            prota = pg.locator("#view .hoy-protagonista")
+            check("la vacuna vencida es la protagonista de Hoy, 'Urgente' y con su nombre",
+                  prota.count() == 1 and "Urgente" in prota.inner_text() and "Newcastle" in prota.inner_text(), pg.inner_text("#view"))
+            check("la protagonista ofrece «Ya la puse» y «Ver lote»",
+                  prota.locator("button", has_text="Ya la puse").count() == 1 and prota.locator(".hoy-texto-btn").inner_text().strip() == "Ver lote")
+            check("[hoy] sin desborde horizontal y sin NaN/Infinity/undefined", not pg.evaluate(DESBORDE) and pg.evaluate(SIN_NAN))
+            prota.locator(".hoy-texto-btn").click(); pg.wait_for_function("location.hash === '#/lote/%s/tiempo'" % lid)
+            ir("#/hoy")
 
-            # ---------- 2. Marcar hecha / Deshacer ----------
-            pg.click("#view .al-rojo [data-accion=al-hecha]")
-            pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
-            pg.wait_for_function("document.querySelectorAll('#view .al-rojo').length === 0")
+            # ---------- 2. Ya la puse / Deshacer ----------
+            pg.locator("#view .hoy-protagonista button", has_text="Ya la puse").click()
+            pg.wait_for_selector(".avisito button")
+            pg.wait_for_function("!document.querySelector('#view .hoy-prota-rojo')")
             vp = pg.evaluate("DB.obtener('vacunasPlan', 'vp1')")
             regs = pg.evaluate(REGS, "vacuna")
-            check("Marcar hecha fija fechaAplicada y crea registro de vacuna",
+            check("«Ya la puse» fija fechaAplicada y crea registro de vacuna",
                   vp.get("fechaAplicada") == pg.evaluate(HOY()) and len(regs) == 1 and regs[0]["datos"]["planId"] == "vp1", (vp, regs))
-            check("la alerta desaparece y el conteo de urgentes baja a cero", pg.locator("#view .al-rojo").count() == 0
+            check("la urgente desaparece de Hoy y el conteo de urgentes baja a cero", pg.locator("#view .hoy-prota-rojo").count() == 0
                   and pg.evaluate(URGENTES) == 0)
-            pg.click("#toast [data-accion=deshacer]")
-            pg.wait_for_function("document.querySelectorAll('#view .al-rojo').length === 1")
-            check("Deshacer restaura la alerta, quita fechaAplicada y borra el registro",
+            deshacer()
+            pg.wait_for_selector("#view .hoy-prota-rojo")
+            check("Deshacer restaura la urgente, quita fechaAplicada y borra el registro",
                   "fechaAplicada" not in pg.evaluate("DB.obtener('vacunasPlan', 'vp1')") and len(pg.evaluate(REGS, "vacuna")) == 0)
-            pg.wait_for_selector("#toast", state="hidden", timeout=8000)
+            pg.wait_for_selector(".avisito", state="detached", timeout=8000)
 
-            # estado vacío
+            # sin alertas
             pg.evaluate("DB.borrar('vacunasPlan', 'vp1')"); pg.evaluate("location.reload()"); pg.wait_for_selector("#view .pantalla")
-            ir("#/hoy"); ir("#/alertas-previa")
-            check("sin alertas: 'Todo en orden'", "Todo en orden" in pg.inner_text("#view") and pg.locator("#view .vacia-ilustracion").count() == 1, pg.inner_text("#view"))
-            medir("alertas vacío")
+            ir("#/hoy")
+            check("sin alertas: Hoy no muestra nada urgente ni la vacuna", "Urgente" not in pg.inner_text("#view") and "Newcastle" not in pg.inner_text("#view"), pg.inner_text("#view"))
+            check("[hoy sin alertas] sin desborde horizontal y sin NaN/Infinity/undefined", not pg.evaluate(DESBORDE) and pg.evaluate(SIN_NAN))
 
             # ---------- 3. Inventario: crear ----------
             ir("#/inventario"); quieto()
@@ -186,9 +199,9 @@ def main():
             check("ítem bajo el mínimo: chip 'Bajo' y resalte", pg.locator("#view .inv-bajo .chip", has_text="Bajo").count() == 1)
             n_amb = pg.evaluate("generarAlertas({lotes: [], registros: [], inventario: [%s], vacunasPlan: []}, new Date()).length" % __import__("json").dumps(next(i for i in items if i["id"] == mid)))
             check("genera una alerta ámbar de inventario", n_amb == 1)
-            ir("#/alertas-previa")
-            check("la alerta ámbar muestra 'Atención' y decimales con coma", "Atención" in pg.inner_text("#view .al-ambar") and "Maíz" in pg.inner_text("#view .al-ambar"), pg.inner_text("#view"))
-            pg.click("#view .al-ambar [data-accion=ir]"); pg.wait_for_function("location.hash === '#/inventario'")
+            ir("#/hoy")
+            check("Hoy muestra el aviso de inventario bajo con el nombre del ítem", "Maíz" in fila("Maíz").inner_text(), pg.inner_text("#view"))
+            fila("Maíz").locator("button").first.click(); pg.wait_for_function("location.hash === '#/inventario'")
             pg.wait_for_selector("#view .inv-fila")
             pg.click(f"#view [data-item='{mid}'] [data-accion=inv-entrada]"); pg.wait_for_selector(".hoja #inv-suma")
             pg.fill("#inv-suma", "30"); pg.click(".hoja [data-accion=inv-entrada-ok]")
@@ -197,9 +210,10 @@ def main():
                   and pg.locator(f"#view [data-item='{mid}'] .chip").count() == 0)
             pg.evaluate("DB.guardar('inventario', {id:'dec', nombre:'Vitamina', categoria:'medicamento', unidad:'litros', cantidad:1.25, minimo:2.5, costo:3})")
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
-            ir("#/alertas-previa"); ir("#/inventario"); quieto()
+            ir("#/hoy"); ir("#/inventario"); quieto()
             check("decimales con coma en inventario y alertas", "1,25 litros" in pg.inner_text("#view"))
-            ir("#/alertas-previa"); check("alerta de inventario con coma", "1,25" in pg.inner_text("#view .al-ambar") and "." not in pg.inner_text("#view .al-ambar").split("mínimo")[0].replace("Maíz", ""), pg.inner_text("#view .al-ambar"))
+            ir("#/hoy"); tv = fila("Vitamina").inner_text()
+            check("aviso de inventario con coma en Hoy", "1,25" in tv and "." not in tv.split("mínimo")[0], tv)
             ir("#/inventario"); quieto(); medir("inventario"); pg.screenshot(path=str(SDD / "t7-inventario.png"))
 
             # ---------- 7. Eliminar + Deshacer ----------
@@ -240,10 +254,10 @@ def main():
             registrar_kg(50)
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 0)")
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
-            ir(f"#/lote/{lid}"); pg.click("#view [data-accion=dl-corregir]"); pg.click("#view .dl-borrar >> nth=0")
+            ir(f"#/lote/{lid}/registros"); pg.click("#view [data-accion=lt-corregir]"); pg.click("#view .lt-borrar >> nth=0")
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 20)")
             check("borrar ese registro en el detalle deja 20 (no 70)", stock() == 20)
-            pg.click("#toast [data-accion=deshacer]")
+            pg.click(".avisito button")
             esperar(f"() => DB.obtener('inventario', '{mid}').then(i => i.cantidad === 0)")
             desc(20)
             check("Deshacer el borrado vuelve a 0 y conserva descontadoKg 20",
@@ -271,9 +285,9 @@ def main():
             pg.wait_for_selector("#toast", state="hidden", timeout=8000)
             check("sin vínculo no guarda descontadoKg", "descontadoKg" not in pg.evaluate(REGS, "alimento")[0]["datos"])
             poner(20, vinculo=True)
-            ir(f"#/lote/{lid}"); pg.click("#view [data-accion=dl-corregir][aria-pressed=false]") if pg.locator("#view [data-accion=dl-corregir][aria-pressed=false]").count() else None
-            pg.click("#view .dl-borrar >> nth=0")
-            pg.wait_for_selector("#toast:not([hidden])")
+            ir(f"#/lote/{lid}/registros"); pg.click("#view [data-accion=lt-corregir][aria-pressed=false]") if pg.locator("#view [data-accion=lt-corregir][aria-pressed=false]").count() else None
+            pg.click("#view .lt-borrar >> nth=0")
+            pg.wait_for_selector(".avisito")
             esperar("() => DB.listar('registros').then(r => r.filter(x => x.tipo === 'alimento').length === 0)")  # el borrado terminó de verdad
             pg.wait_for_timeout(100)  # margen corto: si el borrado tocara el stock, ya lo habría hecho
             check("borrar un registro creado antes del vínculo no cambia el stock", stock() == 20 and len(pg.evaluate(REGS, "alimento")) == 0, stock())
@@ -305,61 +319,65 @@ def main():
                desdeDia:0, fechaBase:'2026-11-04', estado:'activa', hechas:[]})""", lid)
             pg.evaluate("location.reload()"); pg.wait_for_selector("#view .pantalla")
             hoy_listo()
-            fila = pg.locator("#view label.hoy-tarea", has_text="Desparasitar <b>x</b>")
-            check("Hoy muestra la labor con casilla, con el texto escapado", fila.count() == 1 and fila.locator("b").count() == 0 and not fila.locator("input").is_checked(), pg.inner_text("#view"))
+            casilla = pg.locator("#view label.hoy-tarea", has_text="Desparasitar <b>x</b>")
+            check("Hoy muestra la labor con casilla, con el texto escapado", casilla.count() == 1 and casilla.locator("b").count() == 0 and not casilla.locator("input").is_checked(), pg.inner_text("#view"))
             pg.screenshot(path=str(CAP / "hoy-plan.png"))
-            ir("#/alertas-previa"); quieto()
-            card = pg.locator("#view [data-alerta=plan-pt1]")
-            check("labor de hoy: alerta ámbar 'Atención' con texto escapado y botones Ver plan / Hecho",
-                  card.count() == 1 and "al-ambar" in card.get_attribute("class") and "Atención" in card.inner_text() and "Desparasitar <b>x</b>" in card.inner_text()
-                  and card.locator("b").count() == 0 and card.locator("[data-accion=ir]").inner_text().strip() == "Ver plan"
-                  and card.locator("[data-accion=al-plan-hecho]").inner_text().strip() == "Hecho", card.inner_text() if card.count() else pg.inner_text("#view"))
-            check("'Ver plan' usa el enlace profundo de la pestaña Plan", card.locator("[data-accion=ir]").get_attribute("data-ruta") == "#/lote/%s/plan" % lid)
-            pg.click("#view [data-alerta=plan-pt1] [data-accion=al-plan-hecho]")
-            pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
+            f = fila("Desparasitar <b>x</b>")
+            check("la labor de Hoy ofrece «Ver plan» y casilla o «Hecho»",
+                  f.locator("button", has_text="Ver plan").count() == 1 and (f.locator("input[type=checkbox]").count() == 1 or f.locator("button", has_text="Hecho").count() == 1), f.inner_text())
+            f.locator("button", has_text="Ver plan").click()
+            pg.wait_for_function("location.hash === '#/lote/%s/tiempo'" % lid)
+            check("«Ver plan» abre la línea de tiempo del lote (enlace profundo /tiempo)", pg.evaluate("location.hash") == "#/lote/%s/tiempo" % lid)
+            hoy_listo()
+            hecho_de("Desparasitar <b>x</b>")
+            pg.wait_for_selector(".avisito button")
             esperar("() => DB.obtener('planTareas', 'pt1').then(t => t.hechas.length === 1)")
-            pg.wait_for_function("!document.querySelector('#view [data-alerta=plan-pt1]')")
-            check("Hecho quita la alerta, anota la hecha y crea el registro de plan",
+            check("Hecho anota la hecha y crea el registro de plan",
                   pg.evaluate("DB.obtener('planTareas', 'pt1')")["hechas"][0]["fecha"] == pg.evaluate(HOY()) and len(pg.evaluate(REGS, "plan")) == 1)
-            check("tras Hecho el foco no queda en <body>", pg.evaluate("document.activeElement && document.activeElement !== document.body") or pg.locator("#view .al-card").count() == 0)
-            pg.click("#toast [data-accion=deshacer]")
-            pg.wait_for_selector("#view [data-alerta=plan-pt1]")
+            check("la labor queda tachada en Hoy", pg.locator("#view .hoy-hecha", has_text="Desparasitar <b>x</b>").count() == 1)
+            check("tras Hecho el foco no queda en <body>", pg.evaluate("document.activeElement && document.activeElement !== document.body"))
+            deshacer()
             esperar("() => DB.obtener('planTareas', 'pt1').then(t => t.hechas.length === 0)")
-            check("Deshacer restaura la alerta y borra el registro", len(pg.evaluate(REGS, "plan")) == 0)
-            check("tras Deshacer el foco vuelve al botón Hecho de esa alerta",
-                  pg.evaluate("(document.activeElement.dataset || {}).accion === 'al-plan-hecho' && document.activeElement.dataset.id === 'pt1'"))
+            check("Deshacer quita la hecha y borra el registro", len(pg.evaluate(REGS, "plan")) == 0)
+            pg.wait_for_selector("#view .hoy-pantalla")
+            check("tras Deshacer la labor vuelve a estar sin tachar", pg.locator("#view .hoy-hecha", has_text="Desparasitar <b>x</b>").count() == 0)
             # doble toque: un solo registro
-            pg.wait_for_selector("#toast", state="hidden", timeout=8000)
-            pg.evaluate("document.querySelector('#view [data-accion=al-plan-hecho]').click(); document.querySelector('#view [data-accion=al-plan-hecho]').click()")
+            pg.wait_for_selector(".avisito", state="detached", timeout=8000)
+            f = fila("Desparasitar <b>x</b>")
+            if f.locator("input[type=checkbox]").count(): f.locator("input[type=checkbox]").evaluate("el => { el.click(); el.click(); }")
+            else: f.locator("button", has_text="Hecho").evaluate("el => { el.click(); el.click(); }")
             esperar("() => DB.listar('registros').then(r => r.filter(x => x.tipo === 'plan').length >= 1)")
             pg.wait_for_timeout(300)
             check("doble toque en Hecho registra una sola vez", len(pg.evaluate(REGS, "plan")) == 1)
-            pg.wait_for_selector("#toast", state="hidden", timeout=8000)
+            pg.wait_for_selector(".avisito", state="detached", timeout=8000)
 
-            # atrasadas: UNA alerta ámbar por lote, sin Hecho, detrás de las rojas
+            # atrasadas: UNA fila por lote, sin Hecho
             pg.evaluate("""lid => Promise.all([
                DB.guardar('planTareas', {id:'pa1', loteId: lid, origen:'propia', categoria:'agua', titulo:'Lavar tanque', desdeDia:0, fechaBase:'2026-10-30', estado:'activa', hechas:[]}),
                DB.guardar('planTareas', {id:'pa2', loteId: lid, origen:'propia', categoria:'agua', titulo:'Revisar cortinas', desdeDia:0, fechaBase:'2026-11-01', estado:'activa', hechas:[]}),
                DB.guardar('planTareas', {id:'pa3', loteId: lid, origen:'propia', categoria:'agua', titulo:'Muy vieja', desdeDia:0, fechaBase:'2026-09-20', estado:'activa', hechas:[]})])""", lid)
-            pg.evaluate("App.refrescar()"); pg.wait_for_selector("#view [data-alerta='plan-atrasadas-%s']" % lid); quieto()
-            g = pg.locator("#view [data-alerta='plan-atrasadas-%s']" % lid)
-            check("atrasadas agrupadas: '2 labores atrasadas · lote' ámbar con Ver plan y sin Hecho (la de hace 45 días quedó omitida)",
-                  g.count() == 1 and "al-ambar" in g.get_attribute("class") and "2 labores atrasadas · " in g.inner_text()
-                  and g.locator("[data-accion=ir]").get_attribute("data-ruta") == "#/lote/%s/plan" % lid and g.locator("[data-accion=al-plan-hecho]").count() == 0
-                  and pg.locator("#view [data-alerta=plan-pa1], #view [data-alerta=plan-pa2], #view [data-alerta=plan-pa3]").count() == 0, g.inner_text() if g.count() else pg.inner_text("#view"))
-            orden = pg.evaluate("[...document.querySelectorAll('#view .al-card')].map(c => c.classList.contains('al-rojo') ? 0 : c.classList.contains('al-ambar') ? 1 : 2)")
-            check("ninguna ámbar o info antes de una roja", orden == sorted(orden), orden)
-            check("el conteo de urgentes coincide con las tarjetas rojas y ámbar que se ven (las labores atrasadas son una sola)",
-                  pg.evaluate(URGENTES) == pg.locator("#view .al-rojo, #view .al-ambar").count(), (pg.evaluate(URGENTES), pg.locator("#view .al-rojo, #view .al-ambar").count()))
+            hoy_listo()
+            g = fila("2 labores atrasadas")
+            check("atrasadas agrupadas: '2 labores atrasadas' con Ver plan y sin casilla ni Hecho (la de hace 45 días quedó omitida)",
+                  g.count() == 1 and g.locator("button", has_text="Ver plan").count() == 1 and g.locator("input[type=checkbox]").count() == 0
+                  and g.locator("button", has_text="Hecho").count() == 0
+                  and pg.locator("#view", has_text="Lavar tanque").count() == 0 and pg.locator("#view", has_text="Muy vieja").count() == 0, pg.inner_text("#view"))
+            g.locator("button", has_text="Ver plan").click()
+            pg.wait_for_function("location.hash === '#/lote/%s/tiempo'" % lid)
+            check("«Ver plan» de las atrasadas abre la línea de tiempo del lote", pg.evaluate("location.hash") == "#/lote/%s/tiempo" % lid)
+            hoy_listo()
+            gravs = pg.evaluate("""async () => { const d = {}; for (const st of DB.STORES) d[st] = await DB.listar(st); d.granja = await DB.obtener('granja', 'granja');
+               return generarAlertas(d, new Date()).map(a => a.gravedad === 'rojo' ? 0 : a.gravedad === 'ambar' ? 1 : 2); }""")
+            check("generarAlertas pone las rojas antes que las ámbar y las informativas", gravs == sorted(gravs), gravs)
 
-            # químico de hoy: Hecho desde Alertas NO guarda en un toque; abre la hoja con «Último día de tratamiento»
+            # químico de hoy: Hecho desde Hoy NO guarda en un toque; abre la hoja con «Último día de tratamiento»
             pg.evaluate("""lid => DB.guardar('planTareas', {id:'pq1', loteId: lid, origen:'catalogo', catalogoId:'qui-cocci-amprolio', categoria:'quimico',
                titulo:'Amprolio en el agua', detalle:'', desdeDia:0, fechaBase:'2026-11-04', estado:'activa', hechas:[],
                quimico:{tipo:'Anticoccidial de tratamiento en el agua', ingredienteActivo:'Amprolio', retiroHuevoDias:null, retiroCarneDias:null, enAves:true,
                  advertencia: CATALOGO_AVISO_QUIMICO}})""", lid)
-            pg.evaluate("App.refrescar()"); pg.wait_for_selector("#view [data-alerta=plan-pq1]"); quieto()
+            hoy_listo()
             nreg = len(pg.evaluate(REGS, "plan"))
-            pg.click("#view [data-alerta=plan-pq1] [data-accion=al-plan-hecho]")
+            hecho_de("Amprolio en el agua")
             pg.wait_for_selector(".hoja-capa:not(.cerrando) .hoja #pc-fecha"); quieto()
             hoja = pg.locator(".hoja")
             check("químico: Hecho abre la hoja (sin guardar) con 'Último día de tratamiento (última dosis)' y su ayuda",
@@ -372,19 +390,24 @@ def main():
             pg.fill("#pc-etq-carne", "400"); pg.click(".hoja [data-accion=pc-hecho-guardar]")
             pg.wait_for_selector(".hoja .reg-error:not([hidden])")
             check("días de etiqueta fuera de 0-365: error y no guarda", "entero de 0 a 365" in pg.inner_text(".hoja .reg-error") and len(pg.evaluate(REGS, "plan")) == nreg)
-            pg.fill("#pc-etq-carne", ""); pg.fill("#pc-producto", "Amprolin")
+            pg.fill("#pc-etq-carne", "40"); pg.fill("#pc-producto", "Amprolin")
             pg.click(".hoja [data-accion=pc-hecho-guardar]")
             pg.wait_for_selector(".hoja-capa", state="detached", timeout=4000)
-            pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
+            pg.wait_for_selector(".avisito .avisito-btn")
             esperar("() => DB.obtener('planTareas', 'pq1').then(t => t.hechas.length === 1)")
-            pg.wait_for_selector("#view [data-alerta=etiqueta-pq1]")
-            check("el toast de la hoja ofrece Deshacer", pg.is_visible("#toast [data-accion=deshacer]"))
-            pg.wait_for_selector("#toast", state="hidden", timeout=8000); quieto()
-            e = pg.locator("#view [data-alerta=etiqueta-pq1]")
-            check("tras guardar: aviso ámbar 'revisa en la etiqueta el retiro en huevos y carne' con el producto",
-                  "al-ambar" in e.get_attribute("class") and "Aplicaste Amprolin el 04/11: revisa en la etiqueta el retiro en huevos y carne antes de venderlos" in e.inner_text(), e.inner_text())
-            medir("alertas con plan"); pg.screenshot(path=str(CAP / "alertas-plan.png"))
-            pg.emulate_media(color_scheme="dark"); pg.wait_for_timeout(150); pg.screenshot(path=str(CAP / "alertas-plan-oscuro.png")); pg.emulate_media(color_scheme="light")
+            h = pg.evaluate("DB.obtener('planTareas', 'pq1')")["hechas"][0]
+            check("la hecha guarda fecha, producto y días de etiqueta de carne", h.get("fecha") == pg.evaluate(HOY()) and h.get("producto") == "Amprolin" and h.get("etiquetaCarneDias") == 40, h)
+            check("el aviso de la hoja ofrece Deshacer (.avisito)", pg.is_visible(".avisito .avisito-btn"))
+            pg.wait_for_selector(".avisito", state="detached", timeout=8000); quieto()
+            hoy_listo()
+            e = fila("Aplicaste Amprolin")
+            check("la protagonista de Hoy es el retiro de la carne (40 días)", "No vender carne hasta el" in pg.inner_text("#view .hoy-protagonista"), pg.inner_text("#view .hoy-protagonista"))
+            check("tras guardar, Hoy avisa con el producto: «revisa en la etiqueta el retiro en huevos» (la carne ya trae sus 40 días)",
+                  "Aplicaste Amprolin el 04/11: revisa en la etiqueta el retiro en huevos antes de venderlos" in e.inner_text(), pg.inner_text("#view"))
+            ir("#/lote/%s/tiempo" % lid); pg.wait_for_selector("#view .pc-retiro", timeout=4000)
+            check("la línea de tiempo muestra el retiro vigente (.pc-retiro)", pg.locator("#view .pc-retiro").count() >= 1)
+            hoy_listo()
+            medir("hoy con plan")
             pg.evaluate("DB.listar('registros').then(rs => Promise.all(rs.filter(r => r.tipo === 'plan').map(r => DB.borrar('registros', r.id))))")
             pg.evaluate("DB.listar('planTareas').then(fs => Promise.all(fs.map(f => DB.borrar('planTareas', f.id))))")
             pg.evaluate("DB.borrar('lotes', 'cerr')")
@@ -399,11 +422,7 @@ def main():
             p2.evaluate("NuevoLote.crear({genetica:'hyline-brown', avesInicio:100, altitud:2800, galpon:'G1', edadDias:30})")
             p2.evaluate("DB.listar('vacunasPlan').then(vs => Promise.all(vs.map(v => DB.borrar('vacunasPlan', v.id))))")
             p2.reload(); p2.wait_for_selector("#view .pantalla")
-            p2.evaluate("location.hash = '#/alertas-previa'"); p2.wait_for_selector("#view .al-card")
-            card = p2.locator("#view .al-card")
-            check("a las 19:00 aparece el aviso 'sin registro' etiquetado 'Aviso'",
-                  card.count() == 1 and "Aviso" in card.inner_text() and "aún no hay registros" in card.inner_text(), p2.inner_text("#view"))
-            check("el aviso informativo no cuenta entre las urgentes", p2.evaluate(URGENTES) == 0)
+            check("a las 19:00 el aviso informativo 'sin registro' no cuenta entre las urgentes", p2.evaluate(URGENTES) == 0)
             p2.evaluate("location.hash = '#/hoy'"); p2.wait_for_selector("#view .hoy-protagonista", timeout=5000)
             check("a las 19:00 Hoy sigue mostrando Tarde con «Anotar muertes» y su botón Anotar",
                   p2.locator("#view .hoy-momento", has_text="Tarde").locator(".hoy-fila", has_text="Anotar muertes").locator(".hoy-anotar").count() == 1, p2.inner_text("#view"))
@@ -411,6 +430,22 @@ def main():
             p2.wait_for_selector("#view .reg-tecla", timeout=3000)
             check("«Anotar» de las muertes abre Registrar en Mortalidad", p2.evaluate("location.hash").endswith("/mortalidad") and "murieron" in p2.locator("#view h1").inner_text(), p2.evaluate("location.hash"))
             ctx2.close()
+
+            # ---------- 11. Enlaces viejos, historial y mortalidad en 0 ----------
+            for viejo in ("#/alertas" + "-previa", "#/inicio", "#/alertas"):
+                pg.evaluate("h => { location.hash = h; }", viejo)
+                pg.wait_for_selector("#view .hoy-pantalla", timeout=5000)
+                check(f"{viejo} abre Hoy (la vista vieja ya no existe)", pg.locator("#view .hoy-pantalla").count() == 1 and not errores, errores[:3])
+            check("ya no queda VISTAS.alertas ni VISTAS.inicio", pg.evaluate("typeof VISTAS.alertas === 'undefined' && typeof VISTAS.inicio === 'undefined'"))
+            ir("#/hoy")
+            pg.evaluate("App.ir('#/plan/lote')"); pg.wait_for_function("location.hash === '#/plan/genetica'")
+            check("corregir #/plan/lote a #/plan/genetica conserva history.state.ap (número)", pg.evaluate("typeof (history.state || {}).ap === 'number'"), pg.evaluate("JSON.stringify(history.state)"))
+            ir("#/hoy")
+            pg.evaluate("Registrar.abrir('mortalidad')"); pg.wait_for_selector(".hoja #reg-valor", timeout=4000)
+            pg.fill("#reg-valor", "0"); pg.click(".hoja .reg-guardar")
+            pg.wait_for_selector(".hoja-capa", state="detached", timeout=4000)
+            m0 = pg.evaluate(REGS, "mortalidad")
+            check("la hoja vieja de mortalidad acepta 0 muertes y guarda cantidad 0", len(m0) >= 1 and any(r["datos"]["cantidad"] == 0 for r in m0), m0)
             check("sin errores de consola", not errores, errores[:5])
             ctx.close(); br.close()
     finally:

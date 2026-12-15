@@ -44,5 +44,6 @@ import './vistas/Ajustes.jsx';
 import './vistas/Fuentes.jsx';
 import './vistas/Granja.tsx';
 import './vistas/Hoy.tsx';
+import './vistas/Lote.tsx';
 import './vistas/Lotes.jsx';
 import './vistas/Registrar.tsx';

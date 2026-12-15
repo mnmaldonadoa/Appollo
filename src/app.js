@@ -30,10 +30,7 @@ const App = (function () {
   /* ------------------------------ Rutas ------------------------------ */
   // Primer segmento del hash -> nombre de vista. Lo demás va en params.
   // Enlaces viejos: #/inicio y #/alertas abren Hoy; #/mas abre Granja.
-  const ALIAS = { 'nuevo-lote': 'nuevoLote', lote: 'detalleLote', plan: 'planificar', inicio: 'hoy', alertas: 'hoy', mas: 'granja',
-    // Temporal: la pantalla de Alertas de antes, solo para las pruebas (no hay enlace a ella). Hoy no muestra las tarjetas con
-    // todas sus acciones (Hecho con retiro, mover, etc.): se queda hasta que esas acciones vivan en otra pantalla.
-    'alertas-previa': 'alertas' };
+  const ALIAS = { 'nuevo-lote': 'nuevoLote', lote: 'detalleLote', plan: 'planificar', inicio: 'hoy', alertas: 'hoy', mas: 'granja' };
   const NAV = { hoy: 'hoy', bienvenida: 'hoy', lotes: 'lotes', nuevoLote: 'lotes', detalleLote: 'lotes',
     granja: 'granja', inventario: 'granja', reportes: 'granja', ajustes: 'granja', planificar: 'granja', fuentes: 'granja' };
   const CONOCIDAS = ['hoy', 'lotes', 'nuevoLote', 'detalleLote', 'granja', 'inventario', 'reportes', 'ajustes', 'planificar', 'registrar'];
@@ -50,7 +47,7 @@ const App = (function () {
     if (nombre === 'detalleLote') params.id = partes[1];
     if (nombre === 'planificar') params.paso = partes[1] || 'genetica';
     if (nombre === 'registrar') { params.loteId = partes[1]; params.tipo = partes[2]; } // #/registrar[/:loteId[/:tipo]]
-    // #/lote/X/plan ahora se llama «tiempo»; el detalle acepta los dos hasta G4.
+    // #/lote/X/plan se llama «tiempo» (la ficha tiene /resumen, /tiempo y /registros): el enlace viejo se reescribe.
     if (nombre === 'detalleLote' && partes[2] === 'plan' && partes.length === 3) {
       try { history.replaceState(history.state, '', '#/lote/' + encodeURIComponent(partes[1]) + '/tiempo'); } catch (e) { /* sin historial */ }
     }

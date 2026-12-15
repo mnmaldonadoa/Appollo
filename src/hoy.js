@@ -102,6 +102,11 @@ function tareasDeHoy(datos, ahora) {
   }
   // Registros del día.
   for (const x of _registrosDeHoy(datos, hoy, tareasPeso)) items.push(x);
+  // Respaldo: aviso suave (informativo) que no tiene otro sitio desde que no hay pantalla de Alertas. Nunca es protagonista.
+  for (const a of alertaRespaldo(datos, hoy)) {
+    items.push({ momento: 'manana', tarea: { id: a.id, tipo: 'alerta', loteId: '', titulo: a.texto, detalle: '', hecha: false, gravedad: 'info',
+      accion: a.accion, suave: true } });
+  }
   // Lote activo sin ninguna labor del plan: aviso para elegirlas después de los registros, para no ser protagonista (a menos que ya lo haya descartado con «Ahora no»).
   const descartados = new Set(datos.planAvisados || []);
   for (const l of activos.values()) {
@@ -125,11 +130,11 @@ function tareasDeHoy(datos, ahora) {
     const orden = MOMENTOS_HOY.map((m, i) => i).sort((x, y) => (x === actual ? -1 : y === actual ? 1 : (x < actual) === (y < actual) ? x - y : x < actual ? -1 : 1));
     for (const i of orden) {
       const m = momentos.find(x => x.id === MOMENTOS_HOY[i].id);
-      protagonista = (m && m.tareas.find(t => !t.hecha && !t.avisoPlan)) || null;
+      protagonista = (m && m.tareas.find(t => !t.hecha && !t.avisoPlan && !t.suave)) || null;
       if (protagonista) break;
     }
   }
   // El protagonista se muestra arriba: no se repite como fila de su momento.
   const lista = protagonista ? momentos.map(m => Object.assign({}, m, { tareas: m.tareas.filter(t => t.id !== protagonista.id) })).filter(m => m.tareas.length) : momentos;
-  return { protagonista, momentos: lista, todoHecho: todas.length > 0 && todas.every(t => t.hecha) };
+  return { protagonista, momentos: lista, todoHecho: todas.length > 0 && todas.every(t => t.hecha || t.suave) };
 }

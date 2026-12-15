@@ -122,5 +122,63 @@ module.exports = (async () => {
     { lote, tipo: 'inexistente', datos: {}, modo: 'nuevo' }]));
   assert.deepStrictEqual(await estado(c), antes);
   assert.strictEqual((await c.DB.listar('inventario'))[0].cantidad, 50);
+
+  // borrar: alimento con descontadoKg 20 devuelve +20 y deshacer vuelve exacto
+  {
+    const c2 = nuevo(), R2 = c2.RegistroDia, hoy2 = c2.hoyLocal();
+    await c2.DB.guardar('lotes', { id: 'L1', estado: 'activo' });
+    await c2.DB.guardar('inventario', { nombre: 'B', unidad: 'kg', cantidad: 30, vinculoAlimento: true });
+    const ra = await c2.DB.guardar('registros', { loteId: 'L1', fecha: hoy2, tipo: 'alimento', datos: { kg: 20, descontadoKg: 20 }, creado: 'x' });
+    const ant = await estado(c2);
+    const u = await R2.borrar(ra.id);
+    assert.strictEqual(typeof u, 'function');
+    assert.strictEqual((await c2.DB.listar('registros')).length, 0);
+    assert.strictEqual((await c2.DB.listar('inventario'))[0].cantidad, 50);
+    await u();
+    assert.deepStrictEqual(await estado(c2), ant);
+    // registro inexistente: sin cambios
+    const nada = await R2.borrar('no-existe');
+    assert.deepStrictEqual(J(nada), { mensaje: 'Ese registro ya no está' });
+    // mortalidad 0 es un registro valido y se borra
+    const rm = await c2.DB.guardar('registros', { loteId: 'L1', fecha: hoy2, tipo: 'mortalidad', datos: { cantidad: 0 }, creado: 'y' });
+    const um = await R2.borrar(rm.id);
+    assert.strictEqual(typeof um, 'function');
+    await um();
+    assert.strictEqual((await c2.DB.obtener('registros', rm.id)).datos.cantidad, 0);
+  }
+
+  // borrar vacuna con planId: quita fechaAplicada; deshacer la repone
+  {
+    const c2 = nuevo(), R2 = c2.RegistroDia, hoy2 = c2.hoyLocal();
+    await c2.DB.guardar('lotes', { id: 'L1', estado: 'activo' });
+    const v = await c2.DB.guardar('vacunasPlan', { loteId: 'L1', nombre: 'Newcastle', fechaPrevista: hoy2, fechaAplicada: hoy2 });
+    const rv = await c2.DB.guardar('registros', { loteId: 'L1', fecha: hoy2, tipo: 'vacuna', datos: { nombre: 'Newcastle', planId: v.id }, creado: 'x' });
+    const ant = J({ r: await c2.DB.listar('registros'), v: await c2.DB.listar('vacunasPlan') });
+    const u = await R2.borrar(rv.id);
+    assert.strictEqual((await c2.DB.obtener('vacunasPlan', v.id)).fechaAplicada, undefined);
+    assert.strictEqual((await c2.DB.listar('registros')).length, 0);
+    await u();
+    assert.deepStrictEqual(J({ r: await c2.DB.listar('registros'), v: await c2.DB.listar('vacunasPlan') }), ant);
+  }
+
+  // borrar labor del plan: quita la hecha de esa fecha; deshacer la repone; lote cerrado -> mensaje y nada cambia
+  {
+    const c2 = nuevo(), R2 = c2.RegistroDia, hoy2 = c2.hoyLocal();
+    await c2.DB.guardar('lotes', { id: 'L1', estado: 'activo' });
+    await c2.DB.guardar('lotes', { id: 'L2', estado: 'cerrado' });
+    const t = await c2.DB.guardar('planTareas', { loteId: 'L1', titulo: 'Limpiar', hechas: [{ fecha: hoy2 }, { fecha: '2000-01-01' }] });
+    const rp = await c2.DB.guardar('registros', { loteId: 'L1', fecha: hoy2, tipo: 'plan', datos: { titulo: 'Limpiar', tareaId: t.id }, creado: 'x' });
+    const ant = J({ r: await c2.DB.listar('registros'), t: await c2.DB.listar('planTareas') });
+    const u = await R2.borrar(rp.id);
+    assert.deepStrictEqual(J((await c2.DB.obtener('planTareas', t.id)).hechas), [{ fecha: '2000-01-01' }]);
+    await u();
+    assert.deepStrictEqual(J({ r: await c2.DB.listar('registros'), t: await c2.DB.listar('planTareas') }), ant);
+    const t2 = await c2.DB.guardar('planTareas', { loteId: 'L2', titulo: 'X', hechas: [{ fecha: hoy2 }] });
+    const rc = await c2.DB.guardar('registros', { loteId: 'L2', fecha: hoy2, tipo: 'plan', datos: { titulo: 'X', tareaId: t2.id }, creado: 'x' });
+    const ant2 = J({ r: await c2.DB.listar('registros'), t: await c2.DB.listar('planTareas') });
+    const res = await R2.borrar(rc.id);
+    assert.deepStrictEqual(J(res), { mensaje: 'El lote está cerrado' });
+    assert.deepStrictEqual(J({ r: await c2.DB.listar('registros'), t: await c2.DB.listar('planTareas') }), ant2);
+  }
   console.log('registrodia ok');
 })();

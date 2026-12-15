@@ -40,10 +40,10 @@ def main():
         pg.reload(); esperar(pg, "!!navigator.serviceWorker.controller", 5000)
         ctx.set_offline(True)
 
-        # Recordatorio de respaldo en Alertas (registros de hace más de 7 días y nunca un respaldo)
-        pg.evaluate("location.hash = '#/alertas-previa'"); esperar(pg, "!!document.querySelector('#view .pantalla')", 5000)
+        # Recordatorio de respaldo en Hoy (registros de hace más de 7 días y nunca un respaldo)
+        pg.evaluate("location.hash = '#/hoy'"); esperar(pg, "!!document.querySelector('#view .hoy-pantalla')", 5000)
         pg.wait_for_timeout(300)
-        check("Alertas recuerda guardar un respaldo", "Aún no guardas un respaldo" in pg.inner_text("#view"))
+        check("Hoy recuerda guardar un respaldo", "Aún no guardas un respaldo" in pg.inner_text("#view"))
 
         # PDF del reporte, sin internet
         pg.evaluate("location.hash = '#/reportes'"); pg.wait_for_selector("#view [data-accion=rep-pdf]")

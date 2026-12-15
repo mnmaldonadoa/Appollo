@@ -59,6 +59,7 @@ export interface TareaHoy {
   quimico?: boolean;
   vacunaId?: string;
   avisoPlan?: boolean;
+  suave?: boolean;
   registro?: 'huevos' | 'muertes' | 'alimento' | 'peso';
 }
 
@@ -74,4 +75,46 @@ export interface HoyResultado {
   protagonista: TareaHoy | null;
   momentos: MomentoHoy[];
   todoHecho: boolean;
+}
+
+export type ModoFicha = 'postura' | 'carne' | 'traspatio';
+
+export interface Cifra {
+  modo: ModoFicha | null;
+  etiqueta: string;
+  valor: number | null;
+  unidad: '%' | 'g' | 'huevos';
+  esperado: number | null;
+  diferencia: number | null;
+}
+
+export interface SerieSemanal {
+  real: (number | null)[];
+  estandar: (number | null)[];
+  etiquetas: string[];
+}
+
+export interface FilaTabla {
+  id: 'mortalidad' | 'alimento' | 'peso' | 'conversion';
+  indicador: string;
+  tuLote: number | null;
+  estandar: number | null;
+  unidad: '%' | 'g' | '';
+}
+
+export interface ItemLinea {
+  tipo: 'tarea' | 'vacuna' | 'fase';
+  id: string;
+  titulo: string;
+  fecha: string | null;
+  semana: number | null;
+  estado: 'atrasada' | 'hoy' | 'proxima' | 'hecha' | 'omitida' | 'quitada';
+  dato: any;
+}
+
+export interface LineaTiempo {
+  hechas: ItemLinea[];
+  filas: ItemLinea[];
+  rutina: ItemLinea[];
+  quitadas: ItemLinea[];
 }

@@ -32,7 +32,10 @@ def recorrido(br, url, ancho):
         for t in ("claro", "oscuro"):
             pg.evaluate(f"document.documentElement.setAttribute('data-tema', '{t}')")
             d = f"[{ancho}px {donde}/{t}]"
-            chicos = [c for c in pg.evaluate(CHICOS if minimo == 56 else CHICOS_48) if "Archivo de respaldo" not in c["t"]]
+            # En la ficha del lote la cabecera y las pestañas miden 48 px (G4); todo lo demás sigue en 56.
+            ficha = pg.evaluate("!!document.querySelector('#view .lt-pantalla')")
+            chicos = [c for c in pg.evaluate(CHICOS if minimo == 56 else CHICOS_48) if "Archivo de respaldo" not in c["t"]
+                      and not (ficha and c["h"] >= 48 and c["t"] in ("Volver", "Más opciones", "Opciones", "Resumen", "Línea de tiempo", "Registros"))]
             check(f"{d} controles >= {minimo} px", not chicos, chicos[:6])
             check(f"{d} sin desborde horizontal", not pg.evaluate(DESBORDE))
             bajos = pg.evaluate(CONTRASTE_BAJO)
@@ -106,7 +109,10 @@ def recorrido(br, url, ancho):
     pg.fill("#reg-valor", "2"); pg.fill("#reg-precio", "8"); guardar()
 
     lote = pg.evaluate("DB.listar('lotes').then(l => l[0].id)")
-    ir(f"#/lote/{lote}"); medir("detalle del lote con ventas")
+    ir(f"#/lote/{lote}"); pg.wait_for_selector("#view .lt-pantalla"); medir("detalle del lote con ventas")
+    pg.click("#lt-tab-registros"); pg.wait_for_selector("#view .lt-registros")
+    check(f"[{ancho}px] Registros del lote muestra la venta", "Venta" in pg.inner_text("#view .lt-registros"))
+    medir("registros del lote con ventas")
     ir("#/reportes"); pg.wait_for_selector("#view .rep-cifras")
     check(f"[{ancho}px] reportes muestran Ventas", "ventas" in pg.inner_text("#view .rep-cifras").lower())
     medir("reportes con ventas")

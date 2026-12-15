@@ -117,7 +117,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     const ga = App.estado.granja && Number(App.estado.granja.altitud);
     if (!S.altMano && App.estado.granja && App.estado.granja.altitud !== null && Number.isFinite(ga)) S.alt = ga;
     const pedido = (params && params.paso) || 'genetica', paso = P.pasoPermitido(pedido);
-    if (paso !== pedido || location.hash !== '#/plan/' + paso) history.replaceState(null, '', '#/plan/' + paso);
+    if (paso !== pedido || location.hash !== '#/plan/' + paso) history.replaceState(history.state, '', '#/plan/' + paso);
     const cuerpo = paso === 'genetica' ? pasoGenetica() : paso === 'lote' ? pasoLote() : paso === 'manejo' ? PlanManejo.html() : PlanProyeccion.html();
     return `<section class="pantalla planificar" data-paso="${paso}">${cabecera(paso)}${cuerpo}</section>`;
   };
