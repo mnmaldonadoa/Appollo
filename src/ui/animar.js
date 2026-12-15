@@ -49,7 +49,11 @@ function palomita(el) {
 }
 
 /* Vibración corta si el teléfono la permite. */
+/* Vibración corta al guardar; se apaga en Ajustes (localStorage appollo.v2.vibrar = 'no'). */
+const K_VIBRAR = 'appollo.v2.vibrar';
+function vibracionActiva() { try { return localStorage.getItem(K_VIBRAR) !== 'no'; } catch (e) { return true; } }
 function vibrar(ms) {
+  if (!vibracionActiva()) return;
   try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms || 30); }
   catch (e) { /* sin vibración */ }
 }

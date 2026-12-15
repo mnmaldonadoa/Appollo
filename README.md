@@ -180,3 +180,12 @@ Cada curva, calendario de vacunas, remedio y labor del plan cita su fuente. La l
 - **Guardar PDF** (Reportes y Planificar) arma el PDF dentro de la app, sin internet ni librerías (`web/pdf.js`, Helvetica con tildes y ñ). En el APK se guarda en la caché y se abre el menú Compartir de Android (`@capacitor/filesystem` y `@capacitor/share`, `web/nativo.js`); en el navegador se descarga.
 - **Respaldo**: en el APK, «Exportar respaldo» comparte un archivo .json (si falla, la hoja para copiarlo como texto). Antes de reemplazar dice qué trae («Trae 3 lotes y 412 registros, guardado el …»), guarda lo que había y ofrece **Deshacer la última restauración**. Ajustes muestra la fecha del último respaldo y Alertas lo recuerda (informativo) si pasan 7 días.
 - Pruebas: `tests/pdf.test.js` y `tests/e2e/pdf_respaldo.py` (necesita `pip install pypdf`).
+
+## Animaciones y microinteracciones
+
+Todo dura menos de un cuarto de segundo, usa lo que trae el navegador (CSS y Web Animations, sin librerías) y se apaga con el interruptor **Animaciones** de Ajustes o con «reducir movimiento» del teléfono.
+
+- Cambio de pantalla con dirección: entrar a un lote, a Inventario o al paso siguiente de Planificar desliza desde la derecha; volver, desde la izquierda; entre pestañas de la barra, un fundido.
+- Si una pantalla tarda más de 250 ms en cargar, se ven siluetas grises en lugar de la pantalla anterior.
+- Celebraciones discretas, una sola vez cada una y sin puntos (`src/ui/celebrar.js`): primeros huevos del lote, una semana entera sin muertes anotando cada día y lote cerrado. Una tarjeta pequeña arriba que se va sola y no tapa el «Deshacer».
+- Vibración corta al guardar, que se apaga en Ajustes → Vibrar al guardar.

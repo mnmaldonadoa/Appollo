@@ -237,6 +237,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     await hacer(async () => {
       await DB.guardar('lotes', nuevo);
       if (cerrar && App.estado.loteActivoId === id) App.fijarLote(null);
+      if (cerrar && typeof Celebrar !== 'undefined') Celebrar.revisar('cierre', nuevo);
     }, cerrar ? 'Lote cerrado' : 'Lote reabierto', async () => {
       await DB.guardar('lotes', previo);
       if (cerrar && lsPrevio === id) App.fijarLote(id);
