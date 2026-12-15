@@ -100,6 +100,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
   <div class="rep-acciones">${Boton({ texto: 'Copiar reporte', icono: 'copiar', variante: 'primario', accion: 'rep-copiar', clase: 'btn-ancho btn-grande' })}${
     comp ? Boton({ texto: 'Compartir', icono: 'sig', variante: 'secundario', accion: 'rep-compartir', clase: 'btn-ancho btn-grande' }) : ''}${BotonPDF()}</div>
   <div class="rep-copia" hidden><label class="reg-etiqueta" for="rep-texto">Selecciona y copia el reporte</label><textarea class="reg-texto rep-texto" id="rep-texto" rows="8" readonly></textarea></div>
+  ${AvisoVeterinario({ pie: true })}
 </section>`;
   };
 

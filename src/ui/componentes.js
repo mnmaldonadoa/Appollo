@@ -105,6 +105,11 @@ function Esqueleto(n) {
 }
 
 /* «Guardar PDF»: el diálogo de impresión del navegador permite guardar en PDF. En el APK (Capacitor) no existe: sin botón. */
+/* Aviso fijo «no reemplaza al veterinario» (texto en data.js). `pie`: añade la versión y la fecha de los datos. */
+function AvisoVeterinario({ pie } = {}) {
+  return `<div class="plan-aviso plan-aviso-suave aviso-vet" role="note">${icono('info')}<span>${esc(AVISO_VETERINARIO)}${pie ? `<br><span class="aviso-vet-pie">${esc(pieVersion())}</span>` : ''}</span></div>`;
+}
+
 function puedeImprimir() {
   return typeof window !== 'undefined' && typeof window.print === 'function' && !window.Capacitor;
 }

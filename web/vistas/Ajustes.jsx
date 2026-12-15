@@ -131,9 +131,9 @@ function Apariencia() {
       <Seccion titulo="Tema">
         <Segmento opciones={TEMAS} valor={tema} onCambio={cambiarTema} accion="aj-tema" atributo="tema" etiqueta="Tema" />
       </Seccion>
-      <Seccion titulo="Animaciones del paisaje">
-        <p class="aj-nota">Nubes, olas y aves que se mueven en los dibujos. Si tu teléfono va lento, apágalas.</p>
-        <Segmento opciones={[['si', 'Encendidas'], ['no', 'Apagadas']]} valor={animar} onCambio={cambiarAnimar} accion="aj-animar" atributo="valor" etiqueta="Animaciones del paisaje" />
+      <Seccion titulo="Animaciones">
+        <p class="aj-nota">Los dibujos que se mueven, el paso de una pantalla a otra y los efectos al tocar. Si tu teléfono va lento, apágalas.</p>
+        <Segmento opciones={[['si', 'Encendidas'], ['no', 'Apagadas']]} valor={animar} onCambio={cambiarAnimar} accion="aj-animar" atributo="valor" etiqueta="Animaciones" />
       </Seccion>
     </>
   );
@@ -209,7 +209,11 @@ function Ajustes({ granja }) {
       </Seccion>
       <Apariencia />
       <Respaldo />
-      <p class="aj-acerca">Appollo · versión {APP_VERSION}</p>
+      <Seccion titulo="Acerca de Appollo">
+        <p class="aj-acerca-version">Versión {APP_VERSION}</p>
+        <p class="aj-nota">Datos técnicos revisados en {DATOS_REVISADOS.texto}.</p>
+        <Html html={AvisoVeterinario()} />
+      </Seccion>
     </section>
   );
 }

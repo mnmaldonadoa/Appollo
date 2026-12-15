@@ -33,6 +33,7 @@ var ACCIONES = window.ACCIONES || (window.ACCIONES = {});
     `<button type="button" class="reg-opcion bv-opcion" data-accion="bv-tipo" data-tipo="${t.id}" aria-pressed="${st.tipo === t.id}">
     ${Ilustracion(ilustracionDe('bienvenida', t.id), { tamano: 'mini' })}<span class="bv-opcion-texto"><b>${t.texto}</b><span>${t.ayuda}</span></span></button>`).join('')}</div>
   <p class="reg-error bv-error" role="alert" hidden></p>
+  ${AvisoVeterinario()}
   ${Boton({ texto: 'Crear mi primer lote', icono: 'mas', variante: 'primario', accion: 'bv-crear', clase: 'btn-ancho btn-grande' })}
   ${Boton({ texto: 'Atrás', icono: 'atras', variante: 'secundario', accion: 'bv-atras', clase: 'btn-ancho' })}`;
   }
