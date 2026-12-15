@@ -99,14 +99,14 @@ as = gen({ planTareas: [tar('t1', { fechaBase: '2026-10-30' })] });
 let p = de(as, 'plan');
 // atrasadas: ámbar (no tapan las rojas) y una sola alerta por lote
 assert.strictEqual(p.length, 1); assert.strictEqual(p[0].gravedad, 'ambar'); assert.strictEqual(p[0].id, 'plan-atrasadas-L1');
-assert.strictEqual(p[0].texto, '1 labor atrasada · A');
+assert.strictEqual(p[0].texto, '1 tarea atrasada · A');
 assert.deepStrictEqual(JSON.parse(JSON.stringify(p[0].accion)), { etiqueta: 'Ver plan', ruta: '#/lote/L1/tiempo' });
 assert.strictEqual(p[0].loteId, 'L1'); assert.strictEqual(p[0].tareaId, undefined, 'la agrupada no lleva tarea (sin Hecho)');
 as = gen({ planTareas: [tar('t1', { fechaBase: '2026-10-30' }), tar('t1b', { fechaBase: '2026-10-25' }), tar('t1c', { fechaBase: '2026-11-01', cadaDias: 7 }),
   { ...tar('o1', { fechaBase: '2026-10-30' }), loteId: 'L2' }], lotes: [lote, { ...lote, id: 'L2', nombre: 'B' }] });
 p = de(as, 'plan');
 assert.strictEqual(p.map(a => a.id).join(), 'plan-atrasadas-L1,plan-atrasadas-L2');
-assert.strictEqual(p[0].texto, '2 labores atrasadas · A', 'la rutina semanal (t1c) no cuenta'); assert.strictEqual(p[1].texto, '1 labor atrasada · B');
+assert.strictEqual(p[0].texto, '2 tareas atrasadas · A', 'la rutina semanal (t1c) no cuenta'); assert.strictEqual(p[1].texto, '1 tarea atrasada · B');
 assert.strictEqual(p[1].accion.ruta, '#/lote/L2/tiempo');
 assert.ok(p.every(a => a.gravedad === 'ambar'));
 // única sin hastaDia que pasó 30 días sin hacerse: omitida, ya no se acumula
@@ -115,10 +115,10 @@ assert.strictEqual(de(as, 'plan').length, 0, '03/10 -> 03/11: 31 días, omitida'
 as = gen({ planTareas: [tar('t0', { fechaBase: '2026-10-04' })] });
 assert.strictEqual(de(as, 'plan').length, 1, '30 días: sigue atrasada');
 as = gen({ planTareas: [tar('t2')] });
-p = de(as, 'plan'); assert.strictEqual(p[0].gravedad, 'ambar'); assert.strictEqual(p[0].texto, 'Labor · A: Desparasitar (hoy)');
+p = de(as, 'plan'); assert.strictEqual(p[0].gravedad, 'ambar'); assert.strictEqual(p[0].texto, 'Tarea · A: Desparasitar (hoy)');
 assert.strictEqual(p[0].id, 'plan-t2'); assert.strictEqual(p[0].tareaId, 't2');
 as = gen({ planTareas: [tar('t3', { fechaBase: '2026-11-10' })] });
-p = de(as, 'plan'); assert.strictEqual(p[0].gravedad, 'info'); assert.strictEqual(p[0].texto, 'Labor · A: Desparasitar (el 10/11)');
+p = de(as, 'plan'); assert.strictEqual(p[0].gravedad, 'info'); assert.strictEqual(p[0].texto, 'Tarea · A: Desparasitar (el 10/11)');
 as = gen({ planTareas: [tar('t4', { fechaBase: '2026-11-11' })] });
 assert.strictEqual(de(as, 'plan').length, 0, 'a 8 días no genera');
 as = gen({ planTareas: [tar('t5', { fechaBase: '2026-10-30', estado: 'quitada' })] });

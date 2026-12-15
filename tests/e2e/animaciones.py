@@ -1,5 +1,6 @@
 """Entrega D: transiciones con dirección, siluetas mientras carga, celebraciones discretas (una vez) y
 vibración apagable. Todo respeta el interruptor de animaciones. Uso: python3 tests/e2e/animaciones.py"""
+import os
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -37,8 +38,16 @@ def main():
         check("entre pestañas: fundido", "pantalla-funde" in ir("#/lotes"))
         c_l = ir("#/lote/LA"); check("entrar a un lote: desde la derecha", "pantalla-entra" in c_l, c_l)
         check("volver a Lotes: desde la izquierda", "pantalla-vuelve" in ir("#/lotes"))
-        ir("#/plan/genetica"); pg.click("#view [data-accion=plan-genetica][data-id=hyline-brown]")
-        esperar(pg, "location.hash === '#/plan/lote' && !!document.querySelector('#view .vista-raiz .pantalla')", 5000)
+        ir("#/plan/genetica")
+        # ANIM_RETRASO=300 retrasa el dibujo de Planificar antes del clic: reproduce a propósito la carrera en que la
+        # vista vieja sigue en pantalla mientras el hash ya es el nuevo (DB.listar no está en ese camino).
+        retraso = int(os.environ.get("ANIM_RETRASO", "0"))
+        if retraso: pg.evaluate("""(ms) => { const f = VISTAS.planificar; const w = async p => { await new Promise(r => setTimeout(r, ms)); return f(p); };
+          w.montar = f.montar; VISTAS.planificar = w; }""", retraso)
+        # Marca la vista vieja antes del clic y espera la nueva (como ir()): con el hash ya cambiado, la vieja aún puede estar en pantalla.
+        pg.evaluate("() => { const v = document.querySelector('#view .vista-raiz'); if (v) v.dataset.vieja = '1'; }")
+        pg.click("#view [data-accion=plan-genetica][data-id=hyline-brown]")
+        esperar(pg, "location.hash === '#/plan/lote' && !!document.querySelector('#view .vista-raiz:not([data-vieja]) .pantalla')", 5000)
         check("Planificar paso siguiente: desde la derecha", "pantalla-entra" in pg.get_attribute("#view .vista-raiz", "class"))
         check("Planificar paso anterior: desde la izquierda", "pantalla-vuelve" in ir("#/plan/genetica"))
 

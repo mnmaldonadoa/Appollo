@@ -39,9 +39,16 @@ function Boton({ texto, icono: ic, variante, accion, datos, clase } = {}) {
   return `<button type="button" class="btn btn-${v}${cl}"${da}${dd}>${icono(ic)}<span class="btn-texto">${esc(texto)}</span></button>`;
 }
 
+/* Cabecera común de pantalla (reemplaza a las cabeceras con paisaje): título, subtítulo y, en las subpáginas de Granja,
+   Volver (48 px) a la ruta dada. Título, subtítulo y ruta se escapan. */
+function cabeceraPantalla({ titulo, sub = '', volver = null } = {}) {
+  const v = volver ? `<button type="button" class="pantalla-volver" aria-label="Volver" data-accion="volver" data-ruta="${esc(volver)}">${icono('atras')}</button>` : '';
+  return `<header class="pantalla-cab">${v}<h1>${esc(titulo)}</h1>${sub ? `<p class="pantalla-sub">${esc(sub)}</p>` : ''}</header>`;
+}
+
 const _ESTADOS = { verde: 'Bien', ambar: 'Revisar', rojo: 'Atención' };
 
-/* Tarjeta de dato (Bento). `insignia` opcional: {texto, estado} reemplaza la palabra del chip de estado
+/* Tarjeta de dato. `insignia` opcional: {texto, estado} reemplaza la palabra del chip de estado
    (p. ej. «Sobre el estándar»). `extra` es HTML ya armado (p. ej. una Sparkline) que va bajo la cifra.
    `clase`: clases extra del <article>. Con ícono e ilustración a la vez, manda el ícono (las tarjetas de datos usan íconos). */
 function Tarjeta({ titulo, cifra, unidad, estado, icono: ic, ilustracion: il, pie, insignia, extra, clase } = {}) {

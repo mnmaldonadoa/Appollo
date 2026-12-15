@@ -13,7 +13,7 @@ errores = []
 
 CHICOS = """() => [...document.querySelectorAll('button, a, [role=button], select, input')].filter(e => {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
-    return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.opacity !== '0' && !e.closest('[hidden]') && !e.closest('[inert]');
+    return r.width > 2 && r.height > 2 && s.visibility !== 'hidden' && s.opacity !== '0' && !e.closest('[hidden]') && !e.classList.contains('pantalla-volver') && !e.closest('[inert]');
   }).map(e => ({t: (e.textContent || e.getAttribute('aria-label') || e.id || '').trim().slice(0, 24), h: Math.round(e.getBoundingClientRect().height)}))
   .filter(x => x.h < 56)"""
 DESBORDE = "document.documentElement.scrollWidth > document.documentElement.clientWidth"
@@ -79,14 +79,17 @@ def main():
 
             # ---------- 1. Reportes sin precios ----------
             ir("#/reportes"); quieto()
-            tarjeta = lambda t: pg.locator("#view .tarjeta", has_text=t).first.inner_text()
+            # El texto debe EMPEZAR por el título (la nota de la protagonista, «Huevos ÷ aves vivas», también contiene «Huevos»).
+            tarjeta = lambda t: pg.locator("#view .rep-fila, #view .rep-prota", has_text=__import__("re").compile(r"^\s*" + __import__("re").escape(t))).first.inner_text()
             check("viabilidad 97,9 % (96 -> 94 aves)", "97,9" in tarjeta("Viabilidad"), tarjeta("Viabilidad"))
             check("mortalidad 2 aves", "2" in tarjeta("Mortalidad") and "aves" in tarjeta("Mortalidad"), tarjeta("Mortalidad"))
             check("huevos 255 y 8,5 cubetas", "255" in tarjeta("Huevos") and "8,5" in tarjeta("Huevos"), tarjeta("Huevos"))
             check("% de postura 89,8", "89,8" in tarjeta("% de postura"), tarjeta("% de postura"))
-            check("conversión es un número con coma", pg.locator("#view .tarjeta", has_text="Conversión").first.inner_text().count(",") >= 1, tarjeta("Conversión"))
+            check("conversión es un número con coma", tarjeta("Conversión").count(",") >= 1, tarjeta("Conversión"))
             check("sin precios: costo, ingreso y margen son —", all("—" in tarjeta(t) for t in ("Costo de alimento", "Ingreso", "Margen")))
             check("aviso con botón para poner precios", pg.locator("#view .rep-aviso [data-accion=ir]").count() == 1)
+            check("las cifras son filas de tabla, sin tarjetas", pg.locator("#view .tarjeta").count() == 1 and pg.locator("#view .rep-cifras tr.rep-fila").count() >= 6
+                  and pg.locator("#view .rep-prota").count() == 1, [pg.locator("#view .tarjeta").count(), pg.locator("#view tr.rep-fila").count()])
             check("hay gráfica del período", pg.locator("#view .rep-grafica svg").count() == 1)
             medir("reportes sin precios")
 

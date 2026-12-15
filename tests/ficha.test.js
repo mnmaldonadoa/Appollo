@@ -129,3 +129,16 @@ assert.strictEqual(est('sd'), 'sindato'); assert.strictEqual(est('at'), 'atrasad
   const sm = c.serieSemanal(trasp, rg, '2026-06-02');
   assert.strictEqual(sm.estandar[sm.estandar.length - 1], Math.round(c.estandarDia(trasp, fin, undefined, 10).huevos * 10) / 10, 'serie: estándar con vivas');
 }
+
+// semanasCiclo: semanas del ciclo completo según la genética
+assert.strictEqual(c.semanasCiclo(postura), 80);
+assert.strictEqual(c.semanasCiclo(criolla), c.GENETICAS.find(g => g.id === 'criolla').postura.fin);
+assert.strictEqual(c.semanasCiclo(carne), Math.round(c.GENETICAS.find(g => g.id === 'cobb500').carne.ciclo / 7));
+{ const g = c.GENETICAS.find(x => x.id === 'cobb500'); const ciclo = g.carne.ciclo; g.carne.ciclo = 42; assert.strictEqual(c.semanasCiclo(carne), 6); g.carne.ciclo = ciclo; }
+assert.strictEqual(c.semanasCiclo(rara), null);
+assert.strictEqual(c.semanasCiclo(null), null);
+// etiquetaCerrado: el lote cerrado habla de «la última semana»
+assert.strictEqual(c.cifraProtagonista(postura, [], '2026-03-01').etiquetaCerrado, 'Postura de la última semana');
+assert.strictEqual(c.cifraProtagonista(criolla, [], '2026-03-01').etiquetaCerrado, c.cifraProtagonista(criolla, [], '2026-03-01').etiqueta);
+assert.strictEqual(c.cifraProtagonista(carne, [], '2026-03-01').etiquetaCerrado, 'Peso medio');
+assert.strictEqual(c.cifraProtagonista(rara, [], '2026-03-01').etiquetaCerrado, 'Postura de la última semana');

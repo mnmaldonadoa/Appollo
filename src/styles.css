@@ -1,7 +1,8 @@
-/* Appollo 3 · Sistema visual «Bento Grid Técnico» (AgriTech)
-   Gris piedra, tarjetas blancas, verde bosque y estados semánticos; las ilustraciones conservan su pastel.
-   Todo par de texto/fondo cumple WCAG >= 7:1 (claro y oscuro). Los tonos "-viva" son
-   solo decoración (franjas, puntos, líneas) y nunca llevan texto encima salvo --huevo. */
+/* Appollo · Sistema visual
+   Roboto y los íconos del sprite Material Symbols; un solo verde de acento (--primario) para lo que se toca y lo que
+   está bien; rojo (--alerta) solo para lo urgente; ámbar (--precaucion, --huevo) para los retiros. Tokens claro y
+   oscuro abajo: todo par de texto/fondo cumple WCAG >= 7:1 (tests/paleta.test.js). Los tonos "-viva" son solo
+   decoración (franjas, puntos, líneas) y nunca llevan texto encima salvo --huevo. Las ilustraciones conservan su pastel. */
 
 /* ---------- Tipografía (las @font-face las inserta build.py) ---------- */
 :root {
@@ -21,11 +22,11 @@
   --t-toque: 120ms;
 }
 
-/* ---------- Tema claro (por defecto): Bento Grid Técnico ----------
-   Fondo gris piedra, tarjetas blancas con borde de 1 px, verde bosque como acción. Los tonos "-viva" (#10B981,
-   #F59E0B, #EF4444) son solo decoración (bordes, puntos, líneas) y nunca llevan texto. El texto de estado usa el
-   tono profundo (--ok, --precaucion, --alerta) sobre su fondo suave (--t-salvia, --t-durazno, --t-coral).
-   Las ilustraciones conservan su pastel (--p-*, --ave-*, --il-*). tests/paleta.test.js valida cada par (>= 7:1). */
+/* ---------- Tema claro (por defecto) ----------
+   Fondo verdoso muy claro, superficies blancas con borde de 1 px, verde como acción. Los tonos "-viva" son solo
+   decoración (bordes, puntos, líneas) y nunca llevan texto. El texto de estado usa el tono profundo (--ok,
+   --precaucion, --alerta) sobre su fondo suave. Las ilustraciones conservan su pastel (--p-*, --ave-*, --il-*).
+   tests/paleta.test.js valida cada par (>= 7:1). */
 :root, [data-tema="claro"] {
   --fondo: #F6FBF3;
   --superficie: #FFFFFF;
@@ -161,13 +162,11 @@ button { cursor: pointer; }
 /* ---------- Tarjeta ---------- */
 .tarjeta {
   position: relative; overflow: hidden;
-  background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-l);
-  padding: 16px;
+  background: var(--fondo); border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; box-shadow: none;
+  padding: 16px 0;
 }
-/* Estado: superficie con tinte semántico y borde de su color vivo (el color nunca va solo: el chip dice la palabra). */
-.tarjeta-verde { border-color: var(--ok-viva); }
-.tarjeta-ambar { border-color: var(--precaucion-viva); }
-.tarjeta-rojo { border-color: var(--alerta-viva); }
+/* Estado: tinte semántico sin borde ni sombra (el color nunca va solo: el chip o el texto dicen la palabra). */
+.tarjeta-verde, .tarjeta-ambar, .tarjeta-rojo { padding: 16px; border-bottom: 0; border-radius: var(--r-l); }
 .tarjeta-cab { display: flex; align-items: center; gap: 10px; min-height: 40px; }
 .tarjeta-il { flex: none; }
 /* Tarjetas con estado: superficie tintada; dentro, el texto secundario y los chips pasan a carbón (>= 7:1). */
@@ -177,7 +176,6 @@ button { cursor: pointer; }
 .tarjeta-verde .chip, .tarjeta-ambar .chip, .tarjeta-rojo .chip { color: var(--texto); }
 .lote-item.lote-item-il { display: flex; align-items: center; gap: 12px; }
 .lote-item-texto { display: grid; gap: 4px; min-width: 0; flex: 1; }
-.cab-il-texto { display: grid; gap: 2px; min-width: 0; }
 .tarjeta-icono {
   display: grid; place-items: center; width: 40px; height: 40px; flex: none;
   border-radius: 12px;
@@ -185,9 +183,9 @@ button { cursor: pointer; }
 }
 .tarjeta-ambar .tarjeta-icono { background: var(--huevo-suave); color: var(--precaucion); }
 .tarjeta-rojo .tarjeta-icono { background: var(--t-coral); color: var(--alerta); }
-.tarjeta-titulo { flex: 1; min-width: 0; color: var(--secundario); font-size: 1rem; font-weight: 500; }
-/* Etiqueta técnica (mayúsculas, 16 px como todo texto) solo en tarjetas de dato; los títulos de aviso o acción se leen normal. */
-.tarjeta:has(.tarjeta-valor) .tarjeta-titulo { font-size: 1rem; line-height: 1.3; text-transform: uppercase; letter-spacing: .04em; }
+.tarjeta-titulo { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--f-texto); font-size: 1rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; text-transform: none; color: var(--primario); }
+.tarjeta-titulo .ic { flex: none; width: 24px; height: 24px; }
+.tarjeta-verde .tarjeta-titulo, .tarjeta-ambar .tarjeta-titulo, .tarjeta-rojo .tarjeta-titulo { color: var(--texto); }
 .tarjeta-valor { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; margin-top: 6px; }
 .tarjeta-cifra { font-family: var(--f-titulo); font-weight: 500; font-size: 2.5rem; line-height: 1.05; letter-spacing: -.03em; color: var(--texto); font-variant-numeric: tabular-nums lining-nums; }
 .tarjeta-unidad { color: var(--secundario); font-size: 1rem; font-weight: 500; }
@@ -308,9 +306,9 @@ button { cursor: pointer; }
 .btn-grande { min-height: 64px; font-size: 1.125rem; border-radius: 14px; }
 /* Granja: filas de 64 px con ícono, título y una línea de ayuda. */
 .granja-pantalla { display: grid; gap: 16px; align-content: start; }
-.granja-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.granja-fila { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 8px 16px; margin: 0;
-  border: 1px solid var(--linea); border-radius: var(--r); background: var(--superficie); color: var(--texto);
+.granja-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.granja-fila { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 8px 0; margin: 0;
+  border: 0; border-bottom: 1px solid var(--linea); border-radius: 0; background: transparent; color: var(--texto);
   font: inherit; text-align: left; touch-action: manipulation; }
 .granja-fila:active { background: var(--superficie-2); }
 .granja-ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--primario-suave); color: var(--ok); }
@@ -319,8 +317,6 @@ button { cursor: pointer; }
 .granja-titulo { font-size: 1.125rem; font-weight: 500; line-height: 1.2; }
 .granja-ayuda { font-size: 1rem; line-height: 1.3; color: var(--secundario); }
 .granja-ir { flex: none; width: 24px; height: 24px; color: var(--secundario); }
-.btn-lista { justify-content: flex-start; min-height: 64px; padding-inline: 18px; color: var(--texto); border-color: var(--linea-fuerte); }
-.btn-lista .ic { color: var(--ok); }
 
 .vista-error { justify-items: center; text-align: center; padding-top: 48px; }
 .vista-error-icono { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 50%;
@@ -449,14 +445,13 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 :root[data-animar="no"] { --presion: 1; }
 
 /* ---------- Pantallas de gestión (Task 6) ---------- */
-[hidden].btn, .dl-confirmar[hidden] { display: none !important; }
-.eyebrow { color: var(--secundario); font-size: 1rem; font-weight: 500; letter-spacing: .02em; }
+[hidden].btn { display: none !important; }
+.paso-de, .plan-etq, .plan-heroe-titulo { color: var(--secundario); font-size: 1rem; font-weight: 500; line-height: 1.4; letter-spacing: 0; }
 .seccion-titulo .il { display: inline-block; vertical-align: middle; }
 .seccion-titulo { margin-top: 8px; display: flex; align-items: baseline; gap: 8px; }
 .seccion-titulo .num { color: var(--secundario); font-family: var(--f-texto); font-size: 1rem; }
 
 .bienvenida { padding-top: 32px; }
-.bv-ilustracion { display: grid; place-items: center; width: 168px; margin-bottom: var(--e1); }
 .bv-opcion { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 14px; min-height: 72px; }
 .bv-opcion-texto { display: grid; gap: 2px; }
 
@@ -490,8 +485,6 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .tg-texto { display: grid; gap: 4px; min-width: 0; }
 .gen-opcion.tg-elegida { background: var(--t-salvia); border-color: var(--texto); }
 .plan-gen.tg { align-items: start; }
-.cab-il { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.cab-il h1 { min-width: 0; overflow-wrap: anywhere; }
 .nl-cat-nombre { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .gen-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; }
 .gen-nombre { font-family: var(--f-titulo); font-size: 1.25rem; line-height: 1.2; }
@@ -512,13 +505,6 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .selector-btn { flex: none; min-height: 56px; max-width: 70vw; padding: 8px 18px; border-radius: 999px; font-weight: 500; white-space: nowrap;
   overflow: hidden; text-overflow: ellipsis; background: var(--superficie); color: var(--texto); border: 2px solid var(--linea-fuerte); touch-action: manipulation; }
 .selector-btn[aria-pressed="true"] { background: var(--primario); color: var(--sobre-primario); border-color: var(--primario); }
-.ini-rejilla { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ini-celda { min-width: 0; display: grid; }
-.ini-celda:not(.ini-ancha) .tarjeta { padding: 14px; }
-.ini-celda:not(.ini-ancha) .tarjeta-cifra { font-size: 2.25rem; }
-.ini-celda:not(.ini-ancha) .tarjeta-icono { width: 36px; height: 36px; border-radius: 10px; }
-.ini-celda:not(.ini-ancha) .tarjeta-icono .ic { width: 20px; height: 20px; }
-.ini-celda:not(.ini-ancha) .tarjeta-cab { flex-direction: column; align-items: flex-start; gap: 6px; }
 
 .lotes-lista { display: grid; gap: 12px; }
 .lote-item { position: relative; display: grid; gap: 4px; width: 100%; min-height: 96px; padding: 14px 16px 14px 20px; text-align: left;
@@ -534,21 +520,20 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .lt-reg { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 10px 10px 14px; border-radius: var(--r);
   background: var(--superficie); border: 1px solid var(--linea); }
 .dl-hechas summary { display: flex; align-items: center; min-height: 56px; padding: 0 4px; font-weight: 500; color: var(--ok); cursor: pointer; }
-.dl-confirmar { display: grid; gap: 12px; padding: 14px; border-radius: var(--r); background: var(--huevo-suave); color: var(--texto); }
-h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weight: 500; letter-spacing: -.01em; text-transform: none; color: var(--texto); }
 
-/* ---- Alertas e inventario (tarea 7) ---- */
-
-.inv-grupo { display: grid; gap: 8px; }
-.inv-grupo .seccion-titulo { align-items: center; }
-.inv-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 12px 12px 14px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); }
-.inv-bajo { border-color: var(--precaucion-viva); background: var(--huevo-suave); }
-.inv-info { display: grid; gap: 2px; flex: 1 1 140px; min-width: 0; }
-.inv-nombre { overflow-wrap: anywhere; }
-.inv-cant { font-family: var(--f-titulo); font-size: 1.4rem; font-weight: 500; }
-.inv-min { color: var(--secundario); }
-.inv-botones { display: flex; flex-wrap: wrap; gap: 8px; flex: 1 1 100%; }
-.inv-botones .btn { flex: 1 1 120px; }
+.inv-grupo { display: grid; gap: 4px; }
+.inv-grupo .seccion-titulo { align-items: center; gap: 8px; margin: 8px 0 0; font-family: var(--f-texto); font-size: 1rem; font-weight: 500; letter-spacing: 0; line-height: 1.4; color: var(--primario); }
+.inv-grupo .seccion-titulo .ic { flex: none; width: 24px; height: 24px; }
+.inv-lista { gap: 0; }
+.inv-fila { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.inv-info { display: flex; align-items: center; gap: 12px; flex: 1 1 0; min-width: 0; min-height: 56px; margin: 0; padding: 0; border: 0; background: transparent;
+  color: var(--texto); font: inherit; text-align: left; touch-action: manipulation; cursor: pointer; }
+.inv-textos { display: grid; justify-items: start; gap: 2px; flex: 1 1 0; min-width: 0; }
+.inv-ir { flex: none; width: 24px; height: 24px; color: var(--secundario); }
+.inv-info:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+.inv-nombre { font-size: 1rem; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.inv-cant { font-family: var(--f-texto); font-size: 1rem; font-weight: 400; color: var(--secundario); }
+.inv-entrada { flex: none; min-height: 56px; border-radius: 24px; }
 .inv-form { display: grid; gap: 14px; }
 .inv-form [hidden] { display: none !important; }
 
@@ -559,12 +544,23 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .rep-copia[hidden] { display: none; }
 .rep-texto { min-height: 160px; resize: vertical; font-size: 1rem; }
 .rep-grafica { min-width: 0; }
+.rep-prota { display: grid; gap: 4px; padding: 8px 0 16px; border-bottom: 1px solid var(--linea); }
+.rep-prota-nombre { font-size: 1rem; font-weight: 500; color: var(--primario); }
+.rep-prota-valor { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; min-width: 0; }
+.rep-prota-cifra { font-family: var(--f-titulo); font-size: 2.8125rem; line-height: 1.1; font-weight: 400; font-variant-numeric: tabular-nums lining-nums; overflow-wrap: anywhere; }
+.rep-prota-unidad { font-size: 1rem; font-weight: 500; color: var(--secundario); }
+.rep-nota { font-size: 1rem; line-height: 1.3; color: var(--secundario); overflow-wrap: anywhere; }
+.rep-tabla { width: 100%; border-collapse: collapse; }
+.rep-tabla tbody { display: block; }
+.rep-fila { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: baseline; min-height: 64px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.rep-fila th { grid-column: 1; text-align: left; font-size: 1rem; font-weight: 500; overflow-wrap: anywhere; }
+.rep-fila .rep-valor { grid-column: 2; text-align: right; font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums lining-nums; max-width: 100%; overflow-wrap: anywhere; }
+.rep-fila .rep-nota { grid-column: 1 / -1; }
 .aj-seccion { display: grid; gap: 14px; padding: 16px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); }
 .aj-seccion > h2 { font-size: 1.25rem; }
 .aj-nota { color: var(--secundario); font-size: 1rem; }
 .aj-campo-error { border-color: var(--alerta-viva); }
 .aj-ok { color: var(--ok); font-weight: 500; }
-.aj-acerca { text-align: center; color: var(--secundario); padding: 8px 0 16px; }
 .aj-acerca-version { font-weight: 500; }
 .aviso-vet-pie { display: inline-block; margin-top: 4px; color: var(--secundario); }
 .aj-respaldo-texto { min-height: 160px; max-height: 32vh; font-size: .875rem; word-break: break-all; }
@@ -601,14 +597,13 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 
 .plan-resumen, .plan-mejoras { display: grid; gap: 12px; }
 .plan-indice-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.plan-indice-num { font-family: var(--f-titulo); font-size: 2.5rem; font-weight: 500; line-height: 1.05; }
+.plan-indice-num { font-family: var(--f-titulo); font-size: 1.75rem; font-weight: 400; line-height: 36px; }
 .plan-medidor { height: 12px; border-radius: 6px; background: var(--superficie-2); overflow: hidden; }
 .plan-medidor span { display: block; height: 100%; border-radius: 6px; background: var(--precaucion-viva); transition: width var(--dur) var(--curva); }
 .plan-medidor-bueno span { background: var(--ok-viva); }
 .plan-medidor-malo span { background: var(--alerta-viva); }
 .plan-saltos { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; }
 .plan-cat { display: grid; gap: 12px; scroll-margin-top: 12px; }
-.plan-cat-titulo { color: var(--texto); font-family: var(--f-titulo); font-size: 1.3rem; font-weight: 500; }
 .plan-cuenta { flex: none; color: var(--secundario); font-weight: 500; }
 .plan-cat-cuerpo { display: grid; gap: 12px; min-width: 0; }
 .plan-tabla { display: grid; gap: 0; margin: 0; }
@@ -654,15 +649,15 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .plan-aviso-suave > .ic { color: var(--ok); }
 
 .plan-heroe { display: grid; gap: 6px; }
-.plan-heroe-num { font-family: var(--f-titulo); font-size: 3rem; font-weight: 500; line-height: 1; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.plan-heroe-num { font-family: var(--f-titulo); font-size: 2.8125rem; font-weight: 400; line-height: 1.1; letter-spacing: 0; overflow-wrap: anywhere; }
 .plan-heroe-num small { margin-left: 8px; font-family: var(--f-texto); font-size: 1.125rem; color: var(--secundario); letter-spacing: 0; }
 .plan-heroe-sub { font-size: 1.125rem; }
 .plan-vs { justify-self: start; margin-top: 4px; padding: 4px 12px; border-radius: var(--r-s); background: var(--primario-suave); color: var(--texto); font-weight: 500; }
-.plan-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.plan-kpi { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 12px 14px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); }
-.plan-kpi-v { font-family: var(--f-titulo); font-size: 1.6rem; font-weight: 500; line-height: 1.15; overflow-wrap: anywhere; }
+.plan-kpis { display: block; }
+.plan-kpi { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; min-width: 0; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.plan-kpi-l { flex: 1; min-width: 0; color: var(--texto); font-size: 1rem; line-height: 1.3; }
+.plan-kpi-v { flex: none; max-width: 50%; text-align: right; font-family: var(--f-titulo); font-size: 1.375rem; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
 .plan-kpi-v small { margin-left: 4px; font-family: var(--f-texto); font-size: 1rem; color: var(--secundario); }
-.plan-kpi-l { color: var(--secundario); font-size: 1rem; line-height: 1.3; }
 .plan-grafico { display: grid; gap: 8px; }
 .plan-sub { font-family: var(--f-texto); font-size: 1.125rem; font-weight: 500; }
 .plan-brechas { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
@@ -678,7 +673,7 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .plan-eco-total { font-weight: 500; }
 .plan-pos { color: var(--ok); }
 .plan-neg { color: var(--alerta); }
-.plan-metodo { padding: 0 16px; border-radius: var(--r); background: var(--superficie); border: 1px solid var(--linea); }
+.plan-metodo { padding: 0; background: var(--fondo); border-bottom: 1px solid var(--linea); }
 .plan-metodo summary { display: flex; align-items: center; min-height: 56px; font-weight: 500; color: var(--ok); cursor: pointer; }
 .plan-metodo ul { margin: 0 0 16px; padding-left: 20px; display: grid; gap: 8px; color: var(--secundario); }
 .plan-final { margin-top: 8px; }
@@ -704,7 +699,6 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 
 .lotes-cerrados .lote-item { box-shadow: none; }
 .hoja { border-radius: var(--r-xl) var(--r-xl) 0 0; border-top: 1px solid var(--linea); }
-.reg-pregunta, .dl-confirmar, .rep-aviso { }
 /* Con franja visible ella ya reserva la zona segura superior: no se duplica. */
 .franjas:has(.franja:not([hidden])) ~ .vista { padding-top: 0; }
 @media (min-width: 600px) { .pantalla { padding-top: var(--e6); } }
@@ -803,8 +797,7 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .pc-etq-fila.pc-etq-una { grid-template-columns: minmax(0, 1fr); }
 .pc-etq .reg-texto { min-width: 0; width: 100%; }
 
-/* ---------- Uso sencillo: Inicio «Hoy», plegables y menú Más en botones grandes ---------- */
-/* Patrón tomado de las apps de granja mejor valoradas: lo diario a un toque en la primera pantalla, lo demás plegado. */
+/* ---------- Plegables ---------- */
 
 .plegable { border-radius: var(--r); }
 .plegable > summary { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 4px; font-weight: 500; color: var(--ok); cursor: pointer; list-style: none; }
@@ -823,7 +816,6 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .reg-sugerencia .reg-ayuda { margin: 0; }
 /* Nuevo lote, paso 3: vacunas que ya pasaron (lote que había llegado). */
 .nl-previas { display: grid; gap: 12px; margin-bottom: 16px; }
-.nl-previas-titulo { font-size: 1.15rem; margin: 0; }
 .nl-previas .plan-items { display: grid; gap: 8px; }
 .nl-previas .nl-cat-botones { display: flex; gap: 8px; flex-wrap: wrap; }
 .nl-previas .nl-cat-botones .btn { flex: 1 1 0; }
@@ -867,9 +859,9 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 @media print {
   :root { color-scheme: light; }
   body { background: #fff !important; color: #2D3142 !important; }
-  #nav, #toast, #franjas, #capas, .btn, .segmento, select, .plan-pasos, .plan-cab button, .skip { display: none !important; }
+  #nav, #toast, #franjas, #capas, .btn, .segmento, select, .plan-pasos, .plan-cab button, .pantalla-volver { display: none !important; }
   .vista { padding: 0 !important; min-height: 0 !important; }
-  .tarjeta, .rep-tarjeta, section > table { break-inside: avoid; }
+  .tarjeta, section > table { break-inside: avoid; }
   * { box-shadow: none !important; animation: none !important; transition: none !important; }
 }
 .reg-venta-btn { margin-top: 12px; }
@@ -881,22 +873,13 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .plan-cmp-tabla tbody th { text-align: left; font-weight: 500; color: var(--texto); }
 .plan-cmp-mejor { font-weight: 500; color: var(--ok); }
 .plan-cmp-marca { display: block; font-size: 1rem; font-weight: 500; color: var(--ok); }
-/* Pantallas angostas (320 px): el título de la tarjeta no se aprieta; la píldora de estado baja de línea. */
 
-/* ---------- Bento Grid Técnico: Inicio ---------- */
+/* ---------- Inicio: gráfica corta (spark) ---------- */
 
-.bento-hero { padding: 18px; }
-.bento-hero .tarjeta-cab { flex-wrap: wrap; row-gap: 8px; }
-.bento-hero .tarjeta-cifra { font-size: 3rem; }
-.hero-spark { display: grid; gap: 4px; margin-top: 10px; }
-.hero-spark-txt { color: var(--secundario); font-size: 1rem; font-weight: 500; }
 .spark { display: block; width: 100%; height: auto; overflow: visible; }
 .spark-real { stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .spark-estandar { stroke: var(--secundario); stroke-width: 1.5; opacity: .7; }
 .spark-ultimo { fill: var(--ok); stroke: var(--superficie); stroke-width: 2; }
-
-/* Muy angosto (< 340 px): una columna, para que las cifras grandes no se aprieten. */
-@media (max-width: 339px) { .ini-rejilla { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- Paisajes ilustrados (ui/escenas.js) ----------
    Colores por momento del día; el contenedor pinta su fondo con el cielo para que el texto encima tenga
@@ -924,7 +907,6 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 .bienvenida[data-paso="1"] { padding-top: 0; }
 .bv-escena { height: 300px; overflow: hidden; background: var(--esc-cielo); border-radius: 0 0 32px 32px;
   margin: 0 calc(-1 * max(var(--e4), env(safe-area-inset-right))) var(--e2) calc(-1 * max(var(--e4), env(safe-area-inset-left))); }
-.bienvenida h1 { font-size: 2.25rem; }
 
 /* ---------- Paisaje en movimiento (apagable en Ajustes; nada con movimiento reducido) ---------- */
 .pz-ave, .pz-pollito { transform-box: fill-box; transform-origin: 50% 100%; }
@@ -938,20 +920,15 @@ h2.tarjeta-titulo { font-family: var(--f-titulo); font-size: 1.125rem; font-weig
 @keyframes pz-picotear { 0%, 64%, 100% { transform: rotate(0); } 72% { transform: rotate(9deg); } 78% { transform: rotate(2deg); } 84% { transform: rotate(8deg); } 90% { transform: rotate(0); } }
 @keyframes pz-saltito { 0%, 60%, 100% { transform: translateY(0); } 75% { transform: translateY(-5px); } }
 
-/* ---------- Cabecera con paisaje (Lotes, Alertas, Más, Ajustes, Inventario, Reportes) ---------- */
-.pantalla.con-escena { padding-top: 0; }
-.cab-escena { position: relative; display: grid; overflow: hidden; background: var(--esc-cielo); color: var(--esc-texto); border-radius: 0 0 28px 28px;
-  margin-inline: calc(-1 * max(var(--e4), env(safe-area-inset-right))) calc(-1 * max(var(--e4), env(safe-area-inset-left))); }
-/* El texto va arriba, sobre el cielo liso; el paisaje debajo, sin nada encima. */
-.cab-escena > .paisaje { order: 2; height: 128px; }
-.cab-escena-texto { order: 1; display: grid; gap: 2px; padding: calc(18px + env(safe-area-inset-top, 0px)) 18px 2px; }
-.cab-escena-texto h1 { color: inherit; font-size: 2rem; }
-.cab-escena-texto p { font-weight: 500; }
-@media (min-width: 600px) { .pantalla.con-escena { padding-top: 0; } .cab-escena > .paisaje { height: 168px; } }
-/* Lotes: cada lote activo con su paisaje arriba */
-.lote-item.lote-item-esc { display: grid; gap: 0; padding: 0; overflow: hidden; }
-.lote-item-paisaje { display: block; height: 120px; background: var(--esc-cielo); }
-.lote-item-esc .lote-item-texto { padding: 12px 16px 14px; }
+/* ---------- Cabecera común (cabeceraPantalla, Cabecera): título plano, subtítulo y Volver ---------- */
+.pantalla-cab { display: grid; gap: 4px; justify-items: start; }
+.pantalla-cab h1 { font-size: 1.75rem; line-height: 36px; font-weight: 400; letter-spacing: 0; overflow-wrap: anywhere; }
+.pantalla-sub { margin: 0; font-size: 1rem; line-height: 1.4; color: var(--secundario); overflow-wrap: anywhere; }
+.pantalla-volver { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin: -8px 0 0 -12px; padding: 0; border: 0; border-radius: 24px;
+  background: transparent; color: var(--texto); font: inherit; cursor: pointer; touch-action: manipulation; }
+.pantalla-volver .ic { width: 24px; height: 24px; }
+.pantalla-volver:active { background: var(--primario-suave); }
+.pantalla-volver:focus-visible { outline: 3px solid var(--foco); outline-offset: -3px; }
 /* Alertas: tarjetas suaves con borde del color del estado (sin franja) */
 
 /* ---------- Fuentes y referencias (fuentes.js, web/vistas/Fuentes.jsx) ---------- */
@@ -1050,6 +1027,7 @@ body.con-avisito .hoy-fab { bottom: calc(var(--alto-nav) + var(--e4) + var(--alt
 body.sin-nav .hoy-fab { bottom: calc(var(--e4) + env(safe-area-inset-bottom, 0px)); }
 body.sin-nav.con-avisito .hoy-fab { bottom: calc(var(--e4) + var(--alto-avisito, 48px) + 16px + env(safe-area-inset-bottom, 0px)); }
 .hoy-vacia { justify-items: center; text-align: center; }
+.hoy-vacia .hoy-respaldo { justify-self: stretch; text-align: left; }
 .hoy-vacia .hoy-cabecera { justify-self: stretch; text-align: left; }
 .hoy-escena { width: 100%; height: 200px; overflow: hidden; border-radius: var(--r-l); background: var(--esc-cielo); }
 .hoy-escena svg { display: block; width: 100%; height: 100%; }
@@ -1127,7 +1105,7 @@ body.sin-nav.con-avisito .hoy-fab { bottom: calc(var(--e4) + var(--alto-avisito,
 .lt-menu-item:active { background: var(--primario-suave); }
 .lt-menu-peligro { color: var(--alerta); }
 .lt-tabs { display: flex; border-bottom: 1px solid var(--linea); }
-.lt-tab { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 2px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--secundario); font: inherit; font-weight: 500; line-height: 1.25;
+.lt-tab { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 8px; white-space: nowrap; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--secundario); font: inherit; font-weight: 500; line-height: 1.25;
   cursor: pointer; touch-action: manipulation; }
 .lt-tab[aria-selected="true"] { color: var(--primario); border-bottom-color: var(--primario); }
 .lt-tab:active { background: var(--primario-suave); }
@@ -1174,3 +1152,9 @@ body.sin-nav.con-avisito .hoy-fab { bottom: calc(var(--e4) + var(--alto-avisito,
 .lt-fab:active { opacity: .88; }
 /* Con el avisito abierto el botón Anotar sube su alto real (--alto-avisito, medido en Avisito.tsx) más 16 px de aire. */
 body.con-avisito .lt-fab { bottom: calc(var(--alto-nav) + var(--e4) + var(--alto-avisito, 48px) + 16px + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- Nuevo lote, Bienvenida y Planificar (G5): título plano de 28 px, «Paso N de M», botones píldora ---------- */
+.nuevo-lote h1, .planificar h1, .bienvenida h1 { font-size: 1.75rem; line-height: 36px; font-weight: 400; letter-spacing: 0; overflow-wrap: anywhere; }
+.nuevo-lote .btn, .planificar .btn, .bienvenida .btn { border-radius: 24px; box-shadow: none; }
+.nuevo-lote .btn-grande, .planificar .btn-grande, .bienvenida .btn-grande { min-height: 64px; }
+.nuevo-lote .plan-medidor, .planificar .plan-medidor { height: 8px; }

@@ -59,7 +59,11 @@ function cerrar() {
 async function usarDeshacer(a: Estado) {
   if (actual !== a) return;
   cerrar();
-  try { await a.deshacer?.(); } catch (e) { avisar('No se pudo deshacer'); }
+  try {
+    await a.deshacer?.();
+    // Confirma el deshacer; si la propia devolución ya mostró otro aviso (p. ej. «No se pudo deshacer»), no lo pisa.
+    if (actual === null) avisar('Se deshizo el cambio');   // sin Deshacer: no hay ciclo
+  } catch (e) { avisar('No se pudo deshacer'); }
 }
 
 /* `ms` solo existe para las pruebas; por defecto son 5 s. */

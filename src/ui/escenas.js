@@ -13,15 +13,6 @@ function momentoDelDia(fecha) {
   return h >= 5 && h < 12 ? 'manana' : h >= 12 && h < 18 ? 'tarde' : 'noche';
 }
 
-/* Tipo de escena de un lote: carne, traspatio (criollas y doble propósito) o postura. */
-function tipoEscena(genetica) {
-  const g = typeof GENETICAS !== 'undefined' ? GENETICAS.find(x => x.id === genetica) : null;
-  if (!g) return 'postura';
-  if (g.tipo === 'carne') return 'carne';
-  if (g.tipo === 'criolla' || g.tipo === 'doble') return 'traspatio';
-  return 'postura';
-}
-
 /* Zona por altitud en metros: 'costa' | 'valle' | 'sierra'. Sin dato válido: 'valle'. */
 function zonaPorAltitud(altitud) {
   const a = altitud === null || altitud === undefined || altitud === '' ? NaN : Number(altitud);
@@ -117,15 +108,4 @@ function Paisaje({ tipo = 'postura', momento, genetica = null, geneticas = null,
     + `<path d="M0 176 Q120 156 240 170 T400 162 V220 H0Z" ${f(zona === 'costa' ? 'arena' : zona === 'sierra' ? 'paramo-2' : 'pasto')}/>`
     + `<path d="M150 220 Q184 192 234 178 Q252 173 264 170 L276 172 Q252 184 228 198 Q210 210 206 220Z" ${f('camino')}/>`
     + cerca(8, 134, 170) + granja + nido + aves + `</svg>`;
-}
-
-/* Cabecera con paisaje para las pantallas principales: título y subtítulo sobre el cielo (el contenedor pinta el
-   cielo de fondo: el texto siempre tiene contraste). Altitud y genéticas: las de la granja si no se dan. */
-function CabeceraEscena({ titulo, sub = '', geneticas = null, tipo = null, altitud, extra = '' } = {}) {
-  const granja = (typeof App !== 'undefined' && App.estado && App.estado.granja) || {};
-  const m = momentoDelDia();
-  const t = tipo || (granja.tipo === 'carne' ? 'carne' : 'postura');
-  const alt = altitud !== undefined ? altitud : granja.altitud;
-  return `<header class="cab-escena esc-${m}">${Paisaje({ tipo: t, momento: m, geneticas, altitud: alt })}
-  <div class="cab-escena-texto"><h1>${esc(titulo)}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${extra}</header>`;
 }

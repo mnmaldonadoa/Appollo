@@ -168,8 +168,7 @@ assert.deepStrictEqual([null, '', 'x', 0, 499, 500, 2199, 2200, 3400].map(c.zona
   for (const k of ['pz-nube', 'pz-ola', 'pz-ave', 'pz-pollito']) assert.ok(css.includes(':root:not([data-animar="no"]) .' + k + ' {'), 'animación apagable: ' + k);
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8').includes("setAttribute('data-animar',a)"), 'build.py fija data-animar antes del primer dibujo');
 }
-assert.strictEqual(c.tipoEscena('cobb500'), 'carne'); assert.strictEqual(c.tipoEscena('criolla'), 'traspatio');
-assert.strictEqual(c.tipoEscena('hyline-brown'), 'postura'); assert.strictEqual(c.tipoEscena('no-existe'), 'postura');
+assert.strictEqual(typeof c.tipoEscena, 'undefined', 'tipoEscena ya no existe (nadie lo usaba)');
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 7)), 'manana'); assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 15)), 'tarde');
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 21)), 'noche');
 for (const f of ['bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaje('), f + ': cabecera con paisaje');
@@ -180,10 +179,25 @@ for (const f of ['bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaj
   assert.strictEqual(hoy.split('Paisaje(').length - 1, 1, 'Hoy: un solo paisaje (solo el estado vacío)');
   assert.ok(!hoy.includes('CabeceraEscena('), 'Hoy: sin cabecera ilustrada');
 }
-for (const f of ['../web/vistas/Lotes.jsx', '../web/vistas/Ajustes.jsx', 'vistas/inventario.js', 'vistas/reportes.js']) assert.ok(src(f).includes('CabeceraEscena({'), f + ': cabecera con paisaje');
+// G5: la cabecera común reemplaza a CabeceraEscena; Paisaje() solo en la bienvenida y en el vacío de Hoy
 {
-  const cab = c.CabeceraEscena({ titulo: 'Lotes <x>', sub: '2 activos', altitud: 0 });
-  assert.ok(cab.startsWith('<header class="cab-escena esc-') && cab.includes('<h1>Lotes &lt;x&gt;</h1>') && cab.includes('data-zona="costa"'), 'CabeceraEscena: título escapado y paisaje de la zona');
+  const carpetas = [['src/vistas', f => f.endsWith('.js')], ['web/vistas', f => /\.(jsx|tsx)$/.test(f)]];
+  const archivos = [];
+  for (const [d, ok] of carpetas) for (const f of fs.readdirSync(path.join(__dirname, '..', d))) if (ok(f)) archivos.push(d + '/' + f);
+  assert.ok(archivos.length >= 15, 'se revisan las vistas');
+  for (const f of archivos) {
+    const t = fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+    assert.ok(!t.includes('CabeceraEscena'), f + ': sin CabeceraEscena');
+    const n = t.split('Paisaje(').length - 1;
+    const esperado = /(bienvenida\.js|Hoy\.tsx)$/.test(f) ? 1 : 0;
+    assert.strictEqual(n, esperado, f + ': Paisaje( ' + n + ' veces, esperado ' + esperado);
+  }
+  assert.strictEqual(typeof c.CabeceraEscena, 'undefined', 'CabeceraEscena ya no existe');
+  assert.ok(!src('../web/vistas/Lotes.jsx').includes('lote-item-paisaje') && !src('../web/vistas/Lotes.jsx').includes('lote-item-esc'), 'Lotes: tarjeta activa sin paisaje');
+  for (const f of ['../web/vistas/Lotes.jsx', '../web/vistas/Ajustes.jsx', '../web/vistas/Fuentes.jsx', '../web/vistas/Granja.tsx', 'vistas/inventario.js', 'vistas/reportes.js'])
+    assert.ok(/cabeceraPantalla\(\{|<Cabecera /.test(src(f)), f + ': usa la cabecera común');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');
+  for (const k of ['con-escena', 'cab-escena', 'lote-item-esc', 'lote-item-paisaje']) assert.ok(!css.includes(k), 'CSS sin .' + k);
 }
 // Los colores del paisaje existen para cada momento, y el texto encima del cielo cumple 7:1
 {
@@ -235,7 +249,7 @@ assert.ok(src('../web/vistas/LineaTiempo.tsx').includes("'san-retiro'") && src('
 assert.strictEqual(c.tieneIlustracion('itemRecomendacion', 't_vent'), true);
 assert.strictEqual(c.tieneIlustracion('itemRecomendacion', 'w_lib'), false);
 assert.strictEqual(c.tieneIlustracion('raro', 'x'), false);
-assert.ok(src('vistas/inventario.js').includes("ilustracionDe('inventario', id)"), 'Inventario: mini por grupo');
+assert.ok(!src('vistas/inventario.js').includes("ilustracionDe('inventario'") && /seccion-titulo">\$\{icono\(ic\)\}/.test(src('vistas/inventario.js')) && src('vistas/inventario.js').includes("ilustracionDe('estado', 'sin-inventario')"), 'Inventario: ícono Material por grupo (sin mini) y la ilustración solo en el estado vacío');
 assert.ok(src('vistas/planManejo.js').includes("ilustracionDe('recomendacion', c.id)") && src('vistas/planManejo.js').includes("tieneIlustracion('itemRecomendacion'"), 'Planificar: recomendaciones ilustradas');
 assert.ok(src('vistas/bienvenida.js').includes("ilustracionDe('bienvenida', t.id)"), 'Bienvenida: ave por tipo de granja');
 assert.ok(/\.grafico-real \{ stroke: var\(--ok\)/.test(fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8')), 'gráfica: serie real en --ok');

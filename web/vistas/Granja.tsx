@@ -1,7 +1,7 @@
 /* Appollo · «Granja» (Preact): lista de filas con ícono, título y una línea de ayuda.
    Inventario, Reportes, Planificar, Fuentes y Ajustes. Sin ilustraciones: se llega, se toca y se va. */
 import { h } from 'preact';
-import { Icono, registrarVista } from '../ui/base.jsx';
+import { Cabecera, Icono, registrarVista } from '../ui/base.jsx';
 
 const DESTINOS: Array<[string, string, string, string]> = [
   ['Inventario', 'saco', '#/inventario', 'Alimento y medicinas que te quedan'],
@@ -12,9 +12,10 @@ const DESTINOS: Array<[string, string, string, string]> = [
 ];
 
 function Granja() {
+  const nombre = App.estado && App.estado.granja && App.estado.granja.nombre;
   return (
     <section class="pantalla granja-pantalla">
-      <h1>Granja</h1>
+      <Cabecera titulo="Granja" sub={nombre || ""} />
       <ul class="granja-lista">
         {DESTINOS.map(([titulo, icono, ruta, ayuda]) => (
           <li key={ruta}>

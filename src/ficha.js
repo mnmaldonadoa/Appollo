@@ -40,9 +40,9 @@ const _fHuevosDia = (lote, registros, f) => {
   return rs.length ? rs.reduce((s, r) => s + (Number(r.datos && r.datos.cantidad) || 0), 0) : null;
 };
 
-function _fCifra(modo, etiqueta, unidad, valor, esperado) {
+function _fCifra(modo, etiqueta, unidad, valor, esperado, etiquetaCerrado) {
   valor = _fNum(valor); esperado = _fNum(esperado);
-  return { modo, etiqueta, valor, unidad, esperado, diferencia: valor !== null && esperado !== null ? valor - esperado : null };
+  return { modo, etiqueta, etiquetaCerrado: etiquetaCerrado || etiqueta, valor, unidad, esperado, diferencia: valor !== null && esperado !== null ? valor - esperado : null };
 }
 
 /* La cifra grande de la ficha: postura de la semana, peso medio o huevos por día, contra lo esperado. */
@@ -57,7 +57,7 @@ function cifraProtagonista(lote, registros, fecha, altitud) {
     return _fCifra(modo, 'Peso medio', 'g', v, e ? e.pesoG : null);
   }
   const post = modo === 'postura';
-  if (modo === null) return _fCifra(null, 'Postura de esta semana', '%', null, null);
+  if (modo === null) return _fCifra(null, 'Postura de esta semana', '%', null, null, 'Postura de la última semana');
   const reales = [], esp = [];
   for (const f of _fSemana(fecha)) {
     const r = post ? pctPostura(lote, registros, f) : _fHuevosDia(lote, registros, f);
@@ -68,7 +68,15 @@ function cifraProtagonista(lote, registros, fecha, altitud) {
     const x = e ? (post ? e.hdPct : e.huevos) : null;
     if (_fNum(x) !== null) esp.push(x);
   }
-  return _fCifra(modo, post ? 'Postura de esta semana' : 'Huevos por día', post ? '%' : 'huevos', _fMedia(reales), esp.length ? _fMedia(esp) : null);
+  return _fCifra(modo, post ? 'Postura de esta semana' : 'Huevos por día', post ? '%' : 'huevos', _fMedia(reales), esp.length ? _fMedia(esp) : null, post ? 'Postura de la última semana' : 'Huevos por día');
+}
+
+/* Semanas del ciclo completo: carne = días del ciclo / 7; postura y traspatio = semana final de la curva. null sin genética o sin dato. */
+function semanasCiclo(lote) {
+  const g = _fGen(lote);
+  if (!g) return null;
+  const v = modoFicha(lote) === 'carne' ? (g.carne && _fNum(g.carne.ciclo) !== null ? Math.round(g.carne.ciclo / 7) : null) : (g.postura ? _fNum(g.postura.fin) : null);
+  return v !== null && v > 0 ? v : null;
 }
 
 /* Una entrada por semana de edad (las 20 últimas como máximo): real y estándar con 1 decimal. */

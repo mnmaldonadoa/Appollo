@@ -12,7 +12,7 @@ const PlanCiclo = (function () {
   const ddmm = f => (typeof f === 'string' && f.length >= 10 ? f.slice(8, 10) + '/' + f.slice(5, 7) : '—');
   const diaTxt = f => (fechaValida(f) ? DIAS[fechaADate(f).getDay()] + ' ' + ddmm(f) : '—');
   const cadaTxt = n => (Number(n) === 1 ? 'cada día' : 'cada ' + formatoNumero(Number(n)) + ' días');
-  const catDe = id => CATEGORIAS_PLAN.find(c => c.id === id) || { nombre: 'Otra labor', icono: 'hoja' };
+  const catDe = id => CATEGORIAS_PLAN.find(c => c.id === id) || { nombre: 'Otra tarea', icono: 'hoja' };
   const norm = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const gen = l => (l && typeof GENETICAS !== 'undefined' ? GENETICAS.find(g => g.id === l.genetica) || null : null);
   const noSirve = (t, g) => !!(g && bloqueadaEnModo(t, modoDe(g)));
@@ -195,7 +195,7 @@ ${pie('pc-hecho-guardar', t.id, 'Guardar')}` });
   }
   ACCIONES['pc-hecho'] = el => abrirHecho(el.dataset.id);
   ACCIONES['pc-hecho-guardar'] = el => desdeHoja(() => Plan.marcarHecha(el.dataset.id, { fecha: valor('#pc-fecha'), nota: valor('#pc-nota'), producto: valor('#pc-producto'),
-    etiquetaHuevoDias: valorNum('#pc-etq-huevo'), etiquetaCarneDias: valorNum('#pc-etq-carne') }), 'Labor hecha');
+    etiquetaHuevoDias: valorNum('#pc-etq-huevo'), etiquetaCarneDias: valorNum('#pc-etq-carne') }), 'Tarea hecha');
 
   ACCIONES['pc-mover'] = async el => {
     if (ocupado) return;
@@ -213,23 +213,23 @@ ${pie('pc-mover-guardar', t.id, 'Mover')}` });
     const c = await cargarTarea(el.dataset.id);
     if (!c) return;
     const { t } = c;
-    App.abrirHoja({ titulo: 'Editar labor', contenido: `${campo('pc-edit-titulo', 'Título', `<input class="reg-texto" id="pc-edit-titulo" type="text" maxlength="80" autocomplete="off" value="${esc(t.titulo)}">`)}
+    App.abrirHoja({ titulo: 'Editar tarea', contenido: `${campo('pc-edit-titulo', 'Título', `<input class="reg-texto" id="pc-edit-titulo" type="text" maxlength="80" autocomplete="off" value="${esc(t.titulo)}">`)}
 ${campo('pc-edit-detalle', 'Detalle o nota', `<textarea class="reg-texto pc-area" id="pc-edit-detalle" rows="4" maxlength="500">${esc(t.detalle || '')}</textarea>`)}
 ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
   };
-  ACCIONES['pc-editar-guardar'] = el => desdeHoja(() => Plan.editar(el.dataset.id, { titulo: valor('#pc-edit-titulo'), detalle: valor('#pc-edit-detalle') }), 'Labor editada');
+  ACCIONES['pc-editar-guardar'] = el => desdeHoja(() => Plan.editar(el.dataset.id, { titulo: valor('#pc-edit-titulo'), detalle: valor('#pc-edit-detalle') }), 'Tarea editada');
 
-  ACCIONES['pc-quitar'] = el => desdeVista(el, () => Plan.quitar(el.dataset.id), 'Labor quitada');
+  ACCIONES['pc-quitar'] = el => desdeVista(el, () => Plan.quitar(el.dataset.id), 'Tarea quitada');
 
   /* Reactivar: desde la sección Quitadas o desde el catálogo de la hoja (allí la hoja sigue abierta). */
   ACCIONES['pc-reactivar'] = async el => {
-    if (!el.closest('.hoja')) return desdeVista(el, () => Plan.reactivar(el.dataset.id), 'Labor reactivada');
+    if (!el.closest('.hoja')) return desdeVista(el, () => Plan.reactivar(el.dataset.id), 'Tarea reactivada');
     if (ocupado) return;
     ocupado = true; el.disabled = true;
     let r;
     try { r = await Plan.reactivar(el.dataset.id); } catch (e) { r = { mensaje: 'No se pudo guardar. Intenta de nuevo.' }; }
     ocupado = false;
-    await trasCatalogo(el, r, 'Labor reactivada');
+    await trasCatalogo(el, r, 'Tarea reactivada');
   };
 
   /* ---------- Hoja «Agregar tarea»: pestañas Del catálogo / Propia ---------- */
@@ -252,9 +252,9 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
   ${t.detalle ? `<span class="plan-item-d">${esc(t.detalle)}</span>` : ''}${t.quimico ? quimicoHtml(t.quimico) : ''}</div>${boton}</li>`;
     };
     let cuerpo;
-    if (!hojaLote.g) cuerpo = '<p class="pantalla-texto">La genética de este lote no está en el catálogo. Puedes agregar labores propias.</p>';
-    else if (!res.length) cuerpo = `<p class="pantalla-texto">No hay labores que coincidan con «${esc(texto.trim())}».</p>`;
-    else if (texto.trim()) cuerpo = `<p class="reg-ayuda" role="status">${formatoNumero(res.length)} ${res.length === 1 ? 'labor encontrada' : 'labores encontradas'}</p><ul class="pc-cat-lista">${res.map(fila).join('')}</ul>`;
+    if (!hojaLote.g) cuerpo = '<p class="pantalla-texto">La genética de este lote no está en el catálogo. Puedes agregar tareas propias.</p>';
+    else if (!res.length) cuerpo = `<p class="pantalla-texto">No hay tareas que coincidan con «${esc(texto.trim())}».</p>`;
+    else if (texto.trim()) cuerpo = `<p class="reg-ayuda" role="status">${formatoNumero(res.length)} ${res.length === 1 ? 'tarea encontrada' : 'tareas encontradas'}</p><ul class="pc-cat-lista">${res.map(fila).join('')}</ul>`;
     else {
       cuerpo = CATEGORIAS_PLAN.map(c => {
         const xs = res.filter(x => x.t.categoria === c.id);
@@ -282,7 +282,7 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
     const g = gen(lote), hoy = hoyLocal();
     hojaLote = { lote, g, edad: edadDias(lote, hoy) };
     const pest = (id, texto, sel) => `<button type="button" class="segmento-btn" role="tab" id="pc-tab-${id}" aria-controls="pc-panel-${id}" aria-selected="${sel}" data-accion="pc-hoja-pestana" data-id="${id}">${texto}</button>`;
-    App.abrirHoja({ titulo: 'Agregar tarea', contenido: `<div class="segmento pc-hoja-pestanas" role="tablist" aria-label="Origen de la labor">${pest('catalogo', 'Del catálogo', true)}${pest('propia', 'Propia', false)}</div>
+    App.abrirHoja({ titulo: 'Agregar tarea', contenido: `<div class="segmento pc-hoja-pestanas" role="tablist" aria-label="Origen de la tarea">${pest('catalogo', 'Del catálogo', true)}${pest('propia', 'Propia', false)}</div>
 <div class="pc-panel" id="pc-panel-catalogo" role="tabpanel" aria-labelledby="pc-tab-catalogo">
   ${campo('pc-buscar', 'Buscar en el catálogo', '<input class="reg-texto" id="pc-buscar" type="search" autocomplete="off" placeholder="Ej.: agua, cama, piojos">')}
   <div class="pc-cat-resultados"></div>
@@ -315,7 +315,7 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
     let r;
     try { r = await Plan.agregarCatalogo(hojaLote.lote, el.dataset.id); } catch (e) { r = { mensaje: 'No se pudo guardar. Intenta de nuevo.' }; }
     ocupado = false;
-    await trasCatalogo(el, r, 'Labor agregada');
+    await trasCatalogo(el, r, 'Tarea agregada');
   };
   ACCIONES['pc-propia-guardar'] = () => {
     if (!hojaLote) return;
@@ -323,7 +323,7 @@ ${pie('pc-editar-guardar', t.id, 'Guardar')}` });
       const r = await Plan.agregarPropia(hojaLote.lote, { titulo: valor('#pc-titulo'), categoria: valor('#pc-categoria'),
         fecha: valor('#pc-propia-fecha'), cadaDias: valor('#pc-cada'), detalle: valor('#pc-detalle') });
       return r && r.mensaje ? r : null;
-    }, 'Labor agregada');
+    }, 'Tarea agregada');
   };
 
   return { catalogo, montar, abrirHecho, restaurarFoco, quimicoHtml, hechasHtml, textoRetiro, cuandoTarea, catDe, diaTxt, ddmm };

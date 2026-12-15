@@ -80,7 +80,7 @@ assert.ok(g.includes('stroke-dasharray'), 'estándar es discontinua');
 assert.ok(!g.includes('<1>'));
 assert.ok(/Real/.test(g) && /Estándar/.test(g), 'leyenda con texto');
 
-// Sparkline (Bento): sin 2 puntos reales no dibuja nada; con nulos corta la línea; nunca NaN
+// Sparkline: sin 2 puntos reales no dibuja nada; con nulos corta la línea; nunca NaN
 assert.strictEqual(c.Sparkline({}), '');
 assert.strictEqual(c.Sparkline({ serieReal: [null, 5, null] }), '');
 for (const args of [{ serieReal: [3, 3, 3], serieEstandar: [3, 3, 3] }, { serieReal: [80, null, 82, 85], serieEstandar: [90, 90, null, 89] }]) {
@@ -93,3 +93,15 @@ assert.strictEqual((c.Sparkline({ serieReal: [1, 2, null, 3, 4] }).match(/spark-
 { const c2 = require('./cargar').cargar();
   assert.strictEqual(c2.formatoPeso(950), '950 g'); assert.strictEqual(c2.formatoPeso(1116), '1,1 kg'); assert.strictEqual(c2.formatoPeso(2000), '2 kg');
   assert.strictEqual(c2.formatoPeso(null), '—'); assert.strictEqual(c2.fechaCorta('2026-11-04'), '04/11'); }
+
+// cabeceraPantalla: cabecera común (título 28 px, subtítulo, Volver de 48 px)
+{
+  const h1 = c.cabeceraPantalla({ titulo: 'A <b>', sub: 'x' });
+  assert.ok(h1.startsWith('<header class="pantalla-cab">') && h1.includes('<h1>A &lt;b&gt;</h1>') && h1.includes('class="pantalla-sub"'), 'título escapado y subtítulo');
+  assert.ok(!h1.includes('pantalla-volver') && !h1.includes('<b>'), 'sin volver: sin botón');
+  const sinSub = c.cabeceraPantalla({ titulo: 'Solo' });
+  assert.ok(!sinSub.includes('pantalla-sub') && sinSub.includes('<h1>Solo</h1>'), 'sin sub: sin párrafo');
+  const v = c.cabeceraPantalla({ titulo: 'Inventario', sub: 'a', volver: '#/granja' });
+  assert.ok(v.includes('class="pantalla-volver"') && v.includes('data-accion="volver"') && v.includes('data-ruta="#/granja"') && v.includes('aria-label="Volver"') && v.includes('#i-atras'), 'botón Volver con ruta');
+  assert.ok(c.cabeceraPantalla({ titulo: 'x', sub: '<i>', volver: '#/a"b' }).includes('&lt;i&gt;') && !c.cabeceraPantalla({ titulo: 'x', volver: '#/a"b' }).includes('"b"'), 'sub y ruta escapados');
+}

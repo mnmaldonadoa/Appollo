@@ -3,7 +3,7 @@
    Las hojas (confirmar, copiar y pegar respaldo) siguen siendo HTML de App.abrirHoja con ACCIONES. */
 import { h } from 'preact';
 import { useState, useRef, useEffect } from 'preact/hooks';
-import { Boton, Html, Segmento, Mensaje, registrarVista } from '../ui/base.jsx';
+import { Boton, Cabecera, Html, Segmento, Mensaje, registrarVista } from '../ui/base.jsx';
 
 const TIPOS = [['postura', 'Postura'], ['carne', 'Carne'], ['ambas', 'Ambas']];
 const TEMAS = [['claro', 'Claro'], ['oscuro', 'Oscuro'], ['auto', 'Automático']];
@@ -271,8 +271,8 @@ function InformeFallas() {
 
 function Ajustes({ granja }) {
   return (
-    <section class="pantalla ajustes con-escena">
-      <Html html={CabeceraEscena({ titulo: 'Ajustes', sub: 'Tu granja, precios, tema y respaldo' })} />
+    <section class="pantalla ajustes">
+      <Cabecera titulo="Ajustes" sub="Tu granja, precios, tema y respaldo" volver="#/granja" />
       <MiGranja granja={granja} />
       <MisPrecios granja={granja} />
       <Seccion titulo="Ayuda">

@@ -83,8 +83,8 @@ def main():
             for k, v in (extra or {}).items(): pg.fill(k, str(v))
             medir(f"registrar {tipo}", temas=("claro", "oscuro"))
             pg.click(".hoja [data-accion=reg-guardar]")
-            cerrada(); pg.wait_for_selector("#toast:not([hidden]) [data-accion=deshacer]")
-            pg.wait_for_selector("#toast", state="hidden", timeout=9000)
+            cerrada(); pg.wait_for_selector(".avisito .avisito-btn")
+            pg.wait_for_selector(".avisito", state="detached", timeout=9000)
 
         regs = lambda t: pg.evaluate("t => DB.listar('registros').then(r => r.filter(x => x.tipo === t))", t)
 
@@ -145,7 +145,7 @@ def main():
         pg.fill("#inv-nombre", "Balanceado"); pg.fill("#inv-cant", "200"); pg.fill("#inv-min", "50")
         medir("inventario formulario"); pg.click(".hoja [data-accion=inv-guardar]"); cerrada()
         check("ítem de inventario guardado", pg.evaluate("DB.listar('inventario').then(i => i.length)") == 1)
-        pg.wait_for_selector("#toast", state="hidden", timeout=9000)
+        pg.wait_for_selector(".avisito", state="detached", timeout=9000)
         quieto(); medir("inventario con ítem")
 
         # ---------- 4. Reportes y Ajustes ----------
@@ -205,20 +205,20 @@ def main():
         pg.click("#view [data-accion=pc-agregar]"); hoja_abierta()
         pg.click(".hoja [data-accion=pc-hoja-pestana][data-id=propia]"); pg.fill("#pc-titulo", "Revisar cortinas")
         medir_plan("agregar labor propia")
-        pg.click(".hoja [data-accion=pc-propia-guardar]"); cerrada(); toast("Labor agregada")
+        pg.click(".hoja [data-accion=pc-propia-guardar]"); cerrada(); toast("Tarea agregada")
         pid = pg.evaluate("id => DB.listar('planTareas', {loteId: id}).then(f => (f.find(x => x.titulo === 'Revisar cortinas') || {}).id)", lid2)
         check("la labor propia queda guardada y a la vista", bool(pid) and pg.locator(f"#view [data-item='{pid}']").count() == 1)
         pg.click(f"#view [data-accion=pc-hecho][data-id='{pid}']"); hoja_abierta(); medir_plan("hoja hecho")
-        pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); toast("Labor hecha")
+        pg.click(".hoja [data-accion=pc-hecho-guardar]"); cerrada(); toast("Tarea hecha")
         pg.click("#view .lt-ver-hechas"); esperar(pg, en_hechas(pid), 4000)
         check("hecho: una sola vez hecha y un registro 'plan'", len(fila(pid)["hechas"]) == 1
               and len(pg.evaluate("id => DB.listar('registros', {loteId: id, tipo: 'plan'})", lid2)) == 1)
         pg.click(".avisito .avisito-btn"); esperar(pg, en_linea(pid), 4000)
         pg.click(f"#view [data-accion=pc-menu][data-id='{pid}']"); pg.wait_for_selector(f"#pc-menu-{pid}:not([hidden])")
-        pg.click(f"#view [data-accion=pc-quitar][data-id='{pid}']"); toast("Labor quitada"); esperar(pg, en_quitadas(pid), 4000)
+        pg.click(f"#view [data-accion=pc-quitar][data-id='{pid}']"); toast("Tarea quitada"); esperar(pg, en_quitadas(pid), 4000)
         check("quitar: queda guardada como quitada", fila(pid)["estado"] == "quitada")
         pg.click("#view .pc-quitadas > summary"); medir_plan("plan con quitadas")
-        pg.click(f"#view [data-accion=pc-reactivar][data-id='{pid}']"); toast("Labor reactivada"); esperar(pg, en_linea(pid), 4000)
+        pg.click(f"#view [data-accion=pc-reactivar][data-id='{pid}']"); toast("Tarea reactivada"); esperar(pg, en_linea(pid), 4000)
         check("reactivar: vuelve a la línea", fila(pid)["estado"] == "activa")
         # química con retiro de huevo (el catálogo no trae ninguna con retiro > 0: se siembra la fila): aviso en el plan y en Alertas
         qid = pg.evaluate("""id => DB.guardar('planTareas', {loteId: id, origen:'catalogo', catalogoId:'prueba-quimica', categoria:'quimico',
@@ -254,10 +254,10 @@ def main():
         # ---------- 6. Sin conexión ----------
         pg.evaluate("navigator.serviceWorker.ready.then(() => 0)")
         esperar(pg, "navigator.serviceWorker.controller !== null", 8000)
-        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v23'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
+        faltan = pg.evaluate("""async lista => { const c = await caches.open('appollo-v25'); const ks = (await c.keys()).map(r => new URL(r.url).pathname);
             return lista.filter(p => !ks.includes('/' + p)); }""", [p for p in precache if p])
-        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and pg.evaluate("caches.open('appollo-v23').then(c => c.keys()).then(k => k.length)") == len(precache), faltan)
-        check("el caché 'appollo-v23' es el único", pg.evaluate("caches.keys()") == ["appollo-v23"], pg.evaluate("caches.keys()"))
+        check("el service worker precargó todos los archivos (fuentes, íconos, manifest)", not faltan and pg.evaluate("caches.open('appollo-v25').then(c => c.keys()).then(k => k.length)") == len(precache), faltan)
+        check("el caché 'appollo-v25' es el único", pg.evaluate("caches.keys()") == ["appollo-v25"], pg.evaluate("caches.keys()"))
         ctx.set_offline(True)
         pg.reload(); pg.wait_for_selector("#view .pantalla, #view .vista-error", timeout=8000)
         check("sin conexión: la app carga desde el service worker", pg.locator("#view .vista-error").count() == 0 and pg.title() == "Appollo")

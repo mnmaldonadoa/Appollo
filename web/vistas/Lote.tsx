@@ -20,7 +20,7 @@ let focoPendiente: string | null = null;         // data-foco que recibe el foco
 
 const TIPO: Record<string, [string, string]> = {
   mortalidad: ['Mortalidad', 'cruz'], alimento: ['Alimento', 'saco'], huevos: ['Huevos', 'huevo'], peso: ['Peso', 'balanza'],
-  vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Labor', 'hoja'], venta: ['Venta', 'grafico']
+  vacuna: ['Vacuna', 'jeringa'], sanidad: ['Sanidad', 'termo'], plan: ['Tarea', 'hoja'], venta: ['Venta', 'grafico']
 };
 
 const fechaTxt = (f: any) => (typeof f === 'string' && f.length >= 10 ? f.slice(8, 10) + '/' + f.slice(5, 7) + '/' + f.slice(0, 4) : '—');
@@ -53,7 +53,7 @@ function valorReg(r: any): string {
     case 'huevos': return `${num(d.cantidad)} huevos${Number(d.rotos) > 0 ? ' · ' + num(d.rotos) + ' rotos' : ''}`;
     case 'peso': return `${formatoPeso(d.gramos)} por ave${Number(d.muestra) > 1 ? ` (promedio de ${num(d.muestra)})` : ''}`;
     case 'vacuna': return d.nombre || 'Vacuna';
-    case 'plan': return d.titulo || 'Labor del plan';
+    case 'plan': return d.titulo || 'Tarea del plan';
     case 'venta': {
       const u: any = ({ huevos: ['huevo', 'huevos'], cubetas: ['cubeta', 'cubetas'], aves: ['ave', 'aves'] } as any)[d.unidad || d.que] || ['', ''];
       return `${num(d.cantidad)} ${Number(d.cantidad) === 1 ? u[0] : u[1]} · $${formatoNumero(Number(d.total) || 0, 2)}`;
@@ -120,7 +120,7 @@ async function pedirBorrarLote(l: any, abridor: HTMLElement | null) {
   if (abridor) { try { abridor.focus({ preventScroll: true }); } catch (e) { /* sin foco */ } }
   App.abrirHoja({
     titulo: '¿Borrar este lote?',
-    contenido: `<p><b>${esc(l.nombre || 'Lote')}</b>: se borran también sus ${formatoNumero(c.registros)} registros, ${formatoNumero(c.vacunas)} vacunas y ${formatoNumero(c.tareas)} ${c.tareas === 1 ? 'labor' : 'labores'} del plan del ciclo. No se puede deshacer.</p>
+    contenido: `<p><b>${esc(l.nombre || 'Lote')}</b>: se borran también sus ${formatoNumero(c.registros)} registros, ${formatoNumero(c.vacunas)} vacunas y ${formatoNumero(c.tareas)} ${c.tareas === 1 ? 'tarea' : 'tareas'} del plan del ciclo. No se puede deshacer.</p>
     <div class="reg-pregunta-botones"><button type="button" class="btn btn-secundario" data-accion="cerrar-hoja"><span class="btn-texto">Cancelar</span></button>
     <button type="button" class="btn btn-peligro" data-accion="lt-borrar-lote-si" data-id="${esc(l.id)}"><span class="btn-texto">Sí, borrar lote</span></button></div>`
   });
@@ -167,7 +167,7 @@ function fmtEsperado(unidad: string, v: number): string {
 function Cifra({ c, activo }: { c: any; activo: boolean }) {
   let linea: any;
   const semana = activo ? 'esta semana' : 'la última semana';   // el lote cerrado se mira hasta su fecha de cierre
-  const etiqueta = c.etiqueta === 'Postura de esta semana' ? 'Postura de ' + semana : c.etiqueta;
+  const etiqueta = activo ? c.etiqueta : c.etiquetaCerrado;
   if (c.valor === null) linea = <span class="lt-dif-texto">Aún no hay datos de {semana}</span>;
   else if (c.diferencia === null) linea = <span class="lt-dif-texto">Sin estándar para comparar</span>;
   else if (Math.abs(c.diferencia) < 0.5) linea = <span class="lt-dif-texto">Igual a lo esperado</span>;
@@ -286,7 +286,18 @@ function Menu({ lote, activo, abierto, cerrar, abridor }: any) {
     if (!abierto) return;
     const primero = ref.current && ref.current.querySelector<HTMLElement>('button');
     if (primero) primero.focus({ preventScroll: true });
-    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); cerrar(true); } };
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { e.preventDefault(); cerrar(true); return; }
+      // Tab no se queda en el menú: lo cierra y el foco sigue desde el botón «Más opciones».
+      if (e.key === 'Tab') { cerrar(true); return; }
+      const items = ref.current ? Array.prototype.slice.call(ref.current.querySelectorAll('[role="menuitem"]')) as HTMLElement[] : [];
+      if (!items.length || ['ArrowDown', 'ArrowUp', 'Home', 'End'].indexOf(e.key) < 0) return;
+      e.preventDefault();
+      const i = items.indexOf(document.activeElement as HTMLElement);
+      const n = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+        : e.key === 'ArrowDown' ? (i + 1) % items.length : (i <= 0 ? items.length - 1 : i - 1);
+      items[n].focus({ preventScroll: true });
+    };
     const fuera = (e: Event) => { const t = e.target as Element; if (ref.current && !ref.current.contains(t) && !(abridor.current && abridor.current.contains(t))) cerrar(false); };
     document.addEventListener('keydown', tecla);
     document.addEventListener('click', fuera, true);
@@ -324,7 +335,8 @@ function Lote({ params, lote, registros, vacunas, tareas }: any) {
   const alt = lote.altitud !== null && lote.altitud !== undefined && lote.altitud !== '' ? lote.altitud : g && g.altitud;
   const res = resumenLote(lote, registros, vacunas, hasta);
   const semana = res.edad === null || res.edad === undefined ? null : Math.floor(res.edad / 7) + 1;
-  const sub = [res.g ? res.g.nombre : lote.genetica || 'Genética desconocida', semana === null ? null : 'sem. ' + formatoNumero(semana),
+  const ciclo = semanasCiclo(lote);
+  const sub = [res.g ? res.g.nombre : lote.genetica || 'Genética desconocida', semana === null ? null : 'sem. ' + formatoNumero(semana) + (ciclo && semana <= ciclo ? ' de ' + formatoNumero(ciclo) : ''),
     res.vivas === null ? null : formatoNumero(res.vivas) + (res.vivas === 1 ? ' ave' : ' aves')].filter(Boolean).join(' · ');
   const cerrarMenu = (foco: boolean) => { setMenu(false); if (foco && abridor.current) abridor.current.focus({ preventScroll: true }); };
   const teclaTab = (e: KeyboardEvent, i: number) => {

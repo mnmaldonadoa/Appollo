@@ -118,7 +118,7 @@ const ESCENAS = {
   'al-fase': _E('menta', 'Cambio de alimento según la fase', null, [['p-saco', 58, 120, 0.46], ['p-flecha', 102, 116, 0.3], ['p-saco', 148, 106, 0.66]]),
   'al-inventario': _E('durazno', 'Saco de alimento casi vacío', null, [['p-saco', 100, 124, 0.76, { sy: 0.7 }]]),
   'al-respaldo': _E('cielo', 'Libreta de registros guardada a salvo', _IZQ, [['p-libreta', 142, 108, 0.5]]),
-  'al-plan': _E('lila', 'Gallina junto a su lista de labores', _IZQ, [['p-libreta', 142, 108, 0.5]]),
+  'al-plan': _E('lila', 'Gallina junto a su lista de tareas', _IZQ, [['p-libreta', 142, 108, 0.5]]),
 };
 /* Genéticas: el ave grande y, en las que ponen, un huevo a sus pies. Fondo según el tipo. */
 const _FONDO_TIPO = { postura: 'menta', carne: 'cielo', doble: 'lila', criolla: 'durazno' };

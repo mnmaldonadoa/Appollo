@@ -23,14 +23,16 @@ declare global {
   function aGramos(valor: any, unidad: string): number;
   function deGramos(g: number, unidad: string): number;
   function vibrar(ms: number): void;
+  function cabeceraPantalla(opciones: { titulo: string; sub?: string; volver?: string | null }): string;
   function momentoDelDia(...args: any[]): string;
   function proximaFecha(...args: any[]): string | null;
-  function tipoEscena(...args: any[]): string;
+  function alertaRespaldo(datos: any, hoy: string): any[];
   function generarAlertas(...args: any[]): any[];
   function pasosRegistro(lote: any, tipo?: PasoRegistro['tipo']): PasoRegistro[];
   function valorAyer(registros: Registro[], loteId: string, tipo: PasoRegistro['tipo'], hoy: string): number | null;
   function modoFicha(lote: any): ModoFicha | null;
   function cifraProtagonista(lote: any, registros: Registro[], fecha: string, altitud?: number | null): Cifra;
+  function semanasCiclo(lote: any): number | null;
   function serieSemanal(lote: any, registros: Registro[], hasta: string, altitud?: number | null): SerieSemanal;
   function tablaLote(lote: any, registros: Registro[], hasta: string, altitud?: number | null): FilaTabla[];
   function lineaTiempo(lote: any, tareas: any[], vacunas: any[], hoy: string): LineaTiempo;

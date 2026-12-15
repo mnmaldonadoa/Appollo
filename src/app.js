@@ -219,8 +219,17 @@ const App = (function () {
   /* ------------------------------ Toast ------------------------------ */
   let toastT = 0;
   function toast(msg, opciones) {
-    if (typeof AppolloUI !== 'undefined' && AppolloUI.cerrarAvisito) AppolloUI.cerrarAvisito(); // un solo aviso con Deshacer a la vez
     const t = $('#toast'), deshacer = opciones && typeof opciones.deshacer === 'function' ? opciones.deshacer : null;
+    /* Con Deshacer: un solo componente (AppolloUI.avisar), tras volver a dibujar la pantalla si se deshace. */
+    if (deshacer && typeof AppolloUI !== 'undefined' && AppolloUI.avisar) {
+      clearTimeout(toastT); ocultarToast();
+      AppolloUI.avisar(msg, async () => {
+        await deshacer();
+        try { await refrescar(); } catch (e) { /* se redibuja al navegar */ }
+      });
+      return;
+    }
+    if (typeof AppolloUI !== 'undefined' && AppolloUI.cerrarAvisito) AppolloUI.cerrarAvisito(); // un solo aviso con Deshacer a la vez
     const ms = deshacer ? 5000 : 2600;
     clearTimeout(toastT);
     const il = opciones && opciones.ilustracion || (deshacer ? 'est-exito' : null);
@@ -241,6 +250,8 @@ const App = (function () {
     refrescar();
   };
   ACCIONES.ir = el => ir(el.dataset.ruta || '#/hoy');
+  /* Volver de las subpáginas de Granja: atrás si hay una pantalla anterior de la app; si se abrió directo, va a la ruta. */
+  ACCIONES.volver = el => { if (puedeVolver()) history.back(); else reemplazar(el.dataset.ruta || '#/granja'); };
   ACCIONES['nuevo-lote'] = () => ir('#/nuevo-lote');
   ACCIONES['cerrar-hoja'] = () => cerrarHoja();
   ACCIONES['contador-mas'] = el => ajustarContador(el.dataset.para, 1);

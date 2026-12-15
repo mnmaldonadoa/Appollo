@@ -182,7 +182,7 @@ function validarRegistro(tipo, datos, lote, registros, fecha) {
       break;
     }
     case 'plan': // labor del plan del ciclo (la crea Plan.marcarHecha)
-      if (!texto(d.titulo)) return no('Falta el título de la labor');
+      if (!texto(d.titulo)) return no('Falta el título de la tarea');
       break;
     default:
       return no('Tipo de registro desconocido');
