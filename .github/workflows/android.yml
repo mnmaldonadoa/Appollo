@@ -123,6 +123,17 @@ jobs:
       - run: python3 build.py
       - run: python3 android_assets.py
       - run: npx cap sync android
+      # La versión anterior (la que Nicolás ya tenía instalada, con el widget puesto en la pantalla): sirve para probar la actualización encima.
+      - name: Compilar la versión anterior (fe96f61) para la prueba de actualización
+        run: |
+          git fetch --depth=1 origin fe96f61db71efff40a581c0dbcff215072ebcaae
+          git worktree add "$RUNNER_TEMP/viejo" fe96f61db71efff40a581c0dbcff215072ebcaae
+          cd "$RUNNER_TEMP/viejo"
+          ln -s "$GITHUB_WORKSPACE/node_modules" node_modules
+          python3 build.py && python3 android_assets.py && npx cap sync android
+          cd android && chmod +x gradlew
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && break; echo "::warning::Gradle falló (¿429 de Maven?), reintento $i"; sleep $((i * 45)); [ $i = 3 ] && exit 1; done
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apk-anterior.apk"
       - name: Permitir KVM (emulador rápido)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -140,6 +151,7 @@ jobs:
           script: |
             adb logcat -c
             (cd android && chmod +x gradlew && for i in 1 2 3; do ./gradlew connectedDebugAndroidTest --no-daemon && exit 0; echo "::warning::Gradle falló (429 de Maven?), reintento $i"; sleep $((i * 45)); done; exit 1) || { adb logcat -d -t 4000 > /tmp/logcat.txt; echo "::group::logcat (AppWidget, RemoteViews, AndroidRuntime)"; grep -E "AppWidget|RemoteViews|AndroidRuntime|FATAL|WidgetHoy|Appollo" /tmp/logcat.txt | tail -150; echo "::endgroup::"; exit 1; }
+            .github/scripts/prueba-actualizacion.sh "$RUNNER_TEMP/apk-anterior.apk" android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
       - uses: actions/upload-artifact@v7
         if: ${{ always() }}
         with:
