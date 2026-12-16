@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ListView
@@ -60,6 +61,8 @@ class WidgetActualizacionTest {
     /** Fase 1, con la app ANTERIOR instalada: el usuario pone el widget en la pantalla y el sistema lo dibuja. */
     @Test fun colocar() {
         assumeTrue(fase == "colocar")
+        // UiAutomation.adoptShellPermissionIdentity existe desde Android 10 (API 29); en Android 9 (API 28) lanza NoSuchMethodError. Solo ahí se salta; en 29 o más corre completa (el CI la cubre en 31, 34 y 36).
+        assumeTrue("requiere Android 10 o más", Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
         val hoy = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         val json = """{"v":1,"fecha":"$hoy","sinLotes":false,"pendientes":3,"urgentes":1,"protagonista":{"titulo":"Revisar mortalidad","gravedad":"rojo"},"tareas":[{"titulo":"Revisar mortalidad","corto":"Revisar mortalidad","icono":"al-mortalidad","gravedad":"rojo"},{"titulo":"Tomar la temperatura","corto":"Tomar temperatura","icono":"man-temperatura","gravedad":null}]}"""
         ctx.getSharedPreferences("CapacitorStorage", Context.MODE_PRIVATE).edit().putString("appollo.hoy", json).commit()
@@ -92,6 +95,8 @@ class WidgetActualizacionTest {
     /** Fase 2, con la app NUEVA instalada encima: el widget que ya estaba puesto tiene que cargar, con su lista. */
     @Test fun comprobar() {
         assumeTrue(fase == "comprobar")
+        // UiAutomation.adoptShellPermissionIdentity existe desde Android 10 (API 29); en Android 9 (API 28) lanza NoSuchMethodError. Solo ahí se salta; en 29 o más corre completa (el CI la cubre en 31, 34 y 36).
+        assumeTrue("requiere Android 10 o más", Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
         val id = notas.getInt("id", -1)
         assertTrue("la fase 1 no dejó un widget puesto", id != -1)
         val ua = inst.uiAutomation
