@@ -29,10 +29,14 @@ jobs:
       - run: npx cap sync android
       - name: Pruebas JVM (widget)
         working-directory: android
-        run: chmod +x gradlew && ./gradlew testDebugUnitTest --no-daemon
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew testDebugUnitTest --no-daemon && exit 0; echo "::warning::Gradle falló (¿429 de Maven?), reintento $i"; sleep $((i * 45)); done; exit 1
       - name: Compilar APK (debug)
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; echo "::warning::Gradle falló (¿429 de Maven?), reintento $i"; sleep $((i * 45)); done; exit 1
       # Abre el APK ya compilado y comprueba lo que se va a instalar de verdad: paquete, un solo widget, el layout nuevo y la firma fija.
       - name: Verificar el APK de prueba (widget con lista, un solo widget, firma fija)
         run: |
@@ -102,7 +106,9 @@ jobs:
   # Si el widget fallara con «Problema al cargar el widget», esta prueba falla y muestra la excepción del sistema.
   widget-emulador:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
+    needs: apk
+    if: ${{ always() }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -133,7 +139,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb logcat -c
-            (cd android && chmod +x gradlew && ./gradlew connectedDebugAndroidTest --no-daemon) || { adb logcat -d -t 4000 > /tmp/logcat.txt; echo "::group::logcat (AppWidget, RemoteViews, AndroidRuntime)"; grep -E "AppWidget|RemoteViews|AndroidRuntime|FATAL|WidgetHoy|Appollo" /tmp/logcat.txt | tail -150; echo "::endgroup::"; exit 1; }
+            (cd android && chmod +x gradlew && for i in 1 2 3; do ./gradlew connectedDebugAndroidTest --no-daemon && exit 0; echo "::warning::Gradle falló (429 de Maven?), reintento $i"; sleep $((i * 45)); done; exit 1) || { adb logcat -d -t 4000 > /tmp/logcat.txt; echo "::group::logcat (AppWidget, RemoteViews, AndroidRuntime)"; grep -E "AppWidget|RemoteViews|AndroidRuntime|FATAL|WidgetHoy|Appollo" /tmp/logcat.txt | tail -150; echo "::endgroup::"; exit 1; }
       - uses: actions/upload-artifact@v7
         if: ${{ always() }}
         with:
