@@ -1,5 +1,5 @@
 """Entrega D: transiciones con dirección, siluetas mientras carga, celebraciones discretas (una vez) y
-vibración apagable. Todo respeta el interruptor de animaciones. Uso: python3 tests/e2e/animaciones.py"""
+vibración apagable. Sin interruptor propio; solo «reducir movimiento» del sistema lo detiene. Uso: python3 tests/e2e/animaciones.py"""
 import os
 import sys
 from pathlib import Path
@@ -20,7 +20,6 @@ def main():
     with servidor() as url, sync_playwright() as pw:
         br = pw.chromium.launch()
         ctx = nuevo_contexto(br, viewport={"width": 360, "height": 760})
-        ctx.add_init_script("try{localStorage.setItem('appollo.v2.animar','si')}catch(e){}")
         errores = []
         pg = ctx.new_page(); pg.on("pageerror", lambda e: errores.append(str(e)))
         pg.goto(url); pg.wait_for_selector("#view .pantalla")
@@ -77,12 +76,12 @@ def main():
         pg.click("#view [data-accion=aj-vibrar][data-valor=si]")
         check("encendida, vibra", pg.evaluate("window._v") >= 1)
 
-        # Con animaciones apagadas: sin clases de transición y la celebración aparece quieta.
-        pg.click("#view [data-accion=aj-animar][data-valor=no]")
+        # Con «reducir movimiento» del sistema: sin clases de transición y la celebración aparece quieta.
+        pg.emulate_media(reduced_motion="reduce")
         cl = ir("#/lote/LA")
-        check("animaciones apagadas: sin transición de pantalla", not any(k in cl for k in ("pantalla-entra", "pantalla-vuelve", "pantalla-funde")), cl)
+        check("reducir movimiento: sin transición de pantalla", not any(k in cl for k in ("pantalla-entra", "pantalla-vuelve", "pantalla-funde")), cl)
         pg.evaluate("Celebrar.mostrar('Prueba quieta')")
-        check("animaciones apagadas: la celebración no se mueve", pg.evaluate("document.getAnimations().length") == 0)
+        check("reducir movimiento: la celebración no se mueve", pg.evaluate("document.getAnimations().length") == 0)
         check("sin errores de JavaScript", not errores, errores)
         br.close()
     print("TODO OK" if not fallos else f"{fallos} fallo(s)")

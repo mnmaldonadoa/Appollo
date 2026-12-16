@@ -5,8 +5,7 @@
      nevada, páramo y pajonal). Sin altitud, valle.
    - aves: las genéticas de los lotes que se ven (hasta 3 distintas), con su color; lote joven (< 4 semanas) = pollitos.
    - tipo: galpón (postura, carne) o casa (traspatio). momento: cielo de mañana, tarde o noche (por omisión, la hora).
-   Las piezas que se mueven llevan clases pz-* (nubes, olas, aves, pollitos); styles.css las anima solo si
-   <html data-animar> no es "no" y el sistema no pide movimiento reducido. Colores por variables --esc-*. Sin ids. */
+   Las piezas que se mueven llevan clases pz-* (nubes, olas, aves, pollitos); styles.css las anima (siempre, salvo que el sistema pida movimiento reducido). Colores por variables --esc-*. Sin ids. */
 
 function momentoDelDia(fecha) {
   const h = (fecha && typeof fecha.getHours === 'function' ? fecha : new Date()).getHours();
@@ -18,19 +17,6 @@ function zonaPorAltitud(altitud) {
   const a = altitud === null || altitud === undefined || altitud === '' ? NaN : Number(altitud);
   if (!Number.isFinite(a)) return 'valle';
   return a < 500 ? 'costa' : a < 2200 ? 'valle' : 'sierra';
-}
-
-/* Animaciones del paisaje: preferencia guardada ('si' | 'no'); sin preferencia, se apagan en teléfonos modestos
-   (2 núcleos o menos, o 2 GB de memoria o menos). */
-const K_ANIMAR = 'appollo.v2.animar';
-function animacionesActivas() {
-  try { const v = localStorage.getItem(K_ANIMAR); if (v === 'si' || v === 'no') return v === 'si'; } catch (e) { /* sin almacenamiento */ }
-  const nav = typeof navigator !== 'undefined' ? navigator : {};
-  return !((nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) || (nav.deviceMemory && nav.deviceMemory <= 2));
-}
-function fijarAnimaciones(si) {
-  try { localStorage.setItem(K_ANIMAR, si ? 'si' : 'no'); } catch (e) { /* queda solo en esta sesión */ }
-  if (typeof document !== 'undefined') document.documentElement.setAttribute('data-animar', si ? 'si' : 'no');
 }
 
 function Paisaje({ tipo = 'postura', momento, genetica = null, geneticas = null, altitud = null, edadDias = null, clase = '' } = {}) {
@@ -82,8 +68,8 @@ function Paisaje({ tipo = 'postura', momento, genetica = null, geneticas = null,
   const def = { postura: 'hyline-brown', carne: 'cobb500', traspatio: 'criolla' }[t];
   const lista = (Array.isArray(geneticas) && geneticas.length ? geneticas : [genetica || def]).filter((g, i, a) => g && a.indexOf(g) === i).slice(0, 3);
   const estilo = g => EST[g] || EST[def];
-  const ave = (g, x, y, s, r) => (typeof _ave === 'function' ? mov('pz-ave', _ave(estilo(g), x, y, s), r) : '');
-  const pieza = (id, x, y, s) => (typeof _pieza === 'function' ? _pieza(id, x, y, s) : '');
+  const ave = (g, x, y, s, r) => (typeof _ave === 'function' ? mov('pz-ave', _ave(estilo(g), x, y, s, { w: 1.6 }), r) : '');
+  const pieza = (id, x, y, s) => (typeof _pieza === 'function' ? _pieza(id, x, y, s, { w: 1.6 }) : '');
   const pollitos = edadDias !== null && edadDias !== undefined && Number(edadDias) < 28;
   const puestos = [[112, 170, 0.3], [162, 178, 0.26], [70, 180, 0.24]];
   let aves;

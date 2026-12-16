@@ -37,7 +37,12 @@ const PARES_7 = [
   ['sobre-primario', 'primario'], ['sobre-alerta', 'alerta'], ['sobre-huevo', 'huevo'],
 ];
 const FONDOS_IL = ['crema', 'menta', 'cielo', 'lila', 'coral', 'salvia', 'durazno'].map(f => 'il-fondo-' + f);
-const AVES = ['ave-hueso', 'ave-pollito', 'ave-marron', 'ave-gris', 'ave-hueso-2', 'ave-marron-2', 'ave-caoba'];
+/* Ilustración «Modern Retro-Chunky»: los 10 colores de la identidad, iguales en tema claro y oscuro (viven en el primer :root). */
+const RC = bloque(':root {');
+const PALETA_RC = { 'rc-maiz': '#F4D36A', 'rc-ambar': '#EFB04E', 'rc-coral': '#E77D4B', 'rc-terracota': '#BD5945', 'rc-contorno': '#68412F',
+  'rc-crema': '#FFF8E9', 'rc-beige': '#F2E5CC', 'rc-blanco': '#FFFFFF', 'rc-verde': '#5BA165', 'rc-azul': '#5D8EB8' };
+for (const [k, v] of Object.entries(PALETA_RC)) assert.strictEqual(RC[k], v, `--${k} debe ser ${v} (paleta de la identidad)`);
+assert.ok(!Object.keys(claro).concat(Object.keys(oscuro)).some(k => /^(rc-|il-fondo)/.test(k)), 'los tokens de ilustración no cambian con el tema');
 
 const fallos = [];
 for (const [nombre, t] of [['claro', claro], ['oscuro', oscuro]]) {
@@ -47,9 +52,11 @@ for (const [nombre, t] of [['claro', claro], ['oscuro', oscuro]]) {
     if (r < min) fallos.push(`${a}/${b} ${nombre}: ${r.toFixed(2)} < ${min}`);
   };
   PARES_7.forEach(([a, b]) => ver(a, b, 7));
-  FONDOS_IL.forEach(f => ver('il-trazo', f, 3));
-  AVES.forEach(a => ver('il-ojo', a, 3));
-  ver('ave-cola', 'il-fondo-lila', 3); // cola oscura de Rhode Island sobre su fondo (lila) en ambos temas
+}
+// El contorno marrón se lee sobre cada fondo plano de las tarjetas de ilustración (>= 5:1) y el relleno amarillo sobre crema.
+for (const f of FONDOS_IL) {
+  const r = ratio(RC['rc-contorno'], RC[f]);
+  if (r < 5) fallos.push(`rc-contorno/${f}: ${r.toFixed(2)} < 5`);
 }
 assert.deepStrictEqual(fallos, [], 'contrastes de la paleta:\n' + fallos.join('\n'));
 

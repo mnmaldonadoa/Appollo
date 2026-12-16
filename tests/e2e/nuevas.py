@@ -117,24 +117,17 @@ def recorrido(br, url, ancho):
     check(f"[{ancho}px] reportes muestran Ventas", "ventas" in pg.inner_text("#view .rep-cifras").lower())
     medir("reportes con ventas")
     ir("#/ajustes"); medir("ajustes")
-    # Animaciones del paisaje: el interruptor de Ajustes las apaga y enciende (y se recuerda)
+    # Animaciones: Appollo no tiene interruptor propio; el paisaje se mueve siempre (salvo «reducir movimiento» del sistema).
     corriendo = "() => document.getAnimations().some(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity)"
-    pg.click("#view [data-accion=aj-animar][data-valor=no]")
-    check(f"[{ancho}px] Ajustes: animaciones apagadas", pg.evaluate("document.documentElement.dataset.animar") == "no"
-          and pg.evaluate("localStorage.getItem('appollo.v2.animar')") == "no")
+    check(f"[{ancho}px] Ajustes: sin interruptor de animaciones", pg.locator("#view [data-accion=aj-animar]").count() == 0
+          and "Animaciones" not in pg.inner_text("#view"))
     # El paisaje solo sale en la bienvenida y en el vacío de Hoy: se mira en una granja nueva, sin lotes.
     ctx2 = nuevo_contexto(br, viewport={"width": ancho, "height": 740}); p2 = ctx2.new_page()
     p2.goto(url + "#/lotes"); p2.wait_for_selector("#view .pantalla", timeout=6000)
     p2.evaluate("() => { const g = {id: 'granja', nombre: 'Granja Prueba', tipo: 'postura', altitud: 0, tema: 'auto'}; return DB.guardar('granja', g).then(() => { App.estado.granja = g; }); }")
-    p2.evaluate("location.hash = '#/ajustes'"); p2.wait_for_selector("#view .ajustes", timeout=6000)
-    p2.click("#view [data-accion=aj-animar][data-valor=no]")
     p2.evaluate("location.hash = '#/hoy'"); p2.wait_for_selector("#view .hoy-escena .paisaje", timeout=6000)
-    check(f"[{ancho}px] paisaje quieto con animaciones apagadas", not p2.evaluate(corriendo))
-    p2.evaluate("location.hash = '#/ajustes'"); p2.wait_for_selector("#view .ajustes"); p2.click("#view [data-accion=aj-animar][data-valor=si]")
-    p2.evaluate("location.hash = '#/hoy'"); p2.wait_for_selector("#view .hoy-escena .paisaje", timeout=6000)
-    check(f"[{ancho}px] paisaje en movimiento con animaciones encendidas", p2.evaluate(corriendo))
+    check(f"[{ancho}px] paisaje en movimiento", p2.evaluate(corriendo))
     ctx2.close()
-    ir("#/ajustes"); pg.click("#view [data-accion=aj-animar][data-valor=si]")
 
     # Planificar: proyección y comparar
     ir("#/plan/genetica"); pg.click("#view [data-accion=plan-genetica][data-id=hyline-brown]")
