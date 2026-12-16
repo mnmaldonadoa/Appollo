@@ -50,7 +50,8 @@ src/
   ui/            Componentes, gráficos, animaciones e ilustraciones (ilustraciones.js); voz.js (leer en voz alta), guia.js (guía del primer uso); kit.js/kit.css es el muestrario visual
   vendor/        driver.js 1.3.6 (MIT, Kamran Ahmed) para la guía, incluido en el archivo: no se pide nada a internet
   vistas/        Una pantalla por archivo (inicio, lotes, nuevoLote, detalleLote, registrar, alertas, inventario, reportes, planificar*); Ajustes ya está en web/vistas/Ajustes.jsx
-  styles.css     Sistema visual: tokens de color, espacio y radios, tema claro y oscuro
+  tema.css       Sistema de diseño: TODOS los tokens (color claro/oscuro, tipos, radios, bordes, sombras, espacio) — ver docs/sistema-de-diseno.md
+  styles.css     Estilos de componentes (solo var(--…) del tema)
   body.html      Íconos (sprite SVG) y contenedores de la app
   fonts/         Tipografías incluidas (Roboto 400 y 500): no se pide nada a internet
   sw.js          Service worker: guarda la app para usarla sin conexión
@@ -68,7 +69,7 @@ docs/superpowers/  Especificación y plan de esta versión
 
 «Bento Grid Técnico» (AgriTech): fondo gris piedra, tarjetas blancas con borde de 1 px y radio de 20 px, verde bosque como color de acción y estados semánticos (verde, ámbar, rojo) siempre con palabra además del color. Sin sombras difusas. Las ilustraciones conservan el estilo «Minimalist Flat Vector» pastel (bienvenida, genéticas, pantallas vacías); las tarjetas de datos usan íconos.
 
-- **Tokens** en `src/styles.css`, en claro y oscuro. Los pasteles puros (`--p-*`, `--ave-*`, `--il-fondo-*`) nunca llevan texto. Donde hay texto se usan los tintes `--t-*` con texto `--texto`. Los acentos profundos (`--alerta`, `--ok`, `--precaucion`) van solo como texto, borde o botón de acción. `tests/paleta.test.js` calcula el contraste de cada par.
+- **Tokens** en `src/tema.css`, en claro y oscuro. Los pasteles puros (`--p-*`, `--ave-*`, `--il-fondo-*`) nunca llevan texto. Donde hay texto se usan los tintes `--t-*` con texto `--texto`. Los acentos profundos (`--alerta`, `--ok`, `--precaucion`) van solo como texto, borde o botón de acción. `tests/paleta.test.js` calcula el contraste de cada par.
 - **Tipografías:** Roboto (400 y 500) en todo; cifras tabulares. Íconos: Material Symbols Outlined (se regeneran con `node tools/iconos.mjs`).
 - **Íconos:** Material Symbols Outlined (Apache 2.0) en el sprite de `body.html`; la gallina es propia.
 - **Paisajes:** `src/ui/escenas.js` dibuja la cabecera según la altitud (costa < 500 m con mar, valle, sierra ≥ 2200 m con páramo), la hora y las genéticas de los lotes (pollitos si el lote tiene menos de 4 semanas). Nubes, olas y aves se mueven; se apagan en Ajustes, solas en teléfonos de 2 núcleos o 2 GB, y con movimiento reducido.

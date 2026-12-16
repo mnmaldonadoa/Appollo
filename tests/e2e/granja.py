@@ -57,7 +57,7 @@ def pantallas(br, url, ancho, alto):
             check(d + "sin paisaje ni cabecera con escena", pg.locator(SIN_PAISAJE).count() == 0)
             check(d + "una cabecera común con h1", pg.locator("#view header.pantalla-cab").count() == 1 and pg.locator("#view header.pantalla-cab > h1").count() == 1)
             h1 = pg.evaluate("() => { const s = getComputedStyle(document.querySelector('#view .pantalla-cab h1')); return [s.fontSize, s.fontWeight, s.lineHeight]; }")
-            check(d + "título de 28 px, peso 400, línea de 36 px", h1 == ["28px", "400", "36px"], h1)
+            check(d + "título de 28 px, peso de título (800, Nunito), línea de 36 px", h1 == ["28px", "800", "36px"], h1)
             check(d + "sin texto menor a 16 px", not pg.evaluate(CHICAS_16), pg.evaluate(CHICAS_16)[:5])
             chicos = [c for c in pg.evaluate(CHICOS_48) if "Archivo de respaldo" not in c["t"]]  # el <input type=file> oculto de Ajustes
             check(d + "toques >= 48 px", not chicos, chicos[:5])
@@ -207,7 +207,7 @@ def revisar(pg, ancho, nombre):
         check(d + "sin desborde horizontal ni NaN", not pg.evaluate(DESBORDE) and pg.evaluate(SIN_NAN))
         check(d + "sin .cab-il ni .eyebrow", pg.locator(SIN_ENCABEZADO_VIEJO).count() == 0)
         h1 = pg.evaluate(H1_28)
-        check(d + "h1 de 28 px, peso 400", h1 == ["28px", "400"], h1)
+        check(d + "h1 de 28 px, peso de título (800, Nunito)", h1 == ["28px", "800"], h1)
     pg.evaluate("document.documentElement.setAttribute('data-tema', 'claro')")
 
 
@@ -247,8 +247,8 @@ def asistentes(br, url, ancho, alto):
         check(f"[{ancho}px proyeccion/{tema}] una sola cifra grande (>= 40 px): la del heroe", len(g) == 1 and "plan-heroe-num" in g[0], g)
     check(f"[{ancho}px] proyeccion: la cifra grande va primero y los KPI son filas, sin tarjetas de cifra",
           pg.evaluate("() => { const h = document.querySelector('#view .plan-heroe-num'); const k = document.querySelector('#view .plan-kpis'); return !!h && !!k && !!(h.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING) && getComputedStyle(k).display !== 'grid'; }"))
-    check(f"[{ancho}px] planificar: las tarjetas son planas (sin borde ni sombra)",
-          pg.evaluate("() => [...document.querySelectorAll('#view .tarjeta')].every(t => { const s = getComputedStyle(t); return s.boxShadow === 'none' && parseFloat(s.borderTopWidth) === 0; })"))
+    check(f"[{ancho}px] planificar: las tarjetas son planas (contorno del tema, sin sombra)",
+          pg.evaluate("() => [...document.querySelectorAll('#view .tarjeta')].every(t => { const s = getComputedStyle(t); return s.boxShadow === 'none' && [0, 2].includes(parseFloat(s.borderTopWidth)); })"))
     ctx.close()
     # Bienvenida: granja sin nombre
     ctx = nuevo_contexto(br, viewport={"width": ancho, "height": alto}); pg = ctx.new_page()

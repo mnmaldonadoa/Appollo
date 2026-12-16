@@ -19,6 +19,12 @@ const Guia = (function () {
   ];
   let activo = null;
 
+  /* Los valores de diseño salen del tema (src/tema.css), no se repiten aquí. */
+  function token(nombre, plan) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(nombre).trim();
+    return typeof plan === 'number' ? (parseFloat(v) || plan) : (v || plan);
+  }
+
   function iniciar() {
     if (vista() || activo || typeof window.driver === 'undefined' || !window.driver.js) return false;
     const pasos = PASOS.filter(([sel]) => document.querySelector(sel))
@@ -26,7 +32,7 @@ const Guia = (function () {
     if (pasos.length < 2) return false;
     activo = window.driver.js.driver({
       steps: pasos, animate: !reducirMovimiento(), smoothScroll: !reducirMovimiento(), allowClose: true,
-      overlayOpacity: 0.55, overlayColor: '#1B1F2A', stagePadding: 6, stageRadius: 24, popoverClass: 'guia', showProgress: true,
+      overlayOpacity: 0.55, overlayColor: token('--rc-contorno', 'black'), stagePadding: 6, stageRadius: token('--r-xl', 24), popoverClass: 'guia', showProgress: true,
       progressText: '{{current}} de {{total}}', nextBtnText: 'Siguiente', prevBtnText: 'Atrás', doneBtnText: 'Listo',
       showButtons: ['next', 'previous', 'close'],
       onPopoverRender: p => { if (p.closeButton) { p.closeButton.setAttribute('aria-label', 'Saltar la guía'); p.closeButton.textContent = 'Saltar'; } },

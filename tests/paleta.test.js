@@ -1,10 +1,11 @@
-/* Paleta del estilo visual: cada par texto/superficie declarado en styles.css cumple >= 7:1 (WCAG) en claro y
+/* Paleta del estilo visual: cada par texto/superficie declarado en tema.css cumple >= 7:1 (WCAG) en claro y
    oscuro, y los trazos de ilustración >= 3:1 sobre sus fondos (objetos gráficos, WCAG 1.4.11). */
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 
-const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'tema.css'), 'utf8');          // tokens (única fuente)
+const estilos = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');   // componentes
 
 function bloque(selector) {
   const i = css.indexOf(selector);
@@ -32,8 +33,7 @@ const PARES_7 = [
   ...SUPERFICIES_TEXTO.map(s => ['texto', s]),
   ['texto', 'primario-suave'], ['texto', 'huevo-suave'],
   ...['fondo', 'superficie', 'superficie-2', 'primario-suave', 'huevo-suave'].map(f => ['secundario', f]),
-  ...['ok', 'alerta', 'precaucion'].flatMap(c => ['fondo', 'superficie', 'superficie-2', 'primario-suave', 'huevo-suave'].map(f => [c, f])),
-  ['primario', 'fondo'], ['primario', 'superficie'],
+  ...['ok', 'alerta', 'precaucion', 'acento'].flatMap(c => ['fondo', 'superficie', 'superficie-2', 'primario-suave', 'huevo-suave'].map(f => [c, f])),
   ['sobre-primario', 'primario'], ['sobre-alerta', 'alerta'], ['sobre-huevo', 'huevo'],
 ];
 const FONDOS_IL = ['crema', 'menta', 'cielo', 'lila', 'coral', 'salvia', 'durazno'].map(f => 'il-fondo-' + f);
@@ -63,7 +63,7 @@ assert.deepStrictEqual(fallos, [], 'contrastes de la paleta:\n' + fallos.join('\
 /* Estilo plano: sin sombras difusas (desenfoque > 0 o inset) ni degradados en styles.css y kit.css.
    La única sombra permitida es plana: desplazamiento sin desenfoque, p. ej. 0 3px 0 0 var(--sombra-plana). */
 const planas = [];
-for (const f of ['styles.css', 'ui/kit.css']) {
+for (const f of ['tema.css', 'styles.css', 'ui/kit.css']) {
   const texto = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
   texto.split('\n').forEach((linea, i) => {
     if (/(linear|radial|conic)-gradient/.test(linea)) planas.push(`${f}:${i + 1} degradado`);
@@ -83,8 +83,8 @@ assert.deepStrictEqual(planas, [], 'estilo plano:\n' + planas.join('\n'));
 
 /* Casillas (plan-item): la palomita no puede depender de :has(), que los WebView de Android anteriores a
    Chrome 105 ignoran. Debe salir con el hermano inmediato input:checked + .plan-caja. */
-assert.ok(!/:has\(input/.test(css), 'styles.css no usa :has(input…) para las casillas');
-assert.ok(css.includes('.plan-item input:checked + .plan-caja::after'), 'la palomita sale con input:checked + .plan-caja');
+assert.ok(!/:has\(input/.test(estilos), 'styles.css no usa :has(input…) para las casillas');
+assert.ok(estilos.includes('.plan-item input:checked + .plan-caja::after'), 'la palomita sale con input:checked + .plan-caja');
 for (const f of ['vistas/planManejo.js', 'vistas/nuevoLote.js']) {
   const js = fs.readFileSync(path.join(__dirname, '..', 'src', f), 'utf8');
   const n = (js.match(/type="checkbox"/g) || []).length, juntos = (js.match(/<input type="checkbox"[^>]*>\s*<span class="plan-caja"/g) || []).length;

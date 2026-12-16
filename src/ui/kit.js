@@ -5,7 +5,7 @@
     ['secundario/fondo', 'fondo', 'secundario', 'Secundario'],
     ['texto/superficie', 'superficie', 'texto', 'Texto'],
     ['secundario/superficie', 'superficie', 'secundario', 'Secundario'],
-    ['primario/superficie', 'superficie', 'primario', 'Primario'],
+    ['acento/superficie', 'superficie', 'acento', 'Acento'],
     ['ok/superficie', 'superficie', 'ok', 'Bien'],
     ['precaucion/superficie', 'superficie', 'precaucion', 'Precaución'],
     ['alerta/superficie', 'superficie', 'alerta', 'Alerta'],

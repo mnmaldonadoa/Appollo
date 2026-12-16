@@ -1,0 +1,177 @@
+/* Appollo · Tema (única fuente de verdad del estilo visual)
+   Sistema «Modern Retro-Chunky» (docs/ilustracion-retro-chunky.md): contorno marrón parejo, colores planos, formas
+   redondeadas y gordas, sombras de «escalón» sin desenfoque. TODO color, tipo de letra, tamaño de letra, radio, borde,
+   sombra, espacio y duración que usa la interfaz sale de este archivo; styles.css y los componentes solo usan var(--…).
+   tests/estilo.test.js falla si aparece un color suelto, un radio o un tamaño de letra fuera de aquí.
+   tests/paleta.test.js valida el contraste (texto >= 7:1, trazos >= 3:1) de cada par en claro y oscuro.
+
+   Capas: 1) paleta de la identidad (--rc-*)  2) tokens de forma (tipografía, radios, bordes, sombras, espacio, movimiento)
+          3) roles semánticos claro/oscuro  4) paisajes por momento del día (--esc-*). */
+
+/* ---------- 1 · Paleta de la identidad: los 10 colores del arte + una sombra de apoyo (iguales en claro y oscuro) ---------- */
+:root {
+  --rc-maiz: #F4D36A; --rc-ambar: #EFB04E; --rc-coral: #E77D4B; --rc-terracota: #BD5945; --rc-contorno: #68412F;
+  --rc-crema: #FFF8E9; --rc-beige: #F2E5CC; --rc-blanco: #FFFFFF; --rc-verde: #5BA165; --rc-azul: #5D8EB8; --rc-sombra: #EADFCB;
+  /* fondos planos de las tarjetas de ilustración: la paleta mezclada con crema (contorno >= 5:1 sobre todos) */
+  --il-fondo-crema: #FFF8E9; --il-fondo-menta: #D8E3C9; --il-fondo-cielo: #D8DFDD; --il-fondo-lila: #F2E5CC;
+  --il-fondo-coral: #F8D6BD; --il-fondo-salvia: #C5D1AD; --il-fondo-durazno: #FAE0B4;
+}
+
+/* ---------- 2 · Forma: tipografía, radios, bordes, sombras, espacio, tamaños táctiles, movimiento ---------- */
+:root {
+  /* Tipografía: Nunito (800) redondeada y gorda para títulos y cifras, como las letras del arte; Roboto para leer. */
+  --f-texto: "Roboto", system-ui, sans-serif;
+  --f-titulo: "Nunito", "Roboto", system-ui, sans-serif;
+  --fw-normal: 400; --fw-medio: 500; --fw-titulo: 800;
+  --fs-base: 1rem;              /* mínimo de todo texto: 16 px */
+  --fs-m: 1.125rem; --fs-l: 1.25rem; --fs-xl: 1.5rem; --fs-2xl: 1.75rem; --fs-3xl: 2rem; --fs-4xl: 2.5rem; --fs-cifra: 3.5rem;
+  --fs-hero: clamp(48px, 17vw, 64px);
+  --lh-compacto: 1.15; --lh-base: 1.5;
+  /* Radios: formas gorditas */
+  --r-s: 10px; --r: 14px; --r-l: 20px; --r-xl: 28px;
+  --r-hoja: 28px 28px 0 0;      /* hoja inferior */
+  --r-pildora: 999px; --r-circulo: 50%;
+  /* Bordes de contorno marrón (el grosor del arte) y sombra de escalón */
+  --borde-fino: 1px; --borde: 2px; --borde-grueso: 3px;
+  --escalon: 3px;               /* desplazamiento de la sombra plana de botones y tarjetas */
+  /* Espacio (4/8) */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px;
+  /* Tamaños táctiles y barras */
+  --tocar: 56px; --tocar-min: 48px; --alto-nav: 80px; --icono: 24px;
+  /* Movimiento */
+  --dur: 220ms; --t-toque: 120ms; --presion: .97;
+  --curva: cubic-bezier(.2, .7, .2, 1);
+  --rebote: cubic-bezier(.34, 1.4, .5, 1);
+}
+
+/* ---------- 3 · Roles de color. Claro (por defecto): crema, superficies blancas con contorno marrón, ámbar como acción ----------
+   Los tonos «-viva» son solo decoración (franjas, puntos, líneas): nunca llevan texto. El texto de estado usa el tono
+   profundo (--ok, --precaucion, --alerta). --acento es el marrón que se usa como TEXTO de marca; --primario (ámbar) es
+   solo relleno de lo que se toca, con --sobre-primario encima. */
+:root, [data-tema="claro"] {
+  --fondo: #FFF8E9;
+  --superficie: #FFFFFF;
+  --superficie-2: #F2E5CC;
+  --linea: #D5C5B5;
+  --linea-fuerte: #927463;
+  --texto: #40281D;
+  --secundario: #5E3A2A;
+  --primario: #EFB04E;
+  --sobre-primario: #40281D;
+  --primario-suave: #FAE8B4;
+  --acento: #5E3A2A;
+  --huevo: #F4D36A;
+  --huevo-suave: #FBE8C7;
+  --sobre-huevo: #40281D;
+  --alerta: #683126;
+  --sobre-alerta: #FFF8E9;
+  --precaucion: #60461F;
+  --ok: #2E5032;
+  --t-menta: #E8ECD7;
+  --t-cielo: #E8E9E2;
+  --t-lila: #F5E9D2;
+  --t-coral: #FCE7D3;
+  --t-salvia: #EFEFDC;
+  --t-durazno: #FCECD0;
+  --t-marron: #F4EBDC;
+  --alerta-viva: var(--rc-terracota); --precaucion-viva: var(--rc-ambar); --ok-viva: var(--rc-verde); --cielo: var(--rc-azul);
+  --contorno: var(--rc-contorno);   /* contorno de botones, campos y tarjetas */
+  --foco: #40281D;
+  --velo: rgba(64, 40, 29, .56);
+  --vidrio: rgba(255, 248, 233, .90);
+  --sombra-plana: none;
+  --sombra-boton: 0 var(--escalon) 0 0 var(--contorno);
+  --sombra-peligro: 0 var(--escalon) 0 0 var(--alerta);
+  --tinta: rgba(64, 40, 29, .08);
+  --brillo-esq: rgba(255, 255, 255, .75);
+  --papel: var(--rc-blanco); --tinta-papel: var(--rc-contorno);   /* impresión y PDF: siempre claro */
+  color-scheme: light;
+}
+
+/* Oscuro: marrón cálido de noche en el galpón; ámbar y maíz como acentos. El mismo bloque va dos veces (sistema y elección manual). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    --fondo: #342018;
+    --superficie: #3E271C;
+    --superficie-2: #4B2F22;
+    --linea: #5E3A2A;
+    --linea-fuerte: #A78E7D;
+    --texto: #FFF8E9;
+    --secundario: #E1D1B9;
+    --primario: #EFB04E;
+    --sobre-primario: #2F1D15;
+    --primario-suave: #302310;
+    --acento: #F4D36A;
+    --huevo: #F4D36A;
+    --huevo-suave: #2C2613;
+    --sobre-huevo: #2F1D15;
+    --alerta: #F4C1A2;
+    --sobre-alerta: #2F1D15;
+    --precaucion: #F4D36A;
+    --ok: #BDD5B4;
+    --t-menta: #101D12;
+    --t-cielo: #111A21;
+    --t-lila: #181714;
+    --t-coral: #2E190F;
+    --t-salvia: #0D170E;
+    --t-durazno: #302310;
+    --t-marron: #39241A;
+    --alerta-viva: var(--rc-coral); --precaucion-viva: var(--rc-ambar); --ok-viva: var(--rc-verde); --cielo: var(--rc-azul);
+    --contorno: var(--linea-fuerte);
+    --foco: #F4D36A;
+    --velo: rgba(20, 11, 7, .70);
+    --vidrio: rgba(62, 39, 28, .90);
+    --sombra-plana: none;
+    --sombra-boton: 0 var(--escalon) 0 0 var(--contorno);
+    --sombra-peligro: 0 var(--escalon) 0 0 var(--alerta);
+    --tinta: rgba(255, 248, 233, .10);
+    --brillo-esq: rgba(255, 248, 233, .07);
+    --papel: var(--rc-blanco); --tinta-papel: var(--rc-contorno);
+    color-scheme: dark;
+  }
+}
+[data-tema="oscuro"] {
+  --fondo: #342018;
+  --superficie: #3E271C;
+  --superficie-2: #4B2F22;
+  --linea: #5E3A2A;
+  --linea-fuerte: #A78E7D;
+  --texto: #FFF8E9;
+  --secundario: #E1D1B9;
+  --primario: #EFB04E;
+  --sobre-primario: #2F1D15;
+  --primario-suave: #302310;
+  --acento: #F4D36A;
+  --huevo: #F4D36A;
+  --huevo-suave: #2C2613;
+  --sobre-huevo: #2F1D15;
+  --alerta: #F4C1A2;
+  --sobre-alerta: #2F1D15;
+  --precaucion: #F4D36A;
+  --ok: #BDD5B4;
+  --t-menta: #101D12;
+  --t-cielo: #111A21;
+  --t-lila: #181714;
+  --t-coral: #2E190F;
+  --t-salvia: #0D170E;
+  --t-durazno: #302310;
+  --t-marron: #39241A;
+  --alerta-viva: var(--rc-coral); --precaucion-viva: var(--rc-ambar); --ok-viva: var(--rc-verde); --cielo: var(--rc-azul);
+  --contorno: var(--linea-fuerte);
+  --foco: #F4D36A;
+  --velo: rgba(20, 11, 7, .70);
+  --vidrio: rgba(62, 39, 28, .90);
+  --sombra-plana: none;
+  --sombra-boton: 0 var(--escalon) 0 0 var(--contorno);
+  --sombra-peligro: 0 var(--escalon) 0 0 var(--alerta);
+  --tinta: rgba(255, 248, 233, .10);
+  --brillo-esq: rgba(255, 248, 233, .07);
+  --papel: var(--rc-blanco); --tinta-papel: var(--rc-contorno);
+  color-scheme: dark;
+}
+
+/* ---------- 4 · Paisajes ilustrados (ui/escenas.js), por momento del día ----------
+   Cada paisaje pinta su fondo con el cielo para que el texto encima tenga un fondo real (--esc-texto >= 7:1). */
+.esc-manana { --esc-mar: #8EAEC7; --esc-ola: #FFF8E9; --esc-arena: #F2E5CC; --esc-palma: #5BA165; --esc-paramo: #F7D49C; --esc-paramo-2: #F8E29D; --esc-paja: #F5D777; --esc-cielo: #CED8DA; --esc-sol: #F4D36A; --esc-nube: #FFFFFF; --esc-lejos: #C6DABB; --esc-nieve: #FFFFFF; --esc-loma: #94BF93; --esc-pasto: #B5D1AE; --esc-camino: #F2E5CC; --esc-arbol: #5BA165; --esc-tronco: #68412F; --esc-cerca: #B98442; --esc-techo: #E77D4B; --esc-pared: #FFF8E9; --esc-ventana: #CED8DA; --esc-texto: #40281D; }
+.esc-tarde { --esc-mar: #9EB8CC; --esc-ola: #FFF8E9; --esc-arena: #F1D09A; --esc-palma: #5BA165; --esc-paramo: #F0C887; --esc-paramo-2: #F3DA91; --esc-paja: #F4D36A; --esc-cielo: #F9DFB3; --esc-sol: #E77D4B; --esc-nube: #FFF8E9; --esc-lejos: #EBC8B8; --esc-nieve: #FFF8E9; --esc-loma: #98B567; --esc-pasto: #B7BF68; --esc-camino: #F2E5CC; --esc-arbol: #5D935D; --esc-tronco: #68412F; --esc-cerca: #B49C8C; --esc-techo: #BD5945; --esc-pared: #FFF8E9; --esc-ventana: #F9DBAB; --esc-texto: #40281D; }
+.esc-noche { --esc-mar: #2E475C; --esc-ola: #A6BECE; --esc-arena: #666056; --esc-palma: #26442A; --esc-paramo: #60461F; --esc-paramo-2: #66592D; --esc-paja: #756533; --esc-cielo: #213342; --esc-sol: #FFF8E9; --esc-nube: #3A5872; --esc-lejos: #2E475C; --esc-nieve: #F2E5CC; --esc-loma: #2E5032; --esc-pasto: #2F5435; --esc-camino: #6D675C; --esc-arbol: #233D26; --esc-tronco: #533426; --esc-cerca: #5E3A2A; --esc-techo: #683126; --esc-pared: #C2B7A3; --esc-ventana: #F4D36A; --esc-texto: #FFF8E9; }

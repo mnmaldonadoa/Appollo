@@ -12,7 +12,7 @@ estados); si contradicen al pollito original, manda el original.
   una banda plana de sombra abajo. Cambia el gesto, la postura, el color, la proporción y los accesorios; la anatomía no.
 - **Contorno**: marrón `--rc-contorno` (#68412F), grosor parejo (≈ 3 % del lado de la escena; 8, 6 y 5 unidades de 200 en mini, mediana
   y grande), puntas y uniones redondeadas. Nunca negro, gris ni líneas finas. Lo fija cada escena con `--il-w`.
-- **Paleta** (tokens `--rc-*` en `styles.css`, iguales en tema claro y oscuro): maíz #F4D36A, ámbar #EFB04E, coral #E77D4B,
+- **Paleta** (tokens `--rc-*` en `src/tema.css`, iguales en tema claro y oscuro): maíz #F4D36A, ámbar #EFB04E, coral #E77D4B,
   terracota #BD5945, contorno #68412F, crema #FFF8E9, beige #F2E5CC, blanco #FFFFFF, verde #5BA165, azul #5D8EB8, más una sombra de
   apoyo #EADFCB. `tests/paleta.test.js` fija estos valores.
 - **Plano**: sin degradados, brillos, texturas, filtros ni 3D. Solo una sombra pequeña de apoyo bajo el personaje.

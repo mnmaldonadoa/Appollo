@@ -234,7 +234,7 @@ for (const f of ['bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaj
 }
 // Los colores del paisaje existen para cada momento, y el texto encima del cielo cumple 7:1
 {
-  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'tema.css'), 'utf8');
   const lum = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
   for (const m of ['manana', 'tarde', 'noche']) {
     const b = css.slice(css.indexOf('.esc-' + m + ' {')); const blq = b.slice(0, b.indexOf('}'));
