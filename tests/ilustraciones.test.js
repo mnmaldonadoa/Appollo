@@ -6,7 +6,7 @@ const path = require('path');
 const body = fs.readFileSync(path.join(__dirname, '..', 'src', 'body.html'), 'utf8');
 
 // ---------- Sprite: piezas p-* (objetos del sistema Modern Retro-Chunky; las genera tools/gen_piezas.py) ----------
-const PIEZAS_OBJETO = ['p-bebedero', 'p-comedero', 'p-saco', 'p-gota', 'p-cepillo', 'p-termometro', 'p-termometro-mov',
+const PIEZAS_OBJETO = ['p-bebedero', 'p-comedero', 'p-saco', 'p-gota', 'p-cepillo', 'p-rastrillo', 'p-canasta', 'p-termometro', 'p-termometro-mov',
   'p-ventilador', 'p-ventilador-mov', 'p-foco', 'p-foco-mov', 'p-criadora', 'p-cama', 'p-reloj', 'p-reloj-mov', 'p-galpon', 'p-botas', 'p-malla', 'p-estante',
   'p-vacuna', 'p-frasco', 'p-escudo', 'p-palomita', 'p-lupa', 'p-raton', 'p-taza', 'p-hoja', 'p-libreta', 'p-calendario', 'p-flecha', 'p-balanza',
   'p-balanza-mov', 'p-huevo', 'p-nido', 'p-pollito'];
@@ -90,7 +90,7 @@ for (const e of ['sin-lotes', 'sin-alertas', 'sin-inventario', 'sin-registros', 
 }
 assert.deepStrictEqual(['alimento', 'vacuna', 'medicamento', 'otro'].map(x => ilustracionDe('inventario', x)), ['man-alimento', 'san-vacuna', 'san-quimico', 'man-registros']);
 assert.deepStrictEqual(['postura', 'carne', 'ambas'].map(x => ilustracionDe('bienvenida', x)), ['gen-hyline-brown', 'gen-ross308', 'gen-rhode-island']);
-assert.strictEqual(Object.keys(ESCENAS).length, 56, '56 escenas: las 55 del inventario y la limpieza del bebedero');
+assert.strictEqual(Object.keys(ESCENAS).length, 58, '58 escenas: las 55 del inventario y las labores nuevas (limpieza, cama, recoger huevos)');
 
 // Respaldos
 assert.strictEqual(ilustracionDe('genetica', 'xyz'), 'gen-generica');
@@ -320,3 +320,29 @@ for (const [k, e] of Object.entries(ESCENAS)) {
   for (const g of c3.GENETICAS) assert.ok(g.facil && g.facil.length > 5, g.id + ': descripción sencilla');
   const h = c3.TarjetaGenetica({ g: Object.assign({}, c3.GENETICAS.find(g => g.id === 'criolla'), { facil: '<b>x</b>' }), accion: 'a' });
   assert.ok(h.includes('Gallina criolla (o no sé)') && h.includes('&lt;b&gt;x') && !h.includes('<b>x'), 'escapada'); }
+
+// Fase 2: labores culturales y mapa labor -> escena
+{
+  const k = ESCENAS;
+  for (const [clave, pj] of [['man-cama', 'pipa'], ['man-recoger-huevos', 'pipa'], ['man-bioseguridad', 'pipa'], ['man-limpieza', 'pipa']]) {
+    assert.ok(existe(clave) && Ilustracion(clave).includes(`data-pj="${pj}"`), clave + ': Pipa en la labor');
+  }
+  assert.strictEqual(Object.keys(k).length, 58, '58 escenas con las dos labores culturales nuevas');
+  // Cada labor del catálogo tiene escena válida; solo el despique queda sin ilustrar a propósito
+  const sinEscena = [];
+  for (const t of c.CATALOGO) {
+    const e = ilustracionDe('tarea', t.id, t.categoria);
+    assert.ok(existe(e), `${t.id}: escena válida (${e})`);
+    if (!c.tieneIlustracion('tarea', t.id, t.categoria)) sinEscena.push(t.id);
+  }
+  assert.ok(sinEscena.length > 0 && sinEscena.every(id => id.startsWith('sel-pico')), 'sin escena solo el despique: ' + sinEscena.join(','));
+  assert.strictEqual(ilustracionDe('tarea', 'lle-cama', 'llegada'), 'man-cama');
+  assert.strictEqual(ilustracionDe('tarea', 'reg-recoger-huevos', 'registros'), 'man-recoger-huevos');
+  assert.strictEqual(ilustracionDe('tarea', 'agua-bebederos', 'agua'), 'man-limpieza');
+  assert.strictEqual(ilustracionDe('tarea', 'amb-ventilacion', 'ambiente'), 'man-ventilacion');
+  assert.strictEqual(ilustracionDe('tarea', 'amb-temperatura', 'ambiente'), 'man-temperatura');
+  assert.strictEqual(ilustracionDe('tarea', 'xyz-nuevo', 'alimento'), 'man-alimento', 'labor nueva: por su categoría');
+  assert.strictEqual(ilustracionDe('tarea', 'sel-pico', 'seleccion'), 'man-registros', 'despique: sin escena propia');
+  // La mortalidad del catálogo nunca lleva festejo ni humor
+  for (const t of c.CATALOGO.filter(t => t.categoria === 'mortalidad')) assert.ok(Ilustracion(ilustracionDe('tarea', t.id, t.categoria)).includes('rc-a-serena'), t.id + ': serena');
+}

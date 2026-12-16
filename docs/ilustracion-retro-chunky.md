@@ -40,6 +40,15 @@ Las genéticas usan el cuerpo de Pipa con color, cresta y proporción propios (`
 - Mortalidad: Pipa serena con su libreta, sin humor, sin gotas de sudor, sin festejo y **sin aves muertas**. Retiro de medicamento:
   sin personaje.
 
+### De la labor a la escena (Fase 2)
+
+Hay 58 escenas. `ilustracionDe('tarea', id, categoria)` lleva cada labor del catálogo a su escena con la tabla `_TAREAS` (por prefijo del
+id) y, si ninguna aplica, a la de su categoría. Ejemplos: `lle-cama` y `lim-cama` → `man-cama`; `amb-temperatura` → `man-temperatura`;
+`lle-retiro` → `san-retiro` (sin personaje); `lle-mortalidad` y `mor-*` → `reg-mortalidad`; `reg-recoger-huevos` → `man-recoger-huevos`.
+**Despique (`sel-pico*`) no tiene ilustración a propósito**: es una práctica discutible que debe validar un veterinario. Hay una prueba
+(`tests/ilustraciones.test.js`) que exige que todo id del catálogo caiga en una escena válida, salvo esa excepción.
+Escenas sin ave: un solo objeto o dos, con un movimiento suave (`rc-pop`, `rc-empuja`…). En grupos de aves solo se mueve la del centro.
+
 ## Estados de la mascota
 
 `ESTADO_MASCOTA` traduce el estado de la app a un gesto; `MascotaSvg()` (y el componente Preact `web/ui/Mascota.tsx`) lo dibujan.

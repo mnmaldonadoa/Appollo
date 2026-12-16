@@ -246,7 +246,7 @@ button { cursor: pointer; }
 /* ---------- Movimiento de personajes y objetos (ui/personajes.js, ui/ilustraciones.js) ----------
    Solo se anima transform y opacity. Las ilustraciones medianas y grandes llevan .rc-vivo; las mini se quedan quietas.
    Cada escena tiene a lo más dos movimientos continuos (el del personaje y el de un objeto) más el parpadeo ocasional.
-   Las reglas globales de más abajo (reducir movimiento y el interruptor «Animaciones») apagan todo esto. */
+   La regla global de más abajo (reducir movimiento del sistema) apaga todo esto. */
 .il .rc-cuerpo, .il .rc-pata, .il .rc-pupila, .il .rc-ala, .il .rc-mov, .il .rc-cae, .il .rc-salta, .il .rc-pop, .il .rc-empuja, .il .rc-frota, .il .rc-busca {
   transform-box: fill-box; transform-origin: 50% 50%; }
 .il .rc-cuerpo, .il .rc-salta { transform-origin: 50% 100%; }
@@ -278,7 +278,8 @@ button { cursor: pointer; }
 .rc-vivo.rc-a-camina .rc-pata { animation: rc-paso .6s ease-in-out infinite; }
 .rc-vivo.rc-a-camina .rc-pata-2 { animation-delay: .3s; }
 .rc-vivo.rc-a-saltar .rc-cuerpo { animation: rc-saltar 1.1s ease-in-out infinite; }
-/* fuera de pantalla: en pausa (ui/animar.js) */
+/* fuera de pantalla: en pausa (ui/animar.js); .rc-quieto: aves de un grupo que no se mueven */
+.rc-quieto, .rc-quieto * { animation: none !important; }
 .rc-pausa, .rc-pausa * { animation-play-state: paused !important; }
 @keyframes rc-respirar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.022); } }
 @keyframes rc-parpadeo { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.12); } }
