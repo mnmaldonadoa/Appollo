@@ -93,6 +93,19 @@ const puente = leer('web', 'puenteAndroid.js');
 assert.ok(puente.includes("'" + clave[1] + "'"), 'la clave coincide con web/puenteAndroid.js');
 assert.strictEqual(clave[1], 'appollo.hoy');
 
+// APK de prueba: firma fija (si no, cada ejecución del CI lo firma distinto y Android no lo instala encima), otro paquete y un solo widget
+const ag0 = leer('android', 'app', 'build.gradle');
+assert.ok(fs.existsSync(path.join(raiz, 'android', 'app', 'debug.keystore')), 'existe android/app/debug.keystore');
+assert.ok(/debug \{\s*storeFile file\('debug\.keystore'\)/.test(ag0) && ag0.includes('signingConfig signingConfigs.debug'), 'el APK de prueba se firma con la clave fija');
+assert.ok(ag0.includes('applicationIdSuffix ".prueba"'), 'el APK de prueba es otro paquete (.prueba)');
+const vc = ag0.match(/versionCode (\d+)/);
+assert.ok(vc && +vc[1] >= 3, 'versionCode >= 3');
+assert.strictEqual((man.match(/<receiver/g) || []).length, 1, 'un solo receiver (un solo widget)');
+assert.ok(man.includes('android.intent.action.MY_PACKAGE_REPLACED') && wk.includes('ACTION_MY_PACKAGE_REPLACED'), 'el widget se redibuja al actualizar la app');
+const dbg = leer('android', 'app', 'src', 'debug', 'res', 'values', 'strings.xml');
+assert.ok(dbg.includes('name="widget_nombre"') && dbg.includes('(prueba)'), 'el widget de prueba se distingue en la lista');
+assert.ok(leer('.github', 'workflows', 'android.yml').includes('Verificar el APK de prueba'), 'el CI verifica el APK compilado');
+
 // Gradle y CI
 assert.ok(leer('android', 'variables.gradle').includes("kotlin_version = '2.2.20'"), 'kotlin_version');
 assert.ok(leer('android', 'build.gradle').includes('kotlin-gradle-plugin:2.2.20'), 'classpath de Kotlin');

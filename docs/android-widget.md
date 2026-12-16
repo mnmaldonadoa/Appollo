@@ -2,8 +2,8 @@
 
 Esto solo se puede probar en un teléfono Android. Pásalo con el APK `Appollo-apk` del último flujo «Compilar APK de Appollo».
 
-1. Instala el APK encima del anterior. Es la misma firma de depuración, así que los datos siguen. Abre la app y mira que estén tus lotes.
-2. Mantén pulsada la pantalla de inicio, elige Widgets y pon «Hoy en Appollo». Debe verse Pipa, la cifra de tareas y hasta tres tareas numeradas, de la más a la menos importante. Lo urgente va primero, con el número en rojo y la palabra «Urgente»; luego lo que pide atención (número ámbar). Con una alerta urgente Pipa se ve preocupada; con todo hecho, dormida.
+1. El APK de prueba se instala como una app aparte, **Appollo prueba**, junto a tu Appollo (no la reemplaza ni toca sus datos). Para ver tus lotes ahí: en tu Appollo de siempre, Ajustes → Exportar respaldo; en Appollo prueba, Ajustes → Importar respaldo. Desde ahora cada APK de prueba se instala encima del anterior (la firma es fija, está en `android/app/debug.keystore`); si Android dice «App no instalada», es porque el que tenías se instaló con otra firma: desinstala solo **Appollo prueba**.
+2. Quita de la pantalla de inicio el widget viejo («Hoy en Appollo», el que se ve oscuro con «tareas pendientes» y una sola línea). Mantén pulsada la pantalla, elige Widgets y pon **«Hoy en Appollo (prueba)»**. Debe verse Pipa, la cifra de tareas y hasta tres tareas numeradas, de la más a la menos importante. Lo urgente va primero, con el número en rojo y la palabra «Urgente»; luego lo que pide atención (número ámbar). Con una alerta urgente Pipa se ve preocupada; con todo hecho, dormida.
 3. Marca una tarea en la app y sal. En pocos segundos la cifra del widget baja.
 4. Con la app en otra pantalla, toca el widget. Abre en Hoy.
 5. Pon el tema oscuro del sistema. El widget no cambia: es una tarjeta crema con contorno marrón, igual que las ilustraciones de la app, y se lee bien.
@@ -17,6 +17,7 @@ Esto solo se puede probar en un teléfono Android. Pásalo con el APK `Appollo-a
 
 ## Qué ya verifica el CI
 
+- Abre el APK ya compilado y comprueba el paquete (`ec.appollo.app.prueba`), que hay un solo widget registrado, que el layout nuevo (9 textos y la imagen de Pipa) y las imágenes de Pipa están dentro, y publica la firma y el SHA-256 del APK en las anotaciones de la ejecución.
 - Kotlin compila y pasan las pruebas JVM del widget (`testDebugUnitTest`).
 - Se arman el APK de depuración y el de lanzamiento (R8 apagado).
 

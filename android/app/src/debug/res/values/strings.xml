@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo en el APK de prueba: así se distingue del Appollo instalado. -->
+<resources>
+    <string name="app_name">Appollo prueba</string>
+    <string name="title_activity_main">Appollo prueba</string>
+    <string name="widget_nombre">Hoy en Appollo (prueba)</string>
+</resources>
