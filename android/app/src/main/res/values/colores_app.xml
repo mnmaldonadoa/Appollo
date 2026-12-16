@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores del sistema Android (barras, tema base) con la identidad de la app: src/tema.css (rc-ambar, rc-contorno, rc-crema, --fondo).
+     tests/android.test.js comprueba que coinciden con el tema. Sustituyen a los azules por defecto de Capacitor. -->
+<resources>
+    <color name="colorPrimary">#EFB04E</color>
+    <color name="colorPrimaryDark">#68412F</color>
+    <color name="colorAccent">#68412F</color>
+    <color name="app_barra">#FFF8E9</color>
+</resources>

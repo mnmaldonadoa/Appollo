@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barras del sistema con el fondo oscuro de la app (--fondo del tema oscuro en src/tema.css). -->
+<resources>
+    <color name="app_barra">#342018</color>
+</resources>

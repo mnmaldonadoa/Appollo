@@ -2,5 +2,13 @@
   "appId": "ec.appollo.app",
   "appName": "Appollo",
   "webDir": "dist",
-  "android": { "backgroundColor": "#F6F1E7" }
+  "android": {
+    "backgroundColor": "#FFF8E9"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_appollo",
+      "iconColor": "#68412F"
+    }
+  }
 }

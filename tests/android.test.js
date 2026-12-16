@@ -7,7 +7,7 @@ const raiz = path.join(__dirname, '..');
 const leer = (...p) => fs.readFileSync(path.join(raiz, ...p), 'utf8');
 const app = ['android', 'app', 'src', 'main'];
 
-const css = leer('src', 'styles.css');
+const css = leer('src', 'tema.css');
 function bloque(selector) {
   const i = css.indexOf(selector);
   assert.ok(i >= 0, 'falta el bloque ' + selector);
@@ -105,6 +105,23 @@ assert.ok(man.includes('android.intent.action.MY_PACKAGE_REPLACED') && wk.includ
 const dbg = leer('android', 'app', 'src', 'debug', 'res', 'values', 'strings.xml');
 assert.ok(dbg.includes('name="widget_nombre"') && dbg.includes('(prueba)'), 'el widget de prueba se distingue en la lista');
 assert.ok(leer('.github', 'workflows', 'android.yml').includes('Verificar el APK de prueba'), 'el CI verifica el APK compilado');
+
+// Identidad en todo Android: barras del sistema, ícono, splash y fondo del WebView salen del tema (src/tema.css)
+{
+  const claro = bloque(':root, [data-tema="claro"]'), oscuro = bloque('[data-tema="oscuro"] {');
+  const val = (f, n) => (leer(...app, 'res', ...f).match(new RegExp('name="' + n + '">(#[0-9A-Fa-f]{6})<')) || [])[1].toUpperCase();
+  assert.strictEqual(val(['values', 'colores_app.xml'], 'colorPrimary'), rc['rc-ambar'], 'colorPrimary = ámbar de la identidad');
+  assert.strictEqual(val(['values', 'colores_app.xml'], 'colorAccent'), rc['rc-contorno'], 'colorAccent = contorno marrón');
+  assert.strictEqual(val(['values', 'colores_app.xml'], 'app_barra'), claro.fondo, 'barras del sistema (claro) = --fondo');
+  assert.strictEqual(val(['values-night', 'colores_app.xml'], 'app_barra'), oscuro.fondo, 'barras del sistema (oscuro) = --fondo oscuro');
+  assert.strictEqual(val(['values', 'ic_launcher_background.xml'], 'ic_launcher_background'), rc['rc-ambar'], 'fondo del ícono = ámbar');
+  const cap = JSON.parse(leer('capacitor.config.json'));
+  assert.strictEqual(cap.android.backgroundColor.toUpperCase(), rc['rc-crema'], 'fondo del WebView = crema');
+  assert.strictEqual(cap.plugins.LocalNotifications.iconColor.toUpperCase(), rc['rc-contorno'], 'color de los avisos = contorno marrón');
+  assert.ok(!/(3F51B5|303F9F|FF4081|26A69A)/i.test(leer(...app, 'res', 'values', 'colores_app.xml')), 'sin azules de Capacitor');
+  assert.ok(leer(...app, 'res', 'values-v27', 'styles.xml').includes('windowLightStatusBar">true'), 'barras claras con íconos oscuros');
+  assert.ok(leer(...app, 'res', 'values-night-v27', 'styles.xml').includes('windowLightStatusBar">false'), 'barras oscuras con íconos claros');
+}
 
 // Gradle y CI
 assert.ok(leer('android', 'variables.gradle').includes("kotlin_version = '2.2.20'"), 'kotlin_version');

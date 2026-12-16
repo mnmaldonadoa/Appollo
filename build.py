@@ -12,7 +12,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).parent
 SRC, DIST = RAIZ / "src", RAIZ / "dist"
@@ -21,6 +20,7 @@ SRC, DIST = RAIZ / "src", RAIZ / "dist"
 FUENTES = [
     ("Roboto", 400, "roboto-latin-400-normal.woff2"),
     ("Roboto", 500, "roboto-latin-500-normal.woff2"),
+    ("Nunito", 800, "nunito-latin-800-normal.woff2"),   # títulos y cifras (SIL OFL, src/fonts/NUNITO-OFL.txt)
 ]
 SCRIPTS = ("ui/fallas.js", "vendor/driver.js.iife.js", "gen/appollo-ui.js", "data.js", "fuentes.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "hoy.js", "resumenHoy.js", "db.js", "plan.js", "registroDia.js", "vacunas.js", "loteDatos.js", "pasosRegistro.js", "ficha.js",
            "ui/componentes.js", "ui/personajes.js", "ui/ilustraciones.js", "ui/escenas.js", "ui/grafico.js", "ui/lote-comun.js", "ui/animar.js", "ui/celebrar.js", "ui/voz.js", "ui/guia.js")
@@ -55,37 +55,42 @@ def leer(nombre):
     return (SRC / nombre).read_text(encoding="utf-8")
 
 
+def color_tema(token, bloque=":root {"):
+    """Color (#RRGGBB) de un token de src/tema.css: el único sitio donde se definen los colores."""
+    css = leer("tema.css")
+    i = css.index(bloque)
+    fin = css.index("\n}", i)
+    m = re.search(rf"--{re.escape(token)}:\s*(#[0-9A-Fa-f]{{6}})", css[i:fin])
+    if not m:
+        raise SystemExit(f"tema.css: no hay --{token} en «{bloque}»")
+    return m.group(1).upper()
+
+
+def rgb_tema(token, bloque=":root {"):
+    h = color_tema(token, bloque)
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+
+
 def cuerpo():
     # driver.js (guía del primer uso, MIT) va antes: styles.css le pone el estilo de Appollo encima.
-    css, body = leer("vendor/driver.css") + "\n" + leer("styles.css"), leer("body.html")
+    css, body = leer("vendor/driver.css") + "\n" + leer("tema.css") + "\n" + leer("styles.css"), leer("body.html")
     scripts = "\n".join(f"<script>\n{leer(n)}\n</script>" for n in scripts_app())
     return css, body, scripts
 
 
 def iconos(destino):
+    """Copia los íconos de Pipa (src/icons, los genera tools/gen_iconos.py): mismos bytes en cada compilación."""
     destino.mkdir(parents=True, exist_ok=True)
-
-    def dibujar(tam, margen):
-        img = Image.new("RGBA", (tam, tam), (40, 90, 49, 255))
-        d = ImageDraw.Draw(img)
-        s = tam / 512
-        cx = tam / 2
-        alto, ancho = (330 - margen) * s, (250 - margen * 0.75) * s
-        top = tam / 2 - alto * 0.52
-        d.ellipse([cx - ancho / 2, top, cx + ancho / 2, top + alto], fill=(246, 241, 231, 255))
-        r = ancho * 0.30
-        cy = top + alto * 0.60
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(232, 163, 23, 255))
-        return img
-
-    dibujar(512, 0).resize((192, 192), Image.LANCZOS).save(destino / "icon-192.png")
-    dibujar(512, 0).save(destino / "icon-512.png")
-    dibujar(512, 80).save(destino / "maskable-512.png")
-    dibujar(512, 0).resize((180, 180), Image.LANCZOS).save(destino / "apple-touch-icon.png")
+    for archivo in ("icon-192.png", "icon-512.png", "maskable-512.png", "apple-touch-icon.png"):
+        shutil.copy(SRC / "icons" / archivo, destino / archivo)
 
 
 def construir():
     css, body, scripts = cuerpo()
+    META_CLARO = color_tema("fondo", ':root, [data-tema="claro"]')
+    META_OSCURO = color_tema("fondo", '[data-tema="oscuro"] {')
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir()
@@ -103,8 +108,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Appollo</title>
 <meta name="description" content="Manejo de gallinas por genética y proyección de huevos o carne. Funciona sin internet.">
-<meta name="theme-color" content="#F7F3E8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121A14" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="{META_CLARO}" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="{META_OSCURO}" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -134,8 +139,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         "scope": "./",
         "display": "standalone",
         "orientation": "portrait",
-        "background_color": "#F7F3E8",
-        "theme_color": "#F7F3E8",
+        "background_color": color_tema("rc-crema"),
+        "theme_color": color_tema("rc-crema"),
         "icons": [
             {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
             {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
@@ -177,7 +182,7 @@ def compactar(*archivos):
 
 def construir_kit():
     """dist/_kit.html: cada componente en tema claro y oscuro (sin app.js)."""
-    css = leer("styles.css")
+    css = leer("tema.css") + "\n" + leer("styles.css")
     sprite = re.match(r"\s*(<svg.*?</svg>)", leer("body.html"), re.S).group(1)
     scripts = "\n".join(f"<script>\n{leer(n)}\n</script>" for n in SCRIPTS + ("ui/kit.js",))
     kit = f"""<!doctype html>

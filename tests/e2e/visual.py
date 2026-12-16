@@ -110,12 +110,12 @@ def main():
             check("body usa Roboto", fam.strip('"\' ').startswith("Roboto"), fam)
             check("texto base 18 px", pg.evaluate("getComputedStyle(document.body).fontSize") == "18px")
             hfam = pg.evaluate("getComputedStyle(document.querySelector('h1, h2')).fontFamily")
-            check("títulos usan Roboto", hfam.strip('"\' ').startswith("Roboto"), hfam)
+            check("títulos usan Nunito", hfam.strip('"\' ').startswith("Nunito"), hfam)
             cifra = pg.evaluate("getComputedStyle(document.querySelector('.tarjeta-cifra')).fontFamily")
-            check("cifras usan Roboto", cifra.strip('"\' ').startswith("Roboto"), cifra)
+            check("cifras usan Nunito", cifra.strip('"\' ').startswith("Nunito"), cifra)
             cargadas = pg.evaluate("""() => [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family.replace(/["']/g, '') + ' ' + f.weight)""")
-            check("fuentes cargadas: Roboto 400/500",
-                  all(x in cargadas for x in ("Roboto 400", "Roboto 500")), cargadas)
+            check("fuentes cargadas: Roboto 400/500 y Nunito 800",
+                  all(x in cargadas for x in ("Roboto 400", "Roboto 500", "Nunito 800")), cargadas)
             check("document.fonts.check Roboto", pg.evaluate(
                 "document.fonts.check('18px \"Roboto\"') && document.fonts.check('500 32px \"Roboto\"')"))
             minimo = pg.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => __c.visible(e) &&
@@ -129,7 +129,7 @@ def main():
                   .map(e => [e.dataset.par, __c.par(e).ratio])""")
                 nombres = {p for p, _ in pares}
                 requeridos = {"texto/fondo", "texto/superficie", "secundario/fondo", "secundario/superficie",
-                              "sobre-primario/primario", "primario/superficie", "alerta/superficie",
+                              "sobre-primario/primario", "acento/superficie", "alerta/superficie",
                               "precaucion/superficie", "sobre-alerta/alerta", "sobre-huevo/huevo", "ok/superficie"}
                 check(f"[{tema}] muestrario con todos los pares", requeridos <= nombres, requeridos - nombres)
                 bajos = [(p, round(r, 2)) for p, r in pares if r < 7]
