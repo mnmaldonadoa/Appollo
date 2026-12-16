@@ -50,6 +50,12 @@ pieza("p-saco",
       P("M62 74Q100 58 138 74L148 150Q100 166 52 150Z", "ambar"),
       P("M78 54Q100 40 122 54L116 74H84Z", "terracota"),
       R(72, 100, 56, 36, 10, "crema"), Lc("M86 124Q100 102 114 124", "verde"))
+pieza("p-rastrillo",
+      L("M104 36V132"), P("M54 126H154V140H54Z", "terracota"),
+      "".join(L(f"M{x} 140V164") for x in (64, 90, 116, 142)))
+pieza("p-canasta",
+      P("M44 100H156L142 156H58Z", "ambar"), L("M60 126H140M52 112H148"),
+      L("M62 100Q100 36 138 100"))
 pieza("p-gota", P("M100 36C116 62 142 90 142 118C142 142 124 160 100 160S58 142 58 118C58 90 84 62 100 36Z", "azul"))
 pieza("p-cepillo",
       P("M40 88H110L116 130H46Z", "ambar"),
