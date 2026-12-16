@@ -75,4 +75,44 @@ class ResumenWidgetTest {
         assertNull(jsParaRuta("#/lotes"))
         assertNull(jsParaRuta(null))
     }
+
+    private fun conTareas(tareas: String, urgentes: Int = 0) =
+        """{"v":1,"fecha":"$hoy","generado":"2026-12-14T12:00:00.000Z","sinLotes":false,"pendientes":5,"urgentes":$urgentes,"total":5,"protagonista":null,"tareas":$tareas,"momentos":{"manana":0,"mediodia":0,"tarde":0},"todoHecho":false}"""
+
+    @Test fun listaEnOrdenDeImportancia() {
+        val v = vistaWidget(conTareas("""[{"titulo":"Dar agua","gravedad":null},{"titulo":"Vacuna","gravedad":"rojo"},{"titulo":"Etiqueta","gravedad":"ambar"},{"titulo":"Pesar","gravedad":null}]""", urgentes = 1), hoy)
+        assertEquals(listOf("Vacuna", "Etiqueta", "Dar agua"), v.tareas.map { it.titulo })
+        assertEquals(MAX_TAREAS, v.tareas.size)
+        assertTrue(v.tareas[0].urgente)
+        assertTrue(v.tareas[1].atencion)
+        assertEquals("Urgente · Vacuna", v.tareas[0].texto)
+        assertEquals("Etiqueta", v.tareas[1].texto)
+        assertEquals(EstadoPipa.ALERTA, v.pipa)
+    }
+
+    @Test fun listaRespetaElOrdenDeLaAppDentroDeCadaGrupo() {
+        val v = vistaWidget(conTareas("""[{"titulo":"A","gravedad":null},{"titulo":"B","gravedad":null},{"titulo":"C","gravedad":"rojo"},{"titulo":"D","gravedad":"rojo"}]"""), hoy)
+        assertEquals(listOf("C", "D", "A"), v.tareas.map { it.titulo })
+    }
+
+    @Test fun sinListaVaLaProtagonista() {
+        val v = vistaWidget(json(prot = """{"titulo":"Dar agua","detalle":"d","gravedad":null}"""), hoy)
+        assertEquals(listOf("Dar agua"), v.tareas.map { it.titulo })
+        assertEquals(EstadoPipa.NORMAL, v.pipa)
+    }
+
+    @Test fun listaConEntradasInvalidas() {
+        val v = vistaWidget(conTareas("""[{"gravedad":"rojo"},{"titulo":"","gravedad":null},{"titulo":"Bueno","gravedad":"otra"},5]"""), hoy)
+        assertEquals(listOf("Bueno"), v.tareas.map { it.titulo })
+        assertFalse(v.tareas[0].urgente)
+        assertFalse(v.tareas[0].atencion)
+    }
+
+    @Test fun pipaSegunElEstado() {
+        assertEquals(EstadoPipa.DESCANSO, vistaWidget(json(pendientes = 0), hoy).pipa)
+        assertEquals(EstadoPipa.BUSCA, vistaWidget(json(sinLotes = true, pendientes = 0), hoy).pipa)
+        assertEquals(EstadoPipa.BUSCA, vistaWidget(null, hoy).pipa)
+        assertEquals(EstadoPipa.NORMAL, vistaWidget(json(pendientes = 2), hoy).pipa)
+        assertEquals(EstadoPipa.ALERTA, vistaWidget(json(prot = """{"titulo":"x","detalle":"","gravedad":"rojo"}"""), hoy).pipa)
+    }
 }

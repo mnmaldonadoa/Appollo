@@ -39,13 +39,26 @@ class WidgetHoy : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_cifra, vista.cifra)
             }
             views.setTextViewText(R.id.widget_etiqueta, vista.etiqueta)
-            if (vista.titulo == null) {
-                views.setViewVisibility(R.id.widget_titulo, View.GONE)
-            } else {
-                views.setViewVisibility(R.id.widget_titulo, View.VISIBLE)
-                views.setTextViewText(R.id.widget_titulo, vista.titulo)
-                val color = ctx.getColor(if (vista.urgente) R.color.widget_alerta else R.color.widget_texto)
-                views.setTextColor(R.id.widget_titulo, color)
+            views.setImageViewResource(R.id.widget_pipa, when (vista.pipa) {
+                EstadoPipa.NORMAL -> R.drawable.pipa_normal
+                EstadoPipa.ALERTA -> R.drawable.pipa_alerta
+                EstadoPipa.DESCANSO -> R.drawable.pipa_descanso
+                EstadoPipa.BUSCA -> R.drawable.pipa_busca
+            })
+            // La lista, de más a menos importante: lo urgente primero (número rojo y la palabra «Urgente»), luego lo que pide atención.
+            val filas = intArrayOf(R.id.widget_f1, R.id.widget_f2, R.id.widget_f3)
+            val numeros = intArrayOf(R.id.widget_n1, R.id.widget_n2, R.id.widget_n3)
+            val textos = intArrayOf(R.id.widget_t1, R.id.widget_t2, R.id.widget_t3)
+            for (i in filas.indices) {
+                val t = vista.tareas.getOrNull(i)
+                if (t == null) { views.setViewVisibility(filas[i], View.GONE); continue }
+                views.setViewVisibility(filas[i], View.VISIBLE)
+                views.setTextViewText(numeros[i], (i + 1).toString())
+                views.setTextViewText(textos[i], t.texto)
+                views.setInt(numeros[i], "setBackgroundResource",
+                    if (t.urgente) R.drawable.widget_num_urgente else if (t.atencion) R.drawable.widget_num_atencion else R.drawable.widget_num_normal)
+                views.setTextColor(numeros[i], ctx.getColor(if (t.urgente) R.color.widget_sobre_primario else if (t.atencion) R.color.widget_sobre_ambar else R.color.widget_texto))
+                views.setTextColor(textos[i], ctx.getColor(if (t.urgente) R.color.widget_alerta else R.color.widget_texto))
             }
             val intent = Intent(ctx, MainActivity::class.java)
                 .putExtra(EXTRA_RUTA, "#/hoy")

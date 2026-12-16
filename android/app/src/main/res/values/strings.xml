@@ -5,6 +5,6 @@
     <string name="package_name">ec.appollo.app</string>
     <string name="custom_url_scheme">ec.appollo.app</string>
     <string name="widget_nombre">Hoy en Appollo</string>
-    <string name="widget_descripcion">Cuántas tareas quedan hoy y la más importante.</string>
+    <string name="widget_descripcion">Pipa te dice cuántas tareas quedan hoy y las más importantes, lo urgente primero.</string>
     <string name="widget_abrir">Abrir</string>
 </resources>
