@@ -82,7 +82,9 @@ function tareasDeHoy(datos, ahora) {
       titulo: t ? t.titulo : (a.loteId ? a.texto.split(' · ' + activos.get(a.loteId).nombre).join('') : a.texto), detalle: a.loteId ? activos.get(a.loteId).nombre : '', hecha: false, gravedad: a.gravedad, accion: a.accion || null,
       ...(a.tareaId ? { tareaId: a.tareaId } : {}), ...(t && t.quimico ? { quimico: true } : {}),
       ...(a.tipo === 'vacuna' && String(a.id).indexOf('vacuna-') === 0 ? { vacunaId: String(a.id).slice(7) } : {}),
-      ...(a.tipo === 'retiro' ? { retiro: true } : {}) } });
+      ...(a.tipo === 'retiro' ? { retiro: true } : {}),
+      // Guía «Ver qué hacer» (src/recomendaciones.js): solo las alertas que no son una labor del plan.
+      ...(!t && typeof claveRecomendacion === 'function' && claveRecomendacion(a) ? { guia: claveRecomendacion(a), alertaTipo: a.tipo, ...(Number.isFinite(a.medida) ? { medida: a.medida } : {}) } : {}) } });
   }
   // Rutina del día (con casillas).
   for (const r of rutinaDeHoy(datos, hoy)) {

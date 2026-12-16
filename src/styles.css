@@ -880,6 +880,30 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 .fuente-lista { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
 .fuente-consulta { display: block; color: var(--secundario); }
 .fuente-aviso { color: var(--secundario); }
+
+/* ---------- Hoja «Ver qué hacer» de las alertas (recomendaciones.js) ---------- */
+.rec-hoja { display: grid; gap: var(--e4); }
+.rec-cab { display: grid; gap: var(--e2); }
+.rec-con-mascota { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--e3); }
+.rec-mascota { display: block; line-height: 0; }
+.rec-cab-texto { display: grid; gap: var(--e1); min-width: 0; }
+.rec-etiqueta { display: inline-flex; align-items: center; gap: var(--e1); margin: 0; font-weight: var(--fw-medio); }
+.rec-rojo { color: var(--alerta); }
+.rec-ambar { color: var(--precaucion); }
+.rec-alerta { margin: 0; font-weight: var(--fw-medio); overflow-wrap: anywhere; }
+.rec-lote { margin: 0; color: var(--secundario); }
+.rec-intro { margin: 0; color: var(--secundario); }
+.rec-grupo { display: grid; gap: var(--e2); padding-top: var(--e3); border-top: var(--borde-fino) solid var(--linea); }
+.rec-grupo-titulo { display: flex; align-items: center; gap: var(--e2); margin: 0; font-family: var(--f-titulo); font-weight: var(--fw-titulo); font-size: var(--fs-l); }
+.rec-lista { margin: 0; padding-left: var(--e5); display: grid; gap: var(--e2); }
+.rec-paso { overflow-wrap: anywhere; }
+.rec-aviso { margin: 0; }
+.rec-nota { margin: 0; color: var(--secundario); }
+.rec-opciones { display: grid; gap: var(--e2); }
+.rec-opcion .btn-texto { overflow-wrap: anywhere; text-align: center; }
+.lt-regs-todo { display: grid; gap: var(--e5); }
+.lt-decisiones { display: grid; gap: var(--e3); }
+.lt-dec-ic { flex: none; display: grid; place-items: center; width: var(--tocar-min); height: var(--tocar-min); color: var(--ok); }
 .fr-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .fr-item { display: grid; gap: 2px; padding-top: 12px; border-top: var(--borde-fino) solid var(--linea); }
 .fr-item:first-child { padding-top: 0; border-top: 0; }

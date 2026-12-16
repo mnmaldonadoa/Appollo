@@ -154,7 +154,9 @@ function Fila({ t, datos }: { t: TareaHoy; datos: any }) {
       {t.vacunaId && !t.hecha ? (
         <button type="button" class="hoy-pildora" data-foco={'f-' + t.id} onClick={(e) => yaLaPuse(t, e.currentTarget)} aria-label={'Ya la puse: ' + t.titulo}>Ya la puse</button>
       ) : null}
-      {t.tipo !== 'registro' && !t.hecha && t.accion ? (
+      {t.tipo !== 'registro' && !t.hecha && t.guia ? (
+        <button type="button" class="hoy-texto-btn" data-foco={'g-' + t.id} onClick={() => abrirRecomendacion(t, datos)} aria-label={'Ver qué hacer: ' + t.titulo}>Ver qué hacer</button>
+      ) : t.tipo !== 'registro' && !t.hecha && t.accion ? (
         <button type="button" class="hoy-texto-btn" onClick={() => ir(t.accion!.ruta)}>{t.accion.etiqueta}</button>
       ) : null}
       {t.avisoPlan ? <button type="button" class="hoy-texto-btn" onClick={() => ahoraNo(t)}>Ahora no</button> : null}
@@ -180,8 +182,12 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
   if (p.tipo === 'registro') principal = { texto: 'Anotar', clic: () => anotar(p) };
   else if (p.vacunaId) principal = { texto: 'Ya la puse', clic: () => yaLaPuse(p, document.querySelector<HTMLButtonElement>('[data-foco="' + fp + '"]'), [fp]) };
   else if ((p.tipo === 'plan' || p.tipo === 'rutina') && p.tareaId) principal = { texto: 'Hecho', clic: () => alternar(p, document.querySelector<HTMLButtonElement>('[data-foco="' + fp + '"]'), [fp]) };
+  else if (p.guia) principal = { texto: 'Ver qué hacer', clic: () => abrirRecomendacion(p, datos) };
   else principal = { texto: 'Ver qué hacer', clic: () => ir(p.accion ? p.accion.ruta : '#/lotes') };
-  const extra = p.accion && principal.texto !== 'Ver qué hacer' ? p.accion : null;
+  // Con otro botón principal (p. ej. «Ya la puse»), la guía y la ruta quedan como segundo botón; la ruta también va dentro de la guía.
+  const extra = principal.texto === 'Ver qué hacer' ? null
+    : p.guia ? { etiqueta: 'Ver qué hacer', clic: () => abrirRecomendacion(p, datos) }
+    : p.accion ? { etiqueta: p.accion.etiqueta, clic: () => ir(p.accion!.ruta) } : null;
   const k = escenaDe(p, datos);
   return (
     <section class={'hoy-protagonista' + (rojo ? ' hoy-prota-rojo' : '') + (k ? ' hoy-con-il' : '')} aria-label="Lo más importante ahora">
@@ -191,7 +197,7 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
       {p.detalle ? <p class="hoy-prota-detalle">{p.detalle}</p> : null}
       <div class="hoy-prota-botones">
         <button type="button" class="btn btn-primario hoy-prota-btn" data-foco={fp} onClick={principal.clic}><span class="btn-texto">{principal.texto}</span></button>
-        {extra ? <button type="button" class="hoy-texto-btn" onClick={() => ir(extra.ruta)}>{extra.etiqueta}</button> : null}
+        {extra ? <button type="button" class="hoy-texto-btn" onClick={extra.clic}>{extra.etiqueta}</button> : null}
       </div>
     </section>
   );
@@ -231,6 +237,7 @@ function OfertaAvisos() {
 
 declare const Guia: any;
 declare const PlanCiclo: any;
+declare function abrirRecomendacion(t: TareaHoy, datos: any): boolean;
 
 function Hoy({ datos }: { datos: any }) {
   const ahora = new Date();

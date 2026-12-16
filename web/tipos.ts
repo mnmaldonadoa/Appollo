@@ -60,6 +60,9 @@ export interface TareaHoy {
   vacunaId?: string;
   avisoPlan?: boolean;
   suave?: boolean;
+  guia?: string;        // clave de la guía «Ver qué hacer» (src/recomendaciones.js)
+  alertaTipo?: string;
+  medida?: number;      // lo que mide la alerta al decidir (p. ej. muertes de hoy): si crece, la decisión deja de valer
   registro?: 'huevos' | 'muertes' | 'alimento' | 'peso';
 }
 
