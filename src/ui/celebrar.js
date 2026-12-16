@@ -48,9 +48,9 @@ const Celebrar = {
     const el = document.createElement('div');
     el.className = 'celebra';
     el.setAttribute('role', 'status');
-    el.innerHTML = `<span class="celebra-marca"></span><span class="celebra-texto">${esc(texto)}</span>`;
+    // Pipa festeja con un brinco discreto (sin puntos ni premios); el texto dice lo mismo, así que el dibujo es decorativo.
+    el.innerHTML = `<span class="celebra-marca">${MascotaSvg({ estado: 'meta', tamano: 56, decorativa: true })}</span><span class="celebra-texto">${esc(texto)}</span>`;
     document.body.appendChild(el);
-    palomita(el.querySelector('.celebra-marca'));
     setTimeout(() => { el.classList.add('celebra-sale'); setTimeout(() => el.remove(), reducirMovimiento() ? 0 : 260); }, 4200);
   }
 };

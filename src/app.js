@@ -251,7 +251,7 @@ const App = (function () {
     const ms = deshacer ? 5000 : 2600;
     clearTimeout(toastT);
     const il = opciones && opciones.ilustracion || (deshacer ? 'est-exito' : null);
-    t.innerHTML = (il ? Ilustracion(il, { tamano: 'mini' }) : '') + `<span class="toast-texto">${esc(msg)}</span>` +
+    t.innerHTML = (il ? Ilustracion(il, { tamano: 'mini', decorativa: true, vivo: true }) : '') + `<span class="toast-texto">${esc(msg)}</span>` +
       (deshacer ? Boton({ texto: 'Deshacer', variante: 'secundario', accion: 'deshacer' }) : '') +
       (deshacer && !reducirMovimiento() ? `<span class="toast-tiempo" aria-hidden="true" style="animation-duration:${ms}ms"></span>` : '');
     t.hidden = false;

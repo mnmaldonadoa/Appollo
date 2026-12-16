@@ -68,6 +68,28 @@ def main():
         esperar(pg, "document.querySelector('#c .rc-pausa') === null", 3000)
         check("al volver a verse se reanuda", pg.evaluate(CONTAR, "#c") >= 1)
 
+        # Hoy con un lote y su plan: la protagonista y las filas llevan su escena; las mini de las filas quedan quietas.
+        pg.evaluate("""async () => { await DB.guardar('granja', Object.assign(await DB.obtener('granja','granja'), {nombre: 'Granja Sol', tipo: 'postura'}));
+          const g = GENETICAS.find(x => x.id === 'hyline-brown');
+          const l = {id: 'LA', nombre: 'Rojas', genetica: 'hyline-brown', avesInicio: 100, fechaLlegada: hoyLocal(), edadLlegadaDias: 30, galpon: '', estado: 'activo'};
+          await DB.guardar('lotes', l); await Plan.crearInicial(l, g, modoDe(g), tareasDelCatalogo(g, modoDe(g)).map(t => t.id)); }""")
+        pg.evaluate("document.getElementById('banco').remove()")
+        pg.reload(); pg.wait_for_selector("#view .pantalla"); pg.evaluate("location.hash = '#/hoy'")
+        esperar(pg, "!!document.querySelector('#view .hoy-protagonista')", 6000)
+        check("la protagonista de Hoy lleva su escena (decorativa)", pg.evaluate("() => { const e = document.querySelector('#view .hoy-prota-il'); return !!e && e.getAttribute('aria-hidden') === 'true' && !!e.querySelector('svg'); }"))
+        check("las filas de Hoy llevan su mini", pg.evaluate("document.querySelectorAll('#view .hoy-fila .hoy-il svg').length") >= 3)
+        check("las mini de las filas quedan quietas", pg.evaluate("() => [...document.querySelectorAll('#view .hoy-il')].every(e => e.getAnimations({subtree: true}).filter(a => a.effect.getComputedTiming().iterations === Infinity).length === 0)"))
+        check("la protagonista se mueve", pg.evaluate(CONTAR, "#view .hoy-prota-il") >= 1)
+
+        # Aviso: la mini del toast se mueve; la celebración lleva a Pipa festejando; la espera, a Pipa trotando.
+        pg.evaluate("() => App.toast('Guardado', { ilustracion: 'est-exito' })")
+        check("la mini del aviso se mueve", pg.evaluate(CONTAR, "#toast") >= 1)
+        pg.evaluate("() => Celebrar.mostrar('Primeros huevos del lote.')")
+        check("la celebración lleva a Pipa festejando", pg.evaluate("() => !!document.querySelector('.celebra .celebra-marca svg.rc-vivo.rc-a-celebrar')"))
+        check("la celebración se mueve", pg.evaluate(CONTAR, ".celebra") >= 1)
+        pg.evaluate("() => { document.body.insertAdjacentHTML('beforeend', '<div id=\"espera\">' + Esqueleto(3) + '</div>'); }")
+        check("la espera lleva a Pipa trotando", pg.evaluate("() => !!document.querySelector('#espera .esqueleto-pipa svg.rc-a-camina')") and pg.evaluate(CONTAR, "#espera") >= 1)
+
         check("sin errores de página", not errores, errores)
         br.close()
     print("\n" + ("TODO OK" if not fallos else f"{fallos} fallo(s)"))
