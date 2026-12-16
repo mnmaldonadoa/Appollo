@@ -5,6 +5,7 @@ import { h } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Icono, Html, registrarVista } from '../ui/base.jsx';
 import { avisar } from '../ui/Avisito';
+import { Mascota } from '../ui/Mascota';
 import type { TareaHoy, HoyResultado } from '../tipos';
 
 const ICONO_MOMENTO: Record<string, string> = { manana: 'manana', mediodia: 'sol', tarde: 'tarde' };
@@ -114,7 +115,26 @@ function anotar(t?: TareaHoy) {
 
 const ir = (ruta: string) => App.ir(ruta);
 
-function Fila({ t }: { t: TareaHoy }) {
+/* Escena que acompaña a una tarea (null: ninguna a propósito, p. ej. el despique). Solo mira el dato; no cambia nada. */
+const ALERTA_ESCENA: Record<string, string> = { mortalidad: 'al-mortalidad', retiro: 'al-retiro', etiqueta: 'al-etiqueta', inventario: 'al-inventario',
+  postura: 'al-postura', respaldo: 'al-respaldo', 'sin-registro': 'al-sin-registro', vacuna: 'al-vacuna', fase: 'al-fase' };
+function escenaDe(t: TareaHoy, datos: any): string | null {
+  if (t.tipo === 'registro' && t.registro) return ilustracionDe('registro', t.registro === 'muertes' ? 'mortalidad' : t.registro);
+  if (t.vacunaId) return 'san-vacuna';
+  if (t.tareaId) {
+    const pt = (datos.planTareas || []).find((x: any) => x.id === t.tareaId);
+    if (pt && tieneIlustracion('tarea', pt.catalogoId || '', pt.categoria)) return ilustracionDe('tarea', pt.catalogoId || '', pt.categoria);
+    return null;
+  }
+  if (t.tipo === 'alerta') {
+    const clave = Object.keys(ALERTA_ESCENA).find(k => t.id === k || t.id.indexOf(k + '-') === 0 || (k === 'etiqueta' && t.id.indexOf('etiqueta-') === 0));
+    return clave ? ALERTA_ESCENA[clave] : null;
+  }
+  return null;
+}
+const miniDe = (k: string | null) => k ? <span class="hoy-il" aria-hidden="true"><Html tag="span" html={Ilustracion(k, { tamano: 'mini', decorativa: true })} /></span> : null;
+
+function Fila({ t, datos }: { t: TareaHoy; datos: any }) {
   const rojo = t.gravedad === 'rojo';
   const textos = (
     <span class="hoy-texto">
@@ -122,6 +142,7 @@ function Fila({ t }: { t: TareaHoy }) {
       {t.detalle ? <span class="hoy-detalle">{t.detalle}</span> : null}
     </span>
   );
+  const il = miniDe(escenaDe(t, datos));
   const conCasilla = (t.tipo === 'rutina' || t.tipo === 'plan') && !!t.tareaId;
   return (
     <li class={'hoy-fila' + (t.hecha ? ' hoy-hecha' : '') + (rojo ? ' hoy-rojo' : '')}>
@@ -129,6 +150,7 @@ function Fila({ t }: { t: TareaHoy }) {
         <label class="hoy-tarea">
           <input type="checkbox" class="hoy-marca" data-foco={'f-' + t.id} checked={t.hecha} onChange={(e) => alternar(t, e.currentTarget)} />
           <span class="hoy-caja" aria-hidden="true"><Icono nombre="check" /></span>
+          {il}
           {textos}
         </label>
       ) : (
@@ -136,6 +158,7 @@ function Fila({ t }: { t: TareaHoy }) {
           {t.tipo === 'registro'
             ? <span class="hoy-caja hoy-caja-fija" aria-hidden="true"><Icono nombre="check" /></span>
             : <span class="hoy-caja hoy-caja-aviso" aria-hidden="true"><Icono nombre="aviso" /></span>}
+          {il}
           {textos}
           {t.hecha ? <span class="solo-lector">Hecha</span> : null}
         </div>
@@ -160,7 +183,7 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
     const sig = r.todoHecho ? proximaDeManana(datos, ahora) : null;
     return (
       <section class="hoy-protagonista hoy-listo" aria-label="Lo más importante ahora">
-        <span class="hoy-listo-ic" aria-hidden="true"><Icono nombre="check" /></span>
+        <span class="hoy-listo-ic" aria-hidden="true"><Mascota estado={r.todoHecho ? 'descanso' : 'normal'} tamano={96} /></span>
         <h2 class="hoy-prota-titulo">{r.todoHecho ? 'Listo por hoy' : 'Nada urgente por ahora'}</h2>
         {sig ? <p class="hoy-prota-detalle">Mañana: {sig}</p> : null}
       </section>
@@ -174,8 +197,10 @@ function Protagonista({ r, datos, ahora }: { r: HoyResultado; datos: any; ahora:
   else if ((p.tipo === 'plan' || p.tipo === 'rutina') && p.tareaId) principal = { texto: 'Hecho', clic: () => alternar(p, document.querySelector<HTMLButtonElement>('[data-foco="' + fp + '"]'), [fp]) };
   else principal = { texto: 'Ver qué hacer', clic: () => ir(p.accion ? p.accion.ruta : '#/lotes') };
   const extra = p.accion && principal.texto !== 'Ver qué hacer' ? p.accion : null;
+  const k = escenaDe(p, datos);
   return (
-    <section class={'hoy-protagonista' + (rojo ? ' hoy-prota-rojo' : '')} aria-label="Lo más importante ahora">
+    <section class={'hoy-protagonista' + (rojo ? ' hoy-prota-rojo' : '') + (k ? ' hoy-con-il' : '')} aria-label="Lo más importante ahora">
+      {k ? <span class="hoy-prota-il" aria-hidden="true"><Html tag="span" html={Ilustracion(k, { tamano: 'media', decorativa: true })} /></span> : null}
       <span class="hoy-prota-etiqueta">{rojo ? <Icono nombre="aviso" /> : null}{rojo ? 'Urgente' : 'Ahora'}</span>
       <h2 class="hoy-prota-titulo">{p.titulo}</h2>
       {p.detalle ? <p class="hoy-prota-detalle">{p.detalle}</p> : null}
@@ -254,7 +279,7 @@ function Hoy({ datos }: { datos: any }) {
         <h2 class="hoy-prota-titulo">{datos.lotes.length ? 'No tienes lotes activos' : 'Todavía no tienes lotes'}</h2>
         <p class="pantalla-texto">{datos.lotes.length ? 'Agrega un lote nuevo y aquí verás qué toca cada día.' : 'Agrega el primero y aquí verás qué toca cada día.'}</p>
         <button type="button" class="btn btn-primario btn-ancho btn-grande" onClick={() => ir('#/nuevo-lote')}><Icono nombre="mas" /><span class="btn-texto">Agregar lote</span></button>
-        {respaldo.length ? <ul class="hoy-lista hoy-respaldo">{respaldo.map(t => <Fila key={t.id} t={t} />)}</ul> : null}
+        {respaldo.length ? <ul class="hoy-lista hoy-respaldo">{respaldo.map(t => <Fila key={t.id} t={t} datos={datos} />)}</ul> : null}
       </section>
     );
   }
@@ -267,7 +292,7 @@ function Hoy({ datos }: { datos: any }) {
       {r.momentos.map(m => (
         <section class="hoy-momento" key={m.id}>
           <h2 class="hoy-momento-titulo"><Icono nombre={ICONO_MOMENTO[m.id] || 'sol'} /><span>{m.titulo}</span><span class="hoy-horas"> · {m.desde} a {m.hasta}</span></h2>
-          <ul class="hoy-lista">{m.tareas.map(t => <Fila key={t.id} t={t} />)}</ul>
+          <ul class="hoy-lista">{m.tareas.map(t => <Fila key={t.id} t={t} datos={datos} />)}</ul>
         </section>
       ))}
       <button type="button" class="hoy-fab" data-foco="fab" data-accion="registrar"><Icono nombre="mas" /><span>Anotar</span></button>

@@ -49,6 +49,16 @@ id) y, si ninguna aplica, a la de su categoría. Ejemplos: `lle-cama` y `lim-cam
 (`tests/ilustraciones.test.js`) que exige que todo id del catálogo caiga en una escena válida, salvo esa excepción.
 Escenas sin ave: un solo objeto o dos, con un movimiento suave (`rc-pop`, `rc-empuja`…). En grupos de aves solo se mueve la del centro.
 
+### Dónde se usan (Fase 3)
+
+- **Hoy**: la tarea protagonista lleva su escena (96 px, decorativa) y cada fila su mini (48 px, quieta). `escenaDe()` en `web/vistas/Hoy.tsx`
+  solo lee el dato: registro → su escena, vacuna → `san-vacuna`, labor del plan → `ilustracionDe('tarea', catalogoId, categoria)`,
+  alerta → `al-*` por el prefijo de su id. «Listo por hoy» muestra a Pipa descansando.
+- **Aviso (toast)**: su mini se mueve (`Ilustracion(k, { tamano: 'mini', vivo: true })`).
+- **Celebración**: Pipa festejando (`estado: 'meta'`) en lugar de la palomita; sin puntos ni premios.
+- **Espera**: Pipa trotando (`estado: 'cargando'`) sobre las siluetas del esqueleto.
+- **Paisajes**: los `--esc-*` de mañana, tarde y noche salen de la paleta (mezclas con crema o sombras del azul y del verde).
+
 ## Estados de la mascota
 
 `ESTADO_MASCOTA` traduce el estado de la app a un gesto; `MascotaSvg()` (y el componente Preact `web/ui/Mascota.tsx`) lo dibujan.

@@ -29,6 +29,7 @@ declare global {
   function MascotaSvg(opciones?: { estado?: string; pj?: string; expr?: string; anim?: string; tamano?: number; decorativa?: boolean; titulo?: string }): string;
   function estadoDeAlerta(tipo: string, gravedad: string): string | null;
   function ilustracionDe(...args: any[]): string;
+  function tieneIlustracion(...args: any[]): boolean;
   function validarRegistro(tipo: string, datos: any, lote: any, registros: any[], fecha: string): { ok: boolean; mensaje?: string; duplicado?: boolean };
   function sugerenciaRegistro(tipo: string, lote: any, registros: any[], hoy: string, altitud?: number | null): { valor: number; sugerido: number | null; ultimo?: boolean };
   function aKg(valor: any, unidad: string, kgSaco?: number): number;

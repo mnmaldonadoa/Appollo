@@ -126,8 +126,8 @@ function _estiloAve(sc, genetica) {
 
 /* Ilustracion(clave, { tamano: 'mini'|'media'|'grande', genetica, decorativa = true, titulo, animar = true }) -> '<svg …>'.
    Decorativa (junto a un texto que ya dice lo mismo): aria-hidden. Si no: role="img" con <title>.
-   Las medianas y grandes llevan rc-vivo (y rc-a-<anim>): styles.css las anima; las mini se quedan quietas. */
-function Ilustracion(clave, { tamano = 'media', genetica = null, decorativa = true, titulo = null, animar = true } = {}) {
+   Las medianas y grandes llevan rc-vivo (y rc-a-<anim>): styles.css las anima; las mini se quedan quietas salvo con vivo: true (el aviso del toast). */
+function Ilustracion(clave, { tamano = 'media', genetica = null, decorativa = true, titulo = null, animar = true, vivo: vivoMini = false } = {}) {
   const k = Object.prototype.hasOwnProperty.call(ESCENAS, clave) ? clave : 'est-exito';
   const sc = ESCENAS[k];
   const t = _TAMANOS[tamano] ? tamano : 'media', px = _TAMANOS[t];
@@ -142,7 +142,7 @@ function Ilustracion(clave, { tamano = 'media', genetica = null, decorativa = tr
   _anchoEscena = 6;
   const a11y = decorativa ? 'aria-hidden="true" focusable="false"' : 'role="img" focusable="false"';
   const tit = decorativa ? '' : `<title>${esc(titulo || sc.titulo)}</title>`;
-  const vivo = animar && t !== 'mini' ? ` rc-vivo${sc.anim ? ' rc-a-' + sc.anim : ''}` : '';
+  const vivo = animar && (t !== 'mini' || vivoMini) ? ` rc-vivo${sc.anim ? ' rc-a-' + sc.anim : ''}` : '';
   return `<svg class="il il-${t}${vivo}" viewBox="0 0 200 200" width="${px}" height="${px}" ${a11y}>${tit}`
     + `<rect width="200" height="200" rx="40" style="fill:var(--il-fondo-${sc.fondo})"/>${objetos}${aves}</svg>`;
 }

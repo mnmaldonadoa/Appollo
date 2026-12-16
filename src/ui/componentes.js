@@ -108,7 +108,9 @@ function Esqueleto(n) {
   const k = n === undefined ? 1 : Math.max(0, Math.floor(Number(n) || 0));
   let b = '';
   for (let i = 0; i < k; i++) b += `<div class="esqueleto-bloque" aria-hidden="true"></div>`;
-  return `<div class="esqueleto" role="status"><span class="solo-lector">Cargando…</span>${b}</div>`;
+  // Pipa trota en su sitio mientras llega la pantalla (decorativa: el texto «Cargando…» es para el lector de pantalla).
+  const pipa = k > 0 && typeof MascotaSvg === 'function' ? `<span class="esqueleto-pipa" aria-hidden="true">${MascotaSvg({ estado: 'cargando', tamano: 72, decorativa: true })}</span>` : '';
+  return `<div class="esqueleto" role="status"><span class="solo-lector">Cargando…</span>${pipa}${b}</div>`;
 }
 
 /* Aviso fijo «no reemplaza al veterinario» (texto en data.js). `pie`: añade la versión y la fecha de los datos. */
