@@ -45,7 +45,7 @@ jobs:
           paquete=$("$BT/aapt2" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)'.*/\1 versionCode \2/p")
           case "$paquete" in ec.appollo.app.prueba*) ok "paquete $paquete";; *) mal "paquete inesperado: $paquete";; esac
           "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" > /tmp/manifiesto.txt
-          n=$(grep -c "WidgetHoy" /tmp/manifiesto.txt || true)
+          n=$(grep -c '=".WidgetHoy"' /tmp/manifiesto.txt || true)
           prov=$(grep -c "android.appwidget.provider" /tmp/manifiesto.txt || true)
           [ "$n" = "1" ] && [ "$prov" = "1" ] && ok "un solo widget registrado (.WidgetHoy)" || mal "widgets registrados: WidgetHoy x$n, proveedores de widget x$prov"
           grep -q "MY_PACKAGE_REPLACED" /tmp/manifiesto.txt && ok "el widget se redibuja al actualizar la app" || mal "falta MY_PACKAGE_REPLACED"
