@@ -22,25 +22,37 @@ const lum = h => {
 };
 const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 
-const TOKENS = { superficie: 'superficie', texto: 'texto', secundario: 'secundario', primario: 'primario', sobre_primario: 'sobre-primario', alerta: 'alerta' };
-const temas = [
-  ['claro', bloque(':root, [data-tema="claro"]'), leer(...app, 'res', 'values', 'colores_widget.xml')],
-  ['oscuro', bloque('[data-tema="oscuro"] {'), leer(...app, 'res', 'values-night', 'colores_widget.xml')]
-];
+// El widget usa la paleta Modern Retro-Chunky (--rc-* de la app), igual en tema claro y oscuro: una tarjeta crema con contorno marrón.
+const rc = bloque(':root');
+const TOKENS = { superficie: 'rc-crema', contorno: 'rc-contorno', texto: 'rc-contorno', secundario: 'rc-contorno', primario: 'rc-contorno',
+  sobre_primario: 'rc-crema', ambar: 'rc-ambar', beige: 'rc-beige' };
+const xml = leer(...app, 'res', 'values', 'colores_widget.xml');
+assert.ok(!fs.existsSync(path.join(raiz, ...app, 'res', 'values-night', 'colores_widget.xml')), 'sin variante nocturna: la tarjeta es igual en los dos temas');
+const col = {};
+for (const m of xml.matchAll(/<color name="widget_([a-z_]+)">(#[0-9A-Fa-f]{6})<\/color>/g)) col[m[1]] = m[2].toUpperCase();
 const fallos = [];
-for (const [nombre, tokens, xml] of temas) {
-  const col = {};
-  for (const m of xml.matchAll(/<color name="widget_([a-z_]+)">(#[0-9A-Fa-f]{6})<\/color>/g)) col[m[1]] = m[2].toUpperCase();
-  for (const [k, t] of Object.entries(TOKENS)) {
-    if (col[k] !== tokens[t]) fallos.push(`widget_${k} (${nombre}) es ${col[k]} y --${t} es ${tokens[t]}`);
-  }
-  for (const [a, b] of [['texto', 'superficie'], ['alerta', 'superficie'], ['secundario', 'superficie'], ['sobre_primario', 'primario'], ['primario', 'superficie']]) {
-    if (!col[a] || !col[b]) { fallos.push(`falta widget_${!col[a] ? a : b} (${nombre})`); continue; }
-    const r = ratio(col[a], col[b]);
-    if (r < 7) fallos.push(`widget_${a}/widget_${b} ${nombre}: ${r.toFixed(2)} < 7`);
-  }
+for (const [k, t] of Object.entries(TOKENS)) if (col[k] !== rc[t]) fallos.push(`widget_${k} es ${col[k]} y --${t} es ${rc[t]}`);
+// La alerta es el rojo de estado de la app (--alerta del tema claro).
+if (col.alerta !== bloque(':root, [data-tema="claro"]').alerta) fallos.push(`widget_alerta es ${col.alerta} y --alerta (claro) es ${bloque(':root, [data-tema="claro"]').alerta}`);
+for (const [a, b] of [['texto', 'superficie'], ['alerta', 'superficie'], ['secundario', 'superficie'], ['sobre_primario', 'primario'], ['primario', 'superficie'],
+  ['texto', 'beige'], ['sobre_ambar', 'ambar'], ['sobre_primario', 'alerta']]) {
+  if (!col[a] || !col[b]) { fallos.push(`falta widget_${!col[a] ? a : b}`); continue; }
+  const r = ratio(col[a], col[b]);
+  if (r < 7) fallos.push(`widget_${a}/widget_${b}: ${r.toFixed(2)} < 7`);
 }
 assert.deepStrictEqual(fallos, [], 'colores del widget:\n' + fallos.join('\n'));
+// Pipa: una imagen por estado, y los recursos que usa el Kotlin existen
+for (const n of ['normal', 'alerta', 'descanso', 'busca']) assert.ok(fs.existsSync(path.join(raiz, ...app, 'res', 'drawable-nodpi', `pipa_${n}.png`)), 'falta pipa_' + n + '.png');
+for (const n of ['urgente', 'atencion', 'normal']) assert.ok(fs.existsSync(path.join(raiz, ...app, 'res', 'drawable', `widget_num_${n}.xml`)), 'falta widget_num_' + n);
+const wk = leer(...app, 'java', 'ec', 'appollo', 'app', 'WidgetHoy.kt');
+for (const m of wk.matchAll(/R\.(drawable|color)\.([a-z0-9_]+)/g)) {
+  const [, tipo, nombre] = m;
+  const ok = tipo === 'color' ? col[nombre.replace(/^widget_/, '')] !== undefined
+    : fs.existsSync(path.join(raiz, ...app, 'res', 'drawable', nombre + '.xml')) || fs.existsSync(path.join(raiz, ...app, 'res', 'drawable-nodpi', nombre + '.png'));
+  assert.ok(ok, `WidgetHoy.kt usa R.${tipo}.${nombre} y no existe`);
+}
+const lay0 = leer(...app, 'res', 'layout', 'widget_hoy.xml');
+for (const m of wk.matchAll(/R\.id\.([a-z0-9_]+)/g)) assert.ok(lay0.includes('@+id/' + m[1]), 'WidgetHoy.kt usa R.id.' + m[1] + ' y el layout no lo tiene');
 
 // Tamaños: texto >= 16sp, botón >= 48dp
 const layout = leer(...app, 'res', 'layout', 'widget_hoy.xml');

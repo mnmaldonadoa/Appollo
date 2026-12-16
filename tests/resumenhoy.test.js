@@ -125,3 +125,17 @@ anota(c.avisosDeHoy(base({ vacunasPlan: [vacunaVencida] }), f(14, 5)), [c.resume
 anota(c.avisosDeHoy(base(), f(14, 20)), [rl ? { protagonista: rl } : {}]);
 assert.ok(todos.length > 10);
 for (const t of todos) assert.ok(String(t).indexOf('¡') < 0, t);
+
+// tareas (widget): por importancia, lo urgente primero; hasta 5; JSON puro
+{
+  const rv = c.resumenHoy(base({ vacunasPlan: [vacunaVencida] }), f(14, 8));
+  assert.ok(Array.isArray(rv.tareas) && rv.tareas.length >= 2 && rv.tareas.length <= 5, 'tareas: de 2 a 5');
+  assert.strictEqual(rv.tareas[0].gravedad, 'rojo', 'la tarea urgente va primero');
+  const orden = rv.tareas.map(t => (t.gravedad === 'rojo' ? 0 : t.gravedad === 'ambar' ? 1 : 2));
+  assert.strictEqual(orden.join(), orden.slice().sort((a, b) => a - b).join(), 'urgentes, luego atención, luego el resto');
+  assert.ok(rv.tareas.every(t => typeof t.titulo === 'string' && t.titulo.length > 0 && t.titulo.length <= 60), 'títulos cortos');
+  assert.strictEqual(rv.tareas.length, Math.min(5, rv.pendientes), 'una entrada por tarea pendiente (hasta 5)');
+  assert.strictEqual(c.resumenHoy(base({ lotes: [cerrado] }), f(14, 8)).tareas.length, 0, 'sin lotes: sin tareas');
+  assert.strictEqual(c.resumenHoy(todoHecho(), f(14, 16)).tareas.length, 0, 'todo hecho: sin tareas');
+}
+console.log('ok   resumenhoy.test.js (tareas del widget)');
