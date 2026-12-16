@@ -105,10 +105,15 @@ jobs:
   # Infla el widget de verdad en un emulador de Android: la lista, cada fila y la carga por el sistema (AppWidgetHost).
   # Si el widget fallara con «Problema al cargar el widget», esta prueba falla y muestra la excepción del sistema.
   widget-emulador:
+    name: widget-emulador (Android ${{ matrix.api }})
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     needs: apk
     if: ${{ always() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 31, 34, 36]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -139,10 +144,10 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Prueba instrumentada del widget (emulador Android 14)
+      - name: Prueba instrumentada del widget (emulador, varias versiones de Android)
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
@@ -150,11 +155,13 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb logcat -c
+            adb shell cmd uimode night yes || true
+            adb shell settings put system font_scale 1.5 || true
             (cd android && chmod +x gradlew && for i in 1 2 3; do ./gradlew connectedDebugAndroidTest --no-daemon && exit 0; echo "::warning::Gradle falló (429 de Maven?), reintento $i"; sleep $((i * 45)); done; exit 1) || { adb logcat -d -t 4000 > /tmp/logcat.txt; echo "::group::logcat (AppWidget, RemoteViews, AndroidRuntime)"; grep -E "AppWidget|RemoteViews|AndroidRuntime|FATAL|WidgetHoy|Appollo" /tmp/logcat.txt | tail -150; echo "::endgroup::"; exit 1; }
             .github/scripts/prueba-actualizacion.sh "$RUNNER_TEMP/apk-anterior.apk" android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
       - uses: actions/upload-artifact@v7
         if: ${{ always() }}
         with:
-          name: informe-prueba-widget
+          name: informe-prueba-widget-${{ matrix.api }}
           path: android/app/build/reports/androidTests
           if-no-files-found: ignore
