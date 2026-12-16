@@ -9,6 +9,11 @@ import android.widget.RemoteViewsService
 class WidgetHoyServicio : RemoteViewsService() {
     override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = Fabrica(applicationContext)
 
+    companion object {
+        /** Para las pruebas instrumentadas: la fábrica de filas sin pasar por el sistema. */
+        internal fun fabrica(ctx: Context): RemoteViewsService.RemoteViewsFactory = Fabrica(ctx)
+    }
+
     private class Fabrica(private val ctx: Context) : RemoteViewsFactory {
         private var tareas: List<TareaWidget> = emptyList()
 

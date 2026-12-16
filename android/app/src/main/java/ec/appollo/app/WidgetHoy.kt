@@ -39,7 +39,7 @@ class WidgetHoy : AppWidgetProvider() {
             return vistaWidget(json, hoy)
         }
 
-        private fun armar(ctx: Context, idWidget: Int): RemoteViews {
+        internal fun armar(ctx: Context, idWidget: Int): RemoteViews {
             val vista = cargarVista(ctx)
             val views = RemoteViews(ctx.packageName, R.layout.widget_hoy)
             if (vista.cifra == null) {
