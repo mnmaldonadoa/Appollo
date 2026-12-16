@@ -34,7 +34,7 @@ jobs:
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
       # Abre el APK ya compilado y comprueba lo que se va a instalar de verdad: paquete, un solo widget, el layout nuevo y la firma fija.
-      - name: Verificar el APK de prueba (widget nuevo, un solo widget, firma fija)
+      - name: Verificar el APK de prueba (widget con lista, un solo widget, firma fija)
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -50,12 +50,18 @@ jobs:
           [ "$n" = "1" ] && [ "$prov" = "1" ] && ok "un solo widget registrado (.WidgetHoy)" || mal "widgets registrados: WidgetHoy x$n, proveedores de widget x$prov"
           grep -q "MY_PACKAGE_REPLACED" /tmp/manifiesto.txt && ok "el widget se redibuja al actualizar la app" || mal "falta MY_PACKAGE_REPLACED"
           "$BT/aapt2" dump resources "$APK" > /tmp/recursos.txt
-          for r in "id/widget_pipa" "id/widget_t1" "id/widget_t3" "drawable/pipa_alerta" "drawable/widget_num_urgente"; do
+          for r in "id/widget_pipa" "id/widget_lista" "id/fila_num" "id/fila_icono" "id/fila_texto" "drawable/pipa_alerta" "drawable/num_u_1" "drawable/num_n_12" "drawable/ic_widget_man_temperatura" "drawable/ic_widget_reg_mortalidad"; do
             grep -q "$r" /tmp/recursos.txt && ok "recurso $r presente" || mal "falta el recurso $r (el layout nuevo no está en el APK)"
           done
           "$BT/aapt2" dump xmltree --file res/layout/widget_hoy.xml "$APK" > /tmp/layout.txt
-          tv=$(grep -c "E: TextView" /tmp/layout.txt || true); iv=$(grep -c "E: ImageView" /tmp/layout.txt || true)
-          [ "$tv" = "9" ] && [ "$iv" = "1" ] && ok "layout del widget: 9 textos y la imagen de Pipa" || mal "layout del widget inesperado: TextView x$tv, ImageView x$iv (el nuevo lleva 9 y 1)"
+          tv=$(grep -c "E: TextView" /tmp/layout.txt || true); iv=$(grep -c "E: ImageView" /tmp/layout.txt || true); lv=$(grep -c "E: ListView" /tmp/layout.txt || true)
+          [ "$tv" = "3" ] && [ "$iv" = "1" ] && [ "$lv" = "1" ] && ok "layout del widget: Pipa, 3 textos y la lista (ListView)" || mal "layout del widget inesperado: TextView x$tv, ImageView x$iv, ListView x$lv (el nuevo lleva 3, 1 y 1)"
+          "$BT/aapt2" dump xmltree --file res/layout/widget_fila.xml "$APK" > /tmp/fila.txt
+          tv=$(grep -c "E: TextView" /tmp/fila.txt || true); iv=$(grep -c "E: ImageView" /tmp/fila.txt || true)
+          [ "$tv" = "1" ] && [ "$iv" = "2" ] && ok "fila del widget: número, ícono y frase corta" || mal "fila del widget inesperada: TextView x$tv, ImageView x$iv (lleva 1 y 2)"
+          grep -q "WidgetHoyServicio" /tmp/manifiesto.txt && grep -q "BIND_REMOTEVIEWS" /tmp/manifiesto.txt && ok "servicio de la lista registrado con BIND_REMOTEVIEWS" || mal "falta el servicio WidgetHoyServicio de la lista"
+          iconos=$(grep -o "drawable/ic_widget_[a-z_]*" /tmp/recursos.txt | sort -u | wc -l); numeros=$(grep -o "drawable/num_[uan]_[0-9]*" /tmp/recursos.txt | sort -u | wc -l)
+          [ "$iconos" -ge 39 ] && [ "$numeros" -ge 36 ] && ok "$iconos íconos de actividad y $numeros insignias de número en el APK" || mal "faltan imágenes del widget: íconos $iconos (39), números $numeros (36)"
           "$BT/apksigner" verify --print-certs "$APK" | grep -E "certificate SHA-256" | head -1 | sed 's/^/::notice title=Firma del APK::/'
           sha256sum "$APK" | sed 's/^/::notice title=SHA-256 del APK::/'
           exit $fallos

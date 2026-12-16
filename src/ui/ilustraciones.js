@@ -215,6 +215,24 @@ function TarjetaGenetica({ g, elegida = false, accion, clase = '', extra = '' } 
   ${g.facil ? `<span class="gen-facil">${esc(g.facil)}</span>` : ''}<span class="gen-desc">${esc(g.rasgo)}${g.origen ? ' · ' + esc(g.origen) : ''}</span>${extra}</span></button>`;
 }
 
+/* Escena que acompaña a una tarea de Hoy (null: ninguna a propósito, p. ej. el despique). Solo mira el dato; la usan Hoy y el resumen del widget. */
+const _ALERTA_ESCENA = { mortalidad: 'al-mortalidad', retiro: 'al-retiro', etiqueta: 'al-etiqueta', inventario: 'al-inventario',
+  postura: 'al-postura', respaldo: 'al-respaldo', 'sin-registro': 'al-sin-registro', vacuna: 'al-vacuna', fase: 'al-fase' };
+function escenaDeTareaHoy(t, datos) {
+  if (t.tipo === 'registro' && t.registro) return ilustracionDe('registro', t.registro === 'muertes' ? 'mortalidad' : t.registro);
+  if (t.vacunaId) return 'san-vacuna';
+  if (t.tareaId) {
+    const pt = (datos.planTareas || []).find(x => x.id === t.tareaId);
+    if (pt && tieneIlustracion('tarea', pt.catalogoId || '', pt.categoria)) return ilustracionDe('tarea', pt.catalogoId || '', pt.categoria);
+    return null;
+  }
+  if (t.tipo === 'alerta') {
+    const clave = Object.keys(_ALERTA_ESCENA).find(k => t.id === k || t.id.indexOf(k + '-') === 0 || (k === 'etiqueta' && t.id.indexOf('etiqueta-') === 0));
+    return clave ? _ALERTA_ESCENA[clave] : null;
+  }
+  return null;
+}
+
 /* true si el dato tiene una escena propia en el mapeo (no un respaldo). Sirve para poner la mini solo donde aporta. */
 function tieneIlustracion(contexto, id, categoria) {
   if (contexto === 'tarea') return !!_escenaDeTarea(id, categoria);

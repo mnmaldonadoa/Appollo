@@ -12,12 +12,17 @@ private const val TEXTO_VIEJO = "Abre Appollo para ver tus tareas"
 /** Pipa del widget: una imagen por estado (pipa_*.png, generadas con tools/gen_pipa_widget.py). */
 enum class EstadoPipa { NORMAL, ALERTA, DESCANSO, BUSCA }
 
-/** Una tarea de la lista: `gravedad` es "rojo" (urgente), "ambar" (pide atención) o null. */
-data class TareaWidget(val titulo: String, val gravedad: String?) {
+/**
+ * Una tarea de la lista: `gravedad` es "rojo" (urgente), "ambar" (pide atención) o null.
+ * `corto` es la frase breve que arma la app para el widget («Tomar temperatura»); `icono`, la clave de escena de la actividad.
+ */
+data class TareaWidget(val titulo: String, val gravedad: String?, val corto: String? = null, val icono: String? = null) {
     val urgente: Boolean get() = gravedad == "rojo"
     val atencion: Boolean get() = gravedad == "ambar"
-    /** Lo urgente también se dice con palabras, no solo con el color. */
-    val texto: String get() = if (urgente) "Urgente · $titulo" else titulo
+    /** Lo que se lee en la fila: la frase corta o, si el resumen no la trae, el título. */
+    val texto: String get() = if (!corto.isNullOrBlank()) corto else titulo
+    /** Lo que dice el lector de pantalla: lo urgente y la prioridad también se dicen con palabras, no solo con color y número. */
+    fun descripcion(posicion: Int): String = "Prioridad $posicion. " + (if (urgente) "Urgente. " else "") + texto
 }
 
 data class VistaWidget(
@@ -29,8 +34,8 @@ data class VistaWidget(
     val pipa: EstadoPipa = EstadoPipa.BUSCA
 )
 
-/** Cuántas tareas caben en el widget. */
-const val MAX_TAREAS = 3
+/** Cuántas tareas lleva la lista (la app manda hasta 12). El widget enseña tantas como quepan en su tamaño; el resto se desliza. */
+const val MAX_TAREAS = 12
 
 /** Lo que muestra el widget, a partir del JSON de resumenHoy y de la fecha local de hoy (yyyy-MM-dd). */
 fun vistaWidget(json: String?, hoy: String): VistaWidget {
@@ -70,7 +75,9 @@ private fun tareasDe(a: JSONArray?): List<TareaWidget> {
         val t = if (o.isNull("titulo")) "" else o.optString("titulo", "")
         if (t.isEmpty()) continue
         val g = if (o.isNull("gravedad")) null else o.optString("gravedad", "")
-        out.add(TareaWidget(t, if (g == "rojo" || g == "ambar") g else null))
+        val corto = if (o.isNull("corto")) null else o.optString("corto", "").trim().ifEmpty { null }
+        val icono = if (o.isNull("icono")) null else o.optString("icono", "").trim().ifEmpty { null }
+        out.add(TareaWidget(t, if (g == "rojo" || g == "ambar") g else null, corto, icono))
     }
     return out
 }
