@@ -32,7 +32,7 @@ Borra `appollo.txt` después.
 
 ## 3. Pasar de la versión de prueba a la final en un teléfono
 
-Android no deja instalar la versión final encima de la de prueba (están firmadas distinto). En cada teléfono que ya tenga Appollo:
+El APK de prueba ya no choca con la versión final: se instala como «Appollo prueba» (`ec.appollo.app.prueba`), una app aparte. Pero la versión final firmada con tu clave tampoco se instala encima de un Appollo que vino de un APK de prueba viejo (de antes de este cambio, firmado distinto). En cada teléfono que ya tenga ese Appollo:
 
 1. Ajustes → **Exportar respaldo** y guárdalo en Drive o WhatsApp.
 2. Desinstala Appollo.

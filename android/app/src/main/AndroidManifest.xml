@@ -30,6 +30,8 @@
             android:label="@string/widget_nombre">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <!-- Tras actualizar la app, el widget se vuelve a dibujar de inmediato (si no, el teléfono sigue mostrando el dibujo anterior). -->
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

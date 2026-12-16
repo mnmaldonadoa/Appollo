@@ -33,6 +33,32 @@ jobs:
       - name: Compilar APK (debug)
         working-directory: android
         run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      # Abre el APK ya compilado y comprueba lo que se va a instalar de verdad: paquete, un solo widget, el layout nuevo y la firma fija.
+      - name: Verificar el APK de prueba (widget nuevo, un solo widget, firma fija)
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          fallos=0
+          ok()  { echo "::notice title=APK verificado::$1"; }
+          mal() { echo "::error title=APK con problema::$1"; fallos=1; }
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|application-label:" | head -3
+          paquete=$("$BT/aapt2" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)'.*/\1 versionCode \2/p")
+          case "$paquete" in ec.appollo.app.prueba*) ok "paquete $paquete";; *) mal "paquete inesperado: $paquete";; esac
+          "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" > /tmp/manifiesto.txt
+          n=$(grep -c "WidgetHoy" /tmp/manifiesto.txt || true)
+          prov=$(grep -c "android.appwidget.provider" /tmp/manifiesto.txt || true)
+          [ "$n" = "1" ] && [ "$prov" = "1" ] && ok "un solo widget registrado (.WidgetHoy)" || mal "widgets registrados: WidgetHoy x$n, proveedores de widget x$prov"
+          grep -q "MY_PACKAGE_REPLACED" /tmp/manifiesto.txt && ok "el widget se redibuja al actualizar la app" || mal "falta MY_PACKAGE_REPLACED"
+          "$BT/aapt2" dump resources "$APK" > /tmp/recursos.txt
+          for r in "id/widget_pipa" "id/widget_t1" "id/widget_t3" "drawable/pipa_alerta" "drawable/widget_num_urgente"; do
+            grep -q "$r" /tmp/recursos.txt && ok "recurso $r presente" || mal "falta el recurso $r (el layout nuevo no está en el APK)"
+          done
+          "$BT/aapt2" dump xmltree --file res/layout/widget_hoy.xml "$APK" > /tmp/layout.txt
+          tv=$(grep -c "E: TextView" /tmp/layout.txt || true); iv=$(grep -c "E: ImageView" /tmp/layout.txt || true)
+          [ "$tv" = "9" ] && [ "$iv" = "1" ] && ok "layout del widget: 9 textos y la imagen de Pipa" || mal "layout del widget inesperado: TextView x$tv, ImageView x$iv (el nuevo lleva 9 y 1)"
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E "certificate SHA-256" | head -1 | sed 's/^/::notice title=Firma del APK::/'
+          sha256sum "$APK" | sed 's/^/::notice title=SHA-256 del APK::/'
+          exit $fallos
       - uses: actions/upload-artifact@v7
         with:
           name: Appollo-apk

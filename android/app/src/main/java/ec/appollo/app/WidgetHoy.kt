@@ -18,6 +18,10 @@ class WidgetHoy : AppWidgetProvider() {
         for (id in appWidgetIds) appWidgetManager.updateAppWidget(id, views)
     }
 
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) actualizarTodos(context) else super.onReceive(context, intent)
+    }
+
     companion object {
         fun actualizarTodos(ctx: Context) {
             val mgr = AppWidgetManager.getInstance(ctx)
