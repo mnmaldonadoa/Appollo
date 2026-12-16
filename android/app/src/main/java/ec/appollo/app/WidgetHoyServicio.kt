@@ -17,7 +17,8 @@ class WidgetHoyServicio : RemoteViewsService() {
     private class Fabrica(private val ctx: Context) : RemoteViewsFactory {
         private var tareas: List<TareaWidget> = emptyList()
 
-        override fun onCreate() {}
+        // Se carga ya al crear la fábrica: si el sistema pide las filas antes de avisar que cambió el dato (pasa al actualizar la app con el widget puesto), la lista no queda vacía.
+        override fun onCreate() { tareas = WidgetHoy.cargarVista(ctx).tareas }
         override fun onDataSetChanged() { tareas = WidgetHoy.cargarVista(ctx).tareas }
         override fun onDestroy() { tareas = emptyList() }
         override fun getCount(): Int = tareas.size

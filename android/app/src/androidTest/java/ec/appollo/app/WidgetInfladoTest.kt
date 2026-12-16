@@ -86,6 +86,14 @@ class WidgetInfladoTest {
         }
     }
 
+    @Test fun laListaTieneFilasDesdeQueSeCreaLaFabrica() {
+        // Sin esperar a onDataSetChanged: así la pide el sistema cuando enlaza la lista tras actualizar la app.
+        guardar(12, tareas(12))
+        val fabrica = WidgetHoyServicio.fabrica(ctx)
+        fabrica.onCreate()
+        assertEquals(12, fabrica.count)
+    }
+
     @Test fun todasLasImagenesDeLasFilasSeDecodifican() {
         // Cada ícono de actividad y cada insignia se abre como imagen (un PNG roto o demasiado grande rompería la fila).
         val claves = listOf("man-agua", "man-registros", "al-mortalidad", "reg-mortalidad", "san-vacuna", "man-temperatura", "man-limpieza", "man-recoger-huevos")
