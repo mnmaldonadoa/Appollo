@@ -38,5 +38,22 @@ const LoteDatos = (function () {
     if (App.estado.loteActivoId === id) App.fijarLote(null);
   }
 
-  return { cambiarEstado, conteo, borrar };
+  /* Anota en el lote lo que el usuario decidió en «Ver qué hacer» (lote.decisiones, máximo 50): {id, clave, alerta, asunto, opcion, texto, fecha, hasta, medida?, creado}.
+     No toca nada más del lote ni crea almacenes: una base y un respaldo anteriores siguen valiendo. Devuelve el deshacer (quita solo esa decisión). */
+  async function decidir(loteId, d) {
+    const l = await DB.obtener('lotes', loteId);
+    if (!l) throw new Error('El lote no existe');
+    const nueva = Object.assign({}, d, { id: 'd-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), fecha: hoyLocal(), creado: new Date().toISOString() });
+    const nuevo = copia(l);
+    nuevo.decisiones = (Array.isArray(l.decisiones) ? l.decisiones : []).concat(nueva).slice(-50);
+    await DB.guardar('lotes', nuevo);
+    return async () => {
+      const act = await DB.obtener('lotes', loteId);
+      if (!act || !Array.isArray(act.decisiones)) return;
+      act.decisiones = act.decisiones.filter(x => x.id !== nueva.id);
+      await DB.guardar('lotes', act);
+    };
+  }
+
+  return { cambiarEstado, conteo, borrar, decidir };
 })();

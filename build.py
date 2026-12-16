@@ -22,7 +22,7 @@ FUENTES = [
     ("Roboto", 500, "roboto-latin-500-normal.woff2"),
     ("Nunito", 800, "nunito-latin-800-normal.woff2"),   # títulos y cifras (SIL OFL, src/fonts/NUNITO-OFL.txt)
 ]
-SCRIPTS = ("ui/fallas.js", "vendor/driver.js.iife.js", "gen/appollo-ui.js", "data.js", "fuentes.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "hoy.js", "resumenHoy.js", "db.js", "plan.js", "registroDia.js", "vacunas.js", "loteDatos.js", "pasosRegistro.js", "ficha.js",
+SCRIPTS = ("ui/fallas.js", "vendor/driver.js.iife.js", "gen/appollo-ui.js", "data.js", "fuentes.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "hoy.js", "resumenHoy.js", "recomendaciones.js", "db.js", "plan.js", "registroDia.js", "vacunas.js", "loteDatos.js", "pasosRegistro.js", "ficha.js",
            "ui/componentes.js", "ui/personajes.js", "ui/ilustraciones.js", "ui/escenas.js", "ui/grafico.js", "ui/lote-comun.js", "ui/animar.js", "ui/celebrar.js", "ui/voz.js", "ui/guia.js")
 
 

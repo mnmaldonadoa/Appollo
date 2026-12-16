@@ -104,10 +104,11 @@ def main():
             prota = pg.locator("#view .hoy-protagonista")
             check("la vacuna vencida es la protagonista de Hoy, 'Urgente' y con su nombre",
                   prota.count() == 1 and "Urgente" in prota.inner_text() and "Newcastle" in prota.inner_text(), pg.inner_text("#view"))
-            check("la protagonista ofrece «Ya la puse» y «Ver lote»",
-                  prota.locator("button", has_text="Ya la puse").count() == 1 and prota.locator(".hoy-texto-btn").inner_text().strip() == "Ver lote")
+            check("la protagonista ofrece «Ya la puse» y «Ver qué hacer»",
+                  prota.locator("button", has_text="Ya la puse").count() == 1 and prota.locator(".hoy-texto-btn").inner_text().strip() == "Ver qué hacer")
             check("[hoy] sin desborde horizontal y sin NaN/Infinity/undefined", not pg.evaluate(DESBORDE) and pg.evaluate(SIN_NAN))
-            prota.locator(".hoy-texto-btn").click(); pg.wait_for_function("location.hash === '#/lote/%s/tiempo'" % lid)
+            prota.locator(".hoy-texto-btn").click(); pg.wait_for_selector(".hoja .rec-hoja")
+            pg.locator(".hoja button[data-accion=ir]").click(); pg.wait_for_function("location.hash === '#/lote/%s/tiempo'" % lid)
             ir("#/hoy")
 
             # ---------- 2. Ya la puse / Deshacer ----------
@@ -204,7 +205,7 @@ def main():
             check("genera una alerta ámbar de inventario", n_amb == 1)
             ir("#/hoy")
             check("Hoy muestra el aviso de inventario bajo con el nombre del ítem", "Maíz" in fila("Maíz").inner_text(), pg.inner_text("#view"))
-            fila("Maíz").locator("button").first.click(); pg.wait_for_function("location.hash === '#/inventario'")
+            fila("Maíz").locator("button").first.click(); pg.wait_for_selector(".hoja .rec-hoja"); pg.locator(".hoja button[data-accion=ir]").click(); pg.wait_for_function("location.hash === '#/inventario'")
             pg.wait_for_selector("#view .inv-fila")
             pg.click(f"#view [data-item='{mid}'] [data-accion=inv-entrada]"); pg.wait_for_selector(".hoja #inv-suma")
             pg.fill("#inv-suma", "30"); pg.click(".hoja [data-accion=inv-entrada-ok]")

@@ -234,6 +234,28 @@ function Resumen({ lote, registros, res, hasta, activo, alt }: any) {
   );
 }
 
+/* ------------------------------ Decisiones ------------------------------ */
+/* Lo que se decidió en «Ver qué hacer» (lote.decisiones): lo último primero; se ve en Registros aunque aún no haya registros. */
+function Decisiones({ lote }: any) {
+  const ds: any[] = Array.isArray(lote.decisiones) ? lote.decisiones.slice().reverse() : [];
+  if (!ds.length) return null;
+  const hoy = hoyLocal();
+  return (
+    <section class="lt-decisiones" aria-labelledby="lt-dec-titulo">
+      <h2 class="seccion-titulo" id="lt-dec-titulo">Decisiones sobre alertas <span class="num">({formatoNumero(ds.length)})</span></h2>
+      <ul class="lt-registros">
+        {ds.slice(0, 5).map((d: any) => (
+          <li class="lt-reg lt-dec" key={d.id}>
+            <span class="lt-dec-ic" aria-hidden="true"><Icono nombre="check" /></span>
+            <div class="lt-reg-texto"><b>{d.texto}</b>
+              <span>{fechaTxt(d.fecha)} · {d.asunto}{typeof d.hasta === 'string' && d.hasta > d.fecha ? (hoy <= d.hasta ? ' · oculta hasta el ' + fechaTxt(d.hasta) : ' · ya venció') : ''}</span></div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /* ------------------------------ Registros ------------------------------ */
 function Registros({ lote, registros, activo }: any) {
   const orden = registros.slice().sort((a: any, b: any) => (b.fecha + (b.creado || '')).localeCompare(a.fecha + (a.creado || '')));
@@ -367,7 +389,7 @@ function Lote({ params, lote, registros, vacunas, tareas }: any) {
       <div class="lt-panel" id="lt-panel" role="tabpanel" aria-labelledby={'lt-tab-' + pestana}>
         {pestana === 'resumen' ? <Resumen lote={lote} registros={registros} res={res} hasta={hasta} activo={activo} alt={alt} /> : null}
         {pestana === 'tiempo' ? <LineaTiempo lote={lote} vacunas={vacunas} tareas={tareas} hoy={hoy} /> : null}
-        {pestana === 'registros' ? <Registros lote={lote} registros={registros} activo={activo} /> : null}
+        {pestana === 'registros' ? <div class="lt-regs-todo"><Decisiones lote={lote} /><Registros lote={lote} registros={registros} activo={activo} /></div> : null}
       </div>
       {activo && pestana !== 'tiempo' ? (
         <button type="button" class="lt-fab" data-foco="fab" data-accion="registrar-lote" onClick={() => { App.fijarLote(lote.id); App.ir('#/registrar/' + encodeURIComponent(lote.id)); }}>

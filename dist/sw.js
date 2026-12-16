@@ -1,5 +1,5 @@
 /* Appollo · Service worker: guarda la app en el teléfono para usarla sin internet */
-const CACHE = 'appollo-v32';
+const CACHE = 'appollo-v33';
 const ARCHIVOS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
   './fonts/roboto-latin-400-normal.woff2', './fonts/roboto-latin-500-normal.woff2', './fonts/nunito-latin-800-normal.woff2'];
 

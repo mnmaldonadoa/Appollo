@@ -54,7 +54,7 @@ function alertaMortalidad(datos, hoy) {
     const esp = estandarDia(l, hoy, undefined).mortEsperada;
     const pct = 100 * muertes / base;
     if (esp > 0 && pct > 2 * esp) {
-      out.push({ id: 'mortalidad-' + l.id + '-' + hoy, tipo: 'mortalidad', gravedad: 'rojo', loteId: l.id,
+      out.push({ id: 'mortalidad-' + l.id + '-' + hoy, tipo: 'mortalidad', gravedad: 'rojo', loteId: l.id, medida: muertes,
         texto: l.nombre + (muertes === 1 ? ': hoy murió 1 ave (' : ': hoy murieron ' + muertes + ' aves (') + _num(pct, 2) + ' %), más del doble de lo esperado',
         accion: { etiqueta: 'Ver lote', ruta: _rutaLote(l) } });
     }
@@ -82,7 +82,7 @@ function alertaPostura(datos, hoy) {
 function alertaInventario(datos) {
   return (datos.inventario || [])
     .filter(i => Number(i.cantidad) < Number(i.minimo))
-    .map(i => ({ id: 'inventario-' + i.id, tipo: 'inventario', gravedad: 'ambar',
+    .map(i => ({ id: 'inventario-' + i.id, tipo: 'inventario', gravedad: 'ambar', categoria: i.categoria,
       texto: i.nombre + ': quedan ' + _num(Number(i.cantidad)) + ' ' + i.unidad + ' (mínimo ' + _num(Number(i.minimo)) + ')',
       accion: { etiqueta: 'Ver inventario', ruta: '#/inventario' } }));
 }
@@ -237,9 +237,11 @@ function generarAlertas(datos, ahora) {
   const hoy = hoyLocal(ahora);
   const orden = { rojo: 0, ambar: 1, info: 2 };
   const primero = a => (a.tipo === 'retiro' ? 0 : 1); // «No vender…» es lo que más dinero cuesta si se olvida
+  // Lo que el usuario ya decidió en «Ver qué hacer» (lote.decisiones) no se vuelve a mostrar mientras dure y no empeore: src/recomendaciones.js.
+  const pendiente = a => !(typeof decisionDeAlerta === 'function' && decisionDeAlerta(datos, a, hoy));
   return [
     ...alertaVacunas(datos, hoy), ...alertaMortalidad(datos, hoy), ...alertaPostura(datos, hoy),
     ...alertaInventario(datos), ...alertaRetiro(datos, hoy), ...alertaRetiroPlan(datos, hoy), ...alertaEtiqueta(datos, hoy), ...alertaPlan(datos, hoy), ...alertaSinRegistro(datos, hoy, ahora),
     ...alertaCambioAlimento(datos, hoy), ...alertaRespaldo(datos, hoy)
-  ].map((a, i) => [a, i]).sort((x, y) => orden[x[0].gravedad] - orden[y[0].gravedad] || primero(x[0]) - primero(y[0]) || x[1] - y[1]).map(x => x[0]);
+  ].filter(pendiente).map((a, i) => [a, i]).sort((x, y) => orden[x[0].gravedad] - orden[y[0].gravedad] || primero(x[0]) - primero(y[0]) || x[1] - y[1]).map(x => x[0]);
 }
