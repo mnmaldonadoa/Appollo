@@ -115,23 +115,8 @@ function anotar(t?: TareaHoy) {
 
 const ir = (ruta: string) => App.ir(ruta);
 
-/* Escena que acompaña a una tarea (null: ninguna a propósito, p. ej. el despique). Solo mira el dato; no cambia nada. */
-const ALERTA_ESCENA: Record<string, string> = { mortalidad: 'al-mortalidad', retiro: 'al-retiro', etiqueta: 'al-etiqueta', inventario: 'al-inventario',
-  postura: 'al-postura', respaldo: 'al-respaldo', 'sin-registro': 'al-sin-registro', vacuna: 'al-vacuna', fase: 'al-fase' };
-function escenaDe(t: TareaHoy, datos: any): string | null {
-  if (t.tipo === 'registro' && t.registro) return ilustracionDe('registro', t.registro === 'muertes' ? 'mortalidad' : t.registro);
-  if (t.vacunaId) return 'san-vacuna';
-  if (t.tareaId) {
-    const pt = (datos.planTareas || []).find((x: any) => x.id === t.tareaId);
-    if (pt && tieneIlustracion('tarea', pt.catalogoId || '', pt.categoria)) return ilustracionDe('tarea', pt.catalogoId || '', pt.categoria);
-    return null;
-  }
-  if (t.tipo === 'alerta') {
-    const clave = Object.keys(ALERTA_ESCENA).find(k => t.id === k || t.id.indexOf(k + '-') === 0 || (k === 'etiqueta' && t.id.indexOf('etiqueta-') === 0));
-    return clave ? ALERTA_ESCENA[clave] : null;
-  }
-  return null;
-}
+/* Escena que acompaña a una tarea (null: ninguna a propósito, p. ej. el despique). La regla vive en ui/ilustraciones.js (la comparte el widget). */
+const escenaDe = (t: TareaHoy, datos: any): string | null => escenaDeTareaHoy(t, datos);
 const miniDe = (k: string | null) => k ? <span class="hoy-il" aria-hidden="true"><Html tag="span" html={Ilustracion(k, { tamano: 'mini', decorativa: true })} /></span> : null;
 
 function Fila({ t, datos }: { t: TareaHoy; datos: any }) {

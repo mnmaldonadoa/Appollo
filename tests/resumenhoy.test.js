@@ -126,16 +126,39 @@ anota(c.avisosDeHoy(base(), f(14, 20)), [rl ? { protagonista: rl } : {}]);
 assert.ok(todos.length > 10);
 for (const t of todos) assert.ok(String(t).indexOf('¡') < 0, t);
 
-// tareas (widget): por importancia, lo urgente primero; hasta 5; JSON puro
+// tareas (widget): por importancia, lo urgente primero; hasta 12; con frase corta e ícono; JSON puro
 {
   const rv = c.resumenHoy(base({ vacunasPlan: [vacunaVencida] }), f(14, 8));
-  assert.ok(Array.isArray(rv.tareas) && rv.tareas.length >= 2 && rv.tareas.length <= 5, 'tareas: de 2 a 5');
+  assert.ok(Array.isArray(rv.tareas) && rv.tareas.length >= 2 && rv.tareas.length <= 12, 'tareas: de 2 a 12');
   assert.strictEqual(rv.tareas[0].gravedad, 'rojo', 'la tarea urgente va primero');
   const orden = rv.tareas.map(t => (t.gravedad === 'rojo' ? 0 : t.gravedad === 'ambar' ? 1 : 2));
   assert.strictEqual(orden.join(), orden.slice().sort((a, b) => a - b).join(), 'urgentes, luego atención, luego el resto');
   assert.ok(rv.tareas.every(t => typeof t.titulo === 'string' && t.titulo.length > 0 && t.titulo.length <= 60), 'títulos cortos');
-  assert.strictEqual(rv.tareas.length, Math.min(5, rv.pendientes), 'una entrada por tarea pendiente (hasta 5)');
+  assert.strictEqual(rv.tareas.length, Math.min(12, rv.pendientes), 'una entrada por tarea pendiente (hasta 12)');
+  assert.ok(rv.tareas.every(t => typeof t.corto === 'string' && t.corto.length > 0 && t.corto.length <= 22), 'frase corta de <= 22 caracteres: ' + rv.tareas.map(t => t.corto).join(' | '));
+  assert.ok(rv.tareas.every(t => typeof t.icono === 'string' && Object.prototype.hasOwnProperty.call(c.ESCENAS, t.icono)), 'ícono = clave de escena');
+  assert.strictEqual(rv.tareas[0].corto, 'Vacuna Newcastle', 'la vacuna vencida dice «Vacuna Newcastle»');
+  assert.strictEqual(rv.tareas[0].icono, 'san-vacuna');
+  const reg = rv.tareas.find(t => t.titulo === 'Recoger huevos');
+  assert.ok(reg && reg.corto === 'Recoger huevos' && reg.icono === 'reg-huevos', 'registro de huevos: frase e ícono');
+  JSON.parse(JSON.stringify(rv));
   assert.strictEqual(c.resumenHoy(base({ lotes: [cerrado] }), f(14, 8)).tareas.length, 0, 'sin lotes: sin tareas');
   assert.strictEqual(c.resumenHoy(todoHecho(), f(14, 16)).tareas.length, 0, 'todo hecho: sin tareas');
+}
+
+// frases cortas de las alertas y de las labores propias
+{
+  const d = { planTareas: [{ id: 'p', catalogoId: 'mor-retirar', categoria: 'mortalidad' }, { id: 'q', catalogoId: 'amb-temperatura', categoria: 'ambiente' }, { id: 'r', catalogoId: '', categoria: 'limpieza' }] };
+  const corto = (t) => c.textoCortoWidget(t, d);
+  assert.strictEqual(corto({ id: 'rutina-p', tipo: 'rutina', tareaId: 'p', titulo: 'Cada día: retira las aves muertas' }), 'Retirar aves muertas');
+  assert.strictEqual(corto({ id: 'rutina-q', tipo: 'rutina', tareaId: 'q', titulo: 'Revisa temperatura y humedad' }), 'Tomar temperatura');
+  assert.strictEqual(c.iconoCortoWidget({ id: 'rutina-p', tipo: 'rutina', tareaId: 'p', titulo: 'x' }, d), 'reg-mortalidad');
+  assert.strictEqual(corto({ id: 'mortalidad-L1-2026-12-14', tipo: 'alerta', titulo: 'Galpón 1: hoy murieron 3 aves (0,60 %), más del doble de lo esperado' }), 'Mortalidad alta');
+  assert.strictEqual(corto({ id: 'retiro-x', tipo: 'alerta', titulo: 'No vender huevos hasta el 20/12 · Galpón 1' }), 'No vender huevos');
+  assert.strictEqual(corto({ id: 'inventario-i1', tipo: 'alerta', titulo: 'Alimento: quedan 3 sacos (mínimo 5)' }), 'Poco alimento');
+  assert.strictEqual(corto({ id: 'rutina-r', tipo: 'rutina', tareaId: 'r', titulo: 'Cada semana: cambia el agua de los bebederos del galpón dos' }).length <= 22, true, 'labor propia: se corta');
+  assert.strictEqual(c.iconoCortoWidget({ id: 'rutina-r', tipo: 'rutina', tareaId: 'r', titulo: 'x' }, d), 'man-bioseguridad', 'labor propia: ícono de su categoría');
+  assert.strictEqual(c.iconoCortoWidget({ id: 'elegir-plan-L1', tipo: 'alerta', titulo: 'Elegir las tareas del ciclo' }, d), 'al-plan');
+  assert.strictEqual(c.iconoCortoWidget({ id: 'rutina-x', tipo: 'rutina', tareaId: 'zz', titulo: 'x' }, d), 'man-registros', 'sin escena: la libreta neutra');
 }
 console.log('ok   resumenhoy.test.js (tareas del widget)');

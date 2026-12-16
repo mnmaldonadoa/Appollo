@@ -29,12 +29,16 @@ jobs:
       - run: npx cap sync android
       - name: Pruebas JVM (widget)
         working-directory: android
-        run: chmod +x gradlew && ./gradlew testDebugUnitTest --no-daemon
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew testDebugUnitTest --no-daemon && exit 0; echo "::warning::Gradle falló (¿429 de Maven?), reintento $i"; sleep $((i * 45)); done; exit 1
       - name: Compilar APK (debug)
         working-directory: android
-        run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        run: |
+          chmod +x gradlew
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; echo "::warning::Gradle falló (¿429 de Maven?), reintento $i"; sleep $((i * 45)); done; exit 1
       # Abre el APK ya compilado y comprueba lo que se va a instalar de verdad: paquete, un solo widget, el layout nuevo y la firma fija.
-      - name: Verificar el APK de prueba (widget nuevo, un solo widget, firma fija)
+      - name: Verificar el APK de prueba (widget con lista, un solo widget, firma fija)
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
@@ -45,17 +49,23 @@ jobs:
           paquete=$("$BT/aapt2" dump badging "$APK" | sed -n "s/^package: name='\([^']*\)' versionCode='\([^']*\)'.*/\1 versionCode \2/p")
           case "$paquete" in ec.appollo.app.prueba*) ok "paquete $paquete";; *) mal "paquete inesperado: $paquete";; esac
           "$BT/aapt2" dump xmltree --file AndroidManifest.xml "$APK" > /tmp/manifiesto.txt
-          n=$(grep -c "WidgetHoy" /tmp/manifiesto.txt || true)
+          n=$(grep -c 'WidgetHoy"' /tmp/manifiesto.txt || true)
           prov=$(grep -c "android.appwidget.provider" /tmp/manifiesto.txt || true)
           [ "$n" = "1" ] && [ "$prov" = "1" ] && ok "un solo widget registrado (.WidgetHoy)" || mal "widgets registrados: WidgetHoy x$n, proveedores de widget x$prov"
           grep -q "MY_PACKAGE_REPLACED" /tmp/manifiesto.txt && ok "el widget se redibuja al actualizar la app" || mal "falta MY_PACKAGE_REPLACED"
           "$BT/aapt2" dump resources "$APK" > /tmp/recursos.txt
-          for r in "id/widget_pipa" "id/widget_t1" "id/widget_t3" "drawable/pipa_alerta" "drawable/widget_num_urgente"; do
+          for r in "id/widget_pipa" "id/widget_lista" "id/fila_num" "id/fila_icono" "id/fila_texto" "drawable/pipa_alerta" "drawable/num_u_1" "drawable/num_n_12" "drawable/ic_widget_man_temperatura" "drawable/ic_widget_reg_mortalidad"; do
             grep -q "$r" /tmp/recursos.txt && ok "recurso $r presente" || mal "falta el recurso $r (el layout nuevo no está en el APK)"
           done
           "$BT/aapt2" dump xmltree --file res/layout/widget_hoy.xml "$APK" > /tmp/layout.txt
-          tv=$(grep -c "E: TextView" /tmp/layout.txt || true); iv=$(grep -c "E: ImageView" /tmp/layout.txt || true)
-          [ "$tv" = "9" ] && [ "$iv" = "1" ] && ok "layout del widget: 9 textos y la imagen de Pipa" || mal "layout del widget inesperado: TextView x$tv, ImageView x$iv (el nuevo lleva 9 y 1)"
+          tv=$(grep -c "E: TextView" /tmp/layout.txt || true); iv=$(grep -c "E: ImageView" /tmp/layout.txt || true); lv=$(grep -c "E: ListView" /tmp/layout.txt || true)
+          [ "$tv" = "3" ] && [ "$iv" = "1" ] && [ "$lv" = "1" ] && ok "layout del widget: Pipa, 3 textos y la lista (ListView)" || mal "layout del widget inesperado: TextView x$tv, ImageView x$iv, ListView x$lv (el nuevo lleva 3, 1 y 1)"
+          "$BT/aapt2" dump xmltree --file res/layout/widget_fila.xml "$APK" > /tmp/fila.txt
+          tv=$(grep -c "E: TextView" /tmp/fila.txt || true); iv=$(grep -c "E: ImageView" /tmp/fila.txt || true)
+          [ "$tv" = "1" ] && [ "$iv" = "2" ] && ok "fila del widget: número, ícono y frase corta" || mal "fila del widget inesperada: TextView x$tv, ImageView x$iv (lleva 1 y 2)"
+          grep -q "WidgetHoyServicio" /tmp/manifiesto.txt && grep -q "BIND_REMOTEVIEWS" /tmp/manifiesto.txt && ok "servicio de la lista registrado con BIND_REMOTEVIEWS" || mal "falta el servicio WidgetHoyServicio de la lista"
+          iconos=$(grep -o "drawable/ic_widget_[a-z_]*" /tmp/recursos.txt | sort -u | wc -l); numeros=$(grep -o "drawable/num_[uan]_[0-9]*" /tmp/recursos.txt | sort -u | wc -l)
+          [ "$iconos" -ge 39 ] && [ "$numeros" -ge 36 ] && ok "$iconos íconos de actividad y $numeros insignias de número en el APK" || mal "faltan imágenes del widget: íconos $iconos (39), números $numeros (36)"
           "$BT/apksigner" verify --print-certs "$APK" | grep -E "certificate SHA-256" | head -1 | sed 's/^/::notice title=Firma del APK::/'
           sha256sum "$APK" | sed 's/^/::notice title=SHA-256 del APK::/'
           exit $fallos
@@ -91,3 +101,67 @@ jobs:
         with:
           name: Appollo-apk-final
           path: android/app/build/outputs/apk/release/app-release.apk
+
+  # Infla el widget de verdad en un emulador de Android: la lista, cada fila y la carga por el sistema (AppWidgetHost).
+  # Si el widget fallara con «Problema al cargar el widget», esta prueba falla y muestra la excepción del sistema.
+  widget-emulador:
+    name: widget-emulador (Android ${{ matrix.api }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: apk
+    if: ${{ always() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [28, 31, 34, 36]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.12" }
+      - run: pip install Pillow
+      - run: npm ci
+      - run: npm run build:ui
+      - run: python3 build.py
+      - run: python3 android_assets.py
+      - run: npx cap sync android
+      # La versión anterior (la que Nicolás ya tenía instalada, con el widget puesto en la pantalla): sirve para probar la actualización encima.
+      - name: Compilar la versión anterior (fe96f61) para la prueba de actualización
+        run: |
+          git fetch --depth=1 origin fe96f61db71efff40a581c0dbcff215072ebcaae
+          git worktree add "$RUNNER_TEMP/viejo" fe96f61db71efff40a581c0dbcff215072ebcaae
+          cd "$RUNNER_TEMP/viejo"
+          ln -s "$GITHUB_WORKSPACE/node_modules" node_modules
+          python3 build.py && python3 android_assets.py && npx cap sync android
+          cd android && chmod +x gradlew
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && break; echo "::warning::Gradle falló (¿429 de Maven?), reintento $i"; sleep $((i * 45)); [ $i = 3 ] && exit 1; done
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/apk-anterior.apk"
+      - name: Permitir KVM (emulador rápido)
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Prueba instrumentada del widget (emulador, varias versiones de Android)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            adb logcat -c
+            adb shell cmd uimode night yes || true
+            adb shell settings put system font_scale 1.5 || true
+            (cd android && chmod +x gradlew && for i in 1 2 3; do ./gradlew connectedDebugAndroidTest --no-daemon && exit 0; echo "::warning::Gradle falló (429 de Maven?), reintento $i"; sleep $((i * 45)); done; exit 1) || { adb logcat -d -t 4000 > /tmp/logcat.txt; echo "::group::logcat (AppWidget, RemoteViews, AndroidRuntime)"; grep -E "AppWidget|RemoteViews|AndroidRuntime|FATAL|WidgetHoy|Appollo" /tmp/logcat.txt | tail -150; echo "::endgroup::"; exit 1; }
+            .github/scripts/prueba-actualizacion.sh "$RUNNER_TEMP/apk-anterior.apk" android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+      - uses: actions/upload-artifact@v7
+        if: ${{ always() }}
+        with:
+          name: informe-prueba-widget-${{ matrix.api }}
+          path: android/app/build/reports/androidTests
+          if-no-files-found: ignore

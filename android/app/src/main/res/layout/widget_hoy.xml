@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Widget «Hoy en Appollo»: arriba Pipa, cuántas tareas faltan y el botón Abrir; debajo, la lista por prioridad (colección:
+     muestra tantas filas como quepan; cuanto más grande el widget, más tareas). Cada fila: número, ícono y frase corta (widget_fila.xml). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_raiz"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_fondo"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="10dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -16,8 +18,8 @@
 
         <ImageView
             android:id="@+id/widget_pipa"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="8dp"
             android:contentDescription="@null"
             android:importantForAccessibility="no"
@@ -28,11 +30,11 @@
             android:id="@+id/widget_cifra"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
+            android:layout_marginEnd="6dp"
             android:fontFamily="sans-serif-black"
             android:text="3"
             android:textColor="@color/widget_texto"
-            android:textSize="36sp" />
+            android:textSize="32sp" />
 
         <TextView
             android:id="@+id/widget_etiqueta"
@@ -53,107 +55,21 @@
             android:background="@drawable/widget_boton"
             android:fontFamily="sans-serif-medium"
             android:gravity="center"
-            android:minWidth="80dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:minWidth="72dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
             android:text="@string/widget_abrir"
             android:textColor="@color/widget_sobre_primario"
             android:textSize="16sp" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/widget_f1"
+    <ListView
+        android:id="@+id/widget_lista"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="0dp"
         android:layout_marginTop="6dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/widget_n1"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/widget_num_normal"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:text="1"
-            android:textColor="@color/widget_texto"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/widget_t1"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Dar agua"
-            android:textColor="@color/widget_texto"
-            android:textSize="16sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/widget_f2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/widget_n2"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/widget_num_normal"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:text="2"
-            android:textColor="@color/widget_texto"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/widget_t2"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Dar agua"
-            android:textColor="@color/widget_texto"
-            android:textSize="16sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/widget_f3"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/widget_n3"
-            android:layout_width="28dp"
-            android:layout_height="28dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/widget_num_normal"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:text="3"
-            android:textColor="@color/widget_texto"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/widget_t3"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="Dar agua"
-            android:textColor="@color/widget_texto"
-            android:textSize="16sp" />
-    </LinearLayout>
+        android:layout_weight="1"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:scrollbars="none" />
 </LinearLayout>
