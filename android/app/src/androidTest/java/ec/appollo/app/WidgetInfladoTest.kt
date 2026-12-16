@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -17,6 +18,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -102,6 +104,9 @@ class WidgetInfladoTest {
     }
 
     @Test fun elSistemaCargaElWidgetSinElAvisoDeProblema() {
+        // UiAutomation.adoptShellPermissionIdentity (necesario para enlazar el widget sin el selector del launcher) existe desde Android 10 (API 29):
+        // en Android 9 (API 28) la llamada lanza NoSuchMethodError. Solo ahí se salta; en 29 o más la prueba corre completa (el CI la cubre en 31, 34 y 36).
+        assumeTrue("requiere Android 10 o más", Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
         guardar(12, tareas(12))
         val ua = inst.uiAutomation
         ua.adoptShellPermissionIdentity(Manifest.permission.BIND_APPWIDGET)
