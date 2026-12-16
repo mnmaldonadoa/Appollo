@@ -100,7 +100,7 @@ assert.ok(/debug \{\s*storeFile file\('debug\.keystore'\)/.test(ag0) && ag0.incl
 assert.ok(ag0.includes('applicationIdSuffix ".prueba"'), 'el APK de prueba es otro paquete (.prueba)');
 const vc = ag0.match(/versionCode (\d+)/);
 assert.ok(vc && +vc[1] >= 3, 'versionCode >= 3');
-assert.strictEqual((man.match(/<receiver/g) || []).length, 1, 'un solo receiver (un solo widget)');
+assert.strictEqual((man.match(/android\.appwidget\.provider/g) || []).length, 1, 'un solo proveedor de widget');
 assert.ok(man.includes('android.intent.action.MY_PACKAGE_REPLACED') && wk.includes('ACTION_MY_PACKAGE_REPLACED'), 'el widget se redibuja al actualizar la app');
 const dbg = leer('android', 'app', 'src', 'debug', 'res', 'values', 'strings.xml');
 assert.ok(dbg.includes('name="widget_nombre"') && dbg.includes('(prueba)'), 'el widget de prueba se distingue en la lista');
