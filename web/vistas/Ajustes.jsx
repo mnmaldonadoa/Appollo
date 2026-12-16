@@ -138,7 +138,6 @@ function MisPrecios({ granja }) {
 
 function Apariencia() {
   const [tema, setTema] = useState(temaActual());
-  const [animar, setAnimar] = useState(animacionesActivas() ? 'si' : 'no');
   const [vibra, setVibra] = useState(vibracionActiva() ? 'si' : 'no');
   function cambiarVibra(v) {
     lsSet(K_VIBRAR, v);
@@ -153,20 +152,11 @@ function Apariencia() {
     setTema(t);
     try { App.estado.granja = await DB.guardar('granja', Object.assign({}, await granjaGuardada(), { id: 'granja', tema: t })); } catch (e) { /* el tema ya quedó aplicado */ }
   }
-  function cambiarAnimar(v) {
-    fijarAnimaciones(v === 'si');
-    setAnimar(v);
-    App.toast(v === 'si' ? 'Animaciones encendidas' : 'Animaciones apagadas');
-  }
 
   return (
     <>
       <Seccion titulo="Tema">
         <Segmento opciones={TEMAS} valor={tema} onCambio={cambiarTema} accion="aj-tema" atributo="tema" etiqueta="Tema" />
-      </Seccion>
-      <Seccion titulo="Animaciones">
-        <p class="aj-nota">Los dibujos que se mueven, el paso de una pantalla a otra y los efectos al tocar. Si tu teléfono va lento, apágalas.</p>
-        <Segmento opciones={[['si', 'Encendidas'], ['no', 'Apagadas']]} valor={animar} onCambio={cambiarAnimar} accion="aj-animar" atributo="valor" etiqueta="Animaciones" />
       </Seccion>
       <Seccion titulo="Vibrar al guardar">
         <p class="aj-nota">Un toque corto del teléfono cuando se guarda un registro.</p>

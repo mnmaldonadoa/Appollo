@@ -23,7 +23,7 @@ FUENTES = [
     ("Roboto", 500, "roboto-latin-500-normal.woff2"),
 ]
 SCRIPTS = ("ui/fallas.js", "vendor/driver.js.iife.js", "gen/appollo-ui.js", "data.js", "fuentes.js", "model.js", "calc.js", "catalogo.js", "alertas.js", "hoy.js", "resumenHoy.js", "db.js", "plan.js", "registroDia.js", "vacunas.js", "loteDatos.js", "pasosRegistro.js", "ficha.js",
-           "ui/componentes.js", "ui/ilustraciones.js", "ui/escenas.js", "ui/grafico.js", "ui/lote-comun.js", "ui/animar.js", "ui/celebrar.js", "ui/voz.js", "ui/guia.js")
+           "ui/componentes.js", "ui/personajes.js", "ui/ilustraciones.js", "ui/escenas.js", "ui/grafico.js", "ui/lote-comun.js", "ui/animar.js", "ui/celebrar.js", "ui/voz.js", "ui/guia.js")
 
 
 def scripts_app():
@@ -34,9 +34,7 @@ def scripts_app():
 
 
 # Tema guardado, aplicado en <head> antes del primer dibujo (evita el parpadeo claro -> oscuro).
-# Animaciones del paisaje: preferencia guardada o, sin ella, apagadas en teléfonos de 2 núcleos o 2 GB o menos.
-TEMA_BOOT = """<script>try{var t=localStorage.getItem('appollo.v2.tema');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}""" \
-    """var a='';try{a=localStorage.getItem('appollo.v2.animar')}catch(e){}if(a!=='si'&&a!=='no')a=((navigator.hardwareConcurrency||8)<=2||(navigator.deviceMemory||8)<=2)?'no':'si';document.documentElement.setAttribute('data-animar',a)</script>"""
+TEMA_BOOT = """<script>try{var t=localStorage.getItem('appollo.v2.tema');if(t==='claro'||t==='oscuro')document.documentElement.setAttribute('data-tema',t)}catch(e){}</script>"""
 
 
 def fuentes_css(incrustar=False):

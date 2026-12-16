@@ -5,16 +5,12 @@ const path = require('path');
 
 const body = fs.readFileSync(path.join(__dirname, '..', 'src', 'body.html'), 'utf8');
 
-// ---------- Sprite: piezas p-* (inventario §9) ----------
-const PIEZAS_AVE = ['p-cuerpo', 'p-cuerpo-robusto', 'p-cuerpo-esbelto', 'p-pollito', 'p-ala', 'p-cola', 'p-cola-alta', 'p-cresta',
-  'p-cresta-grande', 'p-pico', 'p-barba', 'p-ojos', 'p-ojos-cerrados', 'p-patas', 'p-barrado', 'p-sombra'];
-const PIEZAS_OBJETO = ['p-bebedero', 'p-comedero', 'p-saco', 'p-termometro', 'p-gota', 'p-ventilador', 'p-foco', 'p-galpon', 'p-botas',
-  'p-vacuna', 'p-balanza', 'p-huevo', 'p-nido', 'p-hoja', 'p-taza', 'p-frasco', 'p-calendario', 'p-libreta', 'p-reloj', 'p-escudo',
-  'p-flecha', 'p-palomita', 'p-lupa', 'p-raton', 'p-malla', 'p-estante', 'p-criadora', 'p-cama'];
-const PIEZAS = [...PIEZAS_AVE, ...PIEZAS_OBJETO];
-// Siluetas principales del ave: nunca llevan trazo (lineless).
-const SILUETAS = ['p-cuerpo', 'p-cuerpo-robusto', 'p-cuerpo-esbelto', 'p-ala', 'p-cola', 'p-cola-alta', 'p-cresta', 'p-cresta-grande',
-  'p-pico', 'p-barba', 'p-barrado', 'p-sombra', 'p-ojos'];
+// ---------- Sprite: piezas p-* (objetos del sistema Modern Retro-Chunky; las genera tools/gen_piezas.py) ----------
+const PIEZAS_OBJETO = ['p-bebedero', 'p-comedero', 'p-saco', 'p-gota', 'p-cepillo', 'p-termometro', 'p-termometro-mov',
+  'p-ventilador', 'p-ventilador-mov', 'p-foco', 'p-foco-mov', 'p-criadora', 'p-cama', 'p-reloj', 'p-reloj-mov', 'p-galpon', 'p-botas', 'p-malla', 'p-estante',
+  'p-vacuna', 'p-frasco', 'p-escudo', 'p-palomita', 'p-lupa', 'p-raton', 'p-taza', 'p-hoja', 'p-libreta', 'p-calendario', 'p-flecha', 'p-balanza',
+  'p-balanza-mov', 'p-huevo', 'p-nido', 'p-pollito'];
+const PIEZAS = PIEZAS_OBJETO;
 
 function simbolo(id) {
   const m = body.match(new RegExp(`<symbol id="${id}"([^>]*)>([\\s\\S]*?)</symbol>`));
@@ -23,18 +19,26 @@ function simbolo(id) {
 
 const faltan = PIEZAS.filter(id => !simbolo(id));
 assert.deepStrictEqual(faltan, [], 'piezas que faltan en body.html');
+const enBody = [...body.matchAll(/<symbol id="(p-[^"]+)"/g)].map(m => m[1]);
+assert.deepStrictEqual(enBody.filter(id => !PIEZAS.includes(id)), [], 'piezas en body.html que la prueba no conoce (¿sobran?)');
 for (const id of PIEZAS) {
   const s = simbolo(id);
   assert.ok(/viewBox="0 0 200 200"/.test(s.atributos), id + ': viewBox 0 0 200 200');
-  assert.ok(!/Gradient|<image|http|filter|<text/.test(s.contenido), id + ': sin degradados, imágenes, URL, filtros ni texto');
+  assert.ok(!/Gradient|<image|http|filter|<text|opacity/.test(s.contenido), id + ': sin degradados, imágenes, URL, filtros, texto ni transparencias');
   assert.ok(!/#000000|#000\b|black/i.test(s.contenido), id + ': nunca negro puro');
-  if (SILUETAS.includes(id)) assert.ok(!/stroke/.test(s.contenido), id + ': silueta sin trazo');
-  // Un trazo nunca rodea una forma rellena: todo estilo con stroke declara fill:none.
-  for (const m of s.contenido.matchAll(/style="([^"]*)"/g)) {
-    if (/stroke\s*:/.test(m[1])) assert.ok(/fill\s*:\s*none/.test(m[1]), `${id}: trazo sin fill:none -> ${m[1]}`);
-  }
-  // Los colores vienen de variables (tema claro/oscuro), nunca de hex sueltos.
+  // Los colores vienen de la paleta (variables --rc-*), nunca de hex sueltos ni de otras variables.
   assert.ok(!/#[0-9a-f]{3,6}\b/i.test(s.contenido), id + ': colores por variables CSS');
+  for (const m of s.contenido.matchAll(/(?:fill|stroke)\s*:\s*([^;"]+)/g)) {
+    const v = m[1].trim();
+    assert.ok(v === 'none' || /^var\(--rc-(maiz|ambar|coral|terracota|contorno|crema|beige|blanco|verde|azul)\)$/.test(v), `${id}: color fuera de la paleta -> ${v}`);
+  }
+  // Contorno: siempre marrón y con el grosor de la escena (--il-w); nunca un grosor fijo ni otro color.
+  for (const m of s.contenido.matchAll(/stroke\s*:\s*([^;"]+)/g)) {
+    const v = m[1].trim();
+    if (v === 'none') continue;
+    assert.ok(/--rc-/.test(v), id + ': contorno con variable de la paleta');
+  }
+  for (const m of s.contenido.matchAll(/stroke-width\s*:\s*([^;"]+)/g)) assert.ok(/--il-w/.test(m[1]), `${id}: grosor por --il-w -> ${m[1]}`);
 }
 module.exports = { PIEZAS };
 
@@ -86,7 +90,7 @@ for (const e of ['sin-lotes', 'sin-alertas', 'sin-inventario', 'sin-registros', 
 }
 assert.deepStrictEqual(['alimento', 'vacuna', 'medicamento', 'otro'].map(x => ilustracionDe('inventario', x)), ['man-alimento', 'san-vacuna', 'san-quimico', 'man-registros']);
 assert.deepStrictEqual(['postura', 'carne', 'ambas'].map(x => ilustracionDe('bienvenida', x)), ['gen-hyline-brown', 'gen-ross308', 'gen-rhode-island']);
-assert.strictEqual(Object.keys(ESCENAS).length, 55, '55 escenas del inventario (al-respaldo, entrega C)');
+assert.strictEqual(Object.keys(ESCENAS).length, 56, '56 escenas: las 55 del inventario y la limpieza del bebedero');
 
 // Respaldos
 assert.strictEqual(ilustracionDe('genetica', 'xyz'), 'gen-generica');
@@ -101,7 +105,7 @@ assert.ok(Ilustracion('no-existe').includes('#p-palomita'), 'clave desconocida -
 let h = Ilustracion('man-agua');
 assert.ok(h.includes('aria-hidden="true"') && !h.includes('role='), 'decorativa por defecto');
 h = Ilustracion('man-agua', { decorativa: false });
-assert.ok(h.includes('role="img"') && h.includes('<title>Gallina junto al bebedero</title>'), 'con título accesible');
+assert.ok(h.includes('role="img"') && h.includes('<title>Pipa junto al bebedero</title>'), 'con título accesible');
 assert.ok(Ilustracion('man-agua', { decorativa: false, titulo: '<x>' }).includes('<title>&lt;x&gt;</title>'), 'título escapado');
 
 // Reglas de la guía y del sprite
@@ -109,15 +113,36 @@ const enSprite = new Set([...body.matchAll(/<symbol id="(p-[^"]+)"/g)].map(m => 
 const salidas = Object.keys(ESCENAS).map(k => [k, Ilustracion(k)]);
 for (const [k, s] of salidas) {
   assert.ok(!/Gradient|<image|http|filter/.test(s), k + ': sin degradados, imágenes, URL ni filtros');
+  assert.ok(!/#[0-9a-f]{3,6}\b/i.test(s.replace(/&#\d+;/g, '')), k + ': solo colores de la paleta por variables');
   assert.ok(!/\d+\s*(mg|ml|cc|g\/)/i.test(s), k + ': sin dosis');
   assert.ok(!/\p{Extended_Pictographic}/u.test(s), k + ': sin emojis');
   for (const m of s.matchAll(/href="#(p-[^"]+)"/g)) assert.ok(enSprite.has(m[1]), `${k}: #${m[1]} existe en body.html`);
-  assert.ok(/^<svg class="il il-media" viewBox="0 0 200 200"/.test(s), k + ': svg 200x200');
+  assert.ok(/^<svg class="il il-media[ "]/.test(s) && s.includes('viewBox="0 0 200 200"'), k + ': svg 200x200');
+  assert.ok(!/<svg class="il il-mini[^"]*rc-vivo/.test(Ilustracion(k, { tamano: 'mini' })), k + ': las mini se quedan quietas');
+  assert.ok(/rc-vivo/.test(s), k + ': las medianas llevan rc-vivo');
 }
 const gens = c.GENETICAS.map(g => Ilustracion('gen-' + g.id));
 assert.strictEqual(new Set(gens).size, 11, 'las 11 genéticas se ven distintas');
-assert.ok(Ilustracion('al-mortalidad').includes('#p-ojos-cerrados') && !Ilustracion('al-mortalidad').includes('#p-patas'), 'mortalidad: ave en reposo');
-assert.ok(Ilustracion('man-agua', { genetica: 'ross308' }).includes('#p-cuerpo-robusto'), 'genetica aplica su forma a la escena');
+{ // Mortalidad: Pipa serena, sin humor (ceja recta, sin gotas de sudor, sin salto ni aleteo) y sin aves muertas
+  for (const k of ['al-mortalidad', 'reg-mortalidad']) {
+    const m = Ilustracion(k);
+    assert.ok(m.includes('rc-a-serena') && m.includes('data-pj="pipa"'), k + ': Pipa serena');
+    assert.ok(!m.includes('var(--rc-azul)') && !/rc-a-(celebrar|saludar|temblar|comer|beber)/.test(m), k + ': sin sudor ni festejo');
+    assert.ok(ESCENAS[k].expr === 'serio', k + ': gesto serio');
+  }
+  assert.ok(Ilustracion('man-agua', { genetica: 'ross308' }).includes('scale(1.16 0.98)'), 'genetica aplica su proporción a la escena');
+}
+// Personajes: el elenco usa el mismo cuerpo (misma silueta) y solo cambia color, cresta, proporción y accesorios
+for (const id of ['pipa', 'teodoro', 'tecla', 'bruno']) {
+  const g = c._pjEn(id, 100, 100, 1, { expr: 'normal' });
+  assert.ok(g.includes(c._PJ_ALTA.slice(0, 60)) || g.includes('M345 188 L535 180'), id + ': usa la silueta de Pipa');
+  assert.ok(g.includes('class="rc-cuerpo"') && g.includes('class="rc-pupila"') && g.includes('class="rc-pico"'), id + ': partes animables');
+}
+assert.ok(c._pjEn('cuco', 100, 100, 1).includes('data-pj="cuco"'), 'Cuco existe');
+for (const e of ['normal', 'feliz', 'atento', 'preocupado', 'serio', 'sorprendido', 'buscando', 'celebrando']) {
+  const g = c._pjEn('pipa', 100, 100, 1, { expr: e });
+  assert.ok(!/Gradient|filter|opacity:/.test(g) || /fill-opacity/.test(g), 'expresión ' + e + ' plana');
+}
 
 // Tamaños
 assert.ok(Ilustracion('man-agua', { tamano: 'mini' }).includes('width="48"'));
@@ -141,7 +166,7 @@ for (const tipo of ['postura', 'carne', 'traspatio']) for (const momento of ['ma
   const sv = c.Paisaje({ tipo, momento, genetica: 'hyline-brown' });
   assert.ok(sv.startsWith('<svg class="paisaje ') && sv.includes('aria-hidden="true"'), 'paisaje decorativo ' + tipo);
   assert.ok(!/NaN|undefined|\sid=/.test(sv), 'paisaje sin NaN ni ids: ' + tipo + ' ' + momento);
-  assert.ok(sv.includes('--il-c1') && sv.includes('var(--esc-cielo)'), 'paisaje con aves y cielo: ' + tipo);
+  assert.ok(sv.includes('rc-pj') && sv.includes('var(--esc-cielo)'), 'paisaje con aves y cielo: ' + tipo);
   assert.ok(tipo === 'traspatio' ? sv.includes('var(--esc-techo)') : sv.includes('#p-galpon'), 'galpón o casa: ' + tipo);
 }
 // El paisaje sigue a la granja: altitud, genéticas que se manejan y edad del lote
@@ -152,21 +177,29 @@ assert.deepStrictEqual([null, '', 'x', 0, 499, 500, 2199, 2200, 3400].map(c.zona
   assert.ok(sierra.includes('data-zona="sierra"') && sierra.includes('var(--esc-paramo)') && sierra.includes('var(--esc-nieve)') && !sierra.includes('var(--esc-mar)'), 'sierra: páramo y nieve');
   assert.ok(valle.includes('data-zona="valle"') && valle.includes('var(--esc-loma)'), 'valle: lomas');
   const mezcla = c.Paisaje({ geneticas: ['lohmann-lsl', 'rhode-island'] });
-  assert.ok(mezcla.includes('--il-c1:var(--ave-hueso)') && mezcla.includes('--il-c1:var(--ave-caoba)'), 'aves con el color de cada genética que se maneja');
+  assert.ok(mezcla.includes('fill:var(--rc-blanco)') && mezcla.includes('fill:var(--rc-terracota)'), 'aves con el color de cada genética que se maneja');
   assert.strictEqual((c.Paisaje({ geneticas: ['a', 'b', 'c', 'd'] }).match(/class="pz-ave"/g) || []).length, 3, 'como mucho 3 aves');
   const joven = c.Paisaje({ genetica: 'cobb500', tipo: 'carne', edadDias: 10 });
   assert.ok(joven.includes('pz-pollito') && !joven.includes('pz-ave'), 'lote de menos de 4 semanas: pollitos');
   assert.ok(c.Paisaje({ edadDias: 40 }).includes('pz-ave'), 'lote mayor: aves adultas');
 }
-// Animaciones: interruptor en Ajustes, arranque en build.py y CSS que respeta data-animar="no"
-{ // Ajustes está en Preact (web/vistas/Ajustes.jsx)
-  const aj = fs.readFileSync(path.join(__dirname, '..', 'web', 'vistas', 'Ajustes.jsx'), 'utf8');
-  assert.ok(aj.includes('accion="aj-animar"') && aj.includes("fijarAnimaciones(v === 'si')"), 'Ajustes: interruptor de animaciones');
-}
+// Animaciones: sin interruptor propio. Todo se mueve; solo el ajuste «reducir movimiento» del sistema lo detiene.
 {
+  const aj = fs.readFileSync(path.join(__dirname, '..', 'web', 'vistas', 'Ajustes.jsx'), 'utf8');
+  assert.ok(!/aj-animar|fijarAnimaciones|animacionesActivas/.test(aj), 'Ajustes: ya no hay interruptor de animaciones');
   const css = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');
-  for (const k of ['pz-nube', 'pz-ola', 'pz-ave', 'pz-pollito']) assert.ok(css.includes(':root:not([data-animar="no"]) .' + k + ' {'), 'animación apagable: ' + k);
-  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8').includes("setAttribute('data-animar',a)"), 'build.py fija data-animar antes del primer dibujo');
+  for (const k of ['pz-nube', 'pz-ola', 'pz-ave', 'pz-pollito']) assert.ok(css.includes('.' + k + ' {'), 'animación del paisaje: ' + k);
+  assert.ok(!css.includes('data-animar'), 'styles.css no depende de data-animar');
+  assert.ok(css.includes('@media (prefers-reduced-motion: reduce)'), 'se respeta «reducir movimiento» del sistema');
+  assert.ok(css.includes('.rc-pausa'), 'lo que sale de pantalla se pausa');
+  const boot = fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8');
+  assert.ok(!boot.includes('data-animar') && !boot.includes('v2.animar'), 'build.py ya no apaga animaciones por teléfono ni por preferencia');
+  for (const f of ['ui/escenas.js', 'ui/animar.js', 'app.js']) assert.ok(!/data-animar|animacionesActivas|v2\.animar/.test(src(f)), f + ': sin apagado propio');
+  // A lo más dos movimientos continuos por escena (el del personaje y el de un objeto)
+  for (const [k, e] of Object.entries(ESCENAS)) {
+    const objetos = e.piezas.filter(p => p[4] && (p[4].mov || p[4].clase)).length;
+    assert.ok(objetos <= 3, k + ': pocos objetos animados');
+  }
 }
 assert.strictEqual(typeof c.tipoEscena, 'undefined', 'tipoEscena ya no existe (nadie lo usaba)');
 assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 7)), 'manana'); assert.strictEqual(c.momentoDelDia(new Date(2026, 0, 1, 15)), 'tarde');
@@ -219,7 +252,7 @@ for (const f of ['bienvenida.js']) assert.ok(src('vistas/' + f).includes('Paisaj
   assert.ok(/^<button type="button" class="gen-opcion tg"/.test(t), 'botón con clases gen-opcion tg');
   assert.ok(t.includes('data-accion="nl-genetica"') && t.includes(`data-id="${g.id}"`), 'data-accion y data-id');
   assert.ok(t.includes('aria-pressed="false"') && !t.includes('tg-elegida'), 'no elegida');
-  assert.ok(t.includes('data-il="gen-hyline-brown"') && t.includes('#p-cuerpo'), 'lleva el ave de su genética');
+  assert.ok(t.includes('data-il="gen-hyline-brown"') && t.includes('rc-pj'), 'lleva el ave de su genética');
   assert.ok(t.includes(g.nombre) && t.includes(g.rasgo), 'nombre y rasgo');
   t = c.TarjetaGenetica({ g: { ...g, nombre: '<b>x</b>' }, elegida: true, accion: 'plan-genetica', clase: 'plan-gen', extra: '<span class="plan-datos"></span>' });
   assert.ok(t.includes('aria-pressed="true"') && t.includes('tg-elegida') && t.includes('plan-gen'), 'elegida y clase extra');
@@ -263,7 +296,7 @@ for (const m of body.matchAll(/<[a-z]+\b[^>]*>/gi)) {
 // fondo de la escena (no encima de la pieza clara, donde el trazo crema del tema oscuro desaparece).
 for (const k of ['man-seleccion', 'reg-peso']) {
   const e = ESCENAS[k], b = e.piezas.find(p => p[0] === 'p-balanza');
-  const pies = e.ave[1] + (183 - 100) * e.ave[2], techo = b[2] + (66 - 100) * b[3];
+  const pies = e.ave[1] + (790 - 437) * 0.17 * e.ave[2], techo = b[2] + (64 - 100) * b[3];
   assert.ok(pies <= techo + 1, `${k}: patas (y=${pies}) sobre el techo de la balanza (y=${techo})`);
 }
 
@@ -272,10 +305,10 @@ for (const [k, e] of Object.entries(ESCENAS)) {
   const iNido = e.piezas.findIndex(p => p[0] === 'p-nido');
   if (iNido < 0) continue;
   const [, nx, ny, ns] = e.piezas[iNido];
-  const borde = ny + (104 - 100) * ns, fondoNido = ny + (158 - 100) * ns;
+  const borde = ny + (104 - 100) * ns, fondoNido = ny + (160 - 100) * ns;
   e.piezas.forEach((p, i) => {
     if (p[0] !== 'p-huevo') return;
-    const base = p[2] + (154 - 100) * p[3];
+    const base = p[2] + (156 - 100) * p[3];
     assert.ok(i < iNido, `${k}: el huevo se dibuja antes que el nido`);
     assert.ok(base >= borde + 6 && base <= fondoNido, `${k}: base del huevo (${base}) dentro del nido (${borde}–${fondoNido})`);
     assert.ok(Math.abs(p[1] - nx) <= 60 * ns, `${k}: huevo dentro del ancho del nido`);

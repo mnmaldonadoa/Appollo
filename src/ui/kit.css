@@ -31,3 +31,5 @@
 .kit-il-item { margin: 0; display: grid; justify-items: center; gap: 4px; }
 .kit-il-item figcaption { font-size: 1rem; color: var(--secundario); overflow-wrap: anywhere; text-align: center; }
 .kit-il-minis { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+.kit-sec[data-kit=personajes] .il.mascota { background: var(--il-fondo-crema); border-radius: 28px; }

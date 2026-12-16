@@ -2,7 +2,7 @@
    Roboto y los íconos del sprite Material Symbols; un solo verde de acento (--primario) para lo que se toca y lo que
    está bien; rojo (--alerta) solo para lo urgente; ámbar (--precaucion, --huevo) para los retiros. Tokens claro y
    oscuro abajo: todo par de texto/fondo cumple WCAG >= 7:1 (tests/paleta.test.js). Los tonos "-viva" son solo
-   decoración (franjas, puntos, líneas) y nunca llevan texto encima salvo --huevo. Las ilustraciones conservan su pastel. */
+   decoración (franjas, puntos, líneas) y nunca llevan texto encima salvo --huevo. Las ilustraciones usan la paleta Retro-Chunky (--rc-*). */
 
 /* ---------- Tipografía (las @font-face las inserta build.py) ---------- */
 :root {
@@ -20,12 +20,19 @@
   --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px;
   --presion: .97;               /* escala al tocar; 1 con movimiento reducido */
   --t-toque: 120ms;
+  /* Sistema de ilustración «Modern Retro-Chunky» (docs/ilustracion-retro-chunky.md). Son los 10 colores de la identidad más
+     una sombra de apoyo; valen igual en tema claro y oscuro porque las ilustraciones van sobre sus propias tarjetas claras. */
+  --rc-maiz: #F4D36A; --rc-ambar: #EFB04E; --rc-coral: #E77D4B; --rc-terracota: #BD5945; --rc-contorno: #68412F;
+  --rc-crema: #FFF8E9; --rc-beige: #F2E5CC; --rc-blanco: #FFFFFF; --rc-verde: #5BA165; --rc-azul: #5D8EB8; --rc-sombra: #EADFCB;
+  /* fondos planos de las tarjetas de ilustración: la paleta mezclada con crema (contorno >= 5:1 sobre todos) */
+  --il-fondo-crema: #FFF8E9; --il-fondo-menta: #D8E3C9; --il-fondo-cielo: #D8DFDD; --il-fondo-lila: #F2E5CC;
+  --il-fondo-coral: #F8D6BD; --il-fondo-salvia: #C5D1AD; --il-fondo-durazno: #FAE0B4;
 }
 
 /* ---------- Tema claro (por defecto) ----------
    Fondo verdoso muy claro, superficies blancas con borde de 1 px, verde como acción. Los tonos "-viva" son solo
    decoración (bordes, puntos, líneas) y nunca llevan texto. El texto de estado usa el tono profundo (--ok,
-   --precaucion, --alerta) sobre su fondo suave. Las ilustraciones conservan su pastel (--p-*, --ave-*, --il-*).
+   --precaucion, --alerta) sobre su fondo suave. Las ilustraciones usan su propia paleta (--rc-*, --il-*).
    tests/paleta.test.js valida cada par (>= 7:1). */
 :root, [data-tema="claro"] {
   --fondo: #F6FBF3;
@@ -51,12 +58,6 @@
   --ok-viva: #10B981;
   /* tintes con texto */
   --t-menta: #E4EEE3; --t-cielo: #E4EBEC; --t-lila: #EAE9EE; --t-coral: #F6E9E7; --t-salvia: #E1EDE0; --t-durazno: #F4EEDA; --t-marron: #EEEAE1;
-  /* pasteles puros (decoración) */
-  --p-coral: #F28482; --p-salvia: #84A59D; --p-durazno: #F6BD60; --p-menta: #D8E2DC; --p-cielo: #D0E1F9; --p-lila: #E8DFF5; --p-crema: #F7F3E8;
-  /* ilustración */
-  --ave-hueso: #FAF9F6; --ave-pollito: #FCE181; --ave-marron: #D4A373; --ave-gris: #CCD5AE; --ave-hueso-2: #E6DFD0; --ave-marron-2: #B98A5E; --ave-caoba: #B4764E; --ave-cola: #2D3142;
-  --il-trazo: #2D3142; --il-ojo: #2D3142;
-  --il-fondo-crema: #EFE6D2; --il-fondo-menta: #D8E2DC; --il-fondo-cielo: #D0E1F9; --il-fondo-lila: #E8DFF5; --il-fondo-coral: #F5C7BF; --il-fondo-salvia: #C9D4CA; --il-fondo-durazno: #FBE3B8;
   --foco: #1B5233;
   --velo: rgba(23, 29, 24, .52);
   --vidrio: rgba(255, 255, 255, .86);
@@ -65,7 +66,6 @@
   --sombra-peligro: none;
   --tinta: rgba(23, 29, 24, .08);
   --brillo-esq: rgba(255, 255, 255, .75);
-  --il-sombra: rgba(45, 49, 66, .12);
   color-scheme: light;
 }
 
@@ -79,11 +79,6 @@
   --alerta: #FFB4AB; --sobre-alerta: #101411; --precaucion: #E8C25A; --ok: #9DD4A8;
   --alerta-viva: #EF4444; --precaucion-viva: #F59E0B; --ok-viva: #10B981;
   --t-menta: #1D2A20; --t-cielo: #1D2829; --t-lila: #25242A; --t-coral: #33211F; --t-salvia: #1A2A1D; --t-durazno: #2E2A18; --t-marron: #2A261E;
-  --p-coral: #F28482; --p-salvia: #84A59D; --p-durazno: #F6BD60; --p-menta: #D8E2DC; --p-cielo: #D0E1F9; --p-lila: #E8DFF5; --p-crema: #F7F3E8;
-  --ave-hueso: #FAF9F6; --ave-pollito: #FCE181; --ave-marron: #D4A373; --ave-gris: #CCD5AE; --ave-hueso-2: #E6DFD0; --ave-marron-2: #B98A5E; --ave-caoba: #B4764E; --ave-cola: #D9A07A;
-  --il-trazo: #F3EBDD; --il-ojo: #2D3142;
-  --il-fondo-crema: #54574D; --il-fondo-menta: #4D5650; --il-fondo-cielo: #4B5659; --il-fondo-lila: #525558; --il-fondo-coral: #553A35; --il-fondo-salvia: #34443D; --il-fondo-durazno: #564B2B;
-  --il-sombra: rgba(0, 0, 0, .28);
   --velo: rgba(3, 6, 5, .66);
   --vidrio: rgba(24, 29, 25, .86);
   --sombra-plana: none; --sombra-boton: none; --sombra-peligro: none;
@@ -99,11 +94,6 @@
   --alerta: #FFB4AB; --sobre-alerta: #101411; --precaucion: #E8C25A; --ok: #9DD4A8;
   --alerta-viva: #EF4444; --precaucion-viva: #F59E0B; --ok-viva: #10B981;
   --t-menta: #1D2A20; --t-cielo: #1D2829; --t-lila: #25242A; --t-coral: #33211F; --t-salvia: #1A2A1D; --t-durazno: #2E2A18; --t-marron: #2A261E;
-  --p-coral: #F28482; --p-salvia: #84A59D; --p-durazno: #F6BD60; --p-menta: #D8E2DC; --p-cielo: #D0E1F9; --p-lila: #E8DFF5; --p-crema: #F7F3E8;
-  --ave-hueso: #FAF9F6; --ave-pollito: #FCE181; --ave-marron: #D4A373; --ave-gris: #CCD5AE; --ave-hueso-2: #E6DFD0; --ave-marron-2: #B98A5E; --ave-caoba: #B4764E; --ave-cola: #D9A07A;
-  --il-trazo: #F3EBDD; --il-ojo: #2D3142;
-  --il-fondo-crema: #54574D; --il-fondo-menta: #4D5650; --il-fondo-cielo: #4B5659; --il-fondo-lila: #525558; --il-fondo-coral: #553A35; --il-fondo-salvia: #34443D; --il-fondo-durazno: #564B2B;
-  --il-sombra: rgba(0, 0, 0, .28);
   --velo: rgba(3, 6, 5, .66);
   --vidrio: rgba(24, 29, 25, .86);
   --sombra-plana: none; --sombra-boton: none; --sombra-peligro: none;
@@ -252,6 +242,63 @@ button { cursor: pointer; }
 .il-media, .il-grande { animation: il-entra 260ms var(--rebote) both; }
 @keyframes il-entra { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .il-media, .il-grande { animation: none; } }
+
+/* ---------- Movimiento de personajes y objetos (ui/personajes.js, ui/ilustraciones.js) ----------
+   Solo se anima transform y opacity. Las ilustraciones medianas y grandes llevan .rc-vivo; las mini se quedan quietas.
+   Cada escena tiene a lo más dos movimientos continuos (el del personaje y el de un objeto) más el parpadeo ocasional.
+   Las reglas globales de más abajo (reducir movimiento y el interruptor «Animaciones») apagan todo esto. */
+.il .rc-cuerpo, .il .rc-pata, .il .rc-pupila, .il .rc-ala, .il .rc-mov, .il .rc-cae, .il .rc-salta, .il .rc-pop, .il .rc-empuja, .il .rc-frota, .il .rc-busca {
+  transform-box: fill-box; transform-origin: 50% 50%; }
+.il .rc-cuerpo, .il .rc-salta { transform-origin: 50% 100%; }
+.il .rc-ala { transform-origin: 80% 12%; }
+.il .rc-sube { transform-origin: 50% 100%; }
+.rc-vivo .rc-cuerpo { animation: rc-respirar 3.8s ease-in-out infinite; }
+.rc-vivo .rc-pupila { animation: rc-parpadeo 5.6s ease-in-out infinite; }
+.rc-vivo .rc-gira { animation: rc-gira 1.1s linear infinite; }
+.rc-vivo .rc-gira-lento { animation: rc-gira 16s linear infinite; }
+.rc-vivo .rc-aguja { animation: rc-aguja 2.6s ease-in-out infinite alternate; }
+.rc-vivo .rc-sube { animation: rc-sube 3.4s ease-in-out infinite alternate; }
+.rc-vivo .rc-pulsa { animation: rc-pulsa 1.8s ease-in-out infinite alternate; }
+.rc-vivo .rc-cae { animation: rc-cae 2.4s ease-in infinite; }
+.rc-vivo .rc-salta { animation: rc-salta 1.9s ease-in-out infinite; }
+.rc-vivo .rc-salta-2 { animation-delay: .95s; }
+.rc-vivo .rc-pop { animation: rc-pop 1.6s ease-in-out infinite alternate; }
+.rc-vivo .rc-empuja { animation: rc-empuja 1.3s ease-in-out infinite alternate; }
+.rc-vivo .rc-frota { animation: rc-frota .9s ease-in-out infinite alternate; }
+.rc-vivo .rc-busca { animation: rc-busca 2.2s ease-in-out infinite alternate; }
+.rc-vivo.rc-a-beber .rc-cuerpo { animation: rc-beber 4.4s ease-in-out infinite; }
+.rc-vivo.rc-a-comer .rc-cuerpo { animation: rc-picotear 3.4s ease-in-out infinite; }
+.rc-vivo.rc-a-celebrar .rc-cuerpo { animation: rc-saltar 1.5s ease-in-out infinite; }
+.rc-vivo.rc-a-celebrar .rc-ala, .rc-vivo.rc-a-saludar .rc-ala { animation: rc-aletear .8s ease-in-out infinite alternate; }
+.rc-vivo.rc-a-saludar .rc-ala { animation-duration: 1s; }
+.rc-vivo.rc-a-serena .rc-cuerpo { animation: rc-respirar 6.4s ease-in-out infinite; }
+.rc-vivo.rc-a-serena .rc-pupila { animation: none; }
+.rc-vivo.rc-a-temblar .rc-cuerpo { animation: rc-temblar .5s ease-in-out infinite alternate; }
+.rc-vivo.rc-a-camina .rc-cuerpo { animation: rc-trote .6s ease-in-out infinite; }
+.rc-vivo.rc-a-camina .rc-pata { animation: rc-paso .6s ease-in-out infinite; }
+.rc-vivo.rc-a-camina .rc-pata-2 { animation-delay: .3s; }
+.rc-vivo.rc-a-saltar .rc-cuerpo { animation: rc-saltar 1.1s ease-in-out infinite; }
+/* fuera de pantalla: en pausa (ui/animar.js) */
+.rc-pausa, .rc-pausa * { animation-play-state: paused !important; }
+@keyframes rc-respirar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.022); } }
+@keyframes rc-parpadeo { 0%, 90%, 100% { transform: scaleY(1); } 94% { transform: scaleY(.12); } }
+@keyframes rc-picotear { 0%, 50%, 100% { transform: rotate(0); } 58% { transform: rotate(12deg); } 66% { transform: rotate(0); } 74% { transform: rotate(12deg); } 82% { transform: rotate(0); } }
+@keyframes rc-beber { 0%, 45%, 100% { transform: rotate(0); } 58%, 80% { transform: rotate(16deg); } 92% { transform: rotate(0); } }
+@keyframes rc-saltar { 0%, 100% { transform: translateY(0) scaleY(1); } 18% { transform: translateY(0) scaleY(.95); } 45% { transform: translateY(-9%) scaleY(1.03); } 70% { transform: translateY(0) scaleY(.97); } }
+@keyframes rc-aletear { from { transform: rotate(0); } to { transform: rotate(-24deg); } }
+@keyframes rc-temblar { from { transform: translateX(-1.2%); } to { transform: translateX(1.2%); } }
+@keyframes rc-trote { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5%); } }
+@keyframes rc-paso { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-9%); } }
+@keyframes rc-gira { to { transform: rotate(360deg); } }
+@keyframes rc-aguja { from { transform: rotate(-38deg); } to { transform: rotate(34deg); } }
+@keyframes rc-sube { from { transform: scaleY(.25); } to { transform: scaleY(1); } }
+@keyframes rc-pulsa { from { opacity: .2; } to { opacity: 1; } }
+@keyframes rc-cae { 0% { transform: translateY(-30%); opacity: 0; } 25% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(70%); opacity: 0; } }
+@keyframes rc-salta { 0%, 55%, 100% { transform: translateY(0); } 70% { transform: translateY(-14%); } 85% { transform: translateY(0); } }
+@keyframes rc-pop { from { transform: scale(1); } to { transform: scale(1.1); } }
+@keyframes rc-empuja { from { transform: translateX(-6%); } to { transform: translateX(6%); } }
+@keyframes rc-frota { from { transform: translateX(-9%) rotate(-3deg); } to { transform: translateX(9%) rotate(3deg); } }
+@keyframes rc-busca { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
 
 /* ---------- Esqueleto ---------- */
 .esqueleto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -440,9 +487,6 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-/* El interruptor «Animaciones» de Ajustes apaga todo el movimiento, no solo el paisaje. */
-:root[data-animar="no"] *, :root[data-animar="no"] *::before, :root[data-animar="no"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-:root[data-animar="no"] { --presion: 1; }
 
 /* ---------- Pantallas de gestión (Task 6) ---------- */
 [hidden].btn { display: none !important; }
@@ -910,11 +954,11 @@ body.sin-nav .avisito { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
 
 /* ---------- Paisaje en movimiento (apagable en Ajustes; nada con movimiento reducido) ---------- */
 .pz-ave, .pz-pollito { transform-box: fill-box; transform-origin: 50% 100%; }
-:root:not([data-animar="no"]) .pz-nube { animation: pz-nube 36s ease-in-out infinite alternate; }
-:root:not([data-animar="no"]) .pz-ola { animation: pz-ola 3.2s linear infinite; }
-:root:not([data-animar="no"]) .pz-ola-2 { animation-duration: 4.4s; animation-direction: reverse; }
-:root:not([data-animar="no"]) .pz-ave { animation: pz-picotear 5s ease-in-out infinite; }
-:root:not([data-animar="no"]) .pz-pollito { animation: pz-saltito 1.8s ease-in-out infinite; }
+.pz-nube { animation: pz-nube 36s ease-in-out infinite alternate; }
+.pz-ola { animation: pz-ola 3.2s linear infinite; }
+.pz-ola-2 { animation-duration: 4.4s; animation-direction: reverse; }
+.pz-ave { animation: pz-picotear 5s ease-in-out infinite; }
+.pz-pollito { animation: pz-saltito 1.8s ease-in-out infinite; }
 @keyframes pz-nube { from { transform: translateX(0); } to { transform: translateX(36px); } }
 @keyframes pz-ola { from { transform: translateX(0); } to { transform: translateX(-40px); } }
 @keyframes pz-picotear { 0%, 64%, 100% { transform: rotate(0); } 72% { transform: rotate(9deg); } 78% { transform: rotate(2deg); } 84% { transform: rotate(8deg); } 90% { transform: rotate(0); } }

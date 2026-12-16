@@ -51,6 +51,10 @@
     <div class="kit-caja">${Grafico({ serieReal: [91], serieEstandar: [92, 92.5], etiquetas: ['Hoy', 'Mañana'] })}</div>
     <div class="kit-caja">${Grafico({ serieReal: [], serieEstandar: [] })}</div></div>`)}
   ${sec('iconos', 'Íconos', `<ul class="kit-iconos">${iconos.map(i => `<li>${icono(i)}<span>${nombres[i] || i}</span></li>`).join('')}</ul>`)}
+  ${sec('personajes', 'Personajes (Modern Retro-Chunky)', `<div class="kit-il">${['pipa', 'cuco', 'teodoro', 'tecla', 'bruno'].map(p =>
+    `<figure class="kit-il-item">${MascotaSvg({ pj: p, tamano: 88 })}<figcaption>${p}</figcaption></figure>`).join('')}</div>
+    <div class="kit-il">${Object.keys(ESTADO_MASCOTA).map(k =>
+    `<figure class="kit-il-item">${MascotaSvg({ estado: k, tamano: 88 })}<figcaption>${k}</figcaption></figure>`).join('')}</div>`)}
   ${sec('ilustraciones', 'Ilustraciones', `<div class="kit-il">${Object.keys(ESCENAS).map(k =>
     `<figure class="kit-il-item">${Ilustracion(k)}<figcaption>${k}</figcaption></figure>`).join('')}</div>
     <div class="kit-il-minis">${Object.keys(ESCENAS).map(k => Ilustracion(k, { tamano: 'mini' })).join('')}</div>`)}

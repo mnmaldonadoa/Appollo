@@ -31,18 +31,19 @@ def main():
         txt = pg.inner_text("#view")
         check("Ajustes: versión y fecha de los datos", f"Versión {version}" in txt and "Datos técnicos revisados en" in txt, txt[-300:])
         check("Ajustes: aviso del veterinario", VET in txt)
-        # Interruptor apagado: nada se mueve en ninguna parte (ni transiciones de botones ni entrada de pantalla).
-        pg.click("#view [data-accion=aj-animar][data-valor=no]")
-        check("reducirMovimiento() obedece al interruptor", pg.evaluate("reducirMovimiento()"))
+        # Sin interruptor propio: Ajustes no ofrece apagar las animaciones y todo se mueve...
+        check("Ajustes: sin interruptor de animaciones", pg.locator("#view [data-accion=aj-animar]").count() == 0)
+        check("reducirMovimiento() es falso por omisión", not pg.evaluate("reducirMovimiento()"))
+        # ...salvo que el sistema operativo pida «reducir movimiento» (accesibilidad): entonces no corre ninguna animación.
+        pg.emulate_media(reduced_motion="reduce")
+        check("con «reducir movimiento» del sistema, reducirMovimiento() es verdadero", pg.evaluate("reducirMovimiento()"))
         pg.evaluate("location.hash = '#/inicio'"); esperar(pg, "document.querySelector('#view').children.length > 0", 5000)
         pg.wait_for_timeout(100)
-        check("con animaciones apagadas no corre ninguna animación", pg.evaluate("document.getAnimations().length") == 0,
+        check("con «reducir movimiento» no corre ninguna animación", pg.evaluate("document.getAnimations().length") == 0,
               pg.evaluate("document.getAnimations().map(a => a.animationName || a.constructor.name)"))
-        check("con animaciones apagadas los botones no tienen transición",
+        check("con «reducir movimiento» los botones no tienen transición",
               pg.evaluate("[...document.querySelectorAll('.btn, .nav-item')].every(b => getComputedStyle(b).transitionDuration.split(',').every(d => parseFloat(d) === 0))"))
-        pg.evaluate("location.hash = '#/ajustes'"); esperar(pg, "!!document.querySelector('#view [data-accion=aj-animar]')", 5000)
-        pg.click("#view [data-accion=aj-animar][data-valor=si]")
-        check("encendidas otra vez, reducirMovimiento() es falso", not pg.evaluate("reducirMovimiento()"))
+        pg.emulate_media(reduced_motion="no-preference")
         check("sin errores de JavaScript", not errores, errores)
         br.close()
     print("TODO OK" if not fallos else f"{fallos} fallo(s)")

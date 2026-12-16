@@ -1,10 +1,8 @@
 /* Appollo · Animaciones pequeñas. Con prefers-reduced-motion todo ocurre al instante. */
 
-/* Sin movimiento si el teléfono pide «reducir movimiento» o si el interruptor de Ajustes está apagado
-   (<html data-animar="no">, que también vale por defecto en teléfonos de 2 núcleos o 2 GB). */
+/* Appollo no tiene un interruptor propio de animaciones: todo se mueve. La única excepción es el ajuste «reducir movimiento»
+   del propio sistema operativo (una necesidad de accesibilidad que el teléfono ya declara, no una opción de la app). */
 function reducirMovimiento() {
-  try { if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-animar') === 'no') return true; }
-  catch (e) { /* sin documento */ }
   try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches; }
   catch (e) { return false; }
 }
@@ -57,3 +55,23 @@ function vibrar(ms) {
   try { if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms || 30); }
   catch (e) { /* sin vibración */ }
 }
+
+/* Pausa lo que no se ve: las ilustraciones con movimiento (.rc-vivo) y los paisajes que salen de la pantalla se detienen
+   (clase .rc-pausa) y vuelven a moverse al entrar. Así nunca corren a la vez más animaciones de las que se ven. */
+function vigilarIlustraciones() {
+  if (typeof IntersectionObserver !== 'function' || typeof document === 'undefined' || !document.body) return;
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('rc-pausa', !e.isIntersecting)), { rootMargin: '40px' });
+  const vistos = typeof WeakSet === 'function' ? new WeakSet() : null;
+  const barrer = () => document.querySelectorAll('.rc-vivo, .paisaje').forEach(el => {
+    if (vistos && vistos.has(el)) return;
+    if (vistos) vistos.add(el);
+    io.observe(el);
+  });
+  if (typeof MutationObserver === 'function') {
+    let pendiente = 0;
+    new MutationObserver(() => { if (!pendiente) pendiente = requestAnimationFrame(() => { pendiente = 0; barrer(); }); })
+      .observe(document.body, { childList: true, subtree: true });
+  }
+  barrer();
+}
+vigilarIlustraciones();
