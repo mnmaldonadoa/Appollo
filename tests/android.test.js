@@ -123,6 +123,15 @@ assert.ok(leer('.github', 'workflows', 'android.yml').includes('Verificar el APK
   assert.ok(leer(...app, 'res', 'values-night-v27', 'styles.xml').includes('windowLightStatusBar">false'), 'barras oscuras con íconos claros');
 }
 
+// Android no admite «--» dentro de un comentario XML (rompe mergeDebugResources y las pruebas de Node no lo ven)
+{
+  const malos = [];
+  const recorre = d => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name);
+    if (e.isDirectory()) recorre(p); else if (e.name.endsWith('.xml')) for (const m of fs.readFileSync(p, 'utf8').matchAll(/<!--([\s\S]*?)-->/g)) if (m[1].includes('--')) malos.push(path.relative(raiz, p)); } };
+  recorre(path.join(raiz, ...app, 'res'));
+  assert.deepStrictEqual(malos, [], 'comentarios XML con «--»:\n' + malos.join('\n'));
+}
+
 // Gradle y CI
 assert.ok(leer('android', 'variables.gradle').includes("kotlin_version = '2.2.20'"), 'kotlin_version');
 assert.ok(leer('android', 'build.gradle').includes('kotlin-gradle-plugin:2.2.20'), 'classpath de Kotlin');
